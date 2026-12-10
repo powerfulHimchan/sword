@@ -1,5 +1,6 @@
 <resources>
     <item name="scene_art" type="id"/>
+    <item name="speaker_portrait" type="id"/>
     <string name="app_name">새벽까지 검을 돌려줘</string>
     <string name="chapter_opening">1장 · 빈 초소  /  %1$s</string>
     <string name="time_night">전날 밤</string>

@@ -40,7 +40,10 @@ public final class MainActivity extends Activity {
     private LinearLayout footer;
     private LinearLayout actions;
     private TextView chapter;
+    private PortraitView portrait;
     private TextView speaker;
+    private Typeface regularFont;
+    private Typeface boldFont;
     private TextView message;
     private SoundPool sounds;
     private int clink;
@@ -57,6 +60,9 @@ public final class MainActivity extends Activity {
         story = new OpeningStory(
                 Beat.restore(save.getString("beat", Beat.ARRIVAL.name())),
                 Repair.valueOf(save.getString("repair", Repair.NONE.name())));
+
+        regularFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_regular.ttf");
+        boldFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_bold.ttf");
 
         sounds = new SoundPool.Builder()
                 .setMaxStreams(1)
@@ -75,7 +81,7 @@ public final class MainActivity extends Activity {
             protected void onMeasure(int widthSpec, int heightSpec) {
                 int height = MeasureSpec.getSize(heightSpec) - getPaddingTop() - getPaddingBottom();
                 float fontScale = getResources().getConfiguration().fontScale;
-                int minimum = dp(198 + 85 * Math.max(0, fontScale - 1));
+                int minimum = dp(218 + 85 * Math.max(0, fontScale - 1));
                 footer.getLayoutParams().height = Math.min(Math.round(height * .58f),
                         Math.max(minimum, Math.round(height * .30f)));
                 super.onMeasure(widthSpec, heightSpec);
@@ -107,21 +113,30 @@ public final class MainActivity extends Activity {
         root.addView(footer, new LinearLayout.LayoutParams(-1, 0));
 
         LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
+        card.setOrientation(LinearLayout.HORIZONTAL);
         card.setPadding(dp(12), dp(7), dp(12), dp(7));
         card.setBackground(panel(BODY));
         footer.addView(card, new LinearLayout.LayoutParams(-1, 0, 1));
 
+        portrait = new PortraitView(this);
+        LinearLayout.LayoutParams portraitParams = new LinearLayout.LayoutParams(dp(72), -1);
+        portraitParams.rightMargin = dp(10);
+        card.addView(portrait, portraitParams);
+
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        card.addView(words, new LinearLayout.LayoutParams(0, -1, 1));
+
         speaker = text(13, ACCENT, true);
         speaker.setSingleLine();
-        card.addView(speaker, new LinearLayout.LayoutParams(-1, -2));
+        words.addView(speaker, new LinearLayout.LayoutParams(-1, -2));
 
         message = text(16, TEXT, false);
         message.setIncludeFontPadding(false);
         message.setLineSpacing(dp(2), 1f);
         message.setBreakStrategy(LineBreaker.BREAK_STRATEGY_SIMPLE);
         message.setPadding(0, dp(4), 0, 0);
-        card.addView(message, new LinearLayout.LayoutParams(-1, 0, 1));
+        words.addView(message, new LinearLayout.LayoutParams(-1, 0, 1));
         message.addOnLayoutChangeListener((view, left, top, right, bottom,
                                            oldLeft, oldTop, oldRight, oldBottom) -> {
             if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
@@ -185,8 +200,9 @@ public final class MainActivity extends Activity {
         int time = beat.isBeforeDawn() ? R.string.time_night : R.string.time_dawn;
         chapter.setText(getString(R.string.chapter_opening, getString(time)));
         forge.show(beat, story.repair);
-        speaker.setText(beat.speaker);
-        speaker.setVisibility(beat.speaker.isEmpty() ? View.GONE : View.VISIBLE);
+        portrait.show(beat.speaker, beat.expression);
+        speaker.setText(beat.speaker.name);
+        speaker.setVisibility(beat.speaker == OpeningStory.Speaker.NARRATOR ? View.GONE : View.VISIBLE);
         dialogue = story.dialogue();
         pageStarts.clear();
         pageStarts.add(0);
@@ -263,7 +279,7 @@ public final class MainActivity extends Activity {
         control.setText(label);
         control.setTextSize(choice ? 15 : 14);
         control.setTextColor(TEXT);
-        control.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        control.setTypeface(boldFont);
         control.setGravity(choice ? Gravity.CENTER : Gravity.END | Gravity.CENTER_VERTICAL);
         control.setMinHeight(dp(48));
         control.setPadding(dp(10), dp(4), dp(10), dp(4));
@@ -279,7 +295,7 @@ public final class MainActivity extends Activity {
         TextView view = new TextView(this);
         view.setTextSize(size);
         view.setTextColor(color);
-        view.setTypeface(Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL));
+        view.setTypeface(bold ? boldFont : regularFont);
         return view;
     }
 
