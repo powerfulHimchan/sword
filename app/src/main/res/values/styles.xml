@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">새벽까지 검을 돌려줘</string>
+    <string name="chapter_opening">1장 · 빈 초소  /  %1$s</string>
+    <string name="time_night">전날 밤</string>
+    <string name="time_dawn">동트기 전</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#100E14</item>
+        <item name="android:statusBarColor">#100E14</item>
+        <item name="android:navigationBarColor">#100E14</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">#E4AE72</item>
+    </style>
+</resources>
