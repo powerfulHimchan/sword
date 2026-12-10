@@ -155,11 +155,11 @@ final class ForgeView extends View {
                 drawHand(canvas, lerp(captainX - 9, 149, settingDown),
                         lerp(207, 215, settingDown), 0.40f, 0xff262736, false, 0);
             }
-            drawSword(canvas, lerp(captainX - 55, 100, settingDown),
-                    lerp(captainFeet - 58, BENCH - 9, settingDown), 0.52f,
+            drawSword(canvas, lerp(captainX - 55, 86, settingDown),
+                    lerp(captainFeet - 58, BENCH - 8, settingDown), lerp(0.52f, 0.43f, settingDown),
                     Repair.NONE, 0);
         } else {
-            drawSword(canvas, 100, BENCH - 9, 0.52f, Repair.NONE,
+            drawSword(canvas, 86, BENCH - 8, 0.43f, Repair.NONE,
                     beat == Beat.ARRIVAL ? vibration(elapsed - 1660) : 0);
         }
     }
@@ -294,6 +294,7 @@ final class ForgeView extends View {
         paint.setColor(0xffffffff);
         canvas.drawBitmap(forge, null, stage, paint);
         box(canvas, 0, 0, WIDTH, HEIGHT, 0x99301514);
+        paint.setColor(0xffffffff);
         canvas.drawBitmap(tabletop, null, stage, paint);
         float cast = vibration(elapsed - 1900);
         boolean tying = beat == Beat.REPAIRING;
@@ -303,7 +304,7 @@ final class ForgeView extends View {
         canvas.rotate(-13 + check * 6, 124, 126);
         drawSword(canvas, 17, 111 - check * 14, 1.83f,
                 tied ? repair : Repair.NONE, repair == Repair.GRIP ? cast : 0);
-        float tension = fraction(elapsed - 350, 950);
+        float tension = tying ? fraction(elapsed - 350, 950) : 0;
         if (!tied) {
             float bandX = tying ? lerp(80, repair == Repair.GRIP ? 190 : 164, smooth(tension)) : 80;
             float bandY = tying ? lerp(195, 127, smooth(tension)) : 195;
