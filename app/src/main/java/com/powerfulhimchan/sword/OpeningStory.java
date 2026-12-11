@@ -44,7 +44,10 @@ final class OpeningStory {
         DAWN("dawn.webp", "새벽 대장간에서 칼날을 닦는 민우와 스승 만복"),
         WORKBENCH("workbench.webp", "검과 가죽끈이 놓인 작업대 앞의 민우와 만복"),
         MINU_LEAVES("minu-leaves.webp", "검을 메고 대장간 문을 나서는 민우"),
-        LANE("lane.webp", "새벽 골목 끝에 켜진 동문 초소의 등불");
+        LANE("lane.webp", "새벽 골목 끝에 켜진 동문 초소의 등불"),
+        GUARD_POST("guard-post.webp", "반쯤 열린 동문 초소 앞의 민우와 오른쪽 돌계단"),
+        GUARD_POST_WAIT("guard-post-wait.webp", "초소 처마 아래서 검을 안고 기다리는 민우"),
+        GUARD_POST_STAIRS("guard-post-stairs.webp", "초소 아래로 이어지는 돌계단을 내려가는 민우");
 
         final String asset;
         final String description;
@@ -80,7 +83,23 @@ final class OpeningStory {
         REPAIRING(Cut.WORKBENCH, ""),
         MINU_LEAVES(Cut.MINU_LEAVES, "민우는 검을 메고 동문 초소로 향했다."),
         LANE(Cut.LANE, Speaker.MINU, Expression.TENSE,
-                "초소에 불이 켜져 있네. 아직 해는 안 떴는데… 대장님이 벌써 와 계시려나?");
+                "초소에 불이 켜져 있네. 아직 해는 안 떴는데… 대장님이 벌써 와 계시려나?"),
+        POST_ARRIVAL(Cut.GUARD_POST,
+                "초소 처마 밑에 달린 등불이 반쯤 열린 문을 비췄다. 초소 오른편에는 강 쪽으로 내려가는 돌계단이 있었다."),
+        POST_CALL(Cut.GUARD_POST, Speaker.MINU, Expression.NEUTRAL,
+                "대장님, 저 왔어요. 검 다 고쳤어요."),
+        POST_EMPTY(Cut.GUARD_POST, "민우가 문을 조금 더 밀었다. 초소 안에는 아무도 없었다."),
+        POST_WONDER(Cut.GUARD_POST, Speaker.MINU, Expression.TENSE,
+                "여기서 기다리신다고 했는데… 잠깐 나가셨나?"),
+        POST_NOISE(Cut.GUARD_POST, "그때 돌계단 쪽에서 발소리가 들렸다."),
+        POST_FOOTSTEPS(Cut.GUARD_POST, ""),
+        POST_REACTION(Cut.GUARD_POST, Speaker.MINU, Expression.TENSE, ""),
+        POST_LISTEN(Cut.GUARD_POST,
+                "민우는 잠시 귀를 기울였다. 계단 아래에서는 강물 소리만 올라왔다. 초소의 등불은 젖은 돌계단 몇 칸까지만 비췄다."),
+        POST_CHOICE(Cut.GUARD_POST, Speaker.MINU, Expression.TENSE,
+                "여기서 만나기로 했는데… 방금 그 발소리가 대장님인가?"),
+        POST_WAIT(Cut.GUARD_POST_WAIT, "민우는 처마 아래에 앉아 형서를 기다렸다."),
+        POST_DESCEND(Cut.GUARD_POST_STAIRS, "민우는 난간을 짚고 돌계단이 꺾이는 곳까지 내려갔다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -109,7 +128,15 @@ final class OpeningStory {
         }
 
         Beat next() {
-            return this == LANE ? LANE : values()[ordinal() + 1];
+            return isEnding() || hasChoices() ? this : values()[ordinal() + 1];
+        }
+
+        boolean hasChoices() {
+            return this == CHOICE || this == POST_CHOICE;
+        }
+
+        boolean isEnding() {
+            return this == POST_WAIT || this == POST_DESCEND;
         }
 
         boolean isPrologue() {
@@ -130,13 +157,19 @@ final class OpeningStory {
     }
 
     String dialogue() {
-        if (beat != Beat.REPAIRING) {
-            return beat.dialogue;
-        }
-        return switch (repair) {
-            case GRIP -> "민우는 검 손잡이에 가죽끈을 감았다. 손잡이가 손에 단단히 잡혔다. 칼집 장식은 여전히 달각거렸다.";
-            case SCABBARD -> "민우는 가죽끈으로 칼집 장식을 고정했다. 칼집을 들어 보니 달각거리던 소리가 멎었다.";
-            case NONE -> "민우는 검과 칼집을 살폈다.";
+        return switch (beat) {
+            case REPAIRING -> switch (repair) {
+                case GRIP -> "민우는 검 손잡이에 가죽끈을 감았다. 손잡이가 손에 단단히 잡혔다. 칼집 장식은 여전히 달각거렸다.";
+                case SCABBARD -> "민우는 가죽끈으로 칼집 장식을 고정했다. 칼집을 들어 보니 달각거리던 소리가 멎었다.";
+                case NONE -> "민우는 검과 칼집을 살폈다.";
+            };
+            case POST_FOOTSTEPS -> repair == Repair.SCABBARD
+                    ? "민우가 계단 쪽으로 몸을 돌렸다. 젖은 돌을 밟는 소리가 두어 번 더 이어지더니, 굽은 계단 아래로 멀어졌다."
+                    : "민우가 계단 쪽으로 몸을 돌리자 칼집 장식이 달각거렸다. 계단에서 들리던 발소리가 뚝 끊겼다.";
+            case POST_REACTION -> repair == Repair.SCABBARD
+                    ? "누가 아래로 내려가고 있어."
+                    : "대장님이세요?";
+            default -> beat.dialogue;
         };
     }
 
@@ -144,6 +177,12 @@ final class OpeningStory {
         if (beat == Beat.CHOICE && selection != Repair.NONE) {
             repair = selection;
             beat = Beat.REPAIRING;
+        }
+    }
+
+    void chooseAtPost(boolean descend) {
+        if (beat == Beat.POST_CHOICE) {
+            beat = descend ? Beat.POST_DESCEND : Beat.POST_WAIT;
         }
     }
 

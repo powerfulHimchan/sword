@@ -19,6 +19,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -45,6 +46,8 @@ public final class MainActivity extends Activity {
     private Typeface regularFont;
     private Typeface boldFont;
     private TextView message;
+    private ScrollView choicePrompt;
+    private TextView choiceMessage;
     private SoundPool sounds;
     private int clink;
     private boolean clinkLoaded;
@@ -131,11 +134,7 @@ public final class MainActivity extends Activity {
         speaker.setSingleLine();
         words.addView(speaker, new LinearLayout.LayoutParams(-1, -2));
 
-        message = text(16, TEXT, false);
-        message.setIncludeFontPadding(false);
-        message.setLineSpacing(dp(2), 1f);
-        message.setBreakStrategy(LineBreaker.BREAK_STRATEGY_SIMPLE);
-        message.setPadding(0, dp(4), 0, 0);
+        message = dialogueText();
         words.addView(message, new LinearLayout.LayoutParams(-1, 0, 1));
         message.addOnLayoutChangeListener((view, left, top, right, bottom,
                                            oldLeft, oldTop, oldRight, oldBottom) -> {
@@ -143,6 +142,11 @@ public final class MainActivity extends Activity {
                 paginate(currentPageStart());
             }
         });
+
+        choicePrompt = new ScrollView(this);
+        choiceMessage = dialogueText();
+        choicePrompt.addView(choiceMessage, new ScrollView.LayoutParams(-1, -2));
+        words.addView(choicePrompt, new LinearLayout.LayoutParams(-1, 0, 1));
 
         actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.VERTICAL);
@@ -170,7 +174,8 @@ public final class MainActivity extends Activity {
                 .putString("repair", story.repair.name()).apply();
         showBeat(0);
         if (clinkLoaded && (story.beat == Beat.REQUEST
-                || (story.beat == Beat.REPAIRING && story.repair == Repair.GRIP))) {
+                || (story.beat == Beat.REPAIRING && story.repair == Repair.GRIP)
+                || (story.beat == Beat.POST_FOOTSTEPS && story.repair != Repair.SCABBARD))) {
             sounds.play(clink, 0.48f, 0.48f, 1, 0, 1f);
         }
     }
@@ -186,7 +191,7 @@ public final class MainActivity extends Activity {
         if (page + 1 < pageStarts.size()) {
             page++;
             displayPage();
-        } else if (story.beat == Beat.LANE) {
+        } else if (story.beat.isEnding()) {
             story.restart();
             commitBeat();
         } else {
@@ -208,6 +213,16 @@ public final class MainActivity extends Activity {
         dialogue = story.dialogue();
         pageStarts.clear();
         pageStarts.add(0);
+        page = 0;
+        boolean choosing = beat.hasChoices();
+        message.setVisibility(choosing ? View.GONE : View.VISIBLE);
+        choicePrompt.setVisibility(choosing ? View.VISIBLE : View.GONE);
+        if (choosing) {
+            choiceMessage.setText(dialogue);
+            choicePrompt.scrollTo(0, 0);
+            showChoices(beat);
+            return;
+        }
         if (pageStart > 0) {
             pageStarts.add(pageStart);
         }
@@ -220,7 +235,7 @@ public final class MainActivity extends Activity {
     private void paginate(int anchor) {
         int width = message.getWidth() - message.getTotalPaddingLeft() - message.getTotalPaddingRight();
         int height = message.getHeight() - message.getTotalPaddingTop() - message.getTotalPaddingBottom();
-        if (dialogue == null || width <= 0 || height <= 0) {
+        if (story.beat.hasChoices() || dialogue == null || width <= 0 || height <= 0) {
             return;
         }
 
@@ -255,23 +270,31 @@ public final class MainActivity extends Activity {
         int end = more ? pageStarts.get(page + 1) : dialogue.length();
         message.setText(dialogue.substring(currentPageStart(), end).trim());
 
-        // Keep both choices at a fixed measured height while paginating their prompt.
-        // A single button row is enough for every other cut.
-        if (story.beat == Beat.CHOICE) {
-            if (actions.getChildCount() != 2) {
-                actions.removeAllViews();
-                addButton("닳은 검 손잡이에 가죽끈을 감는다", true, () -> choose(Repair.GRIP));
-                addButton("헐거운 칼집 장식을 가죽끈으로 묶는다", true,
-                        () -> choose(Repair.SCABBARD));
-            }
+        String label = story.beat.isEnding() && !more ? "첫 장면 다시 보기" : "계속  ›";
+        if (actions.getChildCount() == 1) {
+            ((Button) actions.getChildAt(0)).setText(label);
         } else {
-            String label = story.beat == Beat.LANE && !more ? "첫 장면 다시 보기" : "계속  ›";
-            if (actions.getChildCount() == 1) {
-                ((Button) actions.getChildAt(0)).setText(label);
-            } else {
-                actions.removeAllViews();
-                addButton(label, false, this::advance);
-            }
+            actions.removeAllViews();
+            addButton(label, false, this::advance);
+        }
+    }
+
+    private void showChoices(Beat beat) {
+        actions.removeAllViews();
+        if (beat == Beat.CHOICE) {
+            addButton("닳은 검 손잡이에 가죽끈을 감는다", true, () -> choose(Repair.GRIP));
+            addButton("헐거운 칼집 장식을 가죽끈으로 묶는다", true, () -> choose(Repair.SCABBARD));
+        } else {
+            addButton("약속 장소에 남아 형서를 기다린다.", true, () -> chooseAtPost(false));
+            addButton("돌계단이 꺾이는 곳까지 내려가 누가 있는지 확인한다.", true,
+                    () -> chooseAtPost(true));
+        }
+    }
+
+    private void chooseAtPost(boolean descend) {
+        if (story.beat == Beat.POST_CHOICE) {
+            story.chooseAtPost(descend);
+            commitBeat();
         }
     }
 
@@ -298,6 +321,15 @@ public final class MainActivity extends Activity {
         view.setTextSize(size);
         view.setTextColor(color);
         view.setTypeface(bold ? boldFont : regularFont);
+        return view;
+    }
+
+    private TextView dialogueText() {
+        TextView view = text(16, TEXT, false);
+        view.setIncludeFontPadding(false);
+        view.setLineSpacing(dp(2), 1f);
+        view.setBreakStrategy(LineBreaker.BREAK_STRATEGY_SIMPLE);
+        view.setPadding(0, dp(4), 0, 0);
         return view;
     }
 
