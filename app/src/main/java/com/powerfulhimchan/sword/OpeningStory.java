@@ -14,7 +14,9 @@ final class OpeningStory {
         DOYUN("도윤", "doyun.webp"),
         CHEOLYONG("철용", "cheolyong.webp"),
         JAEI("재이", "jaei.webp"),
-        LANTERN_CHILD("등불을 든 아이", "jaei.webp");
+        LANTERN_CHILD("등불을 든 아이", "jaei.webp"),
+        BRIDGE_VOICE("멀리서 들리는 목소리", null),
+        HOUSE_VOICE("집 안의 목소리", null);
 
         final String name;
         final String portraitSheet;
@@ -57,7 +59,11 @@ final class OpeningStory {
         DIKE_FORK("dike-fork.webp", "둑길 갈림길에 선 민우와 재이, 강 건너 수문 옆의 형서"),
         DIKE_SPLIT("dike-split.webp", "마을 쪽으로 돌아선 재이와 건너편에서 다리로 올라가는 형서"),
         DIKE_BRIDGE("dike-bridge.webp", "검을 멘 채 둑 위 다리로 향하는 민우"),
-        DIKE_VILLAGE("dike-village.webp", "재이와 함께 둑길을 따라 마을로 돌아가는 민우");
+        DIKE_VILLAGE("dike-village.webp", "재이와 함께 둑길을 따라 마을로 돌아가는 민우"),
+        BRIDGE_HANDOFF("bridge-handoff.webp", "다리 가운데에서 칼집째 검을 형서에게 건네는 민우"),
+        BRIDGE_LISTEN("bridge-listen.webp", "다리 아래에서 들리는 소리에 강 쪽을 바라보는 형서와 민우"),
+        VILLAGE_FIRST_HOUSE("village-first-house.webp", "아랫골목 첫집의 문을 두드리는 재이와 돌계단 옆에 선 민우"),
+        VILLAGE_WINDOW_LIGHT("village-window-light.webp", "등잔불이 켜진 첫집과 옆집으로 향하는 재이, 계단 위에 선 민우");
 
         final String asset;
         final String description;
@@ -176,7 +182,36 @@ final class OpeningStory {
         DIKE_CHOICE(Cut.DIKE_SPLIT, Speaker.MINU, Expression.TENSE,
                 "검을 전해 드리려면 다리로 가야 해. 재이는 혼자 아랫골목으로 가려는 것 같은데…"),
         DIKE_TO_BRIDGE(Cut.DIKE_BRIDGE, "민우는 검을 멘 채 둑길을 따라 다리로 향했다."),
-        DIKE_TO_VILLAGE(Cut.DIKE_VILLAGE, "민우는 재이를 따라 마을로 돌아가는 둑길에 들어섰다.");
+        BRIDGE_HANDOFF(Cut.BRIDGE_HANDOFF,
+                "민우와 형서는 나무다리 가운데에서 마주 섰다. 형서가 등불을 난간 기둥 위에 내려놓자, 민우는 어깨에 멘 검을 풀어 칼집째 건넸다."),
+        BRIDGE_DELIVERY(Cut.BRIDGE_HANDOFF, Speaker.MINU, Expression.NEUTRAL,
+                "여기요, 대장님. 날은 새벽에 스승님한테도 보여 드렸어요."),
+        BRIDGE_ASK_JAEI(Cut.BRIDGE_HANDOFF, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "고맙다, 민우야. 재이는 아랫골목으로 갔니?"),
+        BRIDGE_JAEI_LEFT(Cut.BRIDGE_HANDOFF, Speaker.MINU, Expression.NEUTRAL,
+                "네. 사람들 깨우러 먼저 갔어요."),
+        BRIDGE_HEAR_SOUND(Cut.BRIDGE_LISTEN,
+                "형서가 검을 허리에 차려던 순간, 다리 아래에서 나무가 부딪히는 소리가 났다. 이어서 수문 아래쪽에서 다급한 목소리가 들렸다."),
+        BRIDGE_HEAR_VOICE(Cut.BRIDGE_LISTEN, Speaker.BRIDGE_VOICE, Expression.TENSE,
+                "여기요! 위에 누구 있어요?"),
+        BRIDGE_HOLD_LANTERN(Cut.BRIDGE_LISTEN, Speaker.HYEONGSEO, Expression.TENSE,
+                "민우야, 등불 좀 들어 줘. 어디서 부르는지 봐야겠어."),
+        DIKE_TO_VILLAGE(Cut.DIKE_VILLAGE, "민우는 재이를 따라 마을로 돌아가는 둑길에 들어섰다."),
+        VILLAGE_ARRIVE(Cut.VILLAGE_FIRST_HOUSE,
+                "두 사람은 마을 윗길에서 아랫골목 첫집으로 이어지는 돌계단 앞에 멈췄다. 맨 아래 두 칸은 물에 잠겨 있었다. 바로 옆 첫집은 창호 안이 어두웠다."),
+        VILLAGE_KNOCK(Cut.VILLAGE_FIRST_HOUSE, "재이가 아랫골목 첫집의 문을 두드렸다."),
+        VILLAGE_WARN(Cut.VILLAGE_FIRST_HOUSE, Speaker.JAEI, Expression.TENSE,
+                "안에 계세요? 골목에 물이 차고 있어요."),
+        VILLAGE_HEAR_MOVEMENT(Cut.VILLAGE_FIRST_HOUSE,
+                "잠시 뒤, 문 안쪽에서 마룻바닥을 밟는 소리가 났다."),
+        VILLAGE_HOUSE_REPLY(Cut.VILLAGE_FIRST_HOUSE, Speaker.HOUSE_VOICE, Expression.TENSE,
+                "물이요? 잠깐만요. 아이 깨워서 데리고 나갈게요."),
+        VILLAGE_DIRECT_TO_STAIRS(Cut.VILLAGE_FIRST_HOUSE, Speaker.MINU, Expression.NEUTRAL,
+                "문 여시면 왼쪽 돌계단으로 오세요. 제가 계단 위에서 기다릴게요."),
+        VILLAGE_JAEI_TO_NEIGHBOR(Cut.VILLAGE_FIRST_HOUSE, Speaker.JAEI, Expression.TENSE,
+                "그럼 저는 옆집에도 알리고 올게요."),
+        VILLAGE_LIGHT_ON(Cut.VILLAGE_WINDOW_LIGHT,
+                "재이가 등불을 들고 옆집으로 향했다. 민우가 돌계단 위로 올라서자, 첫집 창호 너머로 등잔불이 켜졌다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -216,7 +251,7 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == DIKE_TO_BRIDGE || this == DIKE_TO_VILLAGE;
+            return this == BRIDGE_HOLD_LANTERN || this == VILLAGE_LIGHT_ON;
         }
 
         boolean isPrologue() {

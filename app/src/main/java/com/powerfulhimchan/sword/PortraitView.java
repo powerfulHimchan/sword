@@ -31,7 +31,7 @@ final class PortraitView extends View {
     }
 
     void show(Speaker speaker, Expression expression) {
-        if (speaker == Speaker.NARRATOR) {
+        if (speaker.portraitSheet == null) {
             setVisibility(GONE);
             setContentDescription(null);
             return;
