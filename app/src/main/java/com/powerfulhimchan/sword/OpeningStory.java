@@ -29,10 +29,10 @@ final class OpeningStory {
             if (saved != null) {
                 return valueOf(saved);
             }
-            if (beat.isBetween(Beat.DIKE_TO_BRIDGE, Beat.BRIDGE_WATER_RISE)) {
+            if (beat.isBetween(Beat.DIKE_TO_BRIDGE, Beat.BRIDGE_LANTERN_HANDOFF)) {
                 return BRIDGE;
             }
-            if (beat.isBetween(Beat.DIKE_TO_VILLAGE, Beat.VILLAGE_JAEI_RETURNS)) {
+            if (beat.isBetween(Beat.DIKE_TO_VILLAGE, Beat.VILLAGE_LANTERN_DEPARTURE)) {
                 return VILLAGE;
             }
             return UNRECORDED;
@@ -248,6 +248,18 @@ final class OpeningStory {
                 "알겠어요. 그쪽으로 갈 길을 찾아볼게요. 민우야, 저분이 우리 위치를 알 수 있게 등불을 계속 비춰 줘."),
         BRIDGE_WATER_RISE(Cut.BRIDGE_FERRYMAN,
                 "민우가 불빛을 낮추자 남자가 고개를 들었다. 남자가 딛고 있던 돌 바로 아래로 강물이 넘실거렸다."),
+        BRIDGE_FLOODED_STEPS(Cut.BRIDGE_LANTERN_SEARCH,
+                "형서가 고개를 돌려 수문 쪽을 살폈다. 수문으로 내려가는 돌계단은 맨 윗칸까지 물에 잠겨 있었다."),
+        BRIDGE_NEEDS_ROPE(Cut.BRIDGE_LANTERN_SEARCH, Speaker.HYEONGSEO, Expression.TENSE,
+                "계단으로는 안되겠어. 밧줄같은 끌어올릴게 필요해."),
+        BRIDGE_ASK_WHERE(Cut.BRIDGE_LANTERN_SEARCH, Speaker.MINU, Expression.TENSE,
+                "어디서 구할 수 있을까요?"),
+        BRIDGE_SEND_FOR_ROPE(Cut.BRIDGE_LANTERN_SEARCH, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "마을 윗길 끝에 나루 창고가 있어. 재이라면 어디에 둔 건지 알 거야. 내가 여기서 저분을 지켜볼 테니, 재이를 찾아서 가져와줘."),
+        BRIDGE_MINU_AGREES(Cut.BRIDGE_LANTERN_SEARCH, Speaker.MINU, Expression.NEUTRAL,
+                "네. 빨리 다녀올게요."),
+        BRIDGE_LANTERN_HANDOFF(Cut.BRIDGE_FERRYMAN,
+                "민우는 형서에게 등불을 건네고 둑길로 돌아섰다. 형서는 나루지기가 불빛을 볼 수 있도록 등불을 난간 밖으로 내밀었다."),
         DIKE_TO_VILLAGE(Cut.DIKE_VILLAGE, "민우는 재이를 따라 마을로 돌아가는 둑길에 들어섰다."),
         VILLAGE_ARRIVE(Cut.VILLAGE_FIRST_HOUSE,
                 "두 사람은 마을 윗길에서 아랫골목 첫집으로 이어지는 돌계단 앞에 멈췄다. 맨 아래 두 칸은 물에 잠겨 있었다. 바로 옆 첫집은 창호 안이 어두웠다."),
@@ -277,7 +289,21 @@ final class OpeningStory {
         VILLAGE_FERRYMAN_FAMILY(Cut.VILLAGE_FAMILY_JAEI, Speaker.VILLAGER_MOTHER, Expression.TENSE,
                 "아이 아버지예요. 물이 불기 시작할 때 나루를 살피러 나갔는데, 아직 안 돌아왔어요."),
         VILLAGE_JAEI_RETURNS(Cut.VILLAGE_FAMILY_JAEI,
-                "옆집 앞에 있던 재이의 등불이 윗길 쪽으로 돌아왔다. 민우는 주민과 아이를 처마 밑으로 안내하고 재이에게 손을 흔들었다.");
+                "옆집 앞에 있던 재이의 등불이 윗길 쪽으로 돌아왔다. 민우는 주민과 아이를 처마 밑으로 안내하고 재이에게 손을 흔들었다."),
+        VILLAGE_JAEI_ASKS(Cut.VILLAGE_FAMILY_JAEI, Speaker.JAEI, Expression.TENSE,
+                "옆집 분들도 윗길로 올라오라고 전했어요. 그런데 무슨 일 있어요?"),
+        VILLAGE_MINU_EXPLAINS(Cut.VILLAGE_FAMILY_JAEI, Speaker.MINU, Expression.NEUTRAL,
+                "아이 아버지가 나루지기래요. 수문 쪽으로 가셨는데 아직 안 돌아오셨대요."),
+        VILLAGE_MOTHER_RECALLS_LEDGE(Cut.VILLAGE_FAMILY_JAEI, Speaker.VILLAGER_MOTHER, Expression.TENSE,
+                "물이 불면 수문 옆 돌턱에 올라가서 물 높이를 살피곤 했어요. 혹시 아직 거기 있을지 걱정이에요."),
+        VILLAGE_JAEI_POINTS_TO_BRIDGE(Cut.VILLAGE_FAMILY_JAEI, Speaker.JAEI, Expression.NEUTRAL,
+                "아까 대장님이 올라가신 다리에서 그 돌턱이 보여요."),
+        VILLAGE_MINU_HEADS_TO_BRIDGE(Cut.VILLAGE_FAMILY_JAEI, Speaker.MINU, Expression.NEUTRAL,
+                "그럼 제가 다리로 가 볼게요. 두 분은 여기서 기다리세요."),
+        VILLAGE_JAEI_OFFERS_LANTERN(Cut.VILLAGE_FAMILY_JAEI, Speaker.JAEI, Expression.NEUTRAL,
+                "등불 가져가세요. 둑길이 어두워요."),
+        VILLAGE_LANTERN_DEPARTURE(Cut.VILLAGE_FAMILY_JAEI,
+                "민우는 재이에게서 등불을 받아 들고, 검이 어깨에서 미끄러지지 않게 끈을 고쳐 맸다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -317,7 +343,7 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == BRIDGE_WATER_RISE || this == VILLAGE_JAEI_RETURNS;
+            return this == BRIDGE_LANTERN_HANDOFF || this == VILLAGE_LANTERN_DEPARTURE;
         }
 
         private boolean isBetween(Beat first, Beat last) {
