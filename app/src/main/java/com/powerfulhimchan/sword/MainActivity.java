@@ -26,6 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.powerfulhimchan.sword.OpeningStory.Beat;
+import static com.powerfulhimchan.sword.OpeningStory.DikeChoice;
+import static com.powerfulhimchan.sword.OpeningStory.PostChoice;
 import static com.powerfulhimchan.sword.OpeningStory.Repair;
 
 public final class MainActivity extends Activity {
@@ -34,6 +36,8 @@ public final class MainActivity extends Activity {
     private static final int BORDER = 0xff5e4a43;
     private static final int TEXT = 0xfff6ebdf;
     private static final int ACCENT = 0xffe4ae72;
+    private static final String CHAPTER_1_POST_CHOICE = "chapter_1_post_choice";
+    private static final String CHAPTER_1_DIKE_CHOICE = "chapter_1_dike_choice";
 
     private OpeningStory story;
     private SharedPreferences save;
@@ -60,9 +64,12 @@ public final class MainActivity extends Activity {
     public void onCreate(Bundle instanceState) {
         super.onCreate(instanceState);
         save = getSharedPreferences("opening_story", MODE_PRIVATE);
+        Beat beat = Beat.restore(save.getString("beat", Beat.PROLOGUE_RIVER.name()));
         story = new OpeningStory(
-                Beat.restore(save.getString("beat", Beat.PROLOGUE_RIVER.name())),
-                Repair.valueOf(save.getString("repair", Repair.NONE.name())));
+                beat,
+                Repair.valueOf(save.getString("repair", Repair.NONE.name())),
+                PostChoice.restore(save.getString(CHAPTER_1_POST_CHOICE, null), beat),
+                DikeChoice.restore(save.getString(CHAPTER_1_DIKE_CHOICE, null), beat));
 
         regularFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_regular.ttf");
         boldFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_bold.ttf");
@@ -174,7 +181,10 @@ public final class MainActivity extends Activity {
 
     private void commitBeat() {
         save.edit().putString("beat", story.beat.name())
-                .putString("repair", story.repair.name()).apply();
+                .putString("repair", story.repair.name())
+                .putString(CHAPTER_1_POST_CHOICE, story.postChoice.name())
+                .putString(CHAPTER_1_DIKE_CHOICE, story.dikeChoice.name())
+                .apply();
         showBeat(0);
         if (clinkLoaded && (story.beat == Beat.REQUEST
                 || (story.beat == Beat.REPAIRING && story.repair == Repair.GRIP)

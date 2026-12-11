@@ -5,6 +5,40 @@ final class OpeningStory {
         NONE, GRIP, SCABBARD
     }
 
+    enum PostChoice {
+        UNRECORDED, WAIT, STAIRS;
+
+        static PostChoice restore(String saved, Beat beat) {
+            if (saved != null) {
+                return valueOf(saved);
+            }
+            if (beat.isBetween(Beat.POST_WAIT, Beat.WAIT_GUIDE)) {
+                return WAIT;
+            }
+            if (beat.isBetween(Beat.POST_DESCEND, Beat.STAIRS_RETURN)) {
+                return STAIRS;
+            }
+            return UNRECORDED;
+        }
+    }
+
+    enum DikeChoice {
+        UNRECORDED, BRIDGE, VILLAGE;
+
+        static DikeChoice restore(String saved, Beat beat) {
+            if (saved != null) {
+                return valueOf(saved);
+            }
+            if (beat.isBetween(Beat.DIKE_TO_BRIDGE, Beat.BRIDGE_WATER_RISE)) {
+                return BRIDGE;
+            }
+            if (beat.isBetween(Beat.DIKE_TO_VILLAGE, Beat.VILLAGE_JAEI_RETURNS)) {
+                return VILLAGE;
+            }
+            return UNRECORDED;
+        }
+    }
+
     enum Speaker {
         NARRATOR("", null),
         MINU("민우", "minu.webp"),
@@ -16,7 +50,9 @@ final class OpeningStory {
         JAEI("재이", "jaei.webp"),
         LANTERN_CHILD("등불을 든 아이", "jaei.webp"),
         BRIDGE_VOICE("멀리서 들리는 목소리", null),
-        HOUSE_VOICE("집 안의 목소리", null);
+        HOUSE_VOICE("집 안의 목소리", null),
+        FERRYMAN("돌턱에 앉은 남자", "ferryman.webp"),
+        VILLAGER_MOTHER("아이를 안은 주민", "villager-mother.webp");
 
         final String name;
         final String portraitSheet;
@@ -63,7 +99,11 @@ final class OpeningStory {
         BRIDGE_HANDOFF("bridge-handoff.webp", "다리 가운데에서 칼집째 검을 형서에게 건네는 민우"),
         BRIDGE_LISTEN("bridge-listen.webp", "다리 아래에서 들리는 소리에 강 쪽을 바라보는 형서와 민우"),
         VILLAGE_FIRST_HOUSE("village-first-house.webp", "아랫골목 첫집의 문을 두드리는 재이와 돌계단 옆에 선 민우"),
-        VILLAGE_WINDOW_LIGHT("village-window-light.webp", "등잔불이 켜진 첫집과 옆집으로 향하는 재이, 계단 위에 선 민우");
+        VILLAGE_WINDOW_LIGHT("village-window-light.webp", "등잔불이 켜진 첫집과 옆집으로 향하는 재이, 계단 위에 선 민우"),
+        BRIDGE_LANTERN_SEARCH("bridge-lantern-search.webp", "다리에서 민우가 든 등불로 수문 아래 돌턱을 살피는 형서와 민우"),
+        BRIDGE_FERRYMAN("bridge-ferryman.webp", "강물 바로 위 돌턱에 등을 기대고 앉은 나루지기"),
+        VILLAGE_HOUSE_EVACUATION("village-house-evacuation.webp", "첫집에서 아이를 안고 나온 주민에게 돌계단 위의 민우가 손을 내미는 모습"),
+        VILLAGE_FAMILY_JAEI("village-family-jaei.webp", "윗길 처마 아래에 선 주민과 아이, 돌아오는 재이에게 손을 흔드는 민우");
 
         final String asset;
         final String description;
@@ -196,6 +236,18 @@ final class OpeningStory {
                 "여기요! 위에 누구 있어요?"),
         BRIDGE_HOLD_LANTERN(Cut.BRIDGE_LISTEN, Speaker.HYEONGSEO, Expression.TENSE,
                 "민우야, 등불 좀 들어 줘. 어디서 부르는지 봐야겠어."),
+        BRIDGE_LANTERN_SEARCH(Cut.BRIDGE_LANTERN_SEARCH,
+                "민우가 난간 기둥 위의 등불을 들어 물가를 비췄다. 불빛이 수문 옆 돌턱에 닿자, 한 남자가 젖은 돌벽에 등을 붙이고 앉아 있는 게 보였다. 형서는 검을 허리에 고쳐 매고 난간으로 다가갔다."),
+        BRIDGE_SPOT_FERRYMAN(Cut.BRIDGE_LANTERN_SEARCH, Speaker.MINU, Expression.TENSE,
+                "대장님, 저기 돌벽 아래에 사람이 있어요."),
+        BRIDGE_CHECK_FERRYMAN(Cut.BRIDGE_LANTERN_SEARCH, Speaker.HYEONGSEO, Expression.TENSE,
+                "저기요 제 목소리 들리시나요? 어디 문제 있으신가요?"),
+        BRIDGE_FERRYMAN_REPLY(Cut.BRIDGE_FERRYMAN, Speaker.FERRYMAN, Expression.TENSE,
+                "아이구. 전 나루지기입니다. 돌에 걸려 넘어졌는데 걸을 수가 없네요."),
+        BRIDGE_KEEP_LANTERN_ON(Cut.BRIDGE_LANTERN_SEARCH, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "알겠어요. 그쪽으로 갈 길을 찾아볼게요. 민우야, 저분이 우리 위치를 알 수 있게 등불을 계속 비춰 줘."),
+        BRIDGE_WATER_RISE(Cut.BRIDGE_FERRYMAN,
+                "민우가 불빛을 낮추자 남자가 고개를 들었다. 남자가 딛고 있던 돌 바로 아래로 강물이 넘실거렸다."),
         DIKE_TO_VILLAGE(Cut.DIKE_VILLAGE, "민우는 재이를 따라 마을로 돌아가는 둑길에 들어섰다."),
         VILLAGE_ARRIVE(Cut.VILLAGE_FIRST_HOUSE,
                 "두 사람은 마을 윗길에서 아랫골목 첫집으로 이어지는 돌계단 앞에 멈췄다. 맨 아래 두 칸은 물에 잠겨 있었다. 바로 옆 첫집은 창호 안이 어두웠다."),
@@ -211,7 +263,21 @@ final class OpeningStory {
         VILLAGE_JAEI_TO_NEIGHBOR(Cut.VILLAGE_FIRST_HOUSE, Speaker.JAEI, Expression.TENSE,
                 "그럼 저는 옆집에도 알리고 올게요."),
         VILLAGE_LIGHT_ON(Cut.VILLAGE_WINDOW_LIGHT,
-                "재이가 등불을 들고 옆집으로 향했다. 민우가 돌계단 위로 올라서자, 첫집 창호 너머로 등잔불이 켜졌다.");
+                "재이가 등불을 들고 옆집으로 향했다. 민우가 돌계단 위로 올라서자, 첫집 창호 너머로 등잔불이 켜졌다."),
+        VILLAGE_MOTHER_OPENS_DOOR(Cut.VILLAGE_HOUSE_EVACUATION,
+                "첫집 문이 열리고, 잠이 덜 깬 아이를 안은 주민이 문턱에 섰다. 민우는 왼쪽 돌계단 위에서 몸을 돌려 손을 내밀었다. 옆집 쪽에서는 재이가 문을 두드리는 소리가 들렸다."),
+        VILLAGE_OFFER_HAND(Cut.VILLAGE_HOUSE_EVACUATION, Speaker.MINU, Expression.NEUTRAL,
+                "여기예요. 제 손 잡으세요."),
+        VILLAGE_REACH_HIGH_GROUND(Cut.VILLAGE_FAMILY_JAEI,
+                "주민은 아이를 한 팔로 고쳐 안고 민우의 손을 잡았다. 두 사람은 돌계단을 올라 물이 닿지 않는 윗길에 섰다."),
+        VILLAGE_ASK_ABOUT_FERRYMAN(Cut.VILLAGE_FAMILY_JAEI, Speaker.VILLAGER_MOTHER, Expression.TENSE,
+                "고마워요. 혹시 수문 쪽에서 나루지기 못 보셨어요?"),
+        VILLAGE_REPEAT_FERRYMAN(Cut.VILLAGE_FAMILY_JAEI, Speaker.MINU, Expression.NEUTRAL,
+                "나루지기요?"),
+        VILLAGE_FERRYMAN_FAMILY(Cut.VILLAGE_FAMILY_JAEI, Speaker.VILLAGER_MOTHER, Expression.TENSE,
+                "아이 아버지예요. 물이 불기 시작할 때 나루를 살피러 나갔는데, 아직 안 돌아왔어요."),
+        VILLAGE_JAEI_RETURNS(Cut.VILLAGE_FAMILY_JAEI,
+                "옆집 앞에 있던 재이의 등불이 윗길 쪽으로 돌아왔다. 민우는 주민과 아이를 처마 밑으로 안내하고 재이에게 손을 흔들었다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -251,7 +317,11 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == BRIDGE_HOLD_LANTERN || this == VILLAGE_LIGHT_ON;
+            return this == BRIDGE_WATER_RISE || this == VILLAGE_JAEI_RETURNS;
+        }
+
+        private boolean isBetween(Beat first, Beat last) {
+            return ordinal() >= first.ordinal() && ordinal() <= last.ordinal();
         }
 
         boolean isPrologue() {
@@ -265,10 +335,14 @@ final class OpeningStory {
 
     Beat beat;
     Repair repair;
+    PostChoice postChoice;
+    DikeChoice dikeChoice;
 
-    OpeningStory(Beat beat, Repair repair) {
+    OpeningStory(Beat beat, Repair repair, PostChoice postChoice, DikeChoice dikeChoice) {
         this.beat = beat;
         this.repair = repair;
+        this.postChoice = postChoice;
+        this.dikeChoice = dikeChoice;
     }
 
     String dialogue() {
@@ -297,12 +371,14 @@ final class OpeningStory {
 
     void chooseAtPost(boolean descend) {
         if (beat == Beat.POST_CHOICE) {
+            postChoice = descend ? PostChoice.STAIRS : PostChoice.WAIT;
             beat = descend ? Beat.POST_DESCEND : Beat.POST_WAIT;
         }
     }
 
     void chooseAtDike(boolean followJaei) {
         if (beat == Beat.DIKE_CHOICE) {
+            dikeChoice = followJaei ? DikeChoice.VILLAGE : DikeChoice.BRIDGE;
             beat = followJaei ? Beat.DIKE_TO_VILLAGE : Beat.DIKE_TO_BRIDGE;
         }
     }
@@ -310,5 +386,7 @@ final class OpeningStory {
     void restart() {
         beat = Beat.PROLOGUE_RIVER;
         repair = Repair.NONE;
+        postChoice = PostChoice.UNRECORDED;
+        dikeChoice = DikeChoice.UNRECORDED;
     }
 }
