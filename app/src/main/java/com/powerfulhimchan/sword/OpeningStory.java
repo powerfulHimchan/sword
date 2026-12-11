@@ -52,7 +52,12 @@ final class OpeningStory {
         GUARD_POST_MEET("guard-post-meet.webp", "초소 처마 아래에서 민우와 등불을 든 아이가 눈을 마주치는 모습"),
         FLOODED_STAIR_BEND("flooded-stair-bend.webp", "돌계단 굽이에서 잠긴 물가 길과 건너편 등불을 보는 민우"),
         FLOODED_STAIRS_MEET("flooded-stairs-meet.webp", "돌계단 아래에서 등불을 든 아이가 민우를 멈춰 세우는 모습"),
-        GUARD_POST_RETURN("guard-post-return.webp", "재이의 등불을 따라 동문 초소 쪽으로 돌계단을 올라가는 민우");
+        GUARD_POST_RETURN("guard-post-return.webp", "재이의 등불을 따라 동문 초소 쪽으로 돌계단을 올라가는 민우"),
+        DIKE_PATH("dike-path.webp", "재이의 등불을 따라 초소 뒤 둑길로 들어서는 민우"),
+        DIKE_FORK("dike-fork.webp", "둑길 갈림길에 선 민우와 재이, 강 건너 수문 옆의 형서"),
+        DIKE_SPLIT("dike-split.webp", "마을 쪽으로 돌아선 재이와 건너편에서 다리로 올라가는 형서"),
+        DIKE_BRIDGE("dike-bridge.webp", "검을 멘 채 둑 위 다리로 향하는 민우"),
+        DIKE_VILLAGE("dike-village.webp", "재이와 함께 둑길을 따라 마을로 돌아가는 민우");
 
         final String asset;
         final String description;
@@ -146,7 +151,32 @@ final class OpeningStory {
         STAIRS_GUIDE(Cut.FLOODED_STAIRS_MEET, Speaker.JAEI, Expression.NEUTRAL,
                 "초소 뒤에 둑길이 있어요. 일단 올라가요. 제가 발밑을 비춰 드릴게요."),
         STAIRS_RETURN(Cut.GUARD_POST_RETURN,
-                "재이가 등불을 들어 올렸다. 민우는 왔던 돌계단을 따라 초소로 되돌아갔다.");
+                "재이가 등불을 들어 올렸다. 민우는 왔던 돌계단을 따라 초소로 되돌아갔다."),
+        DIKE_APPROACH(Cut.DIKE_PATH,
+                "재이가 등불을 들고 초소 뒤로 돌아갔다. 민우가 따라가자 초소 벽에 가려 있던 둑길이 나타났다. 두 사람은 돌계단을 지나 높은 둑 위를 따라 걸었다."),
+        DIKE_CROSSROADS(Cut.DIKE_FORK,
+                "둑길 끝에서 길이 둘로 갈렸다. 한쪽은 수문 위의 좁은 다리로 이어지고, 다른 쪽은 마을로 돌아갔다. 강 건너 수문 옆에도 등불 하나가 켜져 있었다."),
+        DIKE_POINT_OUT(Cut.DIKE_FORK, Speaker.JAEI, Expression.NEUTRAL,
+                "여기서 보여요. 저기, 수문 옆에 등불 든 분이요."),
+        DIKE_RECOGNIZE(Cut.DIKE_FORK,
+                "등불이 움직이자 감색 망토 위로 붉은 머리끈이 보였다. 민우는 검을 고쳐 메고 둑 가장자리로 한 걸음 다가갔다."),
+        DIKE_CALL(Cut.DIKE_FORK, Speaker.MINU, Expression.SURPRISED, "대장님!"),
+        DIKE_RESPONSE(Cut.DIKE_FORK,
+                "형서가 고개를 들었다. 민우를 알아보고는 등불을 높이 쳐들었다."),
+        DIKE_WARNING(Cut.DIKE_FORK, Speaker.HYEONGSEO, Expression.TENSE,
+                "민우야, 거기 있어! 이쪽 계단은 벌써 잠겼어."),
+        DIKE_SUGGEST_BRIDGE(Cut.DIKE_FORK, Speaker.JAEI, Expression.TENSE,
+                "대장님, 둑 위에 있는 다리는 아직 건널 수 있어요. 저희가 그쪽으로 갈까요?"),
+        DIKE_LOW_HOUSES(Cut.DIKE_FORK, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "다리라면 나도 올라갈 수 있어. 그런데 재이야, 아까 보니 물이 아랫골목 첫집 문턱까지 와 있더라. 아직 집에 불이 꺼져 있었어."),
+        DIKE_WAKE_NEIGHBORS(Cut.DIKE_FORK, Speaker.JAEI, Expression.TENSE,
+                "거긴 이 시간에 다들 자고 있을 텐데요. 제가 가서 깨울게요."),
+        DIKE_PART_WAYS(Cut.DIKE_SPLIT,
+                "재이가 등불을 들고 마을 쪽으로 돌아섰다. 건너편에서는 형서가 수문 옆 돌턱을 벗어나 다리로 올라가고 있었다."),
+        DIKE_CHOICE(Cut.DIKE_SPLIT, Speaker.MINU, Expression.TENSE,
+                "검을 전해 드리려면 다리로 가야 해. 재이는 혼자 아랫골목으로 가려는 것 같은데…"),
+        DIKE_TO_BRIDGE(Cut.DIKE_BRIDGE, "민우는 검을 멘 채 둑길을 따라 다리로 향했다."),
+        DIKE_TO_VILLAGE(Cut.DIKE_VILLAGE, "민우는 재이를 따라 마을로 돌아가는 둑길에 들어섰다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -175,15 +205,18 @@ final class OpeningStory {
         }
 
         Beat next() {
+            if (this == WAIT_GUIDE || this == STAIRS_RETURN) {
+                return DIKE_APPROACH;
+            }
             return isEnding() || hasChoices() ? this : values()[ordinal() + 1];
         }
 
         boolean hasChoices() {
-            return this == CHOICE || this == POST_CHOICE;
+            return this == CHOICE || this == POST_CHOICE || this == DIKE_CHOICE;
         }
 
         boolean isEnding() {
-            return this == WAIT_GUIDE || this == STAIRS_RETURN;
+            return this == DIKE_TO_BRIDGE || this == DIKE_TO_VILLAGE;
         }
 
         boolean isPrologue() {
@@ -230,6 +263,12 @@ final class OpeningStory {
     void chooseAtPost(boolean descend) {
         if (beat == Beat.POST_CHOICE) {
             beat = descend ? Beat.POST_DESCEND : Beat.POST_WAIT;
+        }
+    }
+
+    void chooseAtDike(boolean followJaei) {
+        if (beat == Beat.DIKE_CHOICE) {
+            beat = followJaei ? Beat.DIKE_TO_VILLAGE : Beat.DIKE_TO_BRIDGE;
         }
     }
 

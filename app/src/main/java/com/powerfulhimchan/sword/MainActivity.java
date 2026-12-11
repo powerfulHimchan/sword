@@ -287,10 +287,22 @@ public final class MainActivity extends Activity {
         if (beat == Beat.CHOICE) {
             addButton("닳은 검 손잡이에 가죽끈을 감는다", true, () -> choose(Repair.GRIP));
             addButton("헐거운 칼집 장식을 가죽끈으로 묶는다", true, () -> choose(Repair.SCABBARD));
-        } else {
+        } else if (beat == Beat.POST_CHOICE) {
             addButton("약속 장소에 남아 형서를 기다린다.", true, () -> chooseAtPost(false));
             addButton("돌계단이 꺾이는 곳까지 내려가 누가 있는지 확인한다.", true,
                     () -> chooseAtPost(true));
+        } else {
+            addButton("둑길을 따라 다리로 가서 형서에게 검을 건넨다.", true,
+                    () -> chooseAtDike(false));
+            addButton("재이와 함께 마을로 돌아가 아랫골목 사람들을 깨운다.", true,
+                    () -> chooseAtDike(true));
+        }
+    }
+
+    private void chooseAtDike(boolean followJaei) {
+        if (story.beat == Beat.DIKE_CHOICE) {
+            story.chooseAtDike(followJaei);
+            commitBeat();
         }
     }
 
