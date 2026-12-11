@@ -84,7 +84,7 @@ public final class MainActivity extends Activity {
             protected void onMeasure(int widthSpec, int heightSpec) {
                 int height = MeasureSpec.getSize(heightSpec) - getPaddingTop() - getPaddingBottom();
                 float fontScale = getResources().getConfiguration().fontScale;
-                int minimum = dp(218 + 85 * Math.max(0, fontScale - 1));
+                int minimum = dp(244 + 85 * Math.max(0, fontScale - 1));
                 footer.getLayoutParams().height = Math.min(Math.round(height * .58f),
                         Math.max(minimum, Math.round(height * .30f)));
                 super.onMeasure(widthSpec, heightSpec);
@@ -131,6 +131,7 @@ public final class MainActivity extends Activity {
         card.addView(words, new LinearLayout.LayoutParams(0, -1, 1));
 
         speaker = text(13, ACCENT, true);
+        speaker.setIncludeFontPadding(false);
         speaker.setSingleLine();
         words.addView(speaker, new LinearLayout.LayoutParams(-1, -2));
 
@@ -145,6 +146,8 @@ public final class MainActivity extends Activity {
 
         choicePrompt = new ScrollView(this);
         choiceMessage = dialogueText();
+        choiceMessage.setTextSize(14);
+        choiceMessage.setLineSpacing(dp(1), 1f);
         choicePrompt.addView(choiceMessage, new ScrollView.LayoutParams(-1, -2));
         words.addView(choicePrompt, new LinearLayout.LayoutParams(-1, 0, 1));
 
