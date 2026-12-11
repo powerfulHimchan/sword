@@ -58,7 +58,7 @@ public final class MainActivity extends Activity {
         super.onCreate(instanceState);
         save = getSharedPreferences("opening_story", MODE_PRIVATE);
         story = new OpeningStory(
-                Beat.restore(save.getString("beat", Beat.ARRIVAL.name())),
+                Beat.restore(save.getString("beat", Beat.PROLOGUE_RIVER.name())),
                 Repair.valueOf(save.getString("repair", Repair.NONE.name())));
 
         regularFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_regular.ttf");
@@ -198,7 +198,9 @@ public final class MainActivity extends Activity {
     private void showBeat(int pageStart) {
         Beat beat = story.beat;
         int time = beat.isBeforeDawn() ? R.string.time_night : R.string.time_dawn;
-        chapter.setText(getString(R.string.chapter_opening, getString(time)));
+        chapter.setText(beat.isPrologue()
+                ? getString(R.string.prologue_title)
+                : getString(R.string.chapter_opening, getString(time)));
         forge.show(beat, story.repair);
         portrait.show(beat.speaker, beat.expression);
         speaker.setText(beat.speaker.name);

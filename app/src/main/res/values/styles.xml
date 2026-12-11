@@ -2,6 +2,7 @@
     <item name="scene_art" type="id"/>
     <item name="speaker_portrait" type="id"/>
     <string name="app_name">새벽까지 검을 돌려줘</string>
+    <string name="prologue_title">프롤로그 · 비 내리는 밤</string>
     <string name="chapter_opening">1장 · 빈 초소  /  %1$s</string>
     <string name="time_night">전날 밤</string>
     <string name="time_dawn">동트기 전</string>
