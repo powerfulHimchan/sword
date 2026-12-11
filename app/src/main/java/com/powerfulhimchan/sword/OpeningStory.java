@@ -13,7 +13,8 @@ final class OpeningStory {
         SOL("솔", "sol.webp"),
         DOYUN("도윤", "doyun.webp"),
         CHEOLYONG("철용", "cheolyong.webp"),
-        JAEI("재이", "jaei.webp");
+        JAEI("재이", "jaei.webp"),
+        LANTERN_CHILD("등불을 든 아이", "jaei.webp");
 
         final String name;
         final String portraitSheet;
@@ -47,7 +48,11 @@ final class OpeningStory {
         LANE("lane.webp", "새벽 골목 끝에 켜진 동문 초소의 등불"),
         GUARD_POST("guard-post.webp", "반쯤 열린 동문 초소 앞의 민우와 오른쪽 돌계단"),
         GUARD_POST_WAIT("guard-post-wait.webp", "초소 처마 아래서 검을 안고 기다리는 민우"),
-        GUARD_POST_STAIRS("guard-post-stairs.webp", "초소 아래로 이어지는 돌계단을 내려가는 민우");
+        GUARD_POST_STAIRS("guard-post-stairs.webp", "초소 아래로 이어지는 돌계단을 내려가는 민우"),
+        GUARD_POST_MEET("guard-post-meet.webp", "초소 처마 아래에서 민우와 등불을 든 아이가 눈을 마주치는 모습"),
+        FLOODED_STAIR_BEND("flooded-stair-bend.webp", "돌계단 굽이에서 잠긴 물가 길과 건너편 등불을 보는 민우"),
+        FLOODED_STAIRS_MEET("flooded-stairs-meet.webp", "돌계단 아래에서 등불을 든 아이가 민우를 멈춰 세우는 모습"),
+        GUARD_POST_RETURN("guard-post-return.webp", "재이의 등불을 따라 동문 초소 쪽으로 돌계단을 올라가는 민우");
 
         final String asset;
         final String description;
@@ -98,8 +103,46 @@ final class OpeningStory {
                 "민우는 잠시 귀를 기울였다. 계단 아래에서는 강물 소리만 올라왔다. 초소의 등불은 젖은 돌계단 몇 칸까지만 비췄다."),
         POST_CHOICE(Cut.GUARD_POST, Speaker.MINU, Expression.TENSE,
                 "여기서 만나기로 했는데… 방금 그 발소리가 대장님인가?"),
-        POST_WAIT(Cut.GUARD_POST_WAIT, "민우는 처마 아래에 앉아 형서를 기다렸다."),
-        POST_DESCEND(Cut.GUARD_POST_STAIRS, "민우는 난간을 짚고 돌계단이 꺾이는 곳까지 내려갔다.");
+        POST_WAIT(Cut.GUARD_POST_WAIT, "민우는 처마 아래에 앉아 무릎 위에 검을 올려놓았다."),
+        WAIT_MEET(Cut.GUARD_POST_MEET,
+                "잠시 뒤, 돌계단이 꺾이는 곳에서 등불 하나가 올라왔다. 등불을 든 아이가 마지막 계단을 오르다 민우와 눈이 마주쳤다. 민우가 먼저 말을 걸었다."),
+        WAIT_ASK_CAPTAIN(Cut.GUARD_POST_MEET, Speaker.MINU, Expression.TENSE,
+                "혹시 아래에서 형서 대장님 봤어요? 여기서 만나기로 했는데 안 계셔서요."),
+        WAIT_SAW_CAPTAIN(Cut.GUARD_POST_MEET, Speaker.LANTERN_CHILD, Expression.NEUTRAL,
+                "조금 전에 수문 쪽으로 가시는 걸 봤어요."),
+        WAIT_SEES_SWORD(Cut.GUARD_POST_MEET, "아이가 민우의 무릎 위에 놓인 검으로 시선을 옮겼다."),
+        WAIT_ASK_SWORD(Cut.GUARD_POST_MEET, Speaker.LANTERN_CHILD, Expression.NEUTRAL,
+                "혹시 그 검, 대장님께 돌려드리러 오신 거예요?"),
+        WAIT_DELIVERY(Cut.GUARD_POST_MEET, Speaker.MINU, Expression.NEUTRAL,
+                "네. 해 뜨기 전에 초소로 가져다 달라고 하셨어요."),
+        WAIT_INTRODUCE(Cut.GUARD_POST_MEET, Speaker.LANTERN_CHILD, Expression.NEUTRAL,
+                "아, 대장님이 말씀하신 분이네요. 전 재이예요. 아래 수문에서 일을 배우고 있어요."),
+        WAIT_WARNING(Cut.GUARD_POST_MEET, Speaker.JAEI, Expression.TENSE,
+                "물가 길에 물이 차고 있어요. 대장님이 검 가져오시는 분한테는 그쪽으로 내려가지 말라고 전해 달라셨어요."),
+        WAIT_VIEW(Cut.GUARD_POST_MEET, Speaker.MINU, Expression.TENSE,
+                "그럼 여기서 대장님이 계신 곳이 보이는 데가 있어요?"),
+        WAIT_GUIDE(Cut.GUARD_POST_MEET, Speaker.JAEI, Expression.NEUTRAL,
+                "초소 뒤에 둑길이 있어요. 거기선 수문이 보여요. 제가 길을 비춰 드릴게요."),
+        POST_DESCEND(Cut.GUARD_POST_STAIRS, "민우는 난간을 짚고 돌계단이 처음 꺾이는 곳에서 멈췄다."),
+        STAIRS_LAMP(Cut.FLOODED_STAIR_BEND,
+                "아래쪽 돌길은 벌써 물에 잠겨 있었다. 건너편에 희미하게 보이던 등불이 한 번 흔들리더니 꺼졌다."),
+        STAIRS_MEET(Cut.FLOODED_STAIRS_MEET, "바로 아래 계단에서 작은 등불 하나가 들려 올라왔다."),
+        STAIRS_STOP(Cut.FLOODED_STAIRS_MEET, Speaker.LANTERN_CHILD, Expression.TENSE,
+                "거기서 멈춰요. 한 칸만 더 내려가면 물이에요."),
+        STAIRS_ASK_LIGHT(Cut.FLOODED_STAIRS_MEET, Speaker.MINU, Expression.SURPRISED,
+                "방금 건너편에 불이 보였는데… 혹시 형서 대장님이 저쪽에 계세요?"),
+        STAIRS_SAW_CAPTAIN(Cut.FLOODED_STAIRS_MEET, Speaker.LANTERN_CHILD, Expression.NEUTRAL,
+                "대장님이 수문 쪽으로 가시는 건 봤어요. 방금 꺼진 불은 누구 건지 모르겠어요."),
+        STAIRS_ASK_ORIGIN(Cut.FLOODED_STAIRS_MEET, Speaker.MINU, Expression.NEUTRAL,
+                "수문에서 올라오는 길이에요?"),
+        STAIRS_INTRODUCE(Cut.FLOODED_STAIRS_MEET, Speaker.LANTERN_CHILD, Expression.NEUTRAL,
+                "네. 저기서 일을 배우는 재이예요. 제가 올라올 때까진 건너편 불이 켜져 있었어요."),
+        STAIRS_ASK_ROUTE(Cut.FLOODED_STAIRS_MEET, Speaker.MINU, Expression.TENSE,
+                "수문까지 다른 길로 갈 수 있어요?"),
+        STAIRS_GUIDE(Cut.FLOODED_STAIRS_MEET, Speaker.JAEI, Expression.NEUTRAL,
+                "초소 뒤에 둑길이 있어요. 일단 올라가요. 제가 발밑을 비춰 드릴게요."),
+        STAIRS_RETURN(Cut.GUARD_POST_RETURN,
+                "재이가 등불을 들어 올렸다. 민우는 왔던 돌계단을 따라 초소로 되돌아갔다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -136,7 +179,7 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == POST_WAIT || this == POST_DESCEND;
+            return this == WAIT_GUIDE || this == STAIRS_RETURN;
         }
 
         boolean isPrologue() {

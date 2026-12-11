@@ -18,7 +18,7 @@ import static com.powerfulhimchan.sword.OpeningStory.Expression;
 import static com.powerfulhimchan.sword.OpeningStory.Speaker;
 
 final class PortraitView extends View {
-    private final LruCache<Speaker, Bitmap> sheets = new LruCache<>(3);
+    private final LruCache<String, Bitmap> sheets = new LruCache<>(3);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Rect cell = new Rect();
     private final RectF frame = new RectF();
@@ -37,7 +37,7 @@ final class PortraitView extends View {
             return;
         }
 
-        portrait = sheet(speaker);
+        portrait = sheet(speaker.portraitSheet);
         int side = portrait.getWidth() / 3;
         int left = expression.ordinal() % 3 * side;
         int top = expression.ordinal() / 3 * side;
@@ -72,17 +72,17 @@ final class PortraitView extends View {
         paint.setStyle(Paint.Style.FILL);
     }
 
-    private Bitmap sheet(Speaker speaker) {
-        Bitmap bitmap = sheets.get(speaker);
+    private Bitmap sheet(String name) {
+        Bitmap bitmap = sheets.get(name);
         if (bitmap == null) {
-            try (InputStream source = getContext().getAssets().open("portraits/" + speaker.portraitSheet)) {
+            try (InputStream source = getContext().getAssets().open("portraits/" + name)) {
                 bitmap = BitmapFactory.decodeStream(source);
                 if (bitmap == null || bitmap.getWidth() * 2 != bitmap.getHeight() * 3) {
-                    throw new IOException("Invalid portrait grid: " + speaker.portraitSheet);
+                    throw new IOException("Invalid portrait grid: " + name);
                 }
-                sheets.put(speaker, bitmap);
+                sheets.put(name, bitmap);
             } catch (IOException exception) {
-                throw new IllegalStateException("Could not load portrait: " + speaker.portraitSheet, exception);
+                throw new IllegalStateException("Could not load portrait: " + name, exception);
             }
         }
         return bitmap;
