@@ -29,6 +29,7 @@ import static com.powerfulhimchan.sword.OpeningStory.Beat;
 import static com.powerfulhimchan.sword.OpeningStory.DikeChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PostChoice;
 import static com.powerfulhimchan.sword.OpeningStory.Repair;
+import static com.powerfulhimchan.sword.OpeningStory.StorehouseChoice;
 
 public final class MainActivity extends Activity {
     private static final int BACKGROUND = 0xff100e14;
@@ -38,6 +39,7 @@ public final class MainActivity extends Activity {
     private static final int ACCENT = 0xffe4ae72;
     private static final String CHAPTER_1_POST_CHOICE = "chapter_1_post_choice";
     private static final String CHAPTER_1_DIKE_CHOICE = "chapter_1_dike_choice";
+    private static final String CHAPTER_1_STOREHOUSE_CHOICE = "chapter_1_storehouse_choice";
 
     private OpeningStory story;
     private SharedPreferences save;
@@ -69,7 +71,9 @@ public final class MainActivity extends Activity {
                 beat,
                 Repair.valueOf(save.getString("repair", Repair.NONE.name())),
                 PostChoice.restore(save.getString(CHAPTER_1_POST_CHOICE, null), beat),
-                DikeChoice.restore(save.getString(CHAPTER_1_DIKE_CHOICE, null), beat));
+                DikeChoice.restore(save.getString(CHAPTER_1_DIKE_CHOICE, null), beat),
+                StorehouseChoice.valueOf(save.getString(CHAPTER_1_STOREHOUSE_CHOICE,
+                        StorehouseChoice.UNRECORDED.name())));
 
         regularFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_regular.ttf");
         boldFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_bold.ttf");
@@ -184,6 +188,7 @@ public final class MainActivity extends Activity {
                 .putString("repair", story.repair.name())
                 .putString(CHAPTER_1_POST_CHOICE, story.postChoice.name())
                 .putString(CHAPTER_1_DIKE_CHOICE, story.dikeChoice.name())
+                .putString(CHAPTER_1_STOREHOUSE_CHOICE, story.storehouseChoice.name())
                 .apply();
         showBeat(0);
         if (clinkLoaded && (story.beat == Beat.REQUEST
@@ -301,11 +306,23 @@ public final class MainActivity extends Activity {
             addButton("약속 장소에 남아 형서를 기다린다.", true, () -> chooseAtPost(false));
             addButton("돌계단이 꺾이는 곳까지 내려가 누가 있는지 확인한다.", true,
                     () -> chooseAtPost(true));
-        } else {
+        } else if (beat == Beat.DIKE_CHOICE) {
             addButton("둑길을 따라 다리로 가서 형서에게 검을 건넨다.", true,
                     () -> chooseAtDike(false));
             addButton("재이와 함께 마을로 돌아가 아랫골목 사람들을 깨운다.", true,
                     () -> chooseAtDike(true));
+        } else if (beat == Beat.STOREHOUSE_CHOICE) {
+            addButton("재이를 받쳐 줘 창으로 들여보낸다.", true,
+                    () -> chooseAtStorehouse(StorehouseChoice.WINDOW));
+            addButton("재이와 함께 창고 문을 밀어 연다.", true,
+                    () -> chooseAtStorehouse(StorehouseChoice.DOOR));
+        }
+    }
+
+    private void chooseAtStorehouse(StorehouseChoice selection) {
+        if (story.beat == Beat.STOREHOUSE_CHOICE) {
+            story.chooseAtStorehouse(selection);
+            commitBeat();
         }
     }
 

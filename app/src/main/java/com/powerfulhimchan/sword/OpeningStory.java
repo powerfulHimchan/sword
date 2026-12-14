@@ -29,14 +29,18 @@ final class OpeningStory {
             if (saved != null) {
                 return valueOf(saved);
             }
-            if (beat.isBetween(Beat.DIKE_TO_BRIDGE, Beat.BRIDGE_HEAD_TO_STOREHOUSE)) {
+            if (beat.isBetween(Beat.DIKE_TO_BRIDGE, Beat.STOREHOUSE_PUSH)) {
                 return BRIDGE;
             }
-            if (beat.isBetween(Beat.DIKE_TO_VILLAGE, Beat.VILLAGE_KEEP_LIGHT_LOW)) {
+            if (beat.isBetween(Beat.DIKE_TO_VILLAGE, Beat.VILLAGE_NEED_ROPE)) {
                 return VILLAGE;
             }
             return UNRECORDED;
         }
+    }
+
+    enum StorehouseChoice {
+        UNRECORDED, WINDOW, DOOR
     }
 
     enum Speaker {
@@ -52,6 +56,7 @@ final class OpeningStory {
         BRIDGE_VOICE("멀리서 들리는 목소리", null),
         HOUSE_VOICE("집 안의 목소리", null),
         FERRYMAN("돌턱에 앉은 남자", "ferryman.webp"),
+        KNOWN_FERRYMAN("나루지기", "ferryman.webp"),
         VILLAGER_MOTHER("아이를 안은 주민", "villager-mother.webp");
 
         final String name;
@@ -105,7 +110,21 @@ final class OpeningStory {
         VILLAGE_HOUSE_EVACUATION("village-house-evacuation.webp", "첫집에서 아이를 안고 나온 주민에게 돌계단 위의 민우가 손을 내미는 모습"),
         VILLAGE_FAMILY_JAEI("village-family-jaei.webp", "윗길 처마 아래에 선 주민과 아이, 돌아오는 재이에게 손을 흔드는 민우"),
         VILLAGE_REUNION("village-reunion.webp", "마을 윗길에서 재이와 아이를 안은 주민을 만난 민우"),
-        BRIDGE_MINU_ARRIVES("bridge-minu-arrives.webp", "검을 멘 채 재이의 등불을 들고 다리 위의 형서와 마주 선 민우");
+        BRIDGE_MINU_ARRIVES("bridge-minu-arrives.webp", "검을 멘 채 재이의 등불을 들고 다리 위의 형서와 마주 선 민우"),
+        BRIDGE_RETURN("bridge-return.webp", "등불을 넘겨주고 마을을 향해 돌아서는 민우와 다리에 남은 형서"),
+        VILLAGE_DEPART("village-depart.webp", "아이를 안은 주민을 뒤로하고 나루 창고로 향하는 재이와 민우"),
+        STOREHOUSE_DOOR("storehouse-door.webp", "창고 문을 어깨로 미는 민우와 등불을 든 재이"),
+        STOREHOUSE_WINDOW("storehouse-window.webp", "창고 문 오른쪽의 작은 창을 가리키는 재이"),
+        STOREHOUSE_BOOST("storehouse-boost.webp", "창으로 올라가는 재이의 발을 받쳐 주는 민우"),
+        STOREHOUSE_PUSH("storehouse-push.webp", "등불을 내려놓고 함께 창고 문을 미는 민우와 재이"),
+        VILLAGE_CLIMB("village-climb.webp", "아이를 안은 주민과 민우가 첫집 왼쪽 돌계단을 올라가는 모습"),
+        VILLAGE_MOTHER("village-mother.webp", "윗길 처마 밑에서 민우에게 남편의 소식을 묻는 주민"),
+        VILLAGE_ASK("village-ask.webp", "주민 곁에서 등불을 든 재이와 이야기하는 민우"),
+        VILLAGE_HANDOFF("village-handoff.webp", "재이에게 등불을 받아 들고 어깨끈을 고치는 민우"),
+        BRIDGE_SIGNAL("bridge-signal.webp", "돌턱에서 다리를 올려다보며 손을 든 남자"),
+        BRIDGE_SECOND_LIGHT("bridge-second-light.webp", "검을 멘 민우가 재이의 등불로 다리 아래를 비추는 모습"),
+        BRIDGE_SWORD_TRANSFER("bridge-sword-transfer.webp", "두 등불 사이에서 형서에게 검을 건네는 민우"),
+        BRIDGE_BOTH_LIGHTS("bridge-both-lights.webp", "검을 허리에 찬 형서 옆에서 민우가 재이의 등불로 물가를 비추는 모습");
 
         final String asset;
         final String description;
@@ -260,7 +279,7 @@ final class OpeningStory {
                 "마을 윗길 끝에 나루 창고가 있어. 재이라면 어디에 둔 건지 알 거야. 내가 여기서 저분을 지켜볼 테니, 재이를 찾아서 가져와줘."),
         BRIDGE_MINU_AGREES(Cut.BRIDGE_LANTERN_SEARCH, Speaker.MINU, Expression.NEUTRAL,
                 "네. 빨리 다녀올게요."),
-        BRIDGE_LANTERN_HANDOFF(Cut.BRIDGE_FERRYMAN,
+        BRIDGE_LANTERN_HANDOFF(Cut.BRIDGE_RETURN,
                 "민우는 형서에게 등불을 건네고 둑길로 돌아섰다. 형서는 나루지기가 불빛을 볼 수 있도록 등불을 난간 밖으로 내밀었다."),
         BRIDGE_MINU_FINDS_JAEI(Cut.VILLAGE_REUNION, Speaker.MINU, Expression.TENSE,
                 "재이 씨, 나루 창고에 밧줄이 있다면서요? 수문 옆 돌턱에 나루지기님이 계세요. 발을 다쳐서 걸을 수가 없대요."),
@@ -278,8 +297,24 @@ final class OpeningStory {
                 "그럼 저희는 여기 있을게요. 그이한테 우리는 무사하다고 좀 전해 주세요."),
         BRIDGE_MINU_PROMISES(Cut.VILLAGE_REUNION, Speaker.MINU, Expression.NEUTRAL,
                 "네, 꼭 전할게요."),
-        BRIDGE_HEAD_TO_STOREHOUSE(Cut.VILLAGE_REUNION,
+        BRIDGE_HEAD_TO_STOREHOUSE(Cut.VILLAGE_DEPART,
                 "재이가 등불을 들고 윗길 끝으로 향했다. 민우는 젖은 소매를 걷어 올리며 그 뒤를 따랐다."),
+        STOREHOUSE_ARRIVAL(Cut.STOREHOUSE_DOOR,
+                "윗길 끝에 낮은 나무 창고가 있었다. 민우가 어깨로 문을 밀었다. 문짝은 조금 움직이다가 문틀에 걸렸다."),
+        STOREHOUSE_ASK(Cut.STOREHOUSE_DOOR, Speaker.MINU, Expression.TENSE,
+                "문이 걸렸어요. 밧줄은 어디쯤 있어요?"),
+        STOREHOUSE_POINT(Cut.STOREHOUSE_WINDOW, Speaker.JAEI, Expression.NEUTRAL,
+                "저 창 바로 안쪽 벽에 걸려 있어요. 밑에서 받쳐 주시면 제가 창으로 들어가 볼게요."),
+        STOREHOUSE_DARK(Cut.STOREHOUSE_WINDOW,
+                "재이가 등불을 창 가까이 들어 올렸다. 창턱 안쪽은 어두워 발을 디딜 곳이 보이지 않았다."),
+        STOREHOUSE_SUGGEST_DOOR(Cut.STOREHOUSE_WINDOW, Speaker.MINU, Expression.TENSE,
+                "안이 너무 어두워요. 아니면 둘이서 문을 한 번 더 밀어 볼까요?"),
+        STOREHOUSE_CHOICE(Cut.STOREHOUSE_WINDOW, Speaker.JAEI, Expression.TENSE,
+                "같이 밀면 열릴지도 몰라요. 문이 또 걸리면 그때는 창으로 가야 해요."),
+        STOREHOUSE_BOOST(Cut.STOREHOUSE_BOOST,
+                "민우가 두 손으로 재이의 발을 받쳐 올렸다. 재이는 창턱을 짚고 어두운 창고 안으로 조심스레 발을 뻗었다."),
+        STOREHOUSE_PUSH(Cut.STOREHOUSE_PUSH,
+                "재이가 등불을 내려놓고 민우 옆에 섰다. 두 사람이 구령에 맞춰 문을 밀자, 문틈이 조금씩 벌어졌다."),
         DIKE_TO_VILLAGE(Cut.DIKE_VILLAGE, "민우는 재이를 따라 마을로 돌아가는 둑길에 들어섰다."),
         VILLAGE_ARRIVE(Cut.VILLAGE_FIRST_HOUSE,
                 "두 사람은 마을 윗길에서 아랫골목 첫집으로 이어지는 돌계단 앞에 멈췄다. 맨 아래 두 칸은 물에 잠겨 있었다. 바로 옆 첫집은 창호 안이 어두웠다."),
@@ -300,29 +335,29 @@ final class OpeningStory {
                 "첫집 문이 열리고, 잠이 덜 깬 아이를 안은 주민이 문턱에 섰다. 민우는 왼쪽 돌계단 위에서 몸을 돌려 손을 내밀었다. 옆집 쪽에서는 재이가 문을 두드리는 소리가 들렸다."),
         VILLAGE_OFFER_HAND(Cut.VILLAGE_HOUSE_EVACUATION, Speaker.MINU, Expression.NEUTRAL,
                 "여기예요. 제 손 잡으세요."),
-        VILLAGE_REACH_HIGH_GROUND(Cut.VILLAGE_FAMILY_JAEI,
+        VILLAGE_REACH_HIGH_GROUND(Cut.VILLAGE_CLIMB,
                 "주민은 아이를 한 팔로 고쳐 안고 민우의 손을 잡았다. 두 사람은 돌계단을 올라 물이 닿지 않는 윗길에 섰다."),
-        VILLAGE_ASK_ABOUT_FERRYMAN(Cut.VILLAGE_FAMILY_JAEI, Speaker.VILLAGER_MOTHER, Expression.TENSE,
+        VILLAGE_ASK_ABOUT_FERRYMAN(Cut.VILLAGE_MOTHER, Speaker.VILLAGER_MOTHER, Expression.TENSE,
                 "고마워요. 혹시 수문 쪽에서 나루지기 못 보셨어요?"),
-        VILLAGE_REPEAT_FERRYMAN(Cut.VILLAGE_FAMILY_JAEI, Speaker.MINU, Expression.NEUTRAL,
+        VILLAGE_REPEAT_FERRYMAN(Cut.VILLAGE_MOTHER, Speaker.MINU, Expression.NEUTRAL,
                 "나루지기요?"),
-        VILLAGE_FERRYMAN_FAMILY(Cut.VILLAGE_FAMILY_JAEI, Speaker.VILLAGER_MOTHER, Expression.TENSE,
+        VILLAGE_FERRYMAN_FAMILY(Cut.VILLAGE_MOTHER, Speaker.VILLAGER_MOTHER, Expression.TENSE,
                 "아이 아버지예요. 물이 불기 시작할 때 나루를 살피러 나갔는데, 아직 안 돌아왔어요."),
         VILLAGE_JAEI_RETURNS(Cut.VILLAGE_FAMILY_JAEI,
                 "옆집 앞에 있던 재이의 등불이 윗길 쪽으로 돌아왔다. 민우는 주민과 아이를 처마 밑으로 안내하고 재이에게 손을 흔들었다."),
-        VILLAGE_JAEI_ASKS(Cut.VILLAGE_FAMILY_JAEI, Speaker.JAEI, Expression.TENSE,
+        VILLAGE_JAEI_ASKS(Cut.VILLAGE_ASK, Speaker.JAEI, Expression.TENSE,
                 "옆집 분들도 윗길로 올라오라고 전했어요. 그런데 무슨 일 있어요?"),
-        VILLAGE_MINU_EXPLAINS(Cut.VILLAGE_FAMILY_JAEI, Speaker.MINU, Expression.NEUTRAL,
+        VILLAGE_MINU_EXPLAINS(Cut.VILLAGE_ASK, Speaker.MINU, Expression.NEUTRAL,
                 "아이 아버지가 나루지기래요. 수문 쪽으로 가셨는데 아직 안 돌아오셨대요."),
-        VILLAGE_MOTHER_RECALLS_LEDGE(Cut.VILLAGE_FAMILY_JAEI, Speaker.VILLAGER_MOTHER, Expression.TENSE,
+        VILLAGE_MOTHER_RECALLS_LEDGE(Cut.VILLAGE_ASK, Speaker.VILLAGER_MOTHER, Expression.TENSE,
                 "물이 불면 수문 옆 돌턱에 올라가서 물 높이를 살피곤 했어요. 혹시 아직 거기 있을지 걱정이에요."),
-        VILLAGE_JAEI_POINTS_TO_BRIDGE(Cut.VILLAGE_FAMILY_JAEI, Speaker.JAEI, Expression.NEUTRAL,
+        VILLAGE_JAEI_POINTS_TO_BRIDGE(Cut.VILLAGE_ASK, Speaker.JAEI, Expression.NEUTRAL,
                 "아까 대장님이 올라가신 다리에서 그 돌턱이 보여요."),
-        VILLAGE_MINU_HEADS_TO_BRIDGE(Cut.VILLAGE_FAMILY_JAEI, Speaker.MINU, Expression.NEUTRAL,
+        VILLAGE_MINU_HEADS_TO_BRIDGE(Cut.VILLAGE_ASK, Speaker.MINU, Expression.NEUTRAL,
                 "그럼 제가 다리로 가 볼게요. 두 분은 여기서 기다리세요."),
-        VILLAGE_JAEI_OFFERS_LANTERN(Cut.VILLAGE_FAMILY_JAEI, Speaker.JAEI, Expression.NEUTRAL,
+        VILLAGE_JAEI_OFFERS_LANTERN(Cut.VILLAGE_ASK, Speaker.JAEI, Expression.NEUTRAL,
                 "등불 가져가세요. 둑길이 어두워요."),
-        VILLAGE_LANTERN_DEPARTURE(Cut.VILLAGE_FAMILY_JAEI,
+        VILLAGE_LANTERN_DEPARTURE(Cut.VILLAGE_HANDOFF,
                 "민우는 재이에게서 등불을 받아 들고, 검이 어깨에서 미끄러지지 않게 끈을 고쳐 맸다."),
         VILLAGE_MINU_REPORTS_TO_CAPTAIN(Cut.BRIDGE_MINU_ARRIVES, Speaker.MINU, Expression.TENSE,
                 "대장님, 아랫골목에서 나루지기님 가족을 만났어요. 수문 쪽으로 나가셨는데 아직 안 돌아오셨대요."),
@@ -330,14 +365,28 @@ final class OpeningStory {
                 "그래? 조금 전에 다리 아래에서 누가 부르는 소리가 들렸었어. 빗소리 때문에 어느 쪽인지 확인할 수가 없었는데...."),
         VILLAGE_MINU_POINTS_TO_LEDGE(Cut.BRIDGE_MINU_ARRIVES, Speaker.MINU, Expression.NEUTRAL,
                 "물이 불면 수문 옆 돌턱에서 물 높이를 살피셨대요. 그쪽을 비춰 볼게요."),
-        VILLAGE_LANTERN_REVEALS_FERRYMAN(Cut.BRIDGE_FERRYMAN,
+        VILLAGE_LANTERN_REVEALS_FERRYMAN(Cut.BRIDGE_SIGNAL,
                 "민우가 재이의 등불을 난간 너머로 내밀었다. 불빛이 돌벽을 따라 내려가자, 돌턱에 등을 붙이고 앉아 있던 남자가 한 손을 들어 올렸다."),
-        VILLAGE_MINU_SPOTS_FERRYMAN(Cut.BRIDGE_FERRYMAN, Speaker.MINU, Expression.SURPRISED,
+        VILLAGE_MINU_SPOTS_FERRYMAN(Cut.BRIDGE_SIGNAL, Speaker.MINU, Expression.SURPRISED,
                 "대장님, 저기요. 돌벽 아래에 사람이 있어요!"),
-        VILLAGE_CAPTAIN_ASKS_FOR_LIGHT(Cut.BRIDGE_FERRYMAN, Speaker.HYEONGSEO, Expression.TENSE,
+        VILLAGE_CAPTAIN_ASKS_FOR_LIGHT(Cut.BRIDGE_SECOND_LIGHT, Speaker.HYEONGSEO, Expression.TENSE,
                 "보인다. 민우야, 불빛 그대로 잡고 있어. 저분이 우리를 볼 수 있게."),
-        VILLAGE_KEEP_LIGHT_LOW(Cut.BRIDGE_FERRYMAN,
-                "형서가 난간 앞으로 바짝 다가섰다. 민우는 남자가 올려다보는 쪽으로 등불을 조금 더 낮췄다.");
+        VILLAGE_KEEP_LIGHT_LOW(Cut.BRIDGE_SECOND_LIGHT,
+                "형서가 난간 앞으로 바짝 다가섰다. 민우는 남자가 올려다보는 쪽으로 등불을 조금 더 낮췄다."),
+        VILLAGE_CALL_TO_FERRYMAN(Cut.BRIDGE_SECOND_LIGHT, Speaker.HYEONGSEO, Expression.TENSE,
+                "아래 계신 분, 나루지기님이세요? 일어나실 수 있겠어요?"),
+        VILLAGE_FERRYMAN_ANSWERS(Cut.BRIDGE_FERRYMAN, Speaker.KNOWN_FERRYMAN, Expression.TENSE,
+                "네, 제가 나루지기예요. 돌에 걸려 넘어졌는데 발을 딛기가 힘들어요."),
+        VILLAGE_FAMILY_SAFE(Cut.BRIDGE_SECOND_LIGHT, Speaker.MINU, Expression.NEUTRAL,
+                "아까 가족분들 만났어요. 두 분 다 무사해요. 마을 윗길에서 기다리고 계세요."),
+        VILLAGE_FERRYMAN_RELAXES(Cut.BRIDGE_FERRYMAN,
+                "나루지기는 그제야 돌벽을 짚고 있던 손에서 힘을 뺐다."),
+        VILLAGE_FERRYMAN_RELIEVED(Cut.BRIDGE_FERRYMAN, Speaker.KNOWN_FERRYMAN, Expression.NEUTRAL,
+                "아, 윗길로 올라갔군요. 다행이네요."),
+        VILLAGE_SWORD_TRANSFER(Cut.BRIDGE_SWORD_TRANSFER,
+                "민우가 등불을 난간에 올려놓고 검을 칼집째 형서에게 건넸다. 형서는 검을 허리에 매고 물에 잠긴 돌계단을 내려다봤다."),
+        VILLAGE_NEED_ROPE(Cut.BRIDGE_BOTH_LIGHTS, Speaker.HYEONGSEO, Expression.TENSE,
+                "저 계단으로는 못 내려가겠어. 밧줄이 필요해. 민우야, 저분이 계속 우리를 볼 수 있게 등불 좀 비춰 줘.");
 
         final Cut cut;
         final Speaker speaker;
@@ -373,11 +422,12 @@ final class OpeningStory {
         }
 
         boolean hasChoices() {
-            return this == CHOICE || this == POST_CHOICE || this == DIKE_CHOICE;
+            return this == CHOICE || this == POST_CHOICE || this == DIKE_CHOICE
+                    || this == STOREHOUSE_CHOICE;
         }
 
         boolean isEnding() {
-            return this == BRIDGE_HEAD_TO_STOREHOUSE || this == VILLAGE_KEEP_LIGHT_LOW;
+            return this == STOREHOUSE_BOOST || this == STOREHOUSE_PUSH || this == VILLAGE_NEED_ROPE;
         }
 
         private boolean isBetween(Beat first, Beat last) {
@@ -397,12 +447,15 @@ final class OpeningStory {
     Repair repair;
     PostChoice postChoice;
     DikeChoice dikeChoice;
+    StorehouseChoice storehouseChoice;
 
-    OpeningStory(Beat beat, Repair repair, PostChoice postChoice, DikeChoice dikeChoice) {
+    OpeningStory(Beat beat, Repair repair, PostChoice postChoice, DikeChoice dikeChoice,
+                 StorehouseChoice storehouseChoice) {
         this.beat = beat;
         this.repair = repair;
         this.postChoice = postChoice;
         this.dikeChoice = dikeChoice;
+        this.storehouseChoice = storehouseChoice;
     }
 
     String dialogue() {
@@ -443,10 +496,18 @@ final class OpeningStory {
         }
     }
 
+    void chooseAtStorehouse(StorehouseChoice selection) {
+        if (beat == Beat.STOREHOUSE_CHOICE && selection != StorehouseChoice.UNRECORDED) {
+            storehouseChoice = selection;
+            beat = selection == StorehouseChoice.WINDOW ? Beat.STOREHOUSE_BOOST : Beat.STOREHOUSE_PUSH;
+        }
+    }
+
     void restart() {
         beat = Beat.PROLOGUE_RIVER;
         repair = Repair.NONE;
         postChoice = PostChoice.UNRECORDED;
         dikeChoice = DikeChoice.UNRECORDED;
+        storehouseChoice = StorehouseChoice.UNRECORDED;
     }
 }
