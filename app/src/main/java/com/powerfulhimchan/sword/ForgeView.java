@@ -24,7 +24,7 @@ final class ForgeView extends View {
     private final RectF inset = new RectF();
     private Bitmap illustration;
     private Bitmap detail;
-    private boolean showRope;
+    private boolean focusRight;
     private boolean ropeInset;
     private boolean lowering;
 
@@ -49,8 +49,9 @@ final class ForgeView extends View {
             default -> false;
         };
         illustration = image(cut.asset, bridgeView);
-        showRope = cut == Cut.ROPE_DRIFT || cut == Cut.ROPE_FLOOD
-                || cut == Cut.ROPE_LIFT || cut == Cut.ROPE_LIFT_HIGH;
+        focusRight = cut == Cut.ROPE_DRIFT || cut == Cut.ROPE_FLOOD
+                || cut == Cut.ROPE_LIFT || cut == Cut.ROPE_LIFT_HIGH
+                || cut == Cut.FUGITIVE;
         lowering = cut == Cut.LOWER_ROPE;
         ropeInset = beat == Beat.RESCUE_LOWER || beat == Beat.RESCUE_QUESTION;
         detail = null;
@@ -90,8 +91,8 @@ final class ForgeView extends View {
         float width = Math.min(getWidth(), getHeight() * 1.04f);
         float left = (getWidth() - width) / 2;
         frame.set(left, 0, left + width, getHeight());
-        // The trailing rope lies near the right edge on tall phones.
-        drawCrop(canvas, illustration, frame, showRope);
+        // Keep the drifting rope or the fleeing figure visible on tall phones.
+        drawCrop(canvas, illustration, frame, focusRight);
 
         if (detail != null) {
             float margin = width * .045f;
