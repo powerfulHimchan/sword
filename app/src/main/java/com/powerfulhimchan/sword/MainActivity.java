@@ -29,6 +29,7 @@ import java.util.List;
 
 import static com.powerfulhimchan.sword.OpeningStory.Beat;
 import static com.powerfulhimchan.sword.OpeningStory.DikeChoice;
+import static com.powerfulhimchan.sword.OpeningStory.Duty;
 import static com.powerfulhimchan.sword.OpeningStory.OfficeChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PostChoice;
 import static com.powerfulhimchan.sword.OpeningStory.Repair;
@@ -47,6 +48,7 @@ public final class MainActivity extends Activity {
 
     private static final String CHAPTER_1_RESCUE_CHOICE = "chapter_1_rescue_choice";
     private static final String CHAPTER_1_OFFICE_CHOICE = "chapter_1_office_choice";
+    private static final String CHAPTER_1_DUTY = "chapter_1_duty";
     private static final String RESCUE_REMAINING = "rescue_remaining_ms";
 
     private OpeningStory story;
@@ -92,6 +94,7 @@ public final class MainActivity extends Activity {
                 RescueChoice.UNRECORDED.name()));
         story.officeChoice = OfficeChoice.valueOf(save.getString(CHAPTER_1_OFFICE_CHOICE,
                 OfficeChoice.UNRECORDED.name()));
+        story.duty = Duty.valueOf(save.getString(CHAPTER_1_DUTY, Duty.UNRECORDED.name()));
         if (beat == Beat.RESCUE_CHOICE) {
             timer = new RescueTimer(save.getInt(RESCUE_REMAINING, RescueTimer.DURATION_MS));
         }
@@ -267,6 +270,7 @@ public final class MainActivity extends Activity {
                 .putString("repair", story.repair.name())
                 .putString(CHAPTER_1_RESCUE_CHOICE, story.rescueChoice.name())
                 .putString(CHAPTER_1_OFFICE_CHOICE, story.officeChoice.name())
+                .putString(CHAPTER_1_DUTY, story.duty.name())
                 .remove(RESCUE_REMAINING)
                 .putString(CHAPTER_1_POST_CHOICE, story.postChoice.name())
                 .putString(CHAPTER_1_DIKE_CHOICE, story.dikeChoice.name())
@@ -409,6 +413,11 @@ public final class MainActivity extends Activity {
             if (resumed) {
                 timeBar.postOnAnimation(tick);
             }
+        } else if (beat == Beat.DUTY_CHOICE) {
+            addButton("관리소에 남아 재이와 함께 수문을 연다.", true,
+                    () -> chooseDuty(Duty.WHEEL));
+            addButton("나루로 내려가 배에 남아 있는 사람을 찾는다.", true,
+                    () -> chooseDuty(Duty.LANDING));
         } else if (beat == Beat.OFFICE_CHOICE) {
             addButton("문을 열어 안에 갇힌 사람을 구한다.", true,
                     () -> chooseAtOffice(OfficeChoice.FREE_KEEPER));
@@ -419,6 +428,13 @@ public final class MainActivity extends Activity {
                     () -> chooseAtStorehouse(StorehouseChoice.WINDOW));
             addButton("재이와 함께 창고 문을 밀어 연다.", true,
                     () -> chooseAtStorehouse(StorehouseChoice.DOOR));
+        }
+    }
+
+    private void chooseDuty(Duty selection) {
+        if (story.beat == Beat.DUTY_CHOICE) {
+            story.chooseDuty(selection);
+            commitBeat();
         }
     }
 
