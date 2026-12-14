@@ -29,10 +29,10 @@ final class OpeningStory {
             if (saved != null) {
                 return valueOf(saved);
             }
-            if (beat.isBetween(Beat.DIKE_TO_BRIDGE, Beat.BRIDGE_LANTERN_HANDOFF)) {
+            if (beat.isBetween(Beat.DIKE_TO_BRIDGE, Beat.BRIDGE_HEAD_TO_STOREHOUSE)) {
                 return BRIDGE;
             }
-            if (beat.isBetween(Beat.DIKE_TO_VILLAGE, Beat.VILLAGE_LANTERN_DEPARTURE)) {
+            if (beat.isBetween(Beat.DIKE_TO_VILLAGE, Beat.VILLAGE_KEEP_LIGHT_LOW)) {
                 return VILLAGE;
             }
             return UNRECORDED;
@@ -103,7 +103,9 @@ final class OpeningStory {
         BRIDGE_LANTERN_SEARCH("bridge-lantern-search.webp", "다리에서 민우가 든 등불로 수문 아래 돌턱을 살피는 형서와 민우"),
         BRIDGE_FERRYMAN("bridge-ferryman.webp", "강물 바로 위 돌턱에 등을 기대고 앉은 나루지기"),
         VILLAGE_HOUSE_EVACUATION("village-house-evacuation.webp", "첫집에서 아이를 안고 나온 주민에게 돌계단 위의 민우가 손을 내미는 모습"),
-        VILLAGE_FAMILY_JAEI("village-family-jaei.webp", "윗길 처마 아래에 선 주민과 아이, 돌아오는 재이에게 손을 흔드는 민우");
+        VILLAGE_FAMILY_JAEI("village-family-jaei.webp", "윗길 처마 아래에 선 주민과 아이, 돌아오는 재이에게 손을 흔드는 민우"),
+        VILLAGE_REUNION("village-reunion.webp", "마을 윗길에서 재이와 아이를 안은 주민을 만난 민우"),
+        BRIDGE_MINU_ARRIVES("bridge-minu-arrives.webp", "검을 멘 채 재이의 등불을 들고 다리 위의 형서와 마주 선 민우");
 
         final String asset;
         final String description;
@@ -260,6 +262,24 @@ final class OpeningStory {
                 "네. 빨리 다녀올게요."),
         BRIDGE_LANTERN_HANDOFF(Cut.BRIDGE_FERRYMAN,
                 "민우는 형서에게 등불을 건네고 둑길로 돌아섰다. 형서는 나루지기가 불빛을 볼 수 있도록 등불을 난간 밖으로 내밀었다."),
+        BRIDGE_MINU_FINDS_JAEI(Cut.VILLAGE_REUNION, Speaker.MINU, Expression.TENSE,
+                "재이 씨, 나루 창고에 밧줄이 있다면서요? 수문 옆 돌턱에 나루지기님이 계세요. 발을 다쳐서 걸을 수가 없대요."),
+        BRIDGE_MOTHER_STEPS_OUT(Cut.VILLAGE_REUNION,
+                "주민이 아이를 안은 채 처마 밖으로 한 걸음 나왔다."),
+        BRIDGE_MOTHER_ASKS(Cut.VILLAGE_REUNION, Speaker.VILLAGER_MOTHER, Expression.SURPRISED,
+                "나루지기요? 이 아이 아버지예요. 그이를 구할 수 있겠어요?"),
+        BRIDGE_MINU_NEEDS_ROPE(Cut.VILLAGE_REUNION, Speaker.MINU, Expression.NEUTRAL,
+                "대장님이 다리에서 지켜보고 계세요. 밧줄을 가져가서 구해드려야 해요."),
+        BRIDGE_JAEI_GUIDES(Cut.VILLAGE_REUNION, Speaker.JAEI, Expression.TENSE,
+                "밧줄은 창고 안쪽에 걸려 있어요. 제가 길을 비출게요. 이쪽이에요."),
+        BRIDGE_MOTHER_ADJUSTS_CHILD(Cut.VILLAGE_REUNION,
+                "재이가 창고로 안내하겠다고 하자, 주민은 품에 안은 아이를 고쳐 안았다."),
+        BRIDGE_MOTHER_SENDS_WORD(Cut.VILLAGE_REUNION, Speaker.VILLAGER_MOTHER, Expression.TENSE,
+                "그럼 저희는 여기 있을게요. 그이한테 우리는 무사하다고 좀 전해 주세요."),
+        BRIDGE_MINU_PROMISES(Cut.VILLAGE_REUNION, Speaker.MINU, Expression.NEUTRAL,
+                "네, 꼭 전할게요."),
+        BRIDGE_HEAD_TO_STOREHOUSE(Cut.VILLAGE_REUNION,
+                "재이가 등불을 들고 윗길 끝으로 향했다. 민우는 젖은 소매를 걷어 올리며 그 뒤를 따랐다."),
         DIKE_TO_VILLAGE(Cut.DIKE_VILLAGE, "민우는 재이를 따라 마을로 돌아가는 둑길에 들어섰다."),
         VILLAGE_ARRIVE(Cut.VILLAGE_FIRST_HOUSE,
                 "두 사람은 마을 윗길에서 아랫골목 첫집으로 이어지는 돌계단 앞에 멈췄다. 맨 아래 두 칸은 물에 잠겨 있었다. 바로 옆 첫집은 창호 안이 어두웠다."),
@@ -303,7 +323,21 @@ final class OpeningStory {
         VILLAGE_JAEI_OFFERS_LANTERN(Cut.VILLAGE_FAMILY_JAEI, Speaker.JAEI, Expression.NEUTRAL,
                 "등불 가져가세요. 둑길이 어두워요."),
         VILLAGE_LANTERN_DEPARTURE(Cut.VILLAGE_FAMILY_JAEI,
-                "민우는 재이에게서 등불을 받아 들고, 검이 어깨에서 미끄러지지 않게 끈을 고쳐 맸다.");
+                "민우는 재이에게서 등불을 받아 들고, 검이 어깨에서 미끄러지지 않게 끈을 고쳐 맸다."),
+        VILLAGE_MINU_REPORTS_TO_CAPTAIN(Cut.BRIDGE_MINU_ARRIVES, Speaker.MINU, Expression.TENSE,
+                "대장님, 아랫골목에서 나루지기님 가족을 만났어요. 수문 쪽으로 나가셨는데 아직 안 돌아오셨대요."),
+        VILLAGE_CAPTAIN_HEARD_CALL(Cut.BRIDGE_MINU_ARRIVES, Speaker.HYEONGSEO, Expression.TENSE,
+                "그래? 조금 전에 다리 아래에서 누가 부르는 소리가 들렸었어. 빗소리 때문에 어느 쪽인지 확인할 수가 없었는데...."),
+        VILLAGE_MINU_POINTS_TO_LEDGE(Cut.BRIDGE_MINU_ARRIVES, Speaker.MINU, Expression.NEUTRAL,
+                "물이 불면 수문 옆 돌턱에서 물 높이를 살피셨대요. 그쪽을 비춰 볼게요."),
+        VILLAGE_LANTERN_REVEALS_FERRYMAN(Cut.BRIDGE_FERRYMAN,
+                "민우가 재이의 등불을 난간 너머로 내밀었다. 불빛이 돌벽을 따라 내려가자, 돌턱에 등을 붙이고 앉아 있던 남자가 한 손을 들어 올렸다."),
+        VILLAGE_MINU_SPOTS_FERRYMAN(Cut.BRIDGE_FERRYMAN, Speaker.MINU, Expression.SURPRISED,
+                "대장님, 저기요. 돌벽 아래에 사람이 있어요!"),
+        VILLAGE_CAPTAIN_ASKS_FOR_LIGHT(Cut.BRIDGE_FERRYMAN, Speaker.HYEONGSEO, Expression.TENSE,
+                "보인다. 민우야, 불빛 그대로 잡고 있어. 저분이 우리를 볼 수 있게."),
+        VILLAGE_KEEP_LIGHT_LOW(Cut.BRIDGE_FERRYMAN,
+                "형서가 난간 앞으로 바짝 다가섰다. 민우는 남자가 올려다보는 쪽으로 등불을 조금 더 낮췄다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -343,7 +377,7 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == BRIDGE_LANTERN_HANDOFF || this == VILLAGE_LANTERN_DEPARTURE;
+            return this == BRIDGE_HEAD_TO_STOREHOUSE || this == VILLAGE_KEEP_LIGHT_LOW;
         }
 
         private boolean isBetween(Beat first, Beat last) {
