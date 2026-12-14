@@ -213,7 +213,7 @@ public final class MainActivity extends Activity {
             story.restart();
             commitBeat();
         } else {
-            story.beat = story.beat.next();
+            story.beat = story.beat.next(story.dikeChoice);
             commitBeat();
         }
     }
@@ -224,7 +224,7 @@ public final class MainActivity extends Activity {
         chapter.setText(beat.isPrologue()
                 ? getString(R.string.prologue_title)
                 : getString(R.string.chapter_opening, getString(time)));
-        forge.show(beat, story.repair);
+        forge.show(story);
         portrait.show(beat.speaker, beat.expression);
         speaker.setText(beat.speaker.name);
         speaker.setVisibility(beat.speaker == OpeningStory.Speaker.NARRATOR ? View.GONE : View.VISIBLE);

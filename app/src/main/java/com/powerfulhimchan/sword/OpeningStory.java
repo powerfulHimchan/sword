@@ -29,10 +29,10 @@ final class OpeningStory {
             if (saved != null) {
                 return valueOf(saved);
             }
-            if (beat.isBetween(Beat.DIKE_TO_BRIDGE, Beat.STOREHOUSE_PUSH)) {
+            if (beat.isBetween(Beat.DIKE_TO_BRIDGE, Beat.DOOR_PACK)) {
                 return BRIDGE;
             }
-            if (beat.isBetween(Beat.DIKE_TO_VILLAGE, Beat.VILLAGE_NEED_ROPE)) {
+            if (beat.isBetween(Beat.DIKE_TO_VILLAGE, Beat.VILLAGE_TAKE_BLANKET)) {
                 return VILLAGE;
             }
             return UNRECORDED;
@@ -127,7 +127,32 @@ final class OpeningStory {
         BRIDGE_SIGNAL("bridge-signal.webp", "돌턱에서 다리를 올려다보며 손을 든 남자"),
         BRIDGE_SECOND_LIGHT("bridge-second-light.webp", "검을 멘 민우가 재이의 등불로 다리 아래를 비추는 모습"),
         BRIDGE_SWORD_TRANSFER("bridge-sword-transfer.webp", "두 등불 사이에서 형서에게 검을 건네는 민우"),
-        BRIDGE_BOTH_LIGHTS("bridge-both-lights.webp", "검을 허리에 찬 형서 옆에서 민우가 재이의 등불로 물가를 비추는 모습");
+        BRIDGE_BOTH_LIGHTS("bridge-both-lights.webp", "검을 허리에 찬 형서 옆에서 민우가 재이의 등불로 물가를 비추는 모습"),
+        CRATE_TILT("crate-tilt.webp", "창고 안에서 발밑의 나무 상자가 기울어 균형을 잃은 재이"),
+        SCRATCH("scratch.webp", "밧줄이 걸린 벽 옆에서 손바닥을 살피는 재이"),
+        ROPE_WINDOW("rope-window.webp", "창문으로 밧줄을 내려 주는 재이와 아래에서 받아 드는 민우"),
+        WINDOW_EXIT("window-exit.webp", "밧줄을 내려놓고 창턱에 앉은 재이의 발을 받쳐 주는 민우"),
+        SORE_HAND("sore-hand.webp", "창고 밖에서 재이의 다친 손을 살피는 민우"),
+        DOOR_LIFT("door-lift.webp", "민우가 창고 오른쪽 문을 들어 올리고 재이가 미는 모습"),
+        DOOR_OPEN("door-open.webp", "열린 창고 문 안으로 등불을 들고 들어가는 재이와 민우"),
+        ROPE_HOOK("rope-hook.webp", "창문 옆 벽에 걸린 밧줄을 가리키는 재이와 민우"),
+        BLANKET("blanket.webp", "밧줄을 어깨에 멘 민우와 선반의 담요를 발견한 재이"),
+        BRIDGE_SHOUT("bridge-shout.webp", "민우가 등불을 비추는 동안 나루지기를 부르는 형서"),
+        TWO_LANTERNS("two-lanterns.webp", "등불을 하나씩 나눠 들고 마을로 떠나는 민우와 다리에 남은 형서"),
+        RETURN_TO_FAMILY("return-to-family.webp", "등불을 들고 돌아온 민우와 처마 아래서 기다리던 재이와 모자"),
+        DOOR_ADVICE("door-advice.webp", "창고로 향하려는 두 사람을 불러 세운 주민"),
+        CARRY_ROPE("carry-rope.webp", "닫힌 창고 문 앞을 떠나는 민우와 재이, 민우 어깨에 걸린 밧줄"),
+        CARRY_BLANKET("carry-blanket.webp", "열린 창고 문을 뒤로하고 밧줄과 담요를 챙겨 가는 민우와 재이"),
+        CALL_RAILING("call-railing.webp", "난간 옆에 밧줄을 내려놓고 아래를 향해 외치는 민우"),
+        CALL_BLANKET("call-blanket.webp", "난간 옆에 밧줄과 담요를 내려놓고 아래를 향해 외치는 민우"),
+        BRIDGE_ROPE("bridge-rope.webp", "밧줄을 메고 돌아온 민우와 다친 손을 감싼 재이, 다리에서 기다리던 형서"),
+        BRIDGE_BLANKET("bridge-blanket.webp", "밧줄과 담요를 가지고 다리 위 형서에게 돌아온 민우와 재이"),
+        FERRYMAN_RELIEF("ferryman-relief.webp", "가족 소식을 듣고 안도하는 나루지기"),
+        FLOOD_RELIEF("flood-relief.webp", "발밑까지 물이 차오른 돌턱에서 가족 소식에 안도하는 나루지기"),
+        LEDGE_FLOODED("ledge-flooded.webp", "돌턱을 넘어 나루지기의 발까지 차오른 강물"),
+        LOWER_ROPE("lower-rope.webp", "재이가 등불을 비추고 형서와 민우가 다리 아래로 밧줄을 내리는 모습"),
+        ROPE_DRIFT("rope-drift.webp", "돌턱에 앉은 나루지기가 뻗은 손에서 멀어지는 밧줄"),
+        ROPE_FLOOD("rope-flood.webp", "발까지 물에 잠긴 나루지기가 물살에 밀리는 밧줄을 향해 팔을 뻗는 모습");
 
         final String asset;
         final String description;
@@ -323,8 +348,61 @@ final class OpeningStory {
                 "같이 밀면 열릴지도 몰라요. 문이 또 걸리면 그때는 창으로 가야 해요."),
         STOREHOUSE_BOOST(Cut.STOREHOUSE_BOOST,
                 "민우가 두 손으로 재이의 발을 받쳐 올렸다. 재이는 창턱을 짚고 어두운 창고 안으로 조심스레 발을 뻗었다."),
+        WINDOW_TILT(Cut.CRATE_TILT,
+                "재이는 창문 아래에 놓인 나무 상자에 발을 디뎠다. 상자에서 내려오려던 순간, 낡은 나무판이 기울어졌다."),
+        WINDOW_GASP(Cut.CRATE_TILT, Speaker.JAEI, Expression.SURPRISED, "앗!"),
+        WINDOW_CHECK(Cut.CRATE_TILT, Speaker.MINU, Expression.SURPRISED,
+                "괜찮아요? 무슨 소리예요?"),
+        WINDOW_ANSWER(Cut.CRATE_TILT, Speaker.JAEI, Expression.TENSE,
+                "괜찮아요. 상자가 좀 흔들렸어요."),
+        WINDOW_SCRATCH(Cut.SCRATCH,
+                "재이는 넘어지지 않으려고 짚었던 손을 펴 봤다. 손바닥에 가느다란 상처가 나 있었다."),
+        WINDOW_FIND(Cut.SCRATCH,
+                "재이는 손을 옷자락에 문지르고 벽에 걸린 밧줄을 꺼냈다."),
+        WINDOW_OFFER(Cut.SCRATCH, Speaker.JAEI, Expression.NEUTRAL,
+                "찾았어요! 창밖으로 내려드릴게요."),
+        WINDOW_CATCH(Cut.ROPE_WINDOW, Speaker.MINU, Expression.NEUTRAL, "네. 제가 받을게요."),
+        WINDOW_SET_DOWN(Cut.ROPE_WINDOW,
+                "민우는 건네받은 밧줄을 바닥에 내려놓고 다시 창문 아래에 섰다."),
+        WINDOW_EXIT(Cut.WINDOW_EXIT,
+                "재이가 창턱에 걸터앉아 발을 내밀자 민우가 아래에서 받쳐 주었다."),
+        WINDOW_INJURY(Cut.SORE_HAND, Speaker.MINU, Expression.SURPRISED,
+                "잠깐만요. 손에서 피가 나는데요?"),
+        WINDOW_REASSURE(Cut.SORE_HAND, Speaker.JAEI, Expression.NEUTRAL,
+                "아까 나무에 조금 긁혔어요. 이 정도는 괜찮아요."),
+        WINDOW_CARRY(Cut.SORE_HAND, Speaker.MINU, Expression.TENSE,
+                "밧줄은 제가 들게요. 등불만 부탁해요."),
+        WINDOW_HURRY(Cut.SORE_HAND, Speaker.JAEI, Expression.NEUTRAL, "네. 서둘러요."),
+        WINDOW_LEAVE(Cut.CARRY_ROPE, "민우가 밧줄을 어깨에 메자 재이는 다치지 않은 손으로 등불을 집어 들었다."),
         STOREHOUSE_PUSH(Cut.STOREHOUSE_PUSH,
                 "재이가 등불을 내려놓고 민우 옆에 섰다. 두 사람이 구령에 맞춰 문을 밀자, 문틈이 조금씩 벌어졌다."),
+        DOOR_STUCK(Cut.STOREHOUSE_PUSH,
+                "두 사람이 힘을 주자 문틈이 조금 더 벌어졌다. 하지만 문 아래쪽이 바닥에 걸려 더는 움직이지 않았다."),
+        DOOR_CHECK(Cut.STOREHOUSE_PUSH, Speaker.MINU, Expression.TENSE,
+                "잠깐만요. 아래쪽에 뭐가 걸린 것 같아요."),
+        DOOR_RAIN(Cut.STOREHOUSE_PUSH, Speaker.JAEI, Expression.NEUTRAL,
+                "비가 오면 나무가 물을 먹어서 가끔 이래요."),
+        DOOR_LIFT(Cut.DOOR_LIFT, Speaker.MINU, Expression.NEUTRAL,
+                "그럼 제가 문을 조금 들어 올려 볼게요. 그때 다시 밀어 주세요."),
+        DOOR_READY(Cut.DOOR_LIFT, Speaker.JAEI, Expression.NEUTRAL, "네. 준비됐어요."),
+        DOOR_OPENS(Cut.DOOR_OPEN,
+                "몇 번을 더 시도한 끝에 문이 거친 소리를 내며 열렸다."),
+        DOOR_LIGHT(Cut.DOOR_OPEN, "재이가 등불을 들고 들어서자 어두웠던 창고 안이 환해졌다."),
+        DOOR_FIND(Cut.ROPE_HOOK, Speaker.JAEI, Expression.HAPPY,
+                "저기 있어요! 저 벽에 걸린 거예요."),
+        DOOR_LENGTH(Cut.ROPE_HOOK, Speaker.MINU, Expression.NEUTRAL,
+                "이 정도 길이면 충분하겠죠?"),
+        DOOR_STRENGTH(Cut.ROPE_HOOK, Speaker.JAEI, Expression.NEUTRAL,
+                "네. 나룻배를 묶을 때 쓰는 거라 튼튼해요."),
+        DOOR_EXTRA(Cut.BLANKET, Speaker.JAEI, Expression.NEUTRAL,
+                "잠깐만요. 이것도 가져가요."),
+        DOOR_BLANKET(Cut.BLANKET, Speaker.MINU, Expression.NEUTRAL, "담요요?"),
+        DOOR_COLD(Cut.BLANKET, Speaker.JAEI, Expression.TENSE,
+                "아까부터 계속 비를 맞고 계셨잖아요. 많이 추우실 거예요."),
+        DOOR_CARRY(Cut.BLANKET, Speaker.MINU, Expression.NEUTRAL,
+                "그러네요. 그것도 제가 들게요."),
+        DOOR_PACK(Cut.CARRY_BLANKET,
+                "민우는 밧줄을 어깨에 걸치고 담요를 품에 안았다. 재이는 등불을 들고 창고 밖으로 나섰다."),
         DIKE_TO_VILLAGE(Cut.DIKE_VILLAGE, "민우는 재이를 따라 마을로 돌아가는 둑길에 들어섰다."),
         VILLAGE_ARRIVE(Cut.VILLAGE_FIRST_HOUSE,
                 "두 사람은 마을 윗길에서 아랫골목 첫집으로 이어지는 돌계단 앞에 멈췄다. 맨 아래 두 칸은 물에 잠겨 있었다. 바로 옆 첫집은 창호 안이 어두웠다."),
@@ -396,7 +474,91 @@ final class OpeningStory {
         VILLAGE_SWORD_TRANSFER(Cut.BRIDGE_SWORD_TRANSFER,
                 "민우가 등불을 난간에 올려놓고 검을 칼집째 형서에게 건넸다. 형서는 검을 허리에 매고 물에 잠긴 돌계단을 내려다봤다."),
         VILLAGE_NEED_ROPE(Cut.BRIDGE_BOTH_LIGHTS, Speaker.HYEONGSEO, Expression.TENSE,
-                "저 계단으로는 못 내려가겠어. 밧줄이 필요해. 민우야, 저분이 계속 우리를 볼 수 있게 등불 좀 비춰 줘.");
+                "저 계단으로는 못 내려가겠어. 밧줄이 필요해. 민우야, 저분이 계속 우리를 볼 수 있게 등불 좀 비춰 줘."),
+        VILLAGE_LOOK_DOWN(Cut.BRIDGE_SHOUT,
+                "형서는 난간 너머로 몸을 기울여 나루지기를 불렀다."),
+        VILLAGE_WHERE_ROPE(Cut.BRIDGE_SHOUT, Speaker.HYEONGSEO, Expression.TENSE,
+                "나루지기님! 이 근처에 밧줄을 구할 만한 곳이 있을까요?"),
+        VILLAGE_STOREHOUSE(Cut.BRIDGE_FERRYMAN, Speaker.KNOWN_FERRYMAN, Expression.TENSE,
+                "마을 윗길 끝에 제 창고가 있어요. 거기에 나룻배를 묶는 밧줄이 있을 겁니다."),
+        VILLAGE_OFFER_TRIP(Cut.BRIDGE_BOTH_LIGHTS, Speaker.MINU, Expression.NEUTRAL,
+                "윗길이라면 재이가 있는 곳이네요. 제가 다녀올게요."),
+        VILLAGE_SHARE_LIGHTS(Cut.BRIDGE_BOTH_LIGHTS, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "그래. 등불은 하나 가져가렴. 남은 건 내가 비추고 있을게."),
+        VILLAGE_RUN_BACK(Cut.TWO_LANTERNS,
+                "민우는 재이의 등불을 들고 왔던 둑길을 따라 마을로 달려갔다."),
+        VILLAGE_REJOIN(Cut.RETURN_TO_FAMILY,
+                "마을 윗길에는 재이와 아이를 안은 주민이 여전히 처마 밑에서 기다리고 있었다."),
+        VILLAGE_ASK_NEWS(Cut.RETURN_TO_FAMILY, Speaker.VILLAGER_MOTHER, Expression.TENSE,
+                "어떻게 됐어요? 아이 아버지는 찾으셨어요?"),
+        VILLAGE_CONFIRM(Cut.RETURN_TO_FAMILY, Speaker.MINU, Expression.NEUTRAL,
+                "네. 말씀하신 돌턱에 계셨어요."),
+        VILLAGE_RELIEF(Cut.RETURN_TO_FAMILY, Speaker.VILLAGER_MOTHER, Expression.HAPPY,
+                "아, 다행이다. 거기 있었구나."),
+        VILLAGE_FOOT_INJURY(Cut.RETURN_TO_FAMILY, Speaker.MINU, Expression.TENSE,
+                "그런데 발을 다치셔서 걸을 수가 없으세요. 밧줄로 끌어올려야 할 것 같아요."),
+        VILLAGE_JOIN(Cut.RETURN_TO_FAMILY, Speaker.JAEI, Expression.TENSE,
+                "밧줄이요? 나루 창고에 있어요. 제가 같이 갈게요."),
+        VILLAGE_CALL_BACK(Cut.DOOR_ADVICE,
+                "재이가 민우에게서 등불을 받아 들었다. 두 사람이 창고 쪽으로 돌아서자 주민이 다급하게 불렀다."),
+        VILLAGE_STOP(Cut.DOOR_ADVICE, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL,
+                "잠깐만요. 창고에 가는 거죠?"),
+        VILLAGE_WHY(Cut.DOOR_ADVICE, Speaker.MINU, Expression.NEUTRAL, "네. 왜 그러세요?"),
+        VILLAGE_HINT(Cut.DOOR_ADVICE, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL,
+                "거기 문이 오래돼서 비가 오면 잘 안 열려요. 오른쪽 문을 살짝 들어 올리면서 밀어 보세요."),
+        VILLAGE_UNDERSTAND(Cut.DOOR_ADVICE, Speaker.JAEI, Expression.SURPRISED,
+                "아, 그래서 지난번에도 문이 안 열렸구나."),
+        VILLAGE_PLEA(Cut.DOOR_ADVICE, Speaker.VILLAGER_MOTHER, Expression.TENSE,
+                "부탁할게요. 그이를 꼭 데려와 주세요."),
+        VILLAGE_PROMISE(Cut.DOOR_ADVICE, Speaker.MINU, Expression.NEUTRAL,
+                "네. 걱정하지 마세요."),
+        VILLAGE_LIFT(Cut.DOOR_LIFT,
+                "창고에 도착한 민우는 주민이 알려 준 대로 오른쪽 문을 살짝 들어 올렸다."),
+        VILLAGE_OPEN(Cut.DOOR_OPEN,
+                "재이가 문을 밀자 문짝이 바닥을 스치며 안쪽으로 열렸다."),
+        VILLAGE_SUCCESS(Cut.DOOR_OPEN, Speaker.JAEI, Expression.HAPPY, "열렸어요!"),
+        VILLAGE_FIND_ROPE(Cut.ROPE_HOOK, Speaker.MINU, Expression.NEUTRAL,
+                "미리 알려 주셔서 다행이네요. 밧줄은 어디 있어요?"),
+        VILLAGE_POINT_ROPE(Cut.ROPE_HOOK, Speaker.JAEI, Expression.NEUTRAL,
+                "이쪽이에요. 창문 바로 옆에 걸려 있어요."),
+        VILLAGE_PACK(Cut.BLANKET,
+                "민우가 밧줄을 꺼내는 동안 재이는 선반 위에 놓인 담요를 챙겼다."),
+        VILLAGE_OFFER_BLANKET(Cut.BLANKET, Speaker.JAEI, Expression.NEUTRAL,
+                "이것도 가져가요. 비를 오래 맞으셔서 추우실 거예요."),
+        VILLAGE_TAKE_BLANKET(Cut.CARRY_BLANKET, Speaker.MINU, Expression.NEUTRAL,
+                "좋아요. 이제 돌아가죠."),
+
+        RESCUE_RETURN(Cut.BRIDGE_BLANKET,
+                "민우는 밧줄을 어깨에 메고 재이와 함께 다리로 돌아왔다. 다리 한가운데서 형서가 두 사람을 맞았다."),
+        RESCUE_CALL(Cut.BRIDGE_BLANKET, Speaker.MINU, Expression.TENSE,
+                "대장님! 밧줄 가져왔어요!"),
+        RESCUE_WELCOME(Cut.BRIDGE_BLANKET, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "잘했어. 이쪽으로 가져와 줘."),
+        RESCUE_ASK(Cut.BRIDGE_BLANKET, Speaker.JAEI, Expression.TENSE,
+                "나루지기님은요?"),
+        RESCUE_RISE(Cut.BRIDGE_FERRYMAN, Speaker.HYEONGSEO, Expression.TENSE,
+                "아직 저기 계셔. 그런데 아까보다 물이 많이 불었어."),
+        RESCUE_TURN(Cut.CALL_BLANKET, "민우는 밧줄을 내려놓고 난간 아래를 향해 목소리를 높였다."),
+        RESCUE_NEWS(Cut.CALL_BLANKET, Speaker.MINU, Expression.NEUTRAL,
+                "나루지기님! 아까 마을에서 가족분들을 만났어요!"),
+        RESCUE_WORRY(Cut.BRIDGE_FERRYMAN, Speaker.KNOWN_FERRYMAN, Expression.SURPRISED,
+                "우리 식구들을요? 집에 물이 들어찼을 텐데…."),
+        RESCUE_SAFE(Cut.CALL_BLANKET, Speaker.MINU, Expression.NEUTRAL,
+                "두 분 다 무사하세요. 윗길에서 기다리고 계세요!"),
+        RESCUE_THANKS(Cut.FERRYMAN_RELIEF, Speaker.KNOWN_FERRYMAN, Expression.HAPPY,
+                "아이고, 다행이다. 정말 고맙습니다."),
+        RESCUE_LOWER(Cut.LOWER_ROPE,
+                "재이가 등불로 물가를 비췄다. 민우가 남은 밧줄을 잡고 형서가 한쪽 끝을 내리자 나루지기가 한 손을 뻗었다."),
+        RESCUE_DRIFT(Cut.ROPE_DRIFT,
+                "하지만 밧줄 끝이 물살에 휩쓸려 돌턱에서 자꾸 멀어졌다."),
+        RESCUE_REACH(Cut.ROPE_DRIFT, Speaker.KNOWN_FERRYMAN, Expression.TENSE,
+                "조금만 이쪽으로… 아이고, 손이 안 닿네요."),
+        RESCUE_WARNING(Cut.LOWER_ROPE, Speaker.HYEONGSEO, Expression.TENSE,
+                "발 다치셨으니까 무리해서 움직이지 마세요!"),
+        RESCUE_CURRENT(Cut.ROPE_DRIFT, Speaker.JAEI, Expression.TENSE,
+                "이대로는 계속 물살에 밀릴 것 같아요."),
+        RESCUE_QUESTION(Cut.LOWER_ROPE, Speaker.MINU, Expression.TENSE,
+                "밧줄을 저분 손에 닿게 할 방법이 없을까요?");
 
         final Cut cut;
         final Speaker speaker;
@@ -424,11 +586,14 @@ final class OpeningStory {
             };
         }
 
-        Beat next() {
-            if (this == WAIT_GUIDE || this == STAIRS_RETURN) {
-                return DIKE_APPROACH;
-            }
-            return isEnding() || hasChoices() ? this : values()[ordinal() + 1];
+        Beat next(DikeChoice route) {
+            return switch (this) {
+                case WAIT_GUIDE, STAIRS_RETURN -> DIKE_APPROACH;
+                case WINDOW_LEAVE, DOOR_PACK, VILLAGE_TAKE_BLANKET -> RESCUE_RETURN;
+                // The village route already brought the family news to the ferryman.
+                case RESCUE_RISE -> route == DikeChoice.VILLAGE ? RESCUE_LOWER : RESCUE_TURN;
+                default -> isEnding() || hasChoices() ? this : values()[ordinal() + 1];
+            };
         }
 
         boolean hasChoices() {
@@ -437,7 +602,7 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == STOREHOUSE_BOOST || this == STOREHOUSE_PUSH || this == VILLAGE_NEED_ROPE;
+            return this == RESCUE_QUESTION;
         }
 
         private boolean isBetween(Beat first, Beat last) {
@@ -468,8 +633,36 @@ final class OpeningStory {
         this.storehouseChoice = storehouseChoice;
     }
 
+    // Derive the lasting consequences from the saved choices, including older saves.
+    boolean jaeiHurt() {
+        return storehouseChoice == StorehouseChoice.WINDOW
+                && beat.ordinal() >= Beat.WINDOW_TILT.ordinal();
+    }
+
+    boolean hasBlanket() {
+        return (storehouseChoice == StorehouseChoice.DOOR && beat.ordinal() >= Beat.DOOR_PACK.ordinal())
+                || (dikeChoice == DikeChoice.VILLAGE && beat.ordinal() >= Beat.VILLAGE_PACK.ordinal());
+    }
+
+    boolean ledgeFlooded() {
+        return storehouseChoice == StorehouseChoice.DOOR && beat.ordinal() >= Beat.RESCUE_RETURN.ordinal();
+    }
+
+    Cut currentCut() {
+        return switch (beat.cut) {
+            case CALL_BLANKET -> hasBlanket() ? Cut.CALL_BLANKET : Cut.CALL_RAILING;
+            case BRIDGE_BLANKET -> hasBlanket() ? Cut.BRIDGE_BLANKET : Cut.BRIDGE_ROPE;
+            case BRIDGE_FERRYMAN -> ledgeFlooded() ? Cut.LEDGE_FLOODED : beat.cut;
+            case FERRYMAN_RELIEF -> ledgeFlooded() ? Cut.FLOOD_RELIEF : beat.cut;
+            case ROPE_DRIFT -> ledgeFlooded() ? Cut.ROPE_FLOOD : beat.cut;
+            default -> beat.cut;
+        };
+    }
+
     String dialogue() {
         return switch (beat) {
+            case RESCUE_LOWER -> (dikeChoice == DikeChoice.VILLAGE ? "민우가 담요를 내려놓았다. " : "")
+                    + beat.dialogue;
             case REPAIRING -> switch (repair) {
                 case GRIP -> "민우는 검 손잡이에 가죽끈을 감았다. 손잡이가 손에 단단히 잡혔다. 칼집 장식은 여전히 달각거렸다.";
                 case SCABBARD -> "민우는 가죽끈으로 칼집 장식을 고정했다. 칼집을 들어 보니 달각거리던 소리가 멎었다.";

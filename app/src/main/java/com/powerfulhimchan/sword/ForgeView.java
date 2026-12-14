@@ -14,7 +14,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import static com.powerfulhimchan.sword.OpeningStory.Beat;
-import static com.powerfulhimchan.sword.OpeningStory.Repair;
+import static com.powerfulhimchan.sword.OpeningStory.Cut;
 
 final class ForgeView extends View {
     private final LruCache<String, Bitmap> art = new LruCache<>(5);
@@ -24,6 +24,8 @@ final class ForgeView extends View {
     private final RectF inset = new RectF();
     private Bitmap illustration;
     private Bitmap detail;
+    private boolean showRope;
+    private boolean ropeInset;
 
     ForgeView(Context context) {
         super(context);
@@ -31,12 +33,16 @@ final class ForgeView extends View {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
     }
 
-    void show(Beat beat, Repair repair) {
-        illustration = image(beat.cut.asset);
+    void show(OpeningStory story) {
+        Beat beat = story.beat;
+        Cut cut = story.currentCut();
+        illustration = image(cut.asset);
+        showRope = cut == Cut.ROPE_DRIFT || cut == Cut.ROPE_FLOOD;
+        ropeInset = beat == Beat.RESCUE_QUESTION;
         detail = null;
-        String description = beat.cut.description;
+        String description = cut.description;
         if (beat == Beat.REPAIRING || beat == Beat.LANE) {
-            switch (repair) {
+            switch (story.repair) {
                 case GRIP -> {
                     detail = image("wrapped-grip.webp");
                     description += ". 확대 컷에 가죽끈을 감은 손잡이가 보인다.";
@@ -47,6 +53,12 @@ final class ForgeView extends View {
                 }
                 default -> { }
             }
+        } else if (beat == Beat.WINDOW_SCRATCH && story.jaeiHurt()) {
+            detail = image("palm-scratch.webp");
+            description += ". 확대 컷에 재이의 손바닥에 난 가느다란 상처가 보인다.";
+        } else if (ropeInset) {
+            detail = image(story.ledgeFlooded() ? Cut.ROPE_FLOOD.asset : Cut.ROPE_DRIFT.asset);
+            description += ". 확대 컷에 나루지기의 손끝에서 멀어진 밧줄이 보인다.";
         }
         setContentDescription(description);
         invalidate();
@@ -64,7 +76,8 @@ final class ForgeView extends View {
         float width = Math.min(getWidth(), getHeight() * 1.04f);
         float left = (getWidth() - width) / 2;
         frame.set(left, 0, left + width, getHeight());
-        drawCrop(canvas, illustration, frame);
+        // The trailing rope lies near the right edge on tall phones.
+        drawCrop(canvas, illustration, frame, showRope);
 
         if (detail != null) {
             float margin = width * .045f;
@@ -76,17 +89,25 @@ final class ForgeView extends View {
             canvas.drawRect(inset.left - 6, inset.top - 6, inset.right + 6, inset.bottom + 6, paint);
             paint.setColor(0xffd7b185);
             canvas.drawRect(inset.left - 3, inset.top - 3, inset.right + 3, inset.bottom + 3, paint);
-            drawCrop(canvas, detail, inset);
+            if (ropeInset) {
+                int widthPx = detail.getWidth();
+                int heightPx = detail.getHeight();
+                source.set(widthPx / 2, heightPx / 8, widthPx, heightPx * 43 / 100);
+                paint.setColor(0xffffffff);
+                canvas.drawBitmap(detail, source, inset, paint);
+            } else {
+                drawCrop(canvas, detail, inset, false);
+            }
         }
     }
 
-    private void drawCrop(Canvas canvas, Bitmap bitmap, RectF box) {
+    private void drawCrop(Canvas canvas, Bitmap bitmap, RectF box, boolean alignRight) {
         float ratio = box.width() / box.height();
         int width = bitmap.getWidth();
         int height = bitmap.getHeight();
         int cropWidth = Math.max(1, Math.min(width, Math.round(height * ratio)));
         int cropHeight = Math.max(1, Math.min(height, Math.round(width / ratio)));
-        int x = (width - cropWidth) / 2;
+        int x = alignRight ? width - cropWidth : (width - cropWidth) / 2;
         int y = (height - cropHeight) / 2;
         source.set(x, y, x + cropWidth, y + cropHeight);
         paint.setColor(0xffffffff);
