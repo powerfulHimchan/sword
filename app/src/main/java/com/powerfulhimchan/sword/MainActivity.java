@@ -11,6 +11,7 @@ import android.media.AudioAttributes;
 import android.media.SoundPool;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextUtils;
@@ -19,6 +20,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -29,6 +31,7 @@ import static com.powerfulhimchan.sword.OpeningStory.Beat;
 import static com.powerfulhimchan.sword.OpeningStory.DikeChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PostChoice;
 import static com.powerfulhimchan.sword.OpeningStory.Repair;
+import static com.powerfulhimchan.sword.OpeningStory.RescueChoice;
 import static com.powerfulhimchan.sword.OpeningStory.StorehouseChoice;
 
 public final class MainActivity extends Activity {
@@ -41,7 +44,15 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_DIKE_CHOICE = "chapter_1_dike_choice";
     private static final String CHAPTER_1_STOREHOUSE_CHOICE = "chapter_1_storehouse_choice";
 
+    private static final String CHAPTER_1_RESCUE_CHOICE = "chapter_1_rescue_choice";
+    private static final String RESCUE_REMAINING = "rescue_remaining_ms";
+
     private OpeningStory story;
+    private RescueTimer timer;
+    private ProgressBar timeBar;
+    private boolean resumed;
+    private boolean warning;
+    private final Runnable tick = this::tickRescue;
     private SharedPreferences save;
     private ForgeView forge;
     private LinearLayout footer;
@@ -74,6 +85,12 @@ public final class MainActivity extends Activity {
                 DikeChoice.restore(save.getString(CHAPTER_1_DIKE_CHOICE, null), beat),
                 StorehouseChoice.valueOf(save.getString(CHAPTER_1_STOREHOUSE_CHOICE,
                         StorehouseChoice.UNRECORDED.name())));
+
+        story.rescueChoice = RescueChoice.valueOf(save.getString(CHAPTER_1_RESCUE_CHOICE,
+                RescueChoice.UNRECORDED.name()));
+        if (beat == Beat.RESCUE_CHOICE) {
+            timer = new RescueTimer(save.getInt(RESCUE_REMAINING, RescueTimer.DURATION_MS));
+        }
 
         regularFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_regular.ttf");
         boldFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_bold.ttf");
@@ -162,6 +179,15 @@ public final class MainActivity extends Activity {
         choicePrompt.addView(choiceMessage, new ScrollView.LayoutParams(-1, -2));
         words.addView(choicePrompt, new LinearLayout.LayoutParams(-1, 0, 1));
 
+        timeBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        timeBar.setIndeterminate(false);
+        timeBar.setMax(RescueTimer.DURATION_MS);
+        timeBar.setProgressBackgroundTintList(ColorStateList.valueOf(BORDER));
+        timeBar.setVisibility(View.GONE);
+        LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(-1, dp(6));
+        barParams.topMargin = dp(5);
+        footer.addView(timeBar, barParams);
+
         actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.VERTICAL);
         footer.addView(actions, new LinearLayout.LayoutParams(-1, -2));
@@ -183,9 +209,60 @@ public final class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+        if (story.beat == Beat.RESCUE_CHOICE) {
+            timeBar.postOnAnimation(tick);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        resumed = false;
+        timeBar.removeCallbacks(tick);
+        if (story.beat == Beat.RESCUE_CHOICE) {
+            long now = SystemClock.elapsedRealtime();
+            timer.pause(now);
+            save.edit().putInt(RESCUE_REMAINING, timer.remainingAt(now)).apply();
+        }
+        super.onPause();
+    }
+
+    private void tickRescue() {
+        if (!resumed || story.beat != Beat.RESCUE_CHOICE) {
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        timer.start(now);
+        int left = timer.remainingAt(now);
+        if (left == 0) {
+            chooseRescue(RescueChoice.TIMEOUT);
+            return;
+        }
+        if (!warning && left <= RescueTimer.WARNING_MS) {
+            warning = true;
+            timeBar.setProgressTintList(ColorStateList.valueOf(0xfff35959));
+        }
+        timeBar.setProgress(left);
+        timeBar.postOnAnimation(tick);
+    }
+
+    private void chooseRescue(RescueChoice requested) {
+        if (resumed && story.beat == Beat.RESCUE_CHOICE) {
+            // A delayed click must not beat the deadline between two display frames.
+            story.chooseRescue(timer.resolve(requested, SystemClock.elapsedRealtime()));
+            timeBar.removeCallbacks(tick);
+            commitBeat();
+        }
+    }
+
     private void commitBeat() {
         save.edit().putString("beat", story.beat.name())
                 .putString("repair", story.repair.name())
+                .putString(CHAPTER_1_RESCUE_CHOICE, story.rescueChoice.name())
+                .remove(RESCUE_REMAINING)
                 .putString(CHAPTER_1_POST_CHOICE, story.postChoice.name())
                 .putString(CHAPTER_1_DIKE_CHOICE, story.dikeChoice.name())
                 .putString(CHAPTER_1_STOREHOUSE_CHOICE, story.storehouseChoice.name())
@@ -210,10 +287,11 @@ public final class MainActivity extends Activity {
             page++;
             displayPage();
         } else if (story.beat.isEnding()) {
+            timer = null;
             story.restart();
             commitBeat();
         } else {
-            story.beat = story.beat.next(story.dikeChoice);
+            story.beat = story.beat.next(story);
             commitBeat();
         }
     }
@@ -232,6 +310,7 @@ public final class MainActivity extends Activity {
         pageStarts.clear();
         pageStarts.add(0);
         page = 0;
+        timeBar.setVisibility(beat == Beat.RESCUE_CHOICE ? View.VISIBLE : View.GONE);
         boolean choosing = beat.hasChoices();
         message.setVisibility(choosing ? View.GONE : View.VISIBLE);
         choicePrompt.setVisibility(choosing ? View.VISIBLE : View.GONE);
@@ -311,6 +390,20 @@ public final class MainActivity extends Activity {
                     () -> chooseAtDike(false));
             addButton("재이와 함께 마을로 돌아가 아랫골목 사람들을 깨운다.", true,
                     () -> chooseAtDike(true));
+        } else if (beat == Beat.RESCUE_CHOICE) {
+            if (timer == null) {
+                timer = new RescueTimer(RescueTimer.DURATION_MS);
+            }
+            warning = false;
+            timeBar.setProgressTintList(ColorStateList.valueOf(ACCENT));
+            timeBar.setProgress(timer.remainingAt(SystemClock.elapsedRealtime()));
+            addButton("지금 자리에서 돌턱 위로 밧줄을 던진다.", true,
+                    () -> chooseRescue(RescueChoice.THROW));
+            addButton("다리 위쪽으로 이동해 밧줄을 물살에 흘려보낸다.", true,
+                    () -> chooseRescue(RescueChoice.UPSTREAM));
+            if (resumed) {
+                timeBar.postOnAnimation(tick);
+            }
         } else if (beat == Beat.STOREHOUSE_CHOICE) {
             addButton("재이를 받쳐 줘 창으로 들여보낸다.", true,
                     () -> chooseAtStorehouse(StorehouseChoice.WINDOW));

@@ -26,6 +26,7 @@ final class ForgeView extends View {
     private Bitmap detail;
     private boolean showRope;
     private boolean ropeInset;
+    private boolean lowering;
 
     ForgeView(Context context) {
         super(context);
@@ -36,9 +37,22 @@ final class ForgeView extends View {
     void show(OpeningStory story) {
         Beat beat = story.beat;
         Cut cut = story.currentCut();
-        illustration = image(cut.asset);
-        showRope = cut == Cut.ROPE_DRIFT || cut == Cut.ROPE_FLOOD;
-        ropeInset = beat == Beat.RESCUE_QUESTION;
+        // These wide views share the same 480px bridge background. Composite the
+        // closed doors once when decoding, before any phone-specific crop.
+        boolean bridgeView = switch (cut) {
+            case BRIDGE_HANDOFF, BRIDGE_LISTEN, BRIDGE_LANTERN_SEARCH, BRIDGE_MINU_ARRIVES,
+                    BRIDGE_RETURN, BRIDGE_SECOND_LIGHT, BRIDGE_SWORD_TRANSFER, BRIDGE_BOTH_LIGHTS,
+                    BRIDGE_SHOUT, TWO_LANTERNS, BRIDGE_ROPE, BRIDGE_BLANKET, CALL_RAILING,
+                    CALL_BLANKET, LOWER_ROPE, LAMP_SWITCH, UPSTREAM, UPSTREAM_DROP, CAPTAIN_THROW,
+                    HAUL, OVER_RAIL, SAFE_DECK, WRAP_BLANKET, WRAP_CLOAK, POINT_BLANKET,
+                    POINT_CLOAK -> true;
+            default -> false;
+        };
+        illustration = image(cut.asset, bridgeView);
+        showRope = cut == Cut.ROPE_DRIFT || cut == Cut.ROPE_FLOOD
+                || cut == Cut.ROPE_LIFT || cut == Cut.ROPE_LIFT_HIGH;
+        lowering = cut == Cut.LOWER_ROPE;
+        ropeInset = beat == Beat.RESCUE_LOWER || beat == Beat.RESCUE_QUESTION;
         detail = null;
         String description = cut.description;
         if (beat == Beat.REPAIRING || beat == Beat.LANE) {
@@ -83,8 +97,10 @@ final class ForgeView extends View {
             float margin = width * .045f;
             float insetWidth = width * .57f;
             float insetHeight = Math.min(insetWidth / 1.65f, getHeight() * .29f);
-            inset.set(frame.right - margin - insetWidth, frame.bottom - margin - insetHeight,
-                    frame.right - margin, frame.bottom - margin);
+            // Keep the rope visible over the right railing as it is lowered.
+            float insetLeft = ropeInset ? frame.left + margin : frame.right - margin - insetWidth;
+            inset.set(insetLeft, frame.bottom - margin - insetHeight,
+                    insetLeft + insetWidth, frame.bottom - margin);
             paint.setColor(0xff16121a);
             canvas.drawRect(inset.left - 6, inset.top - 6, inset.right + 6, inset.bottom + 6, paint);
             paint.setColor(0xffd7b185);
@@ -108,6 +124,10 @@ final class ForgeView extends View {
         int cropWidth = Math.max(1, Math.min(width, Math.round(height * ratio)));
         int cropHeight = Math.max(1, Math.min(height, Math.round(width / ratio)));
         int x = alignRight ? width - cropWidth : (width - cropWidth) / 2;
+        if (lowering && bitmap == illustration) {
+            // The hanging rope is at 90% of the full image width.
+            x = Math.max(x, Math.round(width * .93f) - cropWidth);
+        }
         int y = (height - cropHeight) / 2;
         source.set(x, y, x + cropWidth, y + cropHeight);
         paint.setColor(0xffffffff);
@@ -115,12 +135,21 @@ final class ForgeView extends View {
     }
 
     private Bitmap image(String name) {
+        return image(name, false);
+    }
+
+    private Bitmap image(String name, boolean bridgeView) {
         Bitmap bitmap = art.get(name);
         if (bitmap == null) {
             try (InputStream stream = getContext().getAssets().open(name)) {
-                bitmap = BitmapFactory.decodeStream(stream);
+                BitmapFactory.Options options = new BitmapFactory.Options();
+                options.inMutable = bridgeView;
+                bitmap = BitmapFactory.decodeStream(stream, null, options);
                 if (bitmap == null) {
                     throw new IOException("Invalid artwork: " + name);
+                }
+                if (bridgeView) {
+                    new Canvas(bitmap).drawBitmap(image("bridge-gate.webp"), 368, 88, null);
                 }
                 art.put(name, bitmap);
             } catch (IOException exception) {
