@@ -1,0 +1,244 @@
+package com.powerfulhimchan.sword;
+
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+
+import static com.powerfulhimchan.sword.SceneAction.Kind;
+import static com.powerfulhimchan.sword.SceneAction.Print;
+import static com.powerfulhimchan.sword.SceneAction.Result;
+
+/** Vector details in the preview's 734-unit footer coordinates. */
+final class ActionArtwork {
+    private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path path = new Path();
+    private final Shader fill = gradient(14, 58, 0xffffdc87, 0xffe0a355, 0xffbb732d);
+    private final Shader copper = gradient(2, 199, 0xff804128, 0xff5d3023, 0xff45221c);
+    private final Shader target = gradient(14, 58, 0xffffdc82, 0xffe8af58, 0xffd09142);
+
+    ActionArtwork(Typeface font) {
+        ink.setTypeface(font);
+        ink.setTextAlign(Paint.Align.CENTER);
+        ink.setStrokeJoin(Paint.Join.ROUND);
+        ink.setStrokeCap(Paint.Cap.ROUND);
+    }
+
+    private static Shader gradient(int y1, int y2, int a, int b, int c) {
+        return new LinearGradient(0, y1, 0, y2, new int[]{a, b, c}, null, Shader.TileMode.CLAMP);
+    }
+
+    private void paint(int color, float width) {
+        ink.setColor(color);
+        ink.setStyle(width == 0 ? Paint.Style.FILL : Paint.Style.STROKE);
+        ink.setStrokeWidth(width);
+    }
+
+    private void box(Canvas c, float x, float y, float w, float h, float r, int color, float edge) {
+        paint(color, edge);
+        c.drawRoundRect(x, y, x + w, y + h, r, r, ink);
+    }
+
+    private void line(Canvas c, float x, float y, float x2, float y2, int color, float width) {
+        paint(color, width);
+        c.drawLine(x, y, x2, y2, ink);
+    }
+
+    private void centered(Canvas c, String s, float x, float y, int color) {
+        paint(color, 0);
+        c.drawText(s, x, y - (ink.ascent() + ink.descent()) / 2, ink);
+    }
+
+    private void diamond(Canvas c, float x, float y, float r) {
+        c.save();
+        c.rotate(45, x, y);
+        box(c, x-r, y-r, r*2, r*2, 0, 0xffcf975d, 0);
+        c.restore();
+    }
+
+    void prompt(Canvas c, int w, int h, String title, SceneAction action, float position) {
+        boolean prints = action.kind == Kind.TRACK;
+        int height = prints ? 152 : 232;
+        c.save();
+        c.scale(w / 734f, h / (float) height);
+        box(c, 1, 1, 732, height-2, 17, 0xff1c1922, 0);
+        box(c, 1, 1, 732, height-2, 17, 0xff5e4a43, 2);
+        ink.setTextSize(38);
+        float offset = ink.measureText(title) / 2 + 34;
+        if (offset < 290) {
+            diamond(c, 367-offset, 78, 5);
+            diamond(c, 367+offset, 78, 5);
+            line(c, 60, 78, 352-offset, 78, 0xff684936, 2);
+            line(c, 382+offset, 78, 674, 78, 0xff684936, 2);
+        }
+        centered(c, title, 367, 76, 0xfffff0d7);
+        if (!prints) {
+            c.translate(40, 133);
+            gauge(c, action.kind, position);
+        }
+        c.restore();
+    }
+
+    private void gauge(Canvas c, Kind kind, float value) {
+        float x = 654 * value;
+        box(c, -8, 6, 670, 60, 15, 0xff120f16, 0);
+        box(c, -8, 6, 670, 60, 15, 0xff89654b, 3);
+        path.rewind();
+        path.addRoundRect(0, 14, 654, 58, 9, 9, Path.Direction.CW);
+        paint(0xff3a303b, 0);
+        c.drawPath(path, ink);
+        if (kind == Kind.STRIKE) {
+            float left = 654 * SceneAction.LEFT, right = 654 * SceneAction.RIGHT;
+            ink.setShader(target);
+            c.drawRect(left, 14, right, 58, ink);
+            ink.setShader(null);
+            for (int i = 1; i < 20; i++) {
+                float mark = i * 32.7f;
+                if (mark < left || mark > right) line(c, mark, 27, mark, 45, 0xff72616b, 2);
+            }
+            box(c, x-8, 1, 16, 70, 7, 0xfffff5dc, 0);
+            box(c, x-8, 1, 16, 70, 7, 0xff1c1518, 4);
+            path.rewind();
+            path.moveTo(x-12, -16);
+            path.lineTo(x+12, -16);
+            path.lineTo(x, -2);
+            paint(0xfffff5dc, 0);
+            c.drawPath(path, ink);
+            return;
+        }
+        c.save();
+        c.clipPath(path);
+        if (kind == Kind.PULL) stripes(c, 0xff493b45);
+        if (x > 0) {
+            c.save();
+            c.clipRect(0, 14, x, 58);
+            paint(0xffffffff, 0);
+            ink.setShader(fill);
+            c.drawRect(0, 14, x, 58, ink);
+            ink.setShader(null);
+            if (kind == Kind.PULL) stripes(c, 0x60a04c24);
+            box(c, x-5, 14, 5, 44, 0, 0xfffff4bd, 0);
+            c.restore();
+        }
+        if (kind == Kind.SUPPORT) {
+            for (int i = 1; i < 8; i++) box(c, i*81.75f-3, 14, 6, 44, 0, 0xff201b24, 0);
+        }
+        c.restore();
+    }
+
+    private void stripes(Canvas c, int color) {
+        for (int i = -24; i < 654; i+=35) line(c, i, 58, i+22, 14, color, 5);
+    }
+
+    private void check(Canvas c, float x, float y, float size) {
+        line(c, x-size, y, x-size*.28f, y+size*.68f, 0xffffe1a0, size*.29f);
+        line(c, x-size*.28f, y+size*.68f, x+size, y-size*.69f, 0xffffe1a0, size*.29f);
+    }
+
+    void button(Canvas c, int w, int h, SceneAction action, boolean down) {
+        c.save();
+        c.scale(w / 734f, h / 212f);
+        boolean success = action.result() == Result.SUCCESS;
+        box(c, 2, 3, 730, 207, 22, 0xff4e291f, 0);
+        box(c, 2, 3, 730, 207, 22, 0xff945127, 3);
+        if (down && !success) c.translate(0, 7);
+        paint(0xffffffff, 0);
+        ink.setShader(copper);
+        c.drawRoundRect(2, 2, 732, 199, 21, 21, ink);
+        ink.setShader(null);
+        box(c, 2, 2, 730, 197, 21, down || success ? 0xffffcf87 : 0xffc18a55, 4);
+        box(c, 12, 12, 710, 177, 14, 0x66b77948, 2);
+        if (success) {
+            check(c, 367, 100, 38);
+        } else if (action.kind == Kind.SUPPORT) {
+            hand(c, down);
+        } else {
+            boolean pulling = action.kind == Kind.PULL;
+            ink.setTextSize(58);
+            centered(c, pulling ? "당기기" : "망치질", 367, 98, 0xfffff0d7);
+            for (int x = 183; x <= 551; x += 368) {
+                if (pulling) {
+                    for (int y = 83; y <= 106; y += 23) {
+                        line(c, x-18, y+15, x, y, 0xfff8bf78, 7);
+                        line(c, x, y, x+18, y+15, 0xfff8bf78, 7);
+                    }
+                } else diamond(c, x, 100, 9);
+            }
+        }
+        c.restore();
+    }
+
+    private void hand(Canvas c, boolean down) {
+        c.translate(367, 103);
+        paint(down ? 0xffffdc9d : 0xffd7a15c, 6);
+        for (int r = 40; r <= 57; r += 17) {
+            c.drawArc(-19-r, -30-r, -19+r, -30+r, 167, 206, false, ink);
+        }
+        path.rewind();
+        path.moveTo(-26, 65);
+        path.lineTo(-64, 18);
+        path.quadTo(-70, 7, -58, 2);
+        path.quadTo(-50, -1, -31, 15);
+        path.lineTo(-31, -32);
+        path.cubicTo(-31, -49, -7, -49, -7, -32);
+        path.lineTo(-7, -1);
+        path.cubicTo(-5, -16, 14, -15, 16, -2);
+        path.cubicTo(23, -12, 38, -8, 39, 3);
+        path.cubicTo(53, -6, 65, 4, 63, 18);
+        path.lineTo(60, 40);
+        path.lineTo(50, 65);
+        path.close();
+        if (down) {
+            paint(0x45ffeccf, 0);
+            c.drawPath(path, ink);
+        }
+        paint(0xfffff0d7, 7);
+        c.drawPath(path, ink);
+    }
+
+    void print(Canvas c, int w, int h, Print print, boolean pressed, SceneAction action) {
+        c.save();
+        c.scale(w / 236f, h / 288f);
+        boolean reveal = action.selected() != null;
+        boolean right = reveal && print == Print.TORN_HEEL;
+        boolean wrong = !right && print == action.selected();
+        if (pressed) c.translate(0, 5);
+        box(c, 3, 3, 230, 277, 20, right ? 0xff503723 : wrong ? 0xff44272a : 0xff30232a, 0);
+        box(c, 3, 3, 230, 277, 20, right || pressed ? 0xffffcc84 : wrong ? 0xffbf7568 : 0xff845c48, right ? 5 : 3);
+        if (right) check(c, 200, 37, 14);
+        if (wrong) {
+            line(c, 187, 25, 211, 49, 0xffd89283, 5);
+            line(c, 187, 49, 211, 25, 0xffd89283, 5);
+        }
+        c.translate(118, 140);
+        c.scale(print == Print.TORN_LEFT ? -1.18f : 1.18f, 1.18f);
+        path.rewind();
+        path.moveTo(-30, 22);
+        path.cubicTo(-55, -28, -42, -87, 4, -87);
+        path.cubicTo(51, -87, 54, -30, 29, 22);
+        path.close();
+        path.moveTo(-29, 29);
+        path.lineTo(29, 29);
+        if (print == Print.INTACT) {
+            path.lineTo(29, 78);
+            path.quadTo(29, 85, 21, 85);
+        } else {
+            path.lineTo(29, 60);
+            path.lineTo(5, 85);
+        }
+        path.lineTo(-21, 85);
+        path.quadTo(-29, 85, -29, 78);
+        path.close();
+        paint(right ? 0xffffda8e : 0xffdeac72, 0);
+        c.drawPath(path, ink);
+        c.clipPath(path);
+        for (int y = -72; y <= 4; y += 19) {
+            line(c, -44, y, 0, y+12, 0x30482c24, 4);
+            line(c, 0, y+12, 44, y, 0x30482c24, 4);
+        }
+        for (int y = 44; y <= 76; y += 16) line(c, -35, y, 34, y, 0x30482c24, 4);
+        c.restore();
+    }
+}

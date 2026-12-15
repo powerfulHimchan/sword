@@ -875,12 +875,17 @@ final class OpeningStory {
                 "여기요! 손이 보여요!"),
         HAUL_HELP(Cut.HAUL, Speaker.HYEONGSEO, Expression.TENSE,
                 "민우야, 이쪽 좀 잡아 줘!"),
-        HAUL_TEST(Cut.HAUL,
-                "‘당기기’를 " + (SceneAction.PULL_MS / 1000) + "초 안에 " + SceneAction.TAPS + "번 누르세요. 처음 누를 때부터 시간이 흐릅니다."),
+        HAUL_TEST(Cut.HAUL, "밧줄을 당기세요"),
         HAUL_GRIP(Cut.HAUL,
                 "민우가 젖은 밧줄을 힘껏 당기자 나루지기의 손이 난간을 붙잡았다."),
         HAUL_ASSIST(Cut.HAUL,
-                "젖은 밧줄이 손에서 미끄러졌다. 형서가 재빨리 줄을 잡아 주자 민우가 다시 힘을 줬다."),
+                "젖은 밧줄이 민우의 손에서 쭉 미끄러졌다. 형서가 몸을 뒤로 젖혀 버텼다."),
+        HAUL_SLIP(Cut.HAUL, Speaker.MINU, Expression.SURPRISED,
+                "대장님! 줄이 자꾸 미끄러져요!"),
+        HAUL_COUNT(Cut.HAUL, Speaker.HYEONGSEO, Expression.TENSE,
+                "내가 잡고 있어. 다시 잡고, 셋에 같이 당기자!"),
+        HAUL_READY(Cut.HAUL, Speaker.MINU, Expression.TENSE,
+                "잡았어요. 하나, 둘… 셋!"),
         HAUL_LIFT(Cut.OVER_RAIL,
                 "두 사람은 마지막으로 힘을 모아 나루지기를 다리 위로 끌어올렸다."),
         HAUL_REST(Cut.SAFE_DECK,
@@ -1381,12 +1386,19 @@ final class OpeningStory {
         HELP_SLOW(Cut.HOLD_LAMP,
                 "형서와 민우는 몇 차례 숨을 고르며 힘겹게 쇠사슬을 옮겼다."),
 
-        FIX_TEST(Cut.FIX_PANELS,
-                "움직이는 눈금이 가운데 금빛 구간에 들어오면 ‘망치질’을 누르세요."),
+        FIX_TEST(Cut.FIX_PANELS, "금빛 구간에 맞춰 망치질하세요"),
         FIX_HIT(Cut.FIX_PANELS,
-                "민우가 내리친 망치가 고리의 끝에 정확히 맞았다."),
-        FIX_ASSIST(Cut.FIX_PANELS,
-                "쇠사슬이 흔들리자 형서가 두 손으로 붙잡았다. 민우는 다시 자리를 잡고 망치를 들었다."),
+                "민우가 망치를 내리치자 벌어져 있던 쇠고리의 틈이 좁아졌다."),
+        FIX_ASSIST(Cut.HOLD_KEEPER,
+                "망치가 쇠고리 옆을 비껴갔다. 덜컹 소리와 함께 고리가 옆으로 기울었다."),
+        FIX_PAUSE(Cut.HOLD_KEEPER, Speaker.HYEONGSEO, Expression.SURPRISED,
+                "민우야, 손은 괜찮아?"),
+        FIX_SHIFT(Cut.HOLD_KEEPER, Speaker.MINU, Expression.TENSE,
+                "네. 그런데 망치를 들 때마다 고리가 돌아가요."),
+        FIX_HOLD(Cut.HOLD_KEEPER, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "그럼 내가 이쪽을 더 당겨 볼게. 지금은 어때?"),
+        FIX_AGAIN(Cut.HOLD_KEEPER, Speaker.MINU, Expression.NEUTRAL,
+                "이제 안 움직여요. 잠깐만 그대로 계세요."),
         FIX_SOUND(Cut.FIX_PANELS,
                 "깡! 깡! 깡!"),
         FIX_WORK(Cut.FIX_PANELS,
@@ -1937,12 +1949,17 @@ final class OpeningStory {
                 "발자국이네."),
         TRACK_SHAPE(Cut.TRACK_SEARCH, Speaker.MINU, Expression.NEUTRAL,
                 "그런데 이쪽만 모양이 좀 이상하지 않아요?"),
-        TRACK_TEST(Cut.TRACK_SEARCH,
-                "뒤꿈치 한쪽이 삼각형으로 파인 발자국을 찾아보세요."),
+        TRACK_TEST(Cut.TRACK_HEEL, "같은 발자국 찾기"),
         TRACK_FOUND(Cut.TRACK_HEEL,
                 "민우가 등불을 가까이 가져갔다. 오른발 자국의 뒤꿈치 한쪽이 삼각형 모양으로 비어 있었다."),
-        TRACK_HINT(Cut.TRACK_HEEL,
-                "형서가 등불을 낮추고 오른발 자국을 짚었다. 뒤꿈치 한쪽이 삼각형 모양으로 비어 있었다."),
+        TRACK_HINT(Cut.TRACK_SEARCH,
+                "민우가 옆으로 이어진 자국을 따라가려 하자 형서가 걸음을 멈췄다."),
+        TRACK_WRONG(Cut.TRACK_SEARCH, Speaker.HYEONGSEO, Expression.TENSE,
+                "잠깐, 민우야. 우리가 올 때 밟은 자국도 여기 섞여 있어."),
+        TRACK_LIGHT(Cut.TRACK_HEEL,
+                "형서가 등불을 낮췄다. 빗물에 가려졌던 발뒤꿈치 모양이 또렷하게 드러났다."),
+        TRACK_REALIZE(Cut.TRACK_HEEL, Speaker.MINU, Expression.SURPRISED,
+                "아, 제가 잘못 봤네요. 이건 뒤꿈치 오른쪽이 비어 있어요."),
         TRACK_SOLE(Cut.TRACK_HEEL, Speaker.HYEONGSEO, Expression.TENSE,
                 "신발 밑창이 뜯어졌나 보네."),
         TRACK_MORE(Cut.TRACK_DOOR, Speaker.MINU, Expression.NEUTRAL,
@@ -2087,12 +2104,19 @@ final class OpeningStory {
                 "제가 업어 드리겠습니다. 이쪽으로 조금만 움직여 주시겠어요?"),
         PORCH_LIFT(Cut.CARRY_START,
                 "철용이 할아버지를 업고 돌계단에 발을 디뎠다. 재이가 등불을 높이 들었다."),
-        CARRY_TEST(Cut.CARRY_START,
-                "‘부축하기’를 2초 동안 꾹 누르세요. 손을 떼면 잠시 쉬어 갑니다."),
+        CARRY_TEST(Cut.CARRY_START, "부축하기"),
         CARRY_DONE(Cut.CARRY_ELDER,
                 "민우가 옆에서 할아버지를 단단히 받쳤다. 철용은 한 걸음씩 힘차게 계단을 올랐다."),
-        CARRY_REST(Cut.CARRY_ELDER,
-                "철용이 걸음을 멈춰 할아버지를 고쳐 업었다. 잠시 숨을 고른 두 사람은 함께 남은 계단을 올랐다."),
+        CARRY_REST(Cut.CARRY_START,
+                "민우가 젖은 돌을 밟고 휘청거렸다. 철용은 얼른 걸음을 멈추고 할아버지를 고쳐 업었다."),
+        CARRY_SORRY(Cut.CARRY_START, Speaker.GRANDPA, Expression.SAD,
+                "나 때문에 자네들까지 다치겠어. 잠깐 내려 주게."),
+        CARRY_REASSURE(Cut.CARRY_START, Speaker.MINU, Expression.TENSE,
+                "괜찮아요, 어르신. 제가 발을 잘못 디뎠어요."),
+        CARRY_BEACON(Cut.CARRY_START, Speaker.JAEI, Expression.TENSE,
+                "왼쪽으로 오세요! 거긴 돌이 넓어요. 제가 비춰 드릴게요!"),
+        CARRY_RECOVER(Cut.CARRY_ELDER,
+                "재이가 비춘 곳에 발을 디딘 민우가 다시 할아버지를 받쳤다. 두 사람은 보폭을 맞춰 남은 계단을 올랐다."),
 
         FAMILY_MEET(Cut.ELDER_REUNION,
                 "윗길 처마 밑에서 기다리던 할머니가 할아버지의 손을 꼭 잡았다."),
@@ -2447,6 +2471,10 @@ final class OpeningStory {
             case ESCORT_BLANKET -> lentCloak() ? Cut.ESCORT_CLOAK : beat.cut;
             case WHEEL_STANDING -> keeperInjured() ? Cut.WHEEL_SEATED : beat.cut;
             case GROUP_STANDING -> keeperInjured() ? Cut.GROUP_SEATED : beat.cut;
+            case HOLD_KEEPER -> {
+                if (!keeperInjured()) yield beat.cut;
+                yield jaeiHurt() ? Cut.HOLD_LAMP : Cut.HOLD_JAEI;
+            }
             case FIX_PANELS -> {
                 if (!keeperInjured()) yield beat.cut;
                 yield jaeiHurt() ? Cut.FIX_PANELS_LAMP : Cut.FIX_PANELS_JAEI;
@@ -2475,6 +2503,9 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            case CARRY_REST -> lowerStreetFlooded()
+                    ? "물에 잠긴 계단 끝을 잘못 디딘 민우가 휘청거렸다. 철용은 얼른 걸음을 멈추고 할아버지를 고쳐 업었다."
+                    : beat.dialogue;
             case ALLEY_WATER -> gateDropped()
                     ? "수문이 다시 닫힌 뒤로도 물은 계속 불어났다. 눈앞에서 돌계단 한 칸이 더 물에 잠겼다."
                     : beat.dialogue;

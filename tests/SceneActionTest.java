@@ -25,60 +25,85 @@ public final class SceneActionTest {
                 default -> { assert limit == 0; }
             }
         }
-        assert SceneAction.TAPS == 8 && SceneAction.PULL_MS == 3000;
-        assert new SceneAction(PULL, 3500, 7).result() == HELP;
-        for (int delay : new int[]{2999, 3000, 3010}) {
-            SceneAction rope = new SceneAction(PULL, 0, 0);
-            rope.tick(0);
-            rope.tick(30000);
-            assert !rope.running() && rope.elapsed() == 0;
-            for (int i = 0; i < 7; i++) rope.pull(30000 + i * 100);
-            rope.pause(32000);
-            assert rope.elapsed() == 2000 && rope.taps() == 7;
-            rope = new SceneAction(PULL, rope.elapsed(), rope.taps());
-            rope.tick(90000);
-            rope.pull(90000 + delay - 2000);
-            rope.assist();
-            assert rope.result() == (delay < 3000 ? SUCCESS : HELP);
-            assert rope.taps() == (delay < 3000 ? 8 : 7);
+        for (SceneAction.Kind kind : new SceneAction.Kind[]{PULL, SUPPORT}) {
+            SceneAction idle = new SceneAction(kind, 0, 0);
+            idle.tick(0);
+            idle.tick(90000);
+            assert idle.result() == ACTIVE && !idle.running();
         }
-        SceneAction idle = new SceneAction(PULL, 0, 0);
-        idle.pull(100);
-        idle.tick(3100);
-        assert idle.result() == HELP;
+
+        SceneAction fast = new SceneAction(PULL, 0, 0);
+        for (int i = 0; i < 8; i++) {
+            fast.pull(i * 100);
+            assert fast.position() == (i+1) / 8f;
+        }
+        fast.tick(10000);
+        assert fast.result() == SUCCESS;
+
+        SceneAction rope = new SceneAction(PULL, 0, 0);
+        rope.pull(0);
+        rope.tick(100);
+        assert rope.progress() == 12500;
+        rope.tick(101);
+        assert rope.progress() == 12478;
+        rope.pull(200);
+        assert rope.progress() == 22800;
+        rope.pause(250);
+        rope = new SceneAction(PULL, rope.progress(), rope.grace());
+        rope.tick(10000);
+        rope.tick(10050);
+        assert rope.progress() == 22800;
+        rope.tick(10051);
+        assert rope.progress() == 22778;
+        rope.tick(12000);
+        rope.pull(12001);
+        assert rope.result() == FAILURE && rope.position() == 0;
+
+        SceneAction slow = new SceneAction(PULL, 0, 0);
+        for (int i = 0; i < 20; i++) slow.pull(i * 400);
+        assert slow.result() == SUCCESS; // No three-second deadline.
+        assert SceneAction.fromLegacy(PULL, 2800, 4).position() == .5f;
+        assert SceneAction.fromLegacy(SUPPORT, 500, 0).position() == .25f;
+
         SceneAction support = new SceneAction(SUPPORT, 0, 0);
         support.hold(true, 0);
         support.hold(false, 800);
-        support.hold(true, 3000);
-        support.pause(3300);
-        support.tick(6000);
-        assert support.elapsed() == 1100 && !support.running();
-        support = new SceneAction(SUPPORT, support.elapsed(), 0);
-        support.hold(true, 7000);
-        support.tick(7899);
+        support.tick(900);
+        assert support.progress() == 40000;
+        support.hold(false, 950); // Moving outside repeatedly must not extend the grace period.
+        support.hold(true, 1400);
+        assert support.progress() == 29000;
+        support.pause(1500);
+        assert support.progress() == 34000 && !support.holding();
+        support.tick(30000);
+        support.hold(true, 30000);
+        support.tick(31319);
         assert support.result() == ACTIVE;
-        support.tick(7900);
+        support.tick(31320);
         assert support.result() == SUCCESS && support.position() == 1f;
+        SceneAction slipped = new SceneAction(SUPPORT, 0, 0);
+        slipped.hold(true, 0);
+        slipped.hold(false, 440);
+        slipped.tick(1539);
+        assert slipped.result() == ACTIVE;
+        slipped.hold(true, 1540);
+        assert slipped.result() == FAILURE && slipped.position() == 0;
+
         for (int time : new int[]{0, 543, 544, 800, 1056, 1057, 1600}) {
             for (int at : new int[]{time, 3200 - time, 3200 + time}) {
                 SceneAction hammer = new SceneAction(STRIKE, 0, 0);
                 hammer.tick(0);
                 hammer.tick(at);
                 hammer.strike();
-                assert hammer.result() == (time >= 544 && time <= 1056 ? SUCCESS : HELP) : at;
+                assert hammer.result() == (time >= 544 && time <= 1056 ? SUCCESS : FAILURE) : at;
             }
         }
         for (SceneAction.Print print : SceneAction.Print.values()) {
             SceneAction track = new SceneAction(TRACK, 0, 0);
             track.inspect(print);
             track.inspect(SceneAction.Print.TORN_HEEL);
-            assert track.result() == (print == SceneAction.Print.TORN_HEEL ? SUCCESS : HELP);
-        }
-        for (SceneAction.Kind kind : SceneAction.Kind.values()) {
-            SceneAction action = new SceneAction(kind, 0, 0);
-            action.assist();
-            action.tick(10000);
-            assert action.result() == HELP && !action.running();
+            assert track.selected() == print;
+            assert track.result() == (print == SceneAction.Print.TORN_HEEL ? SUCCESS : FAILURE);
         }
         System.out.println("PASS scene actions");
     }

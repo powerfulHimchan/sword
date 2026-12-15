@@ -1,0 +1,89 @@
+package com.powerfulhimchan.sword;
+
+import java.util.EnumSet;
+
+import static com.powerfulhimchan.sword.OpeningStory.*;
+import static com.powerfulhimchan.sword.OpeningStory.Beat.*;
+
+// Run with assertions enabled, alongside SceneActionTest.
+public final class OpeningRoutesTest {
+    private static final EnumSet<Beat> visited = EnumSet.noneOf(Beat.class);
+
+    private static OpeningStory resume(OpeningStory s) {
+        OpeningStory copy = new OpeningStory(Beat.restore(s.beat.name()), s.repair, s.postChoice,
+                s.dikeChoice, s.storehouseChoice);
+        copy.rescueChoice = s.rescueChoice;
+        copy.officeChoice = s.officeChoice;
+        copy.duty = s.duty;
+        copy.gateChoice = s.gateChoice;
+        copy.boatChoice = s.boatChoice;
+        copy.junctionChoice = s.junctionChoice;
+        return copy;
+    }
+
+    private static int walk(OpeningStory s, EnumSet<Beat> path, int actions) {
+        while (true) {
+            Beat b = s.beat;
+            assert path.add(b) : b;
+            visited.add(b);
+            assert !s.dialogue().isBlank() : b;
+            if (b == TRACK_TEST) assert s.currentCut() == Cut.TRACK_HEEL;
+            if (b == CARRY_REST) assert s.currentCut() == (s.lowerStreetFlooded()
+                    ? Cut.CARRY_START_HIGH : Cut.CARRY_START);
+            if (b == CARRY_RECOVER) assert s.currentCut() == (s.lowerStreetFlooded()
+                    ? Cut.CARRY_FLOODED : Cut.CARRY_ELDER);
+            if (b == FIX_ASSIST) assert s.currentCut() == (!s.keeperInjured()
+                    ? Cut.HOLD_KEEPER : s.jaeiHurt() ? Cut.HOLD_LAMP : Cut.HOLD_JAEI);
+            if (b.isEnding()) {
+                boolean post = s.junctionChoice == JunctionChoice.POST;
+                assert actions == 3 && b == (post ? DRAFT_WARNING : CROWD_GO);
+                assert path.contains(HAUL_GRIP) != path.contains(HAUL_READY);
+                assert path.contains(FIX_HIT) != path.contains(FIX_AGAIN);
+                assert (path.contains(TRACK_FOUND) != path.contains(TRACK_REALIZE)) == post;
+                assert (path.contains(CARRY_DONE) != path.contains(CARRY_RECOVER)) == !post;
+                return 1;
+            }
+            if (b.action() != null || b.hasChoices()) {
+                assert b.next(s) == b;
+                int paths = 0;
+                int count = b.timeLimitMs() > 0 ? 3 : 2;
+                for (int i = 0; i < count; i++) {
+                    OpeningStory next = resume(s);
+                    boolean first = i == 0;
+                    switch (b) {
+                        case CHOICE -> next.choose(first ? Repair.GRIP : Repair.SCABBARD);
+                        case POST_CHOICE -> next.chooseAtPost(first);
+                        case DIKE_CHOICE -> next.chooseAtDike(first);
+                        case STOREHOUSE_CHOICE -> next.chooseAtStorehouse(first ? StorehouseChoice.WINDOW : StorehouseChoice.DOOR);
+                        case RESCUE_CHOICE -> next.chooseRescue(first ? RescueChoice.THROW : i == 1 ? RescueChoice.UPSTREAM : RescueChoice.TIMEOUT);
+                        case OFFICE_CHOICE -> next.chooseAtOffice(first ? OfficeChoice.CHASE : OfficeChoice.FREE_KEEPER);
+                        case DUTY_CHOICE -> next.chooseDuty(first ? Duty.WHEEL : Duty.LANDING);
+                        case WIND_CHOICE -> next.chooseGate(first ? GateChoice.LOCK : GateChoice.RAISE);
+                        case BOAT_CHOICE -> next.chooseBoat(first ? BoatChoice.SECURE : i == 1 ? BoatChoice.SIGNAL : BoatChoice.TIMEOUT);
+                        case JUNCTION_CHOICE -> next.chooseAtJunction(first ? JunctionChoice.POST : JunctionChoice.VILLAGE);
+                        default -> {
+                            assert b.action() != null;
+                            next.finishAction(b, first);
+                            Beat result = next.beat;
+                            next.finishAction(b, !first);
+                            assert result == next.beat && result != b;
+                        }
+                    }
+                    paths += walk(next, path.clone(), actions + (b.action() == null ? 0 : 1));
+                }
+                return paths;
+            }
+            s.beat = b.next(s);
+        }
+    }
+
+    public static void main(String[] args) {
+        if (!OpeningRoutesTest.class.desiredAssertionStatus()) throw new IllegalStateException("Run with -ea");
+        OpeningStory opening = new OpeningStory(PROLOGUE_RIVER, Repair.NONE, PostChoice.UNRECORDED,
+                DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
+        int count = walk(opening, EnumSet.noneOf(Beat.class), 0);
+        assert visited.size() == Beat.values().length : EnumSet.complementOf(visited);
+        assert count == 5760 : count;
+        System.out.printf("PASS %d routes, %d beats%n", count, visited.size());
+    }
+}

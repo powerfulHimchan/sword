@@ -1,115 +1,121 @@
 package com.powerfulhimchan.sword;
 
-/** A single interactive beat. All times are foreground milliseconds. */
+/** One playable beat. The caller advances time only while the scene is visible. */
 final class SceneAction {
-    enum Kind {
-        PULL("밧줄 당기기"), STRIKE("쇠고리 수리"), TRACK("발자국 조사"), SUPPORT("계단 오르기");
+    enum Kind { PULL, STRIKE, TRACK, SUPPORT }
+    enum Result { ACTIVE, SUCCESS, FAILURE }
+    enum Print { INTACT, TORN_HEEL, TORN_LEFT }
 
-        final String title;
-
-        Kind(String title) {
-            this.title = title;
-        }
-    }
-
-    enum Result { ACTIVE, SUCCESS, HELP }
-    enum Print { INTACT, TORN_HEEL, TORN_TOE }
-
-    static final int TAPS = 8;
-    static final int PULL_MS = 3_000;
+    // Integer units keep the result independent of the display refresh rate.
+    static final int FULL = 100_000;
+    static final int STEP = FULL / 8;
     static final int HOLD_MS = 2000;
+    static final int GRACE_MS = 100;
+    private static final int LOSS_PER_MS = 22; // 22% per second
     static final int SWEEP_MS = 1600;
     static final float LEFT = .34f;
     static final float RIGHT = .66f;
 
     final Kind kind;
-    private int elapsed;
-    private int taps;
+    private int progress;
+    private int grace;
     private long lastTime = -1;
     private boolean holding;
     private Result result = Result.ACTIVE;
+    private Print selected;
 
-    SceneAction(Kind kind, int savedMs, int savedTaps) {
+    SceneAction(Kind kind, int savedProgress, int savedGrace) {
         this.kind = kind;
-        taps = Math.max(0, Math.min(savedTaps, TAPS - 1));
-        elapsed = Math.max(0, savedMs);
-        if (kind == Kind.SUPPORT && elapsed >= HOLD_MS) result = Result.SUCCESS;
-        if (kind == Kind.PULL && elapsed >= PULL_MS) result = Result.HELP;
+        progress = switch (kind) {
+            case STRIKE -> Math.max(0, savedProgress) % (2 * SWEEP_MS);
+            case TRACK -> 0;
+            default -> Math.min(FULL, Math.max(0, savedProgress));
+        };
+        grace = Math.max(0, Math.min(savedGrace, GRACE_MS));
+        if (progress == FULL) result = Result.SUCCESS;
     }
 
-    int elapsed() { return elapsed; }
-    int taps() { return taps; }
+    static SceneAction fromLegacy(Kind kind, int millis, int taps) {
+        int value = switch (kind) {
+            case PULL -> Math.min(7, Math.max(0, taps)) * STEP;
+            case SUPPORT -> Math.min(HOLD_MS, Math.max(0, millis)) * (FULL / HOLD_MS);
+            case STRIKE -> millis;
+            case TRACK -> 0;
+        };
+        return new SceneAction(kind, value, GRACE_MS);
+    }
+
+    int progress() { return progress; }
+    int grace() { return grace; }
+    boolean holding() { return holding; }
     Result result() { return result; }
+    Print selected() { return selected; }
 
     boolean running() {
-        return result == Result.ACTIVE && switch (kind) {
-            case PULL -> taps > 0;
-            case STRIKE -> true;
-            case SUPPORT -> holding;
-            case TRACK -> false;
-        };
+        return result == Result.ACTIVE && (kind == Kind.STRIKE || holding || progress > 0);
     }
 
     void tick(long now) {
-        if (running() && lastTime >= 0) {
-            long total = elapsed + Math.max(0, now - lastTime);
-            switch (kind) {
-                case PULL -> {
-                    elapsed = (int) Math.min(total, PULL_MS);
-                    if (elapsed == PULL_MS) result = Result.HELP;
-                }
-                case STRIKE -> elapsed = (int) (total % (2 * SWEEP_MS));
-                case SUPPORT -> {
-                    elapsed = (int) Math.min(total, HOLD_MS);
-                    if (elapsed == HOLD_MS) result = Result.SUCCESS;
-                }
-                case TRACK -> { }
-            }
-        }
+        long delta = lastTime < 0 ? 0 : Math.max(0, now - lastTime);
         lastTime = now;
+        if (!running() || delta == 0) return;
+        if (kind == Kind.STRIKE) {
+            progress = (int) ((progress + delta) % (2 * SWEEP_MS));
+        } else if (holding) {
+            fill(delta * (FULL / HOLD_MS));
+        } else {
+            long drainTime = Math.max(0, delta - grace);
+            grace = (int) Math.max(0, grace - delta);
+            progress = (int) Math.max(0, progress - drainTime * LOSS_PER_MS);
+            if (progress == 0) result = Result.FAILURE;
+        }
     }
 
     void pause(long now) {
         tick(now);
-        holding = false;
+        if (holding) hold(false, now);
         lastTime = -1;
     }
 
     float position() {
-        return switch (kind) {
-            case STRIKE -> Math.min(elapsed, 2 * SWEEP_MS - elapsed) / (float) SWEEP_MS;
-            case PULL -> 1 - elapsed / (float) PULL_MS;
-            case SUPPORT -> elapsed / (float) HOLD_MS;
-            case TRACK -> 0;
-        };
+        if (kind == Kind.STRIKE) {
+            return Math.min(progress, 2 * SWEEP_MS - progress) / (float) SWEEP_MS;
+        }
+        return progress / (float) FULL;
+    }
+
+    private void fill(long amount) {
+        progress = (int) Math.min(FULL, progress + amount);
+        if (progress == FULL) result = Result.SUCCESS;
     }
 
     void pull(long now) {
         if (kind != Kind.PULL) return;
         tick(now);
-        if (result == Result.ACTIVE && ++taps == TAPS) result = Result.SUCCESS;
+        if (result != Result.ACTIVE) return;
+        fill(STEP);
+        grace = GRACE_MS;
     }
 
     void hold(boolean down, long now) {
         if (kind != Kind.SUPPORT) return;
         tick(now);
+        if (result != Result.ACTIVE || down == holding) return;
         holding = down;
+        if (!down) grace = GRACE_MS;
     }
 
-    // Judge against the last displayed tick, not a future frame.
+    // Judge the marker the player saw, even if the next frame is late.
     void strike() {
         if (kind == Kind.STRIKE && result == Result.ACTIVE) {
-            result = position() >= LEFT && position() <= RIGHT ? Result.SUCCESS : Result.HELP;
+            result = position() >= LEFT && position() <= RIGHT ? Result.SUCCESS : Result.FAILURE;
         }
     }
 
     void inspect(Print print) {
         if (kind == Kind.TRACK && result == Result.ACTIVE) {
-            result = print == Print.TORN_HEEL ? Result.SUCCESS : Result.HELP;
+            selected = print;
+            result = print == Print.TORN_HEEL ? Result.SUCCESS : Result.FAILURE;
         }
-    }
-
-    void assist() {
-        if (result == Result.ACTIVE) result = Result.HELP;
     }
 }

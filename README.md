@@ -7,9 +7,11 @@
 ## 장면별 조작
 
 새 장면을 구성할 때는 이야기 속 행동에 맞춰 연타, 타이밍 맞추기, 단서 찾기, 길게 누르기 등의 짧은 조작을 섞는다.
-조작에 성공하거나 동료의 도움을 받으면 각각 다른 반응을 보여 주고 이야기를 이어 간다.
+조작에 실패해도 동료와 함께 문제를 해결하는 장면을 거쳐 다음 이야기로 이어진다.
 
-- 연타는 처음 누른 순간부터 3초 안에 첫 입력을 포함해 8번 누른다.
+- 밧줄은 한 번 당길 때마다 게이지가 12.5%p씩 차고, 부축하기는 2초간 계속 누르면 가득 찬다.
+- 마지막으로 당기거나 부축하던 손을 뗀 뒤 0.1초가 지나면 초당 22%p씩 줄어든다. 첫 입력 전에는 기다릴 수 있고, 채웠던 게이지가 0이 되면 실패 장면으로 이어진다.
+- 망치질은 눈금이 금빛 구간에 있을 때 누른다. 발자국은 화면에 보이는 자국과 같은 모양을 고른다.
 - 시간제한이 있는 선택지는 5초 동안 표시한다. 일반 선택지에는 시간제한을 두지 않는다.
 - 앱을 벗어난 시간은 제한 시간에 포함하지 않는다.
 
@@ -22,3 +24,14 @@ Android SDK 35와 JDK 17 이상이 있는 환경에서 실행한다.
 ```
 
 APK는 `app/build/outputs/apk/debug/app-debug.apk`에서 찾을 수 있다.
+
+## 조작과 스토리 분기 테스트
+
+JDK 17 이상에서 다음 명령으로 조작 판정과 모든 경로를 확인한다.
+
+```bash
+mkdir -p build/tests
+javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction}.java tests/*.java
+java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
+java -ea -cp build/tests com.powerfulhimchan.sword.OpeningRoutesTest
+```

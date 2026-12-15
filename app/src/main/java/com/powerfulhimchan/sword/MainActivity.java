@@ -58,6 +58,9 @@ public final class MainActivity extends Activity {
     // Keep the original key so an in-progress rescue survives the update.
     private static final String CHOICE_REMAINING = "rescue_remaining_ms";
 
+    private static final String ACTION_PROGRESS = "action_progress";
+    private static final String ACTION_GRACE = "action_grace_ms";
+    // Older saves used a tap count and elapsed milliseconds.
     private static final String ACTION_TIME = "action_elapsed_ms";
     private static final String ACTION_TAPS = "action_taps";
     private SceneAction action;
@@ -74,6 +77,7 @@ public final class MainActivity extends Activity {
     private SharedPreferences save;
     private ForgeView forge;
     private LinearLayout footer;
+    private LinearLayout card;
     private LinearLayout actions;
     private TextView chapter;
     private PortraitView portrait;
@@ -172,7 +176,7 @@ public final class MainActivity extends Activity {
         footer.setPadding(dp(12), dp(8), dp(12), dp(8));
         root.addView(footer, new LinearLayout.LayoutParams(-1, 0));
 
-        LinearLayout card = new LinearLayout(this);
+        card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setPadding(dp(12), dp(7), dp(12), dp(7));
         card.setBackground(panel(BODY));
@@ -254,7 +258,13 @@ public final class MainActivity extends Activity {
         sounds.autoPause();
         if (actionPanel != null) {
             actionPanel.pauseAction();
-            save.edit().putInt(ACTION_TIME, action.elapsed()).putInt(ACTION_TAPS, action.taps()).apply();
+            if (action.result() != SceneAction.Result.ACTIVE) {
+                // Never lose a result if the app backgrounds during the check mark.
+                finishAction(story.beat);
+            } else {
+                save.edit().putInt(ACTION_PROGRESS, action.progress())
+                        .putInt(ACTION_GRACE, action.grace()).apply();
+            }
         }
         timeBar.removeCallbacks(tick);
         if (timer != null) {
@@ -325,6 +335,7 @@ public final class MainActivity extends Activity {
     private void commitBeat() {
         timeBar.removeCallbacks(tick);
         timer = null;
+        if (actionPanel != null) footer.removeView(actionPanel);
         actionPanel = null;
         action = null;
         save.edit().putString("beat", story.beat.name())
@@ -336,12 +347,14 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_1_BOAT_CHOICE, story.boatChoice.name())
                 .putString(CHAPTER_1_JUNCTION_CHOICE, story.junctionChoice.name())
                 .remove(CHOICE_REMAINING)
+                .remove(ACTION_PROGRESS).remove(ACTION_GRACE)
                 .remove(ACTION_TIME).remove(ACTION_TAPS)
                 .putString(CHAPTER_1_POST_CHOICE, story.postChoice.name())
                 .putString(CHAPTER_1_DIKE_CHOICE, story.dikeChoice.name())
                 .putString(CHAPTER_1_STOREHOUSE_CHOICE, story.storehouseChoice.name())
                 .apply();
         showBeat(0);
+        if (!resumed) return;
         switch (story.beat) {
             case SIGNAL_ONE, SIGNAL_TWO, SIGNAL_THREE -> sounds.play(bell, .65f, .65f, 1, 0, 1f);
             case TIE_SIGNAL, RING_SAFE, LATE_BELL -> sounds.play(signal, .65f, .65f, 1, 0, 1f);
@@ -397,14 +410,20 @@ public final class MainActivity extends Activity {
         pageStarts.add(0);
         page = 0;
         timeBar.setVisibility(beat.timeLimitMs() > 0 ? View.VISIBLE : View.GONE);
-        boolean choosing = beat.hasChoices() || beat.action() != null;
+        boolean playing = beat.action() != null;
+        card.setVisibility(playing ? View.GONE : View.VISIBLE);
+        actions.setVisibility(playing ? View.GONE : View.VISIBLE);
+        if (playing) {
+            showAction(beat);
+            return;
+        }
+        boolean choosing = beat.hasChoices();
         message.setVisibility(choosing ? View.GONE : View.VISIBLE);
         choicePrompt.setVisibility(choosing ? View.VISIBLE : View.GONE);
         if (choosing) {
             choiceMessage.setText(dialogue);
             choicePrompt.scrollTo(0, 0);
-            if (beat.action() != null) showAction(beat);
-            else showChoices(beat);
+            showChoices(beat);
             return;
         }
         if (pageStart > 0) {
@@ -465,20 +484,19 @@ public final class MainActivity extends Activity {
 
     private void showAction(Beat beat) {
         actions.removeAllViews();
-        speaker.setText(beat.action().title);
-        speaker.setVisibility(View.VISIBLE);
-        action = new SceneAction(beat.action(), save.getInt(ACTION_TIME, 0), save.getInt(ACTION_TAPS, 0));
-        actionPanel = new ActionPanel(this, action, boldFont, success -> {
-            if (!resumed || story.beat != beat) return;
-            story.finishAction(beat, success);
-            // A last burst of taps must not skip the story response.
-            if (beat == Beat.HAUL_TEST) nextTapAt = SystemClock.elapsedRealtime() + 450;
-            commitBeat();
-        });
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.topMargin = dp(5);
-        actions.addView(actionPanel, params);
+        action = save.contains(ACTION_PROGRESS)
+                ? new SceneAction(beat.action(), save.getInt(ACTION_PROGRESS, 0), save.getInt(ACTION_GRACE, 0))
+                : SceneAction.fromLegacy(beat.action(), save.getInt(ACTION_TIME, 0), save.getInt(ACTION_TAPS, 0));
+        actionPanel = new ActionPanel(this, action, dialogue, boldFont, () -> finishAction(beat));
+        footer.addView(actionPanel, new LinearLayout.LayoutParams(-1, 0, 1));
         if (resumed) actionPanel.resumeAction();
+    }
+
+    private void finishAction(Beat beat) {
+        if (story.beat != beat || action == null || action.result() == SceneAction.Result.ACTIVE) return;
+        story.finishAction(beat, action.result() == SceneAction.Result.SUCCESS);
+        if (beat == Beat.HAUL_TEST) nextTapAt = SystemClock.elapsedRealtime() + 450;
+        commitBeat();
     }
 
     private void showChoices(Beat beat) {
