@@ -63,6 +63,10 @@ final class OpeningStory {
         UNRECORDED, SECURE, SIGNAL, TIMEOUT
     }
 
+    enum JunctionChoice {
+        UNRECORDED, POST, VILLAGE
+    }
+
     enum Speaker {
         HIDDEN_BOATMAN("배에 있던 남자", "boatman.webp"),
         BOATMAN("뱃사공", "boatman.webp"),
@@ -291,7 +295,34 @@ final class OpeningStory {
         BOAT_ADRIFT("boat-adrift.webp", "밧줄이 끊어져 물살에 떠내려가는 빈 배"),
         TIE_PANELS("tie-panels.webp", "말뚝에 단단히 고정한 배와 물에 잠긴 아랫골목"),
         RING_PANELS("ring-panels.webp", "물이 빠진 아랫골목과 물살에 떠내려가는 나룻배"),
-        LATE_PANELS("late-panels.webp", "물에 잠긴 아랫골목과 멀어지는 나룻배");
+        LATE_PANELS("late-panels.webp", "물에 잠긴 아랫골목과 멀어지는 나룻배"),
+        WHEEL_RELIEF("wheel-relief.webp", "창밖으로 물이 빠지는 모습을 보며 기뻐하는 재이와 바퀴 옆에 앉은 민우"),
+        WHEEL_LOCKED("wheel-locked.webp", "고정한 바퀴 옆에서 불어난 강물을 바라보는 민우와 재이"),
+        WHEEL_RUPTURE("wheel-rupture.webp", "끊어진 쇠사슬 앞에서 벌어진 고리를 든 민우와 놀란 재이"),
+        KEEPER_EXIT("keeper-exit.webp", "관리소 문을 나서는 수문 관리인과 양쪽에서 기다리는 민우와 재이"),
+        KEEPER_SUPPORT("keeper-support.webp", "다친 수문 관리인을 양쪽에서 부축해 나오는 재이와 민우"),
+        CAPTAIN_ASCENT("captain-ascent.webp", "등불을 들고 뱃사공과 함께 돌계단을 올라오는 형서"),
+        REUNION("reunion.webp", "관리소 앞에서 민우와 이야기하는 형서와 뱃사공"),
+        CAPTAIN_COMFORT("captain-comfort.webp", "고개 숙인 민우의 어깨에 손을 얹는 형서"),
+        BOAT_MOORED("boat-moored.webp", "돌계단 옆 말뚝에 묶여 있는 배와 민우와 뱃사공"),
+        BOAT_FAREWELL("boat-farewell.webp", "멀어지는 배를 바라보는 민우의 어깨를 감싸는 뱃사공"),
+        PIER_VOICES("pier-voices.webp", "빈 나루에서 고개를 떨군 뱃사공과 윗길로 향하는 주민들을 바라보는 민우"),
+        PIER_ASCENT("pier-ascent.webp", "돌계단을 오르는 민우와 뱃사공을 맞이하는 형서와 재이"),
+        REUNION_RIVER("reunion-river.webp", "형서와 일행이 강 건너편을 바라보는 모습"),
+        STREET_DRAINED("street-drained.webp", "물이 빠져 문턱과 돌계단이 드러난 아랫골목 첫집"),
+        STREET_OVERFLOW("street-overflow.webp", "첫집 문을 두드릴 만큼 물이 불어난 아랫골목"),
+        DIKE_PARTY("dike-party.webp", "형서와 민우를 따라 둑길을 걷는 재이와 뱃사공과 관리인"),
+        DIKE_SUPPORT("dike-support.webp", "민우와 형서 뒤에서 관리인을 부축해 둑길을 걷는 뱃사공과 재이"),
+        GUARD_RUN("guard-run.webp", "비 내리는 둑길에서 등불을 들고 달려오는 경비대원"),
+        GUARD_FACE("guard-face.webp", "철용을 다그치는 형서와 놀란 민우"),
+        GUARD_PAPER("guard-paper.webp", "품에서 접은 종이를 꺼내는 철용"),
+        ORDER_LAMP("order-lamp.webp", "등불에 종이를 비춰 보는 형서와 그 옆의 민우"),
+        FALSE_ORDER("false-order.webp", "붉은 도장이 찍힌 명령서. 북문에 도적이 나타났다. 동문을 순찰 중인 대원들은 즉시 북문으로 이동하라. 동문 경비대장 형서"),
+        OPEN_DRAWER("open-drawer.webp", "초소 안 책상 아래에 살짝 열린 나무 서랍"),
+        EAST_FORK("east-fork.webp", "왼쪽 마을 윗길과 오른쪽 동문 초소로 갈라지는 길에 선 일행"),
+        ORDER_HANDOFF("order-handoff.webp", "갈림길에서 민우에게 종이를 건네는 형서"),
+        POST_PANELS("post-panels.webp", "초소로 향하는 민우와 형서, 빗길에 남은 발자국"),
+        VILLAGE_PANELS("village-panels.webp", "마을로 달려가는 철용과 민우와 재이, 윗길에서 손을 뻗는 할머니");
 
         final String asset;
         final String description;
@@ -1010,7 +1041,7 @@ final class OpeningStory {
         FREE_OPEN(Cut.OFFICE_OPEN,
                 "쿵! 문이 열리자 안에서 한 남자가 비틀거리며 걸어 나왔다."),
         FREE_THANKS(Cut.OFFICE_OPEN, Speaker.STRANGER, Expression.NEUTRAL,
-                "하아… 살았다. 정말 감사합니다."),
+                "하아… 살았네요. 정말 감사합니다."),
         FREE_SAFE(Cut.OFFICE_OPEN, Speaker.MINU, Expression.NEUTRAL,
                 "괜찮으세요? 다치신 곳은 없으세요?"),
         FREE_ANSWER(Cut.OFFICE_OPEN, Speaker.STRANGER, Expression.NEUTRAL,
@@ -1168,11 +1199,11 @@ final class OpeningStory {
                 "아저씨? 여기 계셨어요?"),
 
         TESTIMONY_GREETING(Cut.GROUP_STANDING, Speaker.KEEPER, Expression.NEUTRAL,
-                "재이야, 네가 대장님을 모셔 왔구나."),
+                "재이가 대장님을 모셔 왔군요."),
         TESTIMONY_ASK(Cut.GROUP_STANDING, Speaker.JAEI, Expression.NEUTRAL,
                 "그런데 아저씨는 왜 여기 계세요?"),
         TESTIMONY_LOCK(Cut.GROUP_STANDING, Speaker.KEEPER, Expression.TENSE,
-                "수문을 닫는 사람을 말리려다가 오히려 여기 갇히고 말았어."),
+                "수문을 닫는 사람을 말리려다가 오히려 여기 갇히고 말았어요."),
         TESTIMONY_FACE(Cut.GROUP_STANDING, Speaker.HYEONGSEO, Expression.TENSE,
                 "혹시 그 사람의 얼굴을 보셨나요?"),
         TESTIMONY_NEWS(Cut.GROUP_STANDING, Speaker.KEEPER, Expression.NEUTRAL,
@@ -1193,7 +1224,7 @@ final class OpeningStory {
         PIN_WORRY(Cut.GROUP_SEATED, Speaker.JAEI, Expression.SURPRISED,
                 "아저씨! 어디 다치셨어요?"),
         PIN_FALL(Cut.GROUP_SEATED, Speaker.KEEPER, Expression.SAD,
-                "문을 열어 보려다가 넘어져서 허리를 좀 다쳤어."),
+                "문을 열어 보려다가 넘어져서 허리를 좀 다쳤어요."),
         PIN_REGRET(Cut.GROUP_SEATED, Speaker.MINU, Expression.SAD,
                 "제가 조금만 더 빨리 돌아왔어도…."),
         PIN_CAUGHT(Cut.GROUP_SEATED, Speaker.KEEPER, Expression.NEUTRAL,
@@ -1253,11 +1284,11 @@ final class OpeningStory {
         TOOLS_LOOK(Cut.TOOLS_SEARCH, Speaker.JAEI, Expression.NEUTRAL,
                 "분명 여기 있었는데…."),
         TOOLS_POUCH(Cut.TOOLS_EMPTY, Speaker.KEEPER, Expression.NEUTRAL,
-                "오른쪽 구석에 작은 주머니가 하나 있을 거야."),
+                "오른쪽 구석에 작은 주머니가 하나 있을 거예요."),
         TOOLS_MISSING(Cut.TOOLS_EMPTY, Speaker.JAEI, Expression.TENSE,
                 "없어요. 주머니도 안 보이는데요?"),
         TOOLS_YESTERDAY(Cut.TOOLS_SEARCH, Speaker.KEEPER, Expression.SURPRISED,
-                "없다고? 어제저녁에 내가 직접 확인했는데?"),
+                "없다고요? 어제저녁에 제가 직접 확인했는데요."),
         TOOLS_LIFT(Cut.TOOLS_EMPTY,
                 "재이가 공구함을 들어 안쪽까지 살펴봤지만 쇠고리는 어디에도 없었다."),
         TOOLS_SUSPECT(Cut.TOOLS_EMPTY, Speaker.HYEONGSEO, Expression.TENSE,
@@ -1442,11 +1473,11 @@ final class OpeningStory {
         WIND_SPREAD(Cut.LINK_GAP, Speaker.MINU, Expression.TENSE,
                 "아직요. 그런데 아까 끼운 고리가 조금씩 벌어지고 있어요."),
         WIND_HEIGHT(Cut.GATE_CRACK, Speaker.KEEPER, Expression.TENSE,
-                "지금 수문이 얼마나 열렸니?"),
+                "지금 수문이 얼마나 열렸어요?"),
         WIND_HALF(Cut.GATE_CRACK, Speaker.JAEI, Expression.TENSE,
                 "아직 반도 안 열렸어요!"),
         WIND_FLOW(Cut.GATE_CRACK, Speaker.KEEPER, Expression.TENSE,
-                "그 정도로는 들어오는 물을 다 빼낼 수 없을 텐데…."),
+                "그 정도로는 들어오는 물을 다 빼낼 수 없을 텐데요…."),
         WIND_RISK(Cut.LINK_GAP, Speaker.MINU, Expression.TENSE,
                 "더 열면 고리가 끊어질지도 몰라요."),
         WIND_LOOK(Cut.WIND,
@@ -1581,7 +1612,285 @@ final class OpeningStory {
         LATE_BELL(Cut.BOAT_BELL,
                 "민우가 뱃사공을 붙잡고 돌계단 위로 올라갔다. 두 사람이 무사히 올라선 뒤에야 종이 세 번 울렸다."),
         LATE_LOSS(Cut.LATE_PANELS,
-                "수문이 열렸을 땐 이미 아랫골목에 물이 차올랐다. 떠내려간 배도 더는 보이지 않았다.");
+                "수문이 열렸을 땐 이미 아랫골목에 물이 차올랐다. 떠내려간 배도 더는 보이지 않았다."),
+
+        DRAIN_ROAR(Cut.WHEEL_RELIEF,
+                "한동안 거센 물소리가 관리소 안을 가득 채웠다."),
+        DRAIN_NOTICE(Cut.WHEEL_RELIEF, Speaker.JAEI, Expression.HAPPY,
+                "민우 씨! 물이 빠지고 있어요!"),
+        DRAIN_RELIEF(Cut.WHEEL_RELIEF, Speaker.MINU, Expression.HAPPY,
+                "다행이다…."),
+        DRAIN_THANKS(Cut.WHEEL_RELIEF, Speaker.KEEPER, Expression.NEUTRAL,
+                "이 정도면 한숨 돌려도 되겠네요. 두 분 다 정말 고생하셨습니다."),
+        DRAIN_REMIND(Cut.WHEEL_RELIEF, Speaker.MINU, Expression.NEUTRAL,
+                "그래도 저 고리는 나중에 꼭 새 걸로 바꾸셔야 해요."),
+        DRAIN_FORGE(Cut.WHEEL_RELIEF, Speaker.KEEPER, Expression.HAPPY,
+                "그럼요. 날이 밝으면 대장간에 들르겠습니다."),
+
+        SPILL_RIVER(Cut.WHEEL_LOCKED,
+                "수문 아래로 물이 빠져나가고 있었지만, 불어난 강물의 높이는 좀처럼 낮아지지 않았다."),
+        SPILL_RISE(Cut.WHEEL_LOCKED, Speaker.JAEI, Expression.TENSE,
+                "이상해요. 수문을 열었는데도 물이 계속 차고 있어요."),
+        SPILL_FLOW(Cut.WHEEL_LOCKED, Speaker.KEEPER, Expression.TENSE,
+                "아무래도 물이 빠지는 양보다 위에서 내려오는 양이 더 많은가 봐요."),
+        SPILL_STREET(Cut.LOCK_PANELS, Speaker.MINU, Expression.TENSE,
+                "그럼 아랫골목은 어떻게 되는 거예요?"),
+        SPILL_CHECK(Cut.LOCK_PANELS, Speaker.KEEPER, Expression.TENSE,
+                "이미 몇 집은 물에 잠겼을 겁니다. 혹시라도 남아 있는 사람이 없는지 확인해야 해요."),
+        SPILL_OFFER(Cut.WHEEL_LOCKED, Speaker.JAEI, Expression.NEUTRAL,
+                "제가 마을로 가 볼게요!"),
+        SPILL_WAIT(Cut.WHEEL_LOCKED, Speaker.MINU, Expression.NEUTRAL,
+                "혼자 가지 말아요. 대장님이 돌아오시면 같이 가요."),
+
+        DROP_SHOCK(Cut.WHEEL_RUPTURE, Speaker.MINU, Expression.SURPRISED,
+                "아…."),
+        DROP_RING(Cut.WHEEL_RUPTURE,
+                "민우는 바닥에 떨어진 쇠고리를 집어 들었다. 양쪽 끝이 완전히 벌어져 있었다."),
+        DROP_REGRET(Cut.WHEEL_RUPTURE, Speaker.MINU, Expression.SAD,
+                "제가 욕심을 부려서…."),
+        DROP_LEAVE(Cut.WHEEL_RUPTURE, Speaker.KEEPER, Expression.TENSE,
+                "지금은 그럴 때가 아닙니다. 어서 여기서 나가야 해요!"),
+        DROP_ASK(Cut.WHEEL_RUPTURE, Speaker.JAEI, Expression.SURPRISED,
+                "수문은요?"),
+        DROP_EVACUATE(Cut.WHEEL_RUPTURE, Speaker.KEEPER, Expression.TENSE,
+                "지금 있는 도구로는 다시 열기 어려울 것 같아요. 우선 사람들부터 대피시켜야 해요."),
+        DROP_HELP(Cut.WHEEL_RUPTURE, Speaker.MINU, Expression.TENSE,
+                "재이, 아저씨 좀 같이 부축해 줘요!"),
+
+        OFFICE_DEPART(Cut.KEEPER_EXIT,
+                "민우와 재이는 관리인과 함께 관리소 밖으로 나왔다."),
+        CAPTAIN_CALL(Cut.CAPTAIN_ASCENT, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "민우야! 재이야!"),
+        CAPTAIN_INQUIRE(Cut.CAPTAIN_ASCENT, Speaker.MINU, Expression.NEUTRAL,
+                "대장님! 나루에 계시던 분은요?"),
+        CAPTAIN_INTRO(Cut.REUNION, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "이분이야. 나루에서 배를 모는 분이래."),
+        CAPTAIN_RESCUED(Cut.REUNION, Speaker.BOATMAN, Expression.NEUTRAL,
+                "덕분에 살았네. 고맙네."),
+        CAPTAIN_RESULT(Cut.REUNION, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "그래서 수문은 어떻게 됐어?"),
+        REPORT_DRAIN(Cut.REUNION, Speaker.MINU, Expression.NEUTRAL,
+                "반쯤 열어 놨어요. 물도 조금씩 빠지고 있어요."),
+        REPORT_RELIEF(Cut.REUNION, Speaker.HYEONGSEO, Expression.HAPPY,
+                "잘했어. 정말 다행이다."),
+        REPORT_SPILL(Cut.REUNION, Speaker.MINU, Expression.TENSE,
+                "고리가 벌어져서 조금밖에 못 열었어요. 아랫골목에 물이 들어간 것 같아요."),
+        REPORT_HURRY(Cut.REUNION, Speaker.HYEONGSEO, Expression.TENSE,
+                "그럼 서둘러 마을로 돌아가야겠네."),
+        REPORT_DROP(Cut.REUNION, Speaker.MINU, Expression.SAD,
+                "죄송해요. 수문을 조금 더 열려고 했는데 쇠사슬이 다시 끊어졌어요."),
+        REPORT_SHOCK(Cut.REUNION, Speaker.HYEONGSEO, Expression.SURPRISED,
+                "뭐?"),
+        REPORT_HAND(Cut.CAPTAIN_COMFORT,
+                "형서는 잠시 수문을 바라보다 민우의 어깨에 손을 얹었다."),
+        REPORT_SAFE(Cut.CAPTAIN_COMFORT, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "더 다친 사람은 없지?"),
+        REPORT_NOD(Cut.CAPTAIN_COMFORT, Speaker.MINU, Expression.SAD,
+                "네…."),
+        REPORT_FIRST(Cut.CAPTAIN_COMFORT, Speaker.HYEONGSEO, Expression.TENSE,
+                "그럼 됐어. 지금은 마을 사람들부터 챙기자."),
+
+        MOORED_WATCH(Cut.BOAT_MOORED,
+                "뱃사공은 한동안 물살에 흔들리는 배를 바라봤다."),
+        MOORED_SAFE(Cut.BOAT_MOORED, Speaker.BOATMAN, Expression.HAPPY,
+                "저 정도면 괜찮겠어."),
+        MOORED_LATE(Cut.BOAT_MOORED, Speaker.MINU, Expression.TENSE,
+                "그런데 저희가 너무 늦은 건 아니겠죠?"),
+        MOORED_WORRY(Cut.BOAT_MOORED, Speaker.BOATMAN, Expression.NEUTRAL,
+                "마을이 걱정되는 모양이구먼."),
+        MOORED_HOUSE(Cut.BOAT_MOORED, Speaker.MINU, Expression.NEUTRAL,
+                "네. 아까도 집 앞까지 물이 차 있었거든요."),
+        MOORED_JOIN(Cut.BOAT_MOORED, Speaker.BOATMAN, Expression.NEUTRAL,
+                "그럼 나도 같이 가지. 뭔가 도울 일이 있을 게야."),
+
+        LOST_SORRY(Cut.BOAT_FAREWELL, Speaker.MINU, Expression.SAD,
+                "죄송해요. 제가 조금만 더 도와드렸으면…."),
+        LOST_AGREE(Cut.BOAT_FAREWELL, Speaker.BOATMAN, Expression.SAD,
+                "됐네. 자네 말이 맞았어."),
+        LOST_SIGH(Cut.BOAT_FAREWELL,
+                "뱃사공은 길게 한숨을 내쉬었다."),
+        LOST_LIFE(Cut.BOAT_FAREWELL, Speaker.BOATMAN, Expression.NEUTRAL,
+                "배야 어떻게든 다시 구하면 되지. 사람 목숨이야 그럴 수 없잖나."),
+        LOST_QUIET(Cut.BOAT_FAREWELL, Speaker.MINU, Expression.SAD,
+                "……."),
+        LOST_CLIMB(Cut.BOAT_FAREWELL, Speaker.BOATMAN, Expression.NEUTRAL,
+                "그런 얼굴 하지 말고 어서 올라가세. 기다리는 사람이 있다면서?"),
+
+        EMPTY_PIER(Cut.PIER_VOICES,
+                "배는 이미 보이지 않았다. 뱃사공은 아무 말 없이 고개를 숙였다."),
+        EMPTY_REGRET(Cut.PIER_VOICES, Speaker.MINU, Expression.SAD,
+                "제가 좀 더 빨리 결정했어야 했는데…."),
+        EMPTY_HEAR(Cut.PIER_VOICES,
+                "그때 마을 쪽에서 다급한 외침이 들려왔다."),
+        EMPTY_CRY(Cut.PIER_VOICES, Speaker.BRIDGE_VOICE, Expression.TENSE,
+                "물이 들어온다! 다들 위로 올라가!"),
+        EMPTY_WHERE(Cut.PIER_VOICES, Speaker.MINU, Expression.SURPRISED,
+                "아랫골목 쪽이에요!"),
+        EMPTY_GO(Cut.PIER_VOICES, Speaker.BOATMAN, Expression.TENSE,
+                "어서 가 보세!"),
+
+        PIER_ASCENT(Cut.PIER_ASCENT,
+                "민우와 뱃사공이 나루에서 관리소로 이어지는 돌계단을 올라왔다. 관리소 앞에서 기다리던 형서와 재이가 두 사람을 맞았다."),
+        PIER_WELCOME(Cut.PIER_ASCENT, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "민우야! 무사했구나."),
+        PIER_LAST(Cut.PIER_ASCENT, Speaker.MINU, Expression.NEUTRAL,
+                "네. 나루에는 이분만 남아 계셨어요."),
+        PIER_FAMILIAR(Cut.PIER_ASCENT, Speaker.JAEI, Expression.SURPRISED,
+                "아저씨! 아직도 나루에 계셨어요?"),
+        PIER_GREETING(Cut.PIER_ASCENT, Speaker.BOATMAN, Expression.NEUTRAL,
+                "재이도 여기 있었구나."),
+        PIER_KNOW(Cut.PIER_ASCENT, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "두 사람 아는 사이야?"),
+        PIER_ERRAND(Cut.PIER_ASCENT, Speaker.JAEI, Expression.NEUTRAL,
+                "네. 나루에 심부름 갈 때마다 뵙는 분이에요."),
+        TRAIL_NEWS(Cut.REUNION, Speaker.MINU, Expression.TENSE,
+                "대장님, 그런데 말씀드릴 게 있어요."),
+        TRAIL_ASK(Cut.REUNION, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "뭔데?"),
+        TRAIL_ACROSS(Cut.REUNION, Speaker.MINU, Expression.TENSE,
+                "아까 관리소에서 도망친 사람이 이분 배를 타고 강 건너편으로 간 것 같아요."),
+        TRAIL_REACT(Cut.REUNION, Speaker.HYEONGSEO, Expression.SURPRISED,
+                "강 건너편으로?"),
+        TRAIL_THEFT(Cut.BOAT_THEFT, Speaker.BOATMAN, Expression.NEUTRAL,
+                "검은 외투를 입은 경비대원이었습니다. 제 배를 빼앗아 갔어요."),
+        TRAIL_LIGHT(Cut.FAR_LIGHT, Speaker.MINU, Expression.NEUTRAL,
+                "강 건너편에 있는 나무 옆에 배가 묶여 있었어요. 숲으로 들어가는 불빛도 봤고요."),
+        TRAIL_LOOK(Cut.REUNION_RIVER,
+                "형서는 강 건너편을 바라봤다."),
+        TRAIL_THINK(Cut.REUNION_RIVER, Speaker.HYEONGSEO, Expression.TENSE,
+                "그쪽이라면…."),
+        TRAIL_WHERE(Cut.REUNION_RIVER, Speaker.MINU, Expression.NEUTRAL,
+                "어딘지 아세요?"),
+        TRAIL_OLD(Cut.REUNION_RIVER, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "산 너머로 이어지는 옛길이 있어. 지금은 거의 다니는 사람이 없는 길인데…."),
+
+        PATROL_PATH(Cut.DIKE_PARTY,
+                "일행은 관리소를 떠나 마을로 이어지는 둑길에 들어섰다."),
+        PATROL_STREET(Cut.STREET_DRAINED,
+                "둑길 아래로 아랫골목 첫집이 보였다. 물이 빠지면서 문 앞의 돌계단이 다시 드러나고 있었다."),
+        PATROL_ASK(Cut.DIKE_PARTY, Speaker.MINU, Expression.NEUTRAL,
+                "대장님, 그런데 다른 경비대원들은 어디 계세요?"),
+        PATROL_STRANGE(Cut.DIKE_PARTY, Speaker.HYEONGSEO, Expression.TENSE,
+                "나도 그게 이상해."),
+        PATROL_WHAT(Cut.DIKE_PARTY, Speaker.MINU, Expression.SURPRISED,
+                "네?"),
+        PATROL_MORE(Cut.DIKE_PARTY, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "오늘 밤에는 비가 많이 올 거라고 해서 평소보다 순찰 인원도 늘렸거든."),
+        PATROL_POSTS(Cut.DIKE_PARTY, Speaker.HYEONGSEO, Expression.TENSE,
+                "둘은 나루에, 셋은 아랫골목에 있어야 해."),
+        PATROL_MISSING(Cut.DIKE_PARTY, Speaker.MINU, Expression.TENSE,
+                "그런데 지금까지 한 명도 못 봤잖아요."),
+        PATROL_LAST(Cut.DIKE_PARTY, Speaker.HYEONGSEO, Expression.TENSE,
+                "그래. 초소를 나설 때까지만 해도 다들 제자리에 있었는데…."),
+        PATROL_PACE(Cut.DIKE_PARTY,
+                "형서의 걸음이 조금씩 빨라졌다."),
+
+        GUARD_CRY(Cut.DIKE_PARTY, Speaker.BRIDGE_VOICE, Expression.TENSE,
+                "대장님!"),
+        GUARD_RUN(Cut.GUARD_RUN,
+                "둑길 저편에서 경비대원 한 명이 등불을 들고 달려왔다."),
+        GUARD_RECOGNIZE(Cut.GUARD_RUN, Speaker.HYEONGSEO, Expression.SURPRISED,
+                "철용아?"),
+        GUARD_INTRO(Cut.GUARD_RUN,
+                "동문 경비대원 철용이었다. 형서가 평소에도 순찰을 자주 맡기던 대원이었다."),
+        GUARD_FOUND(Cut.GUARD_RUN, Speaker.CHEOLYONG, Expression.TENSE,
+                "여기 계셨습니까? 한참 찾았습니다!"),
+        GUARD_REBUKE(Cut.GUARD_FACE, Speaker.HYEONGSEO, Expression.ANGRY,
+                "너야말로 어디 갔다가 이제 오는 거야? 나루를 지키라고 했잖아!"),
+        GUARD_NORTH(Cut.GUARD_FACE, Speaker.CHEOLYONG, Expression.SURPRISED,
+                "예? 저희는 북문에 있었습니다만…."),
+        GUARD_GATE(Cut.GUARD_FACE, Speaker.HYEONGSEO, Expression.SURPRISED,
+                "북문?"),
+        GUARD_ALL(Cut.GUARD_FACE, Speaker.CHEOLYONG, Expression.NEUTRAL,
+                "예. 다른 대원들도 전부 거기로 갔습니다."),
+        GUARD_WHO(Cut.GUARD_FACE, Speaker.HYEONGSEO, Expression.ANGRY,
+                "누가 마음대로 자리를 비우라고 했어!"),
+        GUARD_ORDER(Cut.GUARD_FACE, Speaker.CHEOLYONG, Expression.SURPRISED,
+                "아니, 대장님께서 가라고 하시지 않았습니까?"),
+
+        ORDER_ME(Cut.GUARD_FACE, Speaker.HYEONGSEO, Expression.SURPRISED,
+                "내가?"),
+        ORDER_REASON(Cut.GUARD_FACE, Speaker.CHEOLYONG, Expression.NEUTRAL,
+                "예. 북문 쪽에 도적이 나타났으니 동문에 있는 인원은 전부 지원을 나오라고…."),
+        ORDER_SOURCE(Cut.GUARD_FACE, Speaker.HYEONGSEO, Expression.TENSE,
+                "잠깐. 그 얘기 누구한테 들었어?"),
+        ORDER_POST(Cut.GUARD_PAPER, Speaker.CHEOLYONG, Expression.NEUTRAL,
+                "직접 들은 건 아닙니다. 초소에 남겨 두신 걸 봤습니다."),
+        ORDER_WHAT(Cut.GUARD_PAPER, Speaker.HYEONGSEO, Expression.SURPRISED,
+                "초소에 뭘 남겨?"),
+        ORDER_GIVE(Cut.GUARD_PAPER,
+                "철용이 품 안에서 종이 한 장을 꺼내 형서에게 건넸다."),
+        ORDER_READ(Cut.FALSE_ORDER,
+                "형서는 종이에 적힌 글을 천천히 읽어 내려갔다. 마지막에 적힌 자신의 이름에서 시선이 멈췄다."),
+        ORDER_AUTHOR(Cut.FALSE_ORDER, Speaker.MINU, Expression.NEUTRAL,
+                "대장님이 쓰신 게 아니에요?"),
+        ORDER_DENY(Cut.ORDER_LAMP, Speaker.HYEONGSEO, Expression.TENSE,
+                "난 이런 걸 쓴 적이 없어."),
+        ORDER_SEAL(Cut.FALSE_ORDER, Speaker.CHEOLYONG, Expression.SURPRISED,
+                "그럴 리가요. 여기 대장님 도장까지 찍혀 있지 않습니까?"),
+        ORDER_CHECK(Cut.ORDER_LAMP,
+                "형서가 종이를 등불 가까이 가져갔다."),
+        ORDER_CONFIRM(Cut.ORDER_LAMP, Speaker.HYEONGSEO, Expression.TENSE,
+                "……도장은 내 게 맞아."),
+        ORDER_THEFT(Cut.ORDER_LAMP, Speaker.MINU, Expression.SURPRISED,
+                "그럼 누군가 대장님 도장을 몰래 썼다는 거예요?"),
+        ORDER_DRAWER(Cut.ORDER_LAMP, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "도장은 초소 안에 있는 서랍에 보관해."),
+        ORDER_LOCKED(Cut.ORDER_LAMP, Speaker.HYEONGSEO, Expression.TENSE,
+                "그런데 그 서랍은 항상 잠가 두는데…."),
+
+        RECALL_BENCH(Cut.GUARD_POST_WAIT,
+                "민우는 초소에서 형서를 기다리던 때를 떠올렸다."),
+        RECALL_DESK(Cut.GUARD_POST_WAIT, Speaker.MINU, Expression.SURPRISED,
+                "잠깐만요. 혹시 초소 안쪽에 있는 책상 말씀하시는 거예요?"),
+        RECALL_WHY(Cut.ORDER_LAMP, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "응. 왜?"),
+        RECALL_OPEN(Cut.OPEN_DRAWER, Speaker.MINU, Expression.TENSE,
+                "제가 아까 거기서 기다리고 있었는데, 서랍 하나가 조금 열려 있었어요."),
+        RECALL_SURPRISE(Cut.OPEN_DRAWER, Speaker.HYEONGSEO, Expression.SURPRISED,
+                "열려 있었다고?"),
+        RECALL_ASSUMED(Cut.OPEN_DRAWER, Speaker.MINU, Expression.NEUTRAL,
+                "네. 그때는 대장님이 열어 두신 줄 알았어요."),
+
+        RECALL_DOOR(Cut.GUARD_POST, Speaker.MINU, Expression.NEUTRAL,
+                "제가 초소에 갔을 때도 문이 열려 있긴 했어요."),
+        RECALL_INSIDE(Cut.ORDER_LAMP, Speaker.HYEONGSEO, Expression.TENSE,
+                "안쪽은 어땠어?"),
+        RECALL_FOOTSTEPS(Cut.GUARD_POST_STAIRS, Speaker.MINU, Expression.NEUTRAL,
+                "그건 잘 모르겠어요. 발소리가 들려서 바로 계단으로 내려갔거든요."),
+        RECALL_REPLY(Cut.ORDER_LAMP, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "그랬구나."),
+
+        JUNCTION_ARRIVE(Cut.EAST_FORK,
+                "일행이 마을 윗길과 동문 초소로 이어지는 갈림길에 도착했다."),
+        JUNCTION_DIVERSION(Cut.EAST_FORK, Speaker.CHEOLYONG, Expression.TENSE,
+                "대장님. 그럼 누군가 일부러 저희를 북문으로 보냈다는 말씀입니까?"),
+        JUNCTION_GATE(Cut.EAST_FORK, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "그래야 아무도 모르게 수문을 닫을 수 있었을 테니까."),
+        JUNCTION_PLAN(Cut.EAST_FORK, Speaker.MINU, Expression.TENSE,
+                "처음부터 계획하고 있었던 거네요."),
+        JUNCTION_SEND(Cut.EAST_FORK, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "철용아, 넌 마을로 가서 사람들부터 챙겨. 다른 대원들도 돌아오는 대로 마을로 보내고."),
+        JUNCTION_ACK(Cut.EAST_FORK, Speaker.CHEOLYONG, Expression.NEUTRAL,
+                "알겠습니다!"),
+        JUNCTION_HELP(Cut.EAST_FORK, Speaker.JAEI, Expression.NEUTRAL,
+                "저도 같이 갈게요. 어느 집에 누가 사는지 알아요."),
+        JUNCTION_THANKS(Cut.EAST_FORK, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "그래. 부탁할게."),
+        JUNCTION_LETTER(Cut.ORDER_HANDOFF,
+                "형서가 민우에게 종이를 건넸다."),
+        JUNCTION_CHECK(Cut.ORDER_HANDOFF, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "민우야, 난 초소에 가서 확인해 볼 게 있어."),
+        JUNCTION_OFFER(Cut.ORDER_HANDOFF, Speaker.MINU, Expression.NEUTRAL,
+                "저도 같이 갈까요?"),
+        JUNCTION_NEED(Cut.ORDER_HANDOFF, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "그러면 좋겠지만 마을에도 일손이 부족할 거야."),
+        JUNCTION_CHOICE(Cut.EAST_FORK,
+                "마을에선 지금도 주민들이 대피 중이다. 마을에 먼저 다녀오면 초소에 남은 흔적이 빗물에 씻겨 나갈지도 모른다."),
+        JUNCTION_POST(Cut.POST_PANELS,
+                "민우는 형서와 함께 초소로 향했다. 젖은 길에 아직 발자국이 남아 있었다."),
+        JUNCTION_VILLAGE(Cut.VILLAGE_PANELS,
+                "민우는 철용과 재이를 따라 마을로 달려갔다. 윗길로 짐을 옮기던 할머니가 일행을 향해 다급히 손을 뻗었다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -1634,6 +1943,22 @@ final class OpeningStory {
                 case HELP_OFFER -> story.jaeiHurt() ? HELP_PALM : HELP_JAEI;
                 case HELP_FAST, HELP_JAEI -> FIX_SOUND;
                 case WIND_PUSH -> story.gateDropped() ? WIND_FAIL : WIND_RAISED;
+                case WIND_DRAIN -> DRAIN_ROAR;
+                case WIND_SPILL -> SPILL_RIVER;
+                case WIND_DROP -> DROP_SHOCK;
+                case DRAIN_FORGE, SPILL_WAIT -> OFFICE_DEPART;
+                case DROP_EVACUATE -> story.keeperInjured() ? DROP_HELP : OFFICE_DEPART;
+                case CAPTAIN_RESULT -> {
+                    if (story.gateDropped()) yield REPORT_DROP;
+                    yield story.gateChoice == GateChoice.LOCK ? REPORT_SPILL : REPORT_DRAIN;
+                }
+                case REPORT_RELIEF, REPORT_HURRY, REPORT_FIRST -> PATROL_PATH;
+                case TIE_THANKS -> MOORED_WATCH;
+                case RING_LOSS -> LOST_SORRY;
+                case LATE_LOSS -> EMPTY_PIER;
+                case MOORED_JOIN, LOST_CLIMB -> PIER_ASCENT;
+                case ORDER_LOCKED -> story.postChoice == PostChoice.WAIT ? RECALL_BENCH : RECALL_DOOR;
+                case RECALL_ASSUMED -> JUNCTION_ARRIVE;
                 default -> isEnding() || hasChoices() ? this : values()[ordinal() + 1];
             };
         }
@@ -1641,7 +1966,8 @@ final class OpeningStory {
         boolean hasChoices() {
             return this == CHOICE || this == POST_CHOICE || this == DIKE_CHOICE
                     || this == STOREHOUSE_CHOICE || this == RESCUE_CHOICE || this == OFFICE_CHOICE
-                    || this == DUTY_CHOICE || this == WIND_CHOICE || this == BOAT_CHOICE;
+                    || this == DUTY_CHOICE || this == WIND_CHOICE || this == BOAT_CHOICE
+                    || this == JUNCTION_CHOICE;
         }
 
         int timeLimitMs() {
@@ -1653,10 +1979,7 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return switch (this) {
-                case WIND_DRAIN, WIND_DROP, WIND_SPILL, TIE_THANKS, RING_LOSS, LATE_LOSS -> true;
-                default -> false;
-            };
+            return this == JUNCTION_POST || this == JUNCTION_VILLAGE;
         }
 
         private boolean isBetween(Beat first, Beat last) {
@@ -1682,6 +2005,7 @@ final class OpeningStory {
     Duty duty = Duty.UNRECORDED;
     GateChoice gateChoice = GateChoice.UNRECORDED;
     BoatChoice boatChoice = BoatChoice.UNRECORDED;
+    JunctionChoice junctionChoice = JunctionChoice.UNRECORDED;
 
     OpeningStory(Beat beat, Repair repair, PostChoice postChoice, DikeChoice dikeChoice,
                  StorehouseChoice storehouseChoice) {
@@ -1789,6 +2113,12 @@ final class OpeningStory {
         return boatChoice == BoatChoice.SECURE && beat.ordinal() >= Beat.TIE_SAFE.ordinal();
     }
 
+    void chooseAtJunction(JunctionChoice choice) {
+        if (beat != Beat.JUNCTION_CHOICE || choice == JunctionChoice.UNRECORDED) return;
+        junctionChoice = choice;
+        beat = choice == JunctionChoice.POST ? Beat.JUNCTION_POST : Beat.JUNCTION_VILLAGE;
+    }
+
     Cut currentCut() {
         return switch (beat.cut) {
             case CALL_BLANKET -> hasBlanket() ? Cut.CALL_BLANKET : Cut.CALL_RAILING;
@@ -1818,6 +2148,9 @@ final class OpeningStory {
             case BELL -> pierFlooded() ? Cut.BELL_HIGH : beat.cut;
             case SIGNAL_RETURN -> pierFlooded() ? Cut.SIGNAL_RETURN_HIGH : beat.cut;
             case SIGNAL_BELL -> pierFlooded() ? Cut.SIGNAL_BELL_HIGH : beat.cut;
+            case KEEPER_EXIT -> keeperInjured() ? Cut.KEEPER_SUPPORT : beat.cut;
+            case STREET_DRAINED -> lowerStreetFlooded() ? Cut.STREET_OVERFLOW : beat.cut;
+            case DIKE_PARTY -> keeperInjured() ? Cut.DIKE_SUPPORT : beat.cut;
             case WIND -> jaeiHurt() ? Cut.WIND_HURT : beat.cut;
             case BOAT_COVER -> pierFlooded() ? Cut.BOAT_COVER_HIGH : beat.cut;
             case BOAT_PEEK -> pierFlooded() ? Cut.BOAT_PEEK_HIGH : beat.cut;
@@ -1832,6 +2165,14 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            case OFFICE_DEPART -> keeperInjured()
+                    ? "민우와 재이는 관리인을 부축해 관리소 밖으로 나왔다." : beat.dialogue;
+            case MOORED_HOUSE -> dikeChoice == DikeChoice.BRIDGE
+                    ? "네. 아까 대장님이 첫집 문턱까지 물이 찼다고 하셨거든요." : beat.dialogue;
+            case PATROL_STREET -> lowerStreetFlooded()
+                    ? "둑길 아래로 아랫골목 첫집이 보였다. 불어난 물이 문턱을 넘어 문을 세차게 두드렸다." : beat.dialogue;
+            case PATROL_PATH -> gateDropped()
+                    ? "일행은 관리소를 떠나 마을로 이어지는 둑길을 서둘러 걸었다." : beat.dialogue;
             case WIND_CHAIN -> jaeiHurt()
                     ? "재이가 다치지 않은 손으로 바퀴를 밀었다. 쇠사슬이 팽팽해지더니 관리소 아래에서 거센 물소리가 들려왔다."
                     : beat.dialogue;
@@ -1906,5 +2247,6 @@ final class OpeningStory {
         duty = Duty.UNRECORDED;
         gateChoice = GateChoice.UNRECORDED;
         boatChoice = BoatChoice.UNRECORDED;
+        junctionChoice = JunctionChoice.UNRECORDED;
     }
 }

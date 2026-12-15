@@ -32,6 +32,7 @@ import static com.powerfulhimchan.sword.OpeningStory.DikeChoice;
 import static com.powerfulhimchan.sword.OpeningStory.Duty;
 import static com.powerfulhimchan.sword.OpeningStory.GateChoice;
 import static com.powerfulhimchan.sword.OpeningStory.BoatChoice;
+import static com.powerfulhimchan.sword.OpeningStory.JunctionChoice;
 import static com.powerfulhimchan.sword.OpeningStory.OfficeChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PostChoice;
 import static com.powerfulhimchan.sword.OpeningStory.Repair;
@@ -52,6 +53,7 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_OFFICE_CHOICE = "chapter_1_office_choice";
     private static final String CHAPTER_1_DUTY = "chapter_1_duty";
     private static final String CHAPTER_1_GATE_CHOICE = "chapter_1_gate_choice";
+    private static final String CHAPTER_1_JUNCTION_CHOICE = "chapter_1_junction_choice";
     private static final String CHAPTER_1_BOAT_CHOICE = "chapter_1_boat_choice";
     // Keep the original key so an in-progress rescue survives the update.
     private static final String CHOICE_REMAINING = "rescue_remaining_ms";
@@ -106,6 +108,8 @@ public final class MainActivity extends Activity {
                 GateChoice.UNRECORDED.name()));
         story.boatChoice = BoatChoice.valueOf(save.getString(CHAPTER_1_BOAT_CHOICE,
                 BoatChoice.UNRECORDED.name()));
+        story.junctionChoice = JunctionChoice.valueOf(save.getString(CHAPTER_1_JUNCTION_CHOICE,
+                JunctionChoice.UNRECORDED.name()));
         if (beat.timeLimitMs() > 0) {
             timer = new RescueTimer(beat.timeLimitMs(), save.getInt(CHOICE_REMAINING, beat.timeLimitMs()));
         }
@@ -315,6 +319,7 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_1_DUTY, story.duty.name())
                 .putString(CHAPTER_1_GATE_CHOICE, story.gateChoice.name())
                 .putString(CHAPTER_1_BOAT_CHOICE, story.boatChoice.name())
+                .putString(CHAPTER_1_JUNCTION_CHOICE, story.junctionChoice.name())
                 .remove(CHOICE_REMAINING)
                 .putString(CHAPTER_1_POST_CHOICE, story.postChoice.name())
                 .putString(CHAPTER_1_DIKE_CHOICE, story.dikeChoice.name())
@@ -478,6 +483,11 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.BOAT_CHOICE) {
             addButton("뱃사공과 함께 남은 배를 단단히 묶는다.", true, () -> chooseBoat(BoatChoice.SECURE));
             addButton("뱃사공을 안전한 곳으로 데려가고 종을 울린다.", true, () -> chooseBoat(BoatChoice.SIGNAL));
+        } else if (beat == Beat.JUNCTION_CHOICE) {
+            addButton("형서와 함께 초소로 돌아가 침입한 흔적을 찾는다.", true,
+                    () -> chooseAtJunction(JunctionChoice.POST));
+            addButton("철용과 함께 마을로 가서 주민들을 돕는다.", true,
+                    () -> chooseAtJunction(JunctionChoice.VILLAGE));
         } else if (beat == Beat.DUTY_CHOICE) {
             addButton("관리소에 남아 재이와 함께 수문을 연다.", true,
                     () -> chooseDuty(Duty.WHEEL));
@@ -493,6 +503,13 @@ public final class MainActivity extends Activity {
                     () -> chooseAtStorehouse(StorehouseChoice.WINDOW));
             addButton("재이와 함께 창고 문을 밀어 연다.", true,
                     () -> chooseAtStorehouse(StorehouseChoice.DOOR));
+        }
+    }
+
+    private void chooseAtJunction(JunctionChoice selection) {
+        if (story.beat == Beat.JUNCTION_CHOICE) {
+            story.chooseAtJunction(selection);
+            commitBeat();
         }
     }
 
