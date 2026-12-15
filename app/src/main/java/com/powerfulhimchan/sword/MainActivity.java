@@ -58,6 +58,12 @@ public final class MainActivity extends Activity {
     // Keep the original key so an in-progress rescue survives the update.
     private static final String CHOICE_REMAINING = "rescue_remaining_ms";
 
+    private static final String ACTION_TIME = "action_elapsed_ms";
+    private static final String ACTION_TAPS = "action_taps";
+    private SceneAction action;
+    private ActionPanel actionPanel;
+    private long nextTapAt;
+
     private OpeningStory story;
     private RescueTimer timer;
     private ProgressBar timeBar;
@@ -236,6 +242,7 @@ public final class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         sounds.autoResume();
+        if (actionPanel != null) actionPanel.resumeAction();
         if (timer != null) {
             timeBar.postOnAnimation(tick);
         }
@@ -245,6 +252,10 @@ public final class MainActivity extends Activity {
     protected void onPause() {
         resumed = false;
         sounds.autoPause();
+        if (actionPanel != null) {
+            actionPanel.pauseAction();
+            save.edit().putInt(ACTION_TIME, action.elapsed()).putInt(ACTION_TAPS, action.taps()).apply();
+        }
         timeBar.removeCallbacks(tick);
         if (timer != null) {
             long now = SystemClock.elapsedRealtime();
@@ -312,6 +323,8 @@ public final class MainActivity extends Activity {
     private void commitBeat() {
         timeBar.removeCallbacks(tick);
         timer = null;
+        actionPanel = null;
+        action = null;
         save.edit().putString("beat", story.beat.name())
                 .putString("repair", story.repair.name())
                 .putString(CHAPTER_1_RESCUE_CHOICE, story.rescueChoice.name())
@@ -321,6 +334,7 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_1_BOAT_CHOICE, story.boatChoice.name())
                 .putString(CHAPTER_1_JUNCTION_CHOICE, story.junctionChoice.name())
                 .remove(CHOICE_REMAINING)
+                .remove(ACTION_TIME).remove(ACTION_TAPS)
                 .putString(CHAPTER_1_POST_CHOICE, story.postChoice.name())
                 .putString(CHAPTER_1_DIKE_CHOICE, story.dikeChoice.name())
                 .putString(CHAPTER_1_STOREHOUSE_CHOICE, story.storehouseChoice.name())
@@ -329,7 +343,7 @@ public final class MainActivity extends Activity {
         switch (story.beat) {
             case SIGNAL_ONE, SIGNAL_TWO, SIGNAL_THREE -> sounds.play(bell, .65f, .65f, 1, 0, 1f);
             case TIE_SIGNAL, RING_SAFE, LATE_BELL -> sounds.play(signal, .65f, .65f, 1, 0, 1f);
-            case REQUEST -> playClink();
+            case REQUEST, FIX_HIT -> playClink();
             case REPAIRING -> {
                 if (story.repair == Repair.GRIP) playClink();
             }
@@ -352,6 +366,7 @@ public final class MainActivity extends Activity {
     }
 
     private void advance() {
+        if (!resumed || story.beat.action() != null || SystemClock.elapsedRealtime() < nextTapAt) return;
         if (page + 1 < pageStarts.size()) {
             page++;
             displayPage();
@@ -380,13 +395,14 @@ public final class MainActivity extends Activity {
         pageStarts.add(0);
         page = 0;
         timeBar.setVisibility(beat.timeLimitMs() > 0 ? View.VISIBLE : View.GONE);
-        boolean choosing = beat.hasChoices();
+        boolean choosing = beat.hasChoices() || beat.action() != null;
         message.setVisibility(choosing ? View.GONE : View.VISIBLE);
         choicePrompt.setVisibility(choosing ? View.VISIBLE : View.GONE);
         if (choosing) {
             choiceMessage.setText(dialogue);
             choicePrompt.scrollTo(0, 0);
-            showChoices(beat);
+            if (beat.action() != null) showAction(beat);
+            else showChoices(beat);
             return;
         }
         if (pageStart > 0) {
@@ -401,7 +417,7 @@ public final class MainActivity extends Activity {
     private void paginate(int anchor) {
         int width = message.getWidth() - message.getTotalPaddingLeft() - message.getTotalPaddingRight();
         int height = message.getHeight() - message.getTotalPaddingTop() - message.getTotalPaddingBottom();
-        if (story.beat.hasChoices() || dialogue == null || width <= 0 || height <= 0) {
+        if (story.beat.hasChoices() || story.beat.action() != null || dialogue == null || width <= 0 || height <= 0) {
             return;
         }
 
@@ -437,12 +453,30 @@ public final class MainActivity extends Activity {
         message.setText(dialogue.substring(currentPageStart(), end).trim());
 
         String label = story.beat.isEnding() && !more ? "첫 장면 다시 보기" : "계속  ›";
-        if (actions.getChildCount() == 1) {
+        if (actions.getChildCount() == 1 && actions.getChildAt(0) instanceof Button) {
             ((Button) actions.getChildAt(0)).setText(label);
         } else {
             actions.removeAllViews();
             addButton(label, false, this::advance);
         }
+    }
+
+    private void showAction(Beat beat) {
+        actions.removeAllViews();
+        speaker.setText(beat.action().title);
+        speaker.setVisibility(View.VISIBLE);
+        action = new SceneAction(beat.action(), save.getInt(ACTION_TIME, 0), save.getInt(ACTION_TAPS, 0));
+        actionPanel = new ActionPanel(this, action, boldFont, success -> {
+            if (!resumed || story.beat != beat) return;
+            story.finishAction(beat, success);
+            // A last burst of taps must not skip the story response.
+            if (beat == Beat.HAUL_TEST) nextTapAt = SystemClock.elapsedRealtime() + 450;
+            commitBeat();
+        });
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(5);
+        actions.addView(actionPanel, params);
+        if (resumed) actionPanel.resumeAction();
     }
 
     private void showChoices(Beat beat) {
