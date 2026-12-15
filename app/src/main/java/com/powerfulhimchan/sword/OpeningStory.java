@@ -55,7 +55,17 @@ final class OpeningStory {
         UNRECORDED, WHEEL, LANDING
     }
 
+    enum GateChoice {
+        UNRECORDED, RAISE, LOCK
+    }
+
+    enum BoatChoice {
+        UNRECORDED, SECURE, SIGNAL, TIMEOUT
+    }
+
     enum Speaker {
+        HIDDEN_BOATMAN("배에 있던 남자", "boatman.webp"),
+        BOATMAN("뱃사공", "boatman.webp"),
         NARRATOR("", null),
         MINU("민우", "minu.webp"),
         HYEONGSEO("형서", "hyeongseo.webp"),
@@ -249,7 +259,39 @@ final class OpeningStory {
         STAY("stay.webp", "나루로 향하는 형서를 보며 바퀴 옆에서 기다리는 민우와 재이"),
         STAY_HIGH("stay-high.webp", "창밖으로 물에 잠긴 나루를 보며 종소리를 기다리는 민우와 재이"),
         DESCEND("descend.webp", "등불을 들고 나루를 향해 돌계단을 내려가는 민우"),
-        DESCEND_HIGH("descend-high.webp", "물에 잠긴 선착장 쪽으로 등불을 들고 달려가는 민우");
+        DESCEND_HIGH("descend-high.webp", "물에 잠긴 선착장 쪽으로 등불을 들고 달려가는 민우"),
+        SIGNAL_RETURN("signal-return.webp", "등불을 든 남자를 부축해 나루 계단을 오르는 형서"),
+        SIGNAL_RETURN_HIGH("signal-return-high.webp", "물에 잠긴 선착장을 헤치고 남자와 함께 올라오는 형서"),
+        SIGNAL_BELL("signal-bell.webp", "남자를 대피시키고 나루 입구의 종을 치는 형서"),
+        SIGNAL_BELL_HIGH("signal-bell-high.webp", "물에 잠긴 나루 위 돌계단에서 종을 치는 형서"),
+        WIND("wind.webp", "나무 바퀴 양쪽에서 함께 힘을 주는 민우와 재이"),
+        WIND_HURT("wind-hurt.webp", "붕대를 감은 손을 가슴에 대고 한 손으로 민우를 돕는 재이"),
+        GATE_CRACK("gate-crack.webp", "조금 열린 수문 아래로 새어 나오는 물"),
+        LINK_GAP("link-gap.webp", "수문으로 이어지는 팽팽한 쇠사슬과 틈이 벌어진 수리용 고리"),
+        GATE_RAISED("gate-raised.webp", "절반쯤 열린 수문 아래로 쏟아지는 물"),
+        WHEEL_STOP("wheel-stop.webp", "바퀴가 돌아가지 않도록 나무 막대를 끼우는 민우"),
+        DRAIN_PANELS("drain-panels.webp", "열린 수문과 물이 빠지며 드러난 돌계단"),
+        DROP_PANELS("drop-panels.webp", "다시 닫힌 수문과 물이 밀려든 아랫골목"),
+        LOCK_PANELS("lock-panels.webp", "조금 열린 수문과 물이 문턱을 넘어선 첫집"),
+        BOAT_COVER("boat-cover.webp", "등불로 배 안에 덮인 천을 비추는 민우"),
+        BOAT_PEEK("boat-peek.webp", "천 밑에서 고개를 내미는 남자와 민우"),
+        BOAT_TALK("boat-talk.webp", "배 안에 앉아 민우에게 이야기하는 뱃사공"),
+        BOAT_EXIT("boat-exit.webp", "민우의 손을 잡고 배에서 내리는 뱃사공"),
+        BOAT_COVER_HIGH("boat-cover-high.webp", "물에 잠긴 선착장에서 배 안에 덮인 천을 비추는 민우"),
+        BOAT_PEEK_HIGH("boat-peek-high.webp", "물에 잠긴 선착장 앞 배에서 천을 걷고 고개를 내미는 남자"),
+        BOAT_TALK_HIGH("boat-talk-high.webp", "물에 잠긴 선착장에 선 민우와 배 안의 뱃사공"),
+        BOAT_EXIT_HIGH("boat-exit-high.webp", "물에 잠긴 선착장에서 뱃사공이 내리는 것을 돕는 민우"),
+        BOAT_MEMORY("boat-memory.webp", "뱃사공의 회상 속에서 배를 요구하는 검은 외투의 남자"),
+        BOAT_THEFT("boat-theft.webp", "넘어진 뱃사공과 배를 타고 멀어지는 검은 외투의 남자"),
+        FAR_LIGHT("far-light.webp", "강 건너 나무 옆에 묶인 배와 숲으로 향하는 등불"),
+        FAR_DARK("far-dark.webp", "불빛이 사라진 숲과 물가에 묶인 배"),
+        BOAT_PLEA("boat-plea.webp", "민우의 팔을 붙잡고 간절히 부탁하는 뱃사공"),
+        BOAT_SECURE("boat-secure.webp", "민우와 뱃사공이 함께 말뚝에 배를 묶는 모습"),
+        BOAT_BELL("boat-bell.webp", "뱃사공과 돌계단 위로 대피하고 종을 치는 민우"),
+        BOAT_ADRIFT("boat-adrift.webp", "밧줄이 끊어져 물살에 떠내려가는 빈 배"),
+        TIE_PANELS("tie-panels.webp", "말뚝에 단단히 고정한 배와 물에 잠긴 아랫골목"),
+        RING_PANELS("ring-panels.webp", "물이 빠진 아랫골목과 물살에 떠내려가는 나룻배"),
+        LATE_PANELS("late-panels.webp", "물에 잠긴 아랫골목과 멀어지는 나룻배");
 
         final String asset;
         final String description;
@@ -1343,12 +1385,203 @@ final class OpeningStory {
         STAY_WAIT(Cut.STAY,
                 "형서가 나루로 향했다. 민우와 재이는 바퀴 앞에서 종소리를 기다렸다."),
 
+        WATCH_WINDOW(Cut.STAY,
+                "형서의 모습이 빗속으로 사라졌다. 민우는 창가에 서서 나루 쪽을 바라봤다."),
+        WATCH_LINK(Cut.STAY, Speaker.JAEI, Expression.TENSE,
+                "민우 씨, 아까 고친 쇠사슬은 괜찮을까요?"),
+        WATCH_SLOW(Cut.STAY, Speaker.MINU, Expression.NEUTRAL,
+                "천천히 돌리면 괜찮을 거예요. 혹시라도 이상한 소리가 나면 바로 멈춰야 해요."),
+        WATCH_OK(Cut.STAY, Speaker.JAEI, Expression.NEUTRAL,
+                "네. 알겠어요."),
+        WATCH_JOB(Cut.STAY, Speaker.MINU, Expression.NEUTRAL,
+                "그런데 재이는 언제부터 여기서 일했어요?"),
+        WATCH_SPRING(Cut.STAY, Speaker.JAEI, Expression.NEUTRAL,
+                "지난봄부터요. 아저씨한테 하나씩 배우고 있어요."),
+        WATCH_DOUBT(Cut.STAY, Speaker.JAEI, Expression.SAD,
+                "아직 혼자서 할 수 있는 건 별로 없지만요."),
+        WATCH_THANK(Cut.STAY, Speaker.MINU, Expression.HAPPY,
+                "무슨 소리예요. 재이가 없었으면 나루지기 아저씨도 못 구했을걸요?"),
+        WATCH_SMILE(Cut.STAY, Speaker.JAEI, Expression.HAPPY,
+                "정말요?"),
+        SIGNAL_MOVES(Cut.SIGNAL_RETURN,
+                "그때 나루에 있던 등불이 움직이기 시작했다."),
+        SIGNAL_CALL(Cut.SIGNAL_RETURN, Speaker.MINU, Expression.SURPRISED,
+                "재이, 저기 봐요!"),
+        SIGNAL_SEE(Cut.SIGNAL_RETURN, Speaker.JAEI, Expression.SURPRISED,
+                "대장님이 누구랑 같이 올라오고 계세요!"),
+        SIGNAL_ARRIVE(Cut.SIGNAL_BELL,
+                "두 사람이 나루 입구에 있는 종 옆에 도착했다."),
+        SIGNAL_ONE(Cut.SIGNAL_BELL,
+                "댕……."),
+        SIGNAL_TWO(Cut.SIGNAL_BELL,
+                "댕……."),
+        SIGNAL_THREE(Cut.SIGNAL_BELL,
+                "댕……."),
+        SIGNAL_COUNT(Cut.SIGNAL_BELL, Speaker.JAEI, Expression.TENSE,
+                "세 번이에요!"),
+        SIGNAL_START(Cut.WIND, Speaker.MINU, Expression.TENSE,
+                "좋아요. 시작해요!"),
+        WIND_TOGETHER(Cut.WIND,
+                "두 사람이 힘을 주자 나무 바퀴가 천천히 돌아가기 시작했다."),
+        WIND_SOUND(Cut.WIND,
+                "끼이이익……."),
+        WIND_MORE(Cut.WIND, Speaker.JAEI, Expression.TENSE,
+                "조금만 더요!"),
+        WIND_CHAIN(Cut.WIND,
+                "바닥에 늘어져 있던 쇠사슬이 팽팽해졌다. 관리소 아래에서 거센 물소리가 들려왔다."),
+        WIND_OPEN(Cut.GATE_CRACK, Speaker.JAEI, Expression.HAPPY,
+                "열리고 있어요!"),
+        WIND_PAUSE(Cut.GATE_CRACK,
+                "그 순간이었다."),
+        WIND_SNAP(Cut.LINK_GAP,
+                "뚝!"),
+        WIND_STOP(Cut.WIND, Speaker.MINU, Expression.SURPRISED,
+                "잠깐! 멈춰요!"),
+        WIND_WORRY(Cut.LINK_GAP, Speaker.JAEI, Expression.SURPRISED,
+                "왜요? 또 끊어진 거예요?"),
+        WIND_SPREAD(Cut.LINK_GAP, Speaker.MINU, Expression.TENSE,
+                "아직요. 그런데 아까 끼운 고리가 조금씩 벌어지고 있어요."),
+        WIND_HEIGHT(Cut.GATE_CRACK, Speaker.KEEPER, Expression.TENSE,
+                "지금 수문이 얼마나 열렸니?"),
+        WIND_HALF(Cut.GATE_CRACK, Speaker.JAEI, Expression.TENSE,
+                "아직 반도 안 열렸어요!"),
+        WIND_FLOW(Cut.GATE_CRACK, Speaker.KEEPER, Expression.TENSE,
+                "그 정도로는 들어오는 물을 다 빼낼 수 없을 텐데…."),
+        WIND_RISK(Cut.LINK_GAP, Speaker.MINU, Expression.TENSE,
+                "더 열면 고리가 끊어질지도 몰라요."),
+        WIND_LOOK(Cut.WIND,
+                "민우는 벌어진 쇠고리와 나무 바퀴를 번갈아 바라봤다."),
+        WIND_CHOICE(Cut.LINK_GAP,
+                "바퀴를 고정하면 물이 더디게 빠진다. 더 돌리면 쇠사슬이 끊어질 수도 있다."),
+        WIND_PUSH(Cut.WIND, Speaker.MINU, Expression.TENSE,
+                "재이, 조금만 더 돌려요. 제가 멈추라고 하면 바로 멈춰요!"),
+        WIND_RAISED(Cut.GATE_RAISED,
+                "수문이 절반쯤 올라가자 고여 있던 물이 한꺼번에 쏟아져 나갔다."),
+        WIND_DRAIN(Cut.DRAIN_PANELS,
+                "민우가 바퀴를 고정했다. 물에 잠겼던 아랫골목의 돌계단이 한 칸씩 모습을 드러냈다."),
+        WIND_FAIL(Cut.CHAIN,
+                "쨍그랑! 벌어지던 고리에서 쇠사슬이 빠져나갔다."),
+        WIND_DROP(Cut.DROP_PANELS,
+                "수문이 굉음과 함께 내려앉았다. 잠시 주춤하던 물이 다시 아랫골목으로 밀려들었다."),
+        WIND_LOCK(Cut.WHEEL_STOP, Speaker.MINU, Expression.TENSE,
+                "여기서 멈춰요. 제가 바퀴를 고정할게요!"),
+        WIND_PIN(Cut.WHEEL_STOP,
+                "민우가 바퀴에 나무 막대를 끼워 넣었다. 바퀴가 멈추자 쇠고리도 더는 벌어지지 않았다."),
+        WIND_SPILL(Cut.LOCK_PANELS,
+                "수문 밑으로 물이 빠져나갔다. 하지만 아랫골목에선 불어난 물이 첫집 문턱을 넘어섰다."),
+
         WARN_REPLY(Cut.ROLES, Speaker.MINU, Expression.NEUTRAL,
                 "제가 나루로 갈게요. 다들 대피하면 종을 세 번 울릴게요."),
         WARN_CAPTAIN(Cut.ROLES, Speaker.HYEONGSEO, Expression.NEUTRAL,
                 "알았어. 재이랑 여기서 기다릴게. 조심해서 다녀와."),
         WARN_PATH(Cut.DESCEND,
-                "민우는 등불을 들고 나루로 이어진 돌계단을 내려갔다.");
+                "민우는 등불을 들고 나루로 이어진 돌계단을 내려갔다."),
+        BOAT_ARRIVE(Cut.DESCEND,
+                "민우가 나루에 도착했다. 배에 걸린 등불이 거센 바람에 흔들리고 있었다."),
+        BOAT_CALL(Cut.BOAT_COVER, Speaker.MINU, Expression.TENSE,
+                "계세요? 누구 안 계세요?"),
+        BOAT_QUIET(Cut.BOAT_COVER,
+                "대답이 없었다."),
+        BOAT_LIGHT(Cut.BOAT_COVER,
+                "민우는 등불을 높이 들고 나룻배 안을 비춰 봤다."),
+        BOAT_WARNING(Cut.BOAT_COVER, Speaker.MINU, Expression.TENSE,
+                "곧 수문을 열 거예요! 여기 계시면 위험해요!"),
+        BOAT_MOVEMENT(Cut.BOAT_COVER,
+                "그때 배 안에 덮여 있던 천이 들썩였다."),
+        BOAT_STARTLE(Cut.BOAT_PEEK, Speaker.MINU, Expression.SURPRISED,
+                "어?"),
+        BOAT_REVEAL(Cut.BOAT_PEEK,
+                "낡은 천이 들리더니 한 남자가 조심스럽게 고개를 내밀었다."),
+        BOAT_GUARD(Cut.BOAT_PEEK, Speaker.HIDDEN_BOATMAN, Expression.TENSE,
+                "자네… 경비대 사람인가?"),
+        BOAT_WORK(Cut.BOAT_PEEK, Speaker.MINU, Expression.SURPRISED,
+                "아뇨. 저는 대장간에서 일하는데요."),
+        BOAT_ALONE(Cut.BOAT_PEEK, Speaker.HIDDEN_BOATMAN, Expression.TENSE,
+                "그럼 혼자 온 건가?"),
+        BOAT_ASK(Cut.BOAT_PEEK, Speaker.MINU, Expression.NEUTRAL,
+                "네. 그런데 왜 거기 숨어 계세요?"),
+        BOAT_LOOK(Cut.BOAT_TALK,
+                "남자는 주변을 한 번 더 살펴본 뒤에야 몸을 일으켰다."),
+        BOAT_NAME(Cut.BOAT_TALK, Speaker.HIDDEN_BOATMAN, Expression.NEUTRAL,
+                "난 여기서 배를 모는 사람이야."),
+        BOAT_DEMAND(Cut.BOAT_TALK, Speaker.BOATMAN, Expression.TENSE,
+                "조금 전에 경비대원 하나가 나한테 배를 내놓으라고 하더군."),
+        BOAT_SHOCK(Cut.BOAT_TALK, Speaker.MINU, Expression.SURPRISED,
+                "경비대원이요?"),
+        BOAT_WEATHER(Cut.BOAT_MEMORY, Speaker.BOATMAN, Expression.NEUTRAL,
+                "이런 날씨에 배를 띄우는 건 위험하다고 했지."),
+        BOAT_ATTACK(Cut.BOAT_THEFT, Speaker.BOATMAN, Expression.TENSE,
+                "그랬더니 다짜고짜 날 밀쳐 넘어뜨리고는 자네가 지금 서 있는 곳에 묶여 있던 배를 타고 가 버렸어."),
+        BOAT_COAT(Cut.BOAT_TALK, Speaker.MINU, Expression.TENSE,
+                "혹시 그 사람이 검은 외투를 입고 있었나요?"),
+        BOAT_RECOGNIZE(Cut.BOAT_TALK, Speaker.BOATMAN, Expression.SURPRISED,
+                "그래. 자네도 그 사람을 봤나?"),
+        BOAT_WHERE(Cut.BOAT_TALK, Speaker.MINU, Expression.TENSE,
+                "네. 어디로 갔는지 보셨어요?"),
+        BOAT_RIVER(Cut.BOAT_TALK, Speaker.BOATMAN, Expression.NEUTRAL,
+                "강 건너편으로 가는 건 봤어. 그 뒤로는 비가 너무 많이 내려서…."),
+        BOAT_HIDE(Cut.BOAT_TALK, Speaker.BOATMAN, Expression.TENSE,
+                "혹시라도 다시 돌아올까 봐 여기 숨어 있었네."),
+        BOAT_TURN(Cut.BOAT_TALK,
+                "민우가 강 건너편으로 시선을 돌렸다."),
+        BOAT_FOREST(Cut.FAR_LIGHT,
+                "멀리 나무 사이로 희미한 불빛이 보였다."),
+        BOAT_SPOT(Cut.FAR_LIGHT, Speaker.BOATMAN, Expression.SURPRISED,
+                "잠깐… 저기 배가 보이지?"),
+        BOAT_TREE(Cut.FAR_LIGHT, Speaker.MINU, Expression.NEUTRAL,
+                "네. 저 나무 옆에 있는 거요?"),
+        BOAT_MINE(Cut.FAR_LIGHT, Speaker.BOATMAN, Expression.TENSE,
+                "저거 내 배 같은데…."),
+        BOAT_THINK(Cut.FAR_LIGHT, Speaker.MINU, Expression.SURPRISED,
+                "그럼 저 불빛도…."),
+        BOAT_DARK(Cut.FAR_DARK,
+                "불빛은 잠시 뒤 숲속으로 사라졌다."),
+        BOAT_HELP(Cut.BOAT_EXIT,
+                "민우가 손을 내밀어 뱃사공이 배에서 내리는 걸 도왔다."),
+        BOAT_OTHERS(Cut.BOAT_EXIT, Speaker.MINU, Expression.TENSE,
+                "다른 분들은 어디 계세요? 아직 나루에 남아 있는 분이 계신가요?"),
+        BOAT_LAST(Cut.BOAT_EXIT, Speaker.BOATMAN, Expression.NEUTRAL,
+                "다들 비가 심해지기 전에 돌아갔어. 나만 배를 묶어 두느라 남아 있었지."),
+        BOAT_HURRY(Cut.BOAT_EXIT, Speaker.MINU, Expression.TENSE,
+                "그럼 얼른 올라가세요. 곧 수문이 열릴 거예요."),
+        BOAT_GATE(Cut.BOAT_PLEA, Speaker.BOATMAN, Expression.SURPRISED,
+                "수문을 연다고?"),
+        BOAT_SLEEVE(Cut.BOAT_PLEA,
+                "뱃사공이 다급하게 민우의 팔을 붙잡았다."),
+        BOAT_TIE(Cut.BOAT_PLEA, Speaker.BOATMAN, Expression.TENSE,
+                "잠깐만! 저 배라도 단단히 묶어 놔야 해!"),
+        BOAT_TIME(Cut.BOAT_PLEA, Speaker.MINU, Expression.TENSE,
+                "지금은 그럴 시간이 없어요!"),
+        BOAT_LOSS(Cut.BOAT_PLEA, Speaker.BOATMAN, Expression.SAD,
+                "저것까지 잃으면… 난 이제 뭘로 먹고살란 말인가."),
+        BOAT_WAIT(Cut.BELL,
+                "민우가 나루 입구의 종을 바라봤다. 관리소에서 재이와 형서가 종소리를 기다리고 있을 것이다."),
+        BOAT_CHOICE(Cut.BOAT_PLEA,
+                "배를 다시 묶는 동안 수문을 여는 신호가 늦어진다."),
+        TIE_AGREE(Cut.BOAT_SECURE, Speaker.MINU, Expression.TENSE,
+                "제가 도울게요. 저 말뚝에 한 번 더 감아요!"),
+        TIE_READY(Cut.BOAT_SECURE,
+                "두 사람은 밧줄을 돌계단 옆 말뚝에 단단히 묶고 종이 있는 곳까지 올라갔다."),
+        TIE_SIGNAL(Cut.BOAT_BELL,
+                "민우가 종을 세 번 울렸다. 뒤늦게 수문이 열리고, 밧줄이 팽팽하게 당겨졌다."),
+        TIE_SAFE(Cut.TIE_PANELS,
+                "배는 물살을 견뎌 냈다. 그사이 아랫골목에는 첫집 문턱을 넘을 만큼 물이 차올랐다."),
+        TIE_THANKS(Cut.TIE_PANELS, Speaker.BOATMAN, Expression.NEUTRAL,
+                "고맙네. 강을 건널 일이 있으면 날 찾아오게. 내가 태워다 줄 테니."),
+        RING_HURRY(Cut.BOAT_PLEA, Speaker.MINU, Expression.TENSE,
+                "아저씨, 지금은 사람부터 살려야 해요. 제 손 잡으세요!"),
+        RING_SAFE(Cut.BOAT_BELL,
+                "민우는 뱃사공을 부축해 돌계단 위로 올라갔다. 두 사람이 물가에서 벗어나자마자 민우가 종을 세 번 울렸다."),
+        RING_LOSS(Cut.RING_PANELS,
+                "수문이 열리고 아랫골목의 물이 빠지기 시작했다. 나루에선 밧줄이 끊어지고 마지막 배가 떠내려갔다."),
+        LATE_WAVE(Cut.BOAT_ADRIFT,
+                "민우가 망설이는 사이, 거센 물살에 밧줄이 끊어졌다. 뱃사공이 배를 향해 손을 뻗었다."),
+        LATE_STOP(Cut.BOAT_ADRIFT, Speaker.MINU, Expression.TENSE,
+                "아저씨, 안 돼요! 그러다 같이 휩쓸려 가요!"),
+        LATE_BELL(Cut.BOAT_BELL,
+                "민우가 뱃사공을 붙잡고 돌계단 위로 올라갔다. 두 사람이 무사히 올라선 뒤에야 종이 세 번 울렸다."),
+        LATE_LOSS(Cut.LATE_PANELS,
+                "수문이 열렸을 땐 이미 아랫골목에 물이 차올랐다. 떠내려간 배도 더는 보이지 않았다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -1400,6 +1633,7 @@ final class OpeningStory {
                 case CRATE_REMOVE -> story.keeperInjured() ? HELP_SORRY : HELP_KEEPER;
                 case HELP_OFFER -> story.jaeiHurt() ? HELP_PALM : HELP_JAEI;
                 case HELP_FAST, HELP_JAEI -> FIX_SOUND;
+                case WIND_PUSH -> story.gateDropped() ? WIND_FAIL : WIND_RAISED;
                 default -> isEnding() || hasChoices() ? this : values()[ordinal() + 1];
             };
         }
@@ -1407,11 +1641,22 @@ final class OpeningStory {
         boolean hasChoices() {
             return this == CHOICE || this == POST_CHOICE || this == DIKE_CHOICE
                     || this == STOREHOUSE_CHOICE || this == RESCUE_CHOICE || this == OFFICE_CHOICE
-                    || this == DUTY_CHOICE;
+                    || this == DUTY_CHOICE || this == WIND_CHOICE || this == BOAT_CHOICE;
+        }
+
+        int timeLimitMs() {
+            return switch (this) {
+                case RESCUE_CHOICE -> 8_000;
+                case BOAT_CHOICE -> 10_000;
+                default -> 0;
+            };
         }
 
         boolean isEnding() {
-            return this == STAY_WAIT || this == WARN_PATH;
+            return switch (this) {
+                case WIND_DRAIN, WIND_DROP, WIND_SPILL, TIE_THANKS, RING_LOSS, LATE_LOSS -> true;
+                default -> false;
+            };
         }
 
         private boolean isBetween(Beat first, Beat last) {
@@ -1435,6 +1680,8 @@ final class OpeningStory {
     RescueChoice rescueChoice = RescueChoice.UNRECORDED;
     OfficeChoice officeChoice = OfficeChoice.UNRECORDED;
     Duty duty = Duty.UNRECORDED;
+    GateChoice gateChoice = GateChoice.UNRECORDED;
+    BoatChoice boatChoice = BoatChoice.UNRECORDED;
 
     OpeningStory(Beat beat, Repair repair, PostChoice postChoice, DikeChoice dikeChoice,
                  StorehouseChoice storehouseChoice) {
@@ -1506,6 +1753,42 @@ final class OpeningStory {
         beat = choice == Duty.WHEEL ? Beat.STAY_REPLY : Beat.WARN_REPLY;
     }
 
+    void chooseGate(GateChoice choice) {
+        if (beat != Beat.WIND_CHOICE || choice == GateChoice.UNRECORDED) return;
+        gateChoice = choice;
+        beat = choice == GateChoice.RAISE ? Beat.WIND_PUSH : Beat.WIND_LOCK;
+    }
+
+    void chooseBoat(BoatChoice choice) {
+        if (beat != Beat.BOAT_CHOICE || choice == BoatChoice.UNRECORDED) return;
+        boatChoice = choice;
+        beat = switch (choice) {
+            case SECURE -> Beat.TIE_AGREE;
+            case SIGNAL -> Beat.RING_HURRY;
+            case TIMEOUT -> Beat.LATE_WAVE;
+            case UNRECORDED -> throw new IllegalArgumentException();
+        };
+    }
+
+    // Keep consequences deterministic across reloads. Late repairs leave more
+    // pressure on the makeshift link when the wheel is turned a second time.
+    boolean gateDropped() {
+        return gateChoice == GateChoice.RAISE && pierFlooded();
+    }
+
+    boolean lowerStreetFlooded() {
+        return gateDropped() || gateChoice == GateChoice.LOCK
+                || boatChoice == BoatChoice.SECURE || boatChoice == BoatChoice.TIMEOUT;
+    }
+
+    boolean knowsForestTrail() {
+        return duty == Duty.LANDING && beat.ordinal() >= Beat.BOAT_DARK.ordinal();
+    }
+
+    boolean canCrossByBoat() {
+        return boatChoice == BoatChoice.SECURE && beat.ordinal() >= Beat.TIE_SAFE.ordinal();
+    }
+
     Cut currentCut() {
         return switch (beat.cut) {
             case CALL_BLANKET -> hasBlanket() ? Cut.CALL_BLANKET : Cut.CALL_RAILING;
@@ -1533,6 +1816,13 @@ final class OpeningStory {
             }
             case PIER -> pierFlooded() ? Cut.PIER_HIGH : beat.cut;
             case BELL -> pierFlooded() ? Cut.BELL_HIGH : beat.cut;
+            case SIGNAL_RETURN -> pierFlooded() ? Cut.SIGNAL_RETURN_HIGH : beat.cut;
+            case SIGNAL_BELL -> pierFlooded() ? Cut.SIGNAL_BELL_HIGH : beat.cut;
+            case WIND -> jaeiHurt() ? Cut.WIND_HURT : beat.cut;
+            case BOAT_COVER -> pierFlooded() ? Cut.BOAT_COVER_HIGH : beat.cut;
+            case BOAT_PEEK -> pierFlooded() ? Cut.BOAT_PEEK_HIGH : beat.cut;
+            case BOAT_TALK -> pierFlooded() ? Cut.BOAT_TALK_HIGH : beat.cut;
+            case BOAT_EXIT -> pierFlooded() ? Cut.BOAT_EXIT_HIGH : beat.cut;
             case STAY -> pierFlooded() ? Cut.STAY_HIGH : beat.cut;
             case DESCEND -> pierFlooded() ? Cut.DESCEND_HIGH : beat.cut;
             case POINT_BLANKET -> lentCloak() ? Cut.POINT_CLOAK : beat.cut;
@@ -1542,6 +1832,15 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            case WIND_CHAIN -> jaeiHurt()
+                    ? "재이가 다치지 않은 손으로 바퀴를 밀었다. 쇠사슬이 팽팽해지더니 관리소 아래에서 거센 물소리가 들려왔다."
+                    : beat.dialogue;
+            case WIND_CHOICE -> pierFlooded()
+                    ? "선착장까지 잠길 만큼 물이 불었다. 여기서 더 돌리면 벌어진 고리가 빠질 것 같다."
+                    : beat.dialogue;
+            case BOAT_ARRIVE -> pierFlooded()
+                    ? "선착장은 이미 물에 잠겨 있었다. 민우가 물을 헤치고 불이 켜진 배로 다가갔다."
+                    : beat.dialogue;
             case PIER_WATCH -> pierFlooded()
                     ? "벌써 선착장까지 물에 잠겼어. 저 배에 사람이 남아 있으면 위험해." : beat.dialogue;
             case PIER_HEAVY -> jaeiHurt()
@@ -1605,5 +1904,7 @@ final class OpeningStory {
         rescueChoice = RescueChoice.UNRECORDED;
         officeChoice = OfficeChoice.UNRECORDED;
         duty = Duty.UNRECORDED;
+        gateChoice = GateChoice.UNRECORDED;
+        boatChoice = BoatChoice.UNRECORDED;
     }
 }

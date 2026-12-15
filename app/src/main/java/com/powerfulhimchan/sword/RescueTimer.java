@@ -1,15 +1,14 @@
 package com.powerfulhimchan.sword;
 
-/** A monotonic countdown that runs only while the rescue buttons are visible. */
+/** A monotonic countdown that runs only while timed choice buttons are visible. */
 final class RescueTimer {
-    static final int DURATION_MS = 8_000;
     static final int WARNING_MS = 3_000;
 
     private long startedAt = -1;
     private int remaining;
 
-    RescueTimer(int savedMillis) {
-        remaining = Math.max(0, Math.min(DURATION_MS, savedMillis));
+    RescueTimer(int durationMillis, int savedMillis) {
+        remaining = Math.max(0, Math.min(durationMillis, savedMillis));
     }
 
     void start(long now) {
@@ -30,7 +29,7 @@ final class RescueTimer {
         startedAt = -1;
     }
 
-    OpeningStory.RescueChoice resolve(OpeningStory.RescueChoice requested, long now) {
-        return remainingAt(now) == 0 ? OpeningStory.RescueChoice.TIMEOUT : requested;
+    boolean expired(long now) {
+        return remainingAt(now) == 0;
     }
 }
