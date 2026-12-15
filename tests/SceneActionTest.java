@@ -4,12 +4,30 @@ import static com.powerfulhimchan.sword.SceneAction.Kind.*;
 import static com.powerfulhimchan.sword.SceneAction.Result.*;
 
 // From the repository root, with JDK 17:
-// javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/SceneAction.java tests/SceneActionTest.java
+// javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction}.java tests/SceneActionTest.java
 // java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
 public final class SceneActionTest {
     public static void main(String[] args) {
         if (!SceneActionTest.class.desiredAssertionStatus()) throw new IllegalStateException("Run with -ea");
-        for (int delay : new int[]{4999, 5000, 5010}) {
+        for (OpeningStory.Beat beat : OpeningStory.Beat.values()) {
+            int limit = beat.timeLimitMs();
+            switch (beat) {
+                case RESCUE_CHOICE, BOAT_CHOICE -> {
+                    assert limit == 5000 && beat.hasChoices();
+                    RescueTimer timer = new RescueTimer(limit, 10000);
+                    assert timer.remainingAt(0) == 5000;
+                    timer.start(100);
+                    timer.pause(2100);
+                    timer = new RescueTimer(limit, timer.remainingAt(20000));
+                    timer.start(20000);
+                    assert !timer.expired(22999) && timer.expired(23000);
+                }
+                default -> { assert limit == 0; }
+            }
+        }
+        assert SceneAction.TAPS == 8 && SceneAction.PULL_MS == 3000;
+        assert new SceneAction(PULL, 3500, 7).result() == HELP;
+        for (int delay : new int[]{2999, 3000, 3010}) {
             SceneAction rope = new SceneAction(PULL, 0, 0);
             rope.tick(0);
             rope.tick(30000);
@@ -21,12 +39,12 @@ public final class SceneActionTest {
             rope.tick(90000);
             rope.pull(90000 + delay - 2000);
             rope.assist();
-            assert rope.result() == (delay < 5000 ? SUCCESS : HELP);
-            assert rope.taps() == (delay < 5000 ? 8 : 7);
+            assert rope.result() == (delay < 3000 ? SUCCESS : HELP);
+            assert rope.taps() == (delay < 3000 ? 8 : 7);
         }
         SceneAction idle = new SceneAction(PULL, 0, 0);
         idle.pull(100);
-        idle.tick(5100);
+        idle.tick(3100);
         assert idle.result() == HELP;
         SceneAction support = new SceneAction(SUPPORT, 0, 0);
         support.hold(true, 0);

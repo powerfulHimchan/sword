@@ -291,9 +291,11 @@ public final class MainActivity extends Activity {
 
     private void showCountdown(int millis) {
         int seconds = (millis + 999) / 1000;
-        if (story.beat == Beat.BOAT_CHOICE && seconds != displayedSeconds) {
+        if (seconds != displayedSeconds) {
             displayedSeconds = seconds;
-            speaker.setText("남은 시간  " + seconds + "초");
+            String prefix = story.beat.speaker == OpeningStory.Speaker.NARRATOR
+                    ? "남은 시간  " : story.beat.speaker.name + "  ·  ";
+            speaker.setText(prefix + seconds + "초");
             speaker.setVisibility(View.VISIBLE);
         }
     }

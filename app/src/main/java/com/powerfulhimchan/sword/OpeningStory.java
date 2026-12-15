@@ -876,7 +876,7 @@ final class OpeningStory {
         HAUL_HELP(Cut.HAUL, Speaker.HYEONGSEO, Expression.TENSE,
                 "민우야, 이쪽 좀 잡아 줘!"),
         HAUL_TEST(Cut.HAUL,
-                "‘당기기’를 5초 안에 8번 누르세요. 처음 누를 때부터 시간이 흐릅니다."),
+                "‘당기기’를 " + (SceneAction.PULL_MS / 1000) + "초 안에 " + SceneAction.TAPS + "번 누르세요. 처음 누를 때부터 시간이 흐릅니다."),
         HAUL_GRIP(Cut.HAUL,
                 "민우가 젖은 밧줄을 힘껏 당기자 나루지기의 손이 난간을 붙잡았다."),
         HAUL_ASSIST(Cut.HAUL,
@@ -2269,8 +2269,7 @@ final class OpeningStory {
 
         int timeLimitMs() {
             return switch (this) {
-                case RESCUE_CHOICE -> 8_000;
-                case BOAT_CHOICE -> 10_000;
+                case RESCUE_CHOICE, BOAT_CHOICE -> 5_000;
                 default -> 0;
             };
         }

@@ -16,7 +16,7 @@ final class SceneAction {
     enum Print { INTACT, TORN_HEEL, TORN_TOE }
 
     static final int TAPS = 8;
-    static final int PULL_MS = 5000;
+    static final int PULL_MS = 3_000;
     static final int HOLD_MS = 2000;
     static final int SWEEP_MS = 1600;
     static final float LEFT = .34f;
