@@ -8,6 +8,7 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.util.LruCache;
+import android.view.MotionEvent;
 import android.view.View;
 
 import java.io.IOException;
@@ -27,6 +28,11 @@ final class ForgeView extends View {
     private boolean focusRight;
     private boolean ropeInset;
     private boolean lowering;
+    private SceneAction.Gaze gaze;
+    private SceneAction.Gaze drawnGaze;
+    private StampScene stamp;
+    private boolean compareSeals;
+    private boolean showWhole;
 
     ForgeView(Context context) {
         super(context);
@@ -37,6 +43,12 @@ final class ForgeView extends View {
     void show(OpeningStory story) {
         Beat beat = story.beat;
         Cut cut = story.currentCut();
+        gaze = drawnGaze = null;
+        stamp = null;
+        setClickable(false);
+        setFocusable(false);
+        showWhole = cut == Cut.FORGERY;
+        compareSeals = beat == Beat.CASE_COMPARE || beat == Beat.CASE_MATCH;
         // These wide views share the same 480px bridge background. Composite the
         // closed doors once when decoding, before any phone-specific crop.
         boolean bridgeView = switch (cut) {
@@ -75,8 +87,59 @@ final class ForgeView extends View {
             detail = image(story.ledgeFlooded() ? Cut.ROPE_FLOOD.asset : Cut.ROPE_DRIFT.asset);
             description += ". 확대 컷에 나루지기의 손끝에서 멀어진 밧줄이 보인다.";
         }
+        if (compareSeals) {
+            detail = image(Cut.FALSE_ORDER.asset);
+            description = "방금 찍은 도장과 앞서 본 명령서에 찍힌 붉은 도장의 문양이 거의 같다.";
+        }
         setContentDescription(description);
         invalidate();
+    }
+
+    void showGaze(SceneAction.Gaze next) {
+        if (next == gaze) return;
+        gaze = next;
+        Cut cut = switch (next) {
+            case STREET -> Cut.LOOK_STREET;
+            case PLAYER -> Cut.LOOK_PLAYER;
+            case SHOP -> Cut.LOOK_SHOP;
+        };
+        illustration = image(cut.asset);
+        setContentDescription(cut.description);
+        invalidate();
+    }
+
+    SceneAction.Gaze displayedGaze() {
+        return drawnGaze;
+    }
+
+    void enableStamp(Runnable finish) {
+        stamp = new StampScene(image("stamp.webp"), image(Cut.FALSE_ORDER.asset), finish);
+        setClickable(true);
+        setFocusable(true);
+        setContentDescription("도장을 종이 위로 끌어 놓으세요. 이중 탭으로도 찍을 수 있습니다.");
+        invalidate();
+    }
+
+    void cancelDrag() {
+        if (stamp != null) {
+            stamp.cancel();
+            invalidate();
+        }
+    }
+
+    @Override public boolean onTouchEvent(MotionEvent event) {
+        if (stamp == null) return super.onTouchEvent(event);
+        if (stamp.touch(event)) performClick();
+        invalidate();
+        return true;
+    }
+
+    @Override public boolean performClick() {
+        if (stamp == null) return super.performClick();
+        super.performClick();
+        stamp.press();
+        invalidate();
+        return true;
     }
 
     @Override
@@ -92,7 +155,24 @@ final class ForgeView extends View {
         float left = (getWidth() - width) / 2;
         frame.set(left, 0, left + width, getHeight());
         // Keep the drifting rope or the fleeing figure visible on tall phones.
+        if (showWhole && width < getHeight() * .78f) {
+            float margin = (getHeight() - width / .78f) / 2;
+            frame.inset(0, margin);
+        }
         drawCrop(canvas, illustration, frame, focusRight);
+        drawnGaze = gaze;
+        if (stamp != null || compareSeals) {
+            // Match the same center crop as the square paper artwork, even on tall devices.
+            float side = Math.max(frame.width(), frame.height());
+            canvas.save();
+            canvas.clipRect(frame);
+            canvas.translate(frame.centerX() - side / 2, frame.centerY() - side / 2);
+            canvas.scale(side, side);
+            if (stamp != null) stamp.draw(canvas, frame.centerX(), frame.centerY(), side);
+            else StampScene.compare(canvas, detail);
+            canvas.restore();
+            return;
+        }
 
         if (detail != null) {
             float margin = width * .045f;

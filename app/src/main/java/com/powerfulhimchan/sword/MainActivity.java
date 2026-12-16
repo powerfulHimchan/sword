@@ -501,7 +501,7 @@ public final class MainActivity extends Activity {
         action = save.contains(ACTION_PROGRESS)
                 ? new SceneAction(beat.action(), save.getInt(ACTION_PROGRESS, 0), save.getInt(ACTION_GRACE, 0))
                 : SceneAction.fromLegacy(beat.action(), save.getInt(ACTION_TIME, 0), save.getInt(ACTION_TAPS, 0));
-        actionPanel = new ActionPanel(this, action, dialogue, boldFont, () -> finishAction(beat));
+        actionPanel = new ActionPanel(this, forge, action, dialogue, boldFont, () -> finishAction(beat));
         footer.addView(actionPanel, new LinearLayout.LayoutParams(-1, 0, 1));
         if (resumed) actionPanel.resumeAction();
     }

@@ -59,13 +59,14 @@ final class ActionArtwork {
     }
 
     void prompt(Canvas c, int w, int h, String title, SceneAction action, float position) {
-        boolean prints = action.kind == Kind.TRACK;
-        int height = prints ? 152 : 232;
+        boolean simple = action.kind == Kind.TRACK || action.kind == Kind.CROSS;
+        int height = simple ? 152 : 232;
         c.save();
         c.scale(w / 734f, h / (float) height);
         box(c, 1, 1, 732, height-2, 17, 0xff1c1922, 0);
         box(c, 1, 1, 732, height-2, 17, 0xff5e4a43, 2);
         ink.setTextSize(38);
+        if (ink.measureText(title) > 686) ink.setTextSize(38 * 686 / ink.measureText(title));
         float offset = ink.measureText(title) / 2 + 34;
         if (offset < 290) {
             diamond(c, 367-offset, 78, 5);
@@ -74,7 +75,7 @@ final class ActionArtwork {
             line(c, 382+offset, 78, 674, 78, 0xff684936, 2);
         }
         centered(c, title, 367, 76, 0xfffff0d7);
-        if (!prints) {
+        if (!simple) {
             c.translate(40, 133);
             gauge(c, action.kind, position);
         }
@@ -157,7 +158,12 @@ final class ActionArtwork {
         } else {
             boolean pulling = action.kind == Kind.PULL;
             ink.setTextSize(58);
-            centered(c, pulling ? "당기기" : "망치질", 367, 98, 0xfffff0d7);
+            String label = switch (action.kind) {
+                case PULL -> "당기기";
+                case CROSS -> "이동하기";
+                default -> "망치질";
+            };
+            centered(c, label, 367, 98, 0xfffff0d7);
             for (int x = 183; x <= 551; x += 368) {
                 if (pulling) {
                     for (int y = 83; y <= 106; y += 23) {

@@ -2,8 +2,11 @@ package com.powerfulhimchan.sword;
 
 /** One playable beat. The caller advances time only while the scene is visible. */
 final class SceneAction {
-    enum Kind { PULL, STRIKE, TRACK, SUPPORT }
+    enum Kind { PULL, STRIKE, TRACK, SUPPORT, CROSS, STAMP }
     enum Result { ACTIVE, SUCCESS, FAILURE }
+    enum Gaze { STREET, PLAYER, SHOP }
+    static final int LOOK_MS = 1200;
+    private static final int LOOK_CYCLE = LOOK_MS * Gaze.values().length;
     enum Print { INTACT, TORN_HEEL, TORN_LEFT }
 
     // Integer units keep the result independent of the display refresh rate.
@@ -28,7 +31,8 @@ final class SceneAction {
         this.kind = kind;
         progress = switch (kind) {
             case STRIKE -> Math.max(0, savedProgress) % (2 * SWEEP_MS);
-            case TRACK -> 0;
+            case CROSS -> Math.max(0, savedProgress) % LOOK_CYCLE;
+            case TRACK, STAMP -> 0;
             default -> Math.min(FULL, Math.max(0, savedProgress));
         };
         grace = Math.max(0, Math.min(savedGrace, GRACE_MS));
@@ -40,7 +44,7 @@ final class SceneAction {
             case PULL -> Math.min(7, Math.max(0, taps)) * STEP;
             case SUPPORT -> Math.min(HOLD_MS, Math.max(0, millis)) * (FULL / HOLD_MS);
             case STRIKE -> millis;
-            case TRACK -> 0;
+            case TRACK, CROSS, STAMP -> 0;
         };
         return new SceneAction(kind, value, GRACE_MS);
     }
@@ -52,7 +56,7 @@ final class SceneAction {
     Print selected() { return selected; }
 
     boolean running() {
-        return result == Result.ACTIVE && (kind == Kind.STRIKE || holding || progress > 0);
+        return result == Result.ACTIVE && (kind == Kind.STRIKE || kind == Kind.CROSS || holding || progress > 0);
     }
 
     void tick(long now) {
@@ -61,6 +65,8 @@ final class SceneAction {
         if (!running() || delta == 0) return;
         if (kind == Kind.STRIKE) {
             progress = (int) ((progress + delta) % (2 * SWEEP_MS));
+        } else if (kind == Kind.CROSS) {
+            progress = (int) ((progress + delta) % LOOK_CYCLE);
         } else if (holding) {
             fill(delta * (FULL / HOLD_MS));
         } else {
@@ -110,6 +116,21 @@ final class SceneAction {
         if (kind == Kind.STRIKE && result == Result.ACTIVE) {
             result = position() >= LEFT && position() <= RIGHT ? Result.SUCCESS : Result.FAILURE;
         }
+    }
+
+    Gaze gaze() {
+        return Gaze.values()[progress / LOOK_MS];
+    }
+
+    // The frame actually drawn can lag behind the timer on slower devices.
+    void cross(Gaze shown) {
+        if (kind == Kind.CROSS && result == Result.ACTIVE && shown != null) {
+            result = shown == Gaze.SHOP ? Result.SUCCESS : Result.FAILURE;
+        }
+    }
+
+    void stamp() {
+        if (kind == Kind.STAMP && result == Result.ACTIVE) result = Result.SUCCESS;
     }
 
     void inspect(Print print) {

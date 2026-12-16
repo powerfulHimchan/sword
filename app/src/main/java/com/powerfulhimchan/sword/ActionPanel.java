@@ -17,6 +17,7 @@ import static com.powerfulhimchan.sword.SceneAction.Result;
 /** The prompt, meter and touch targets share the same fixed area as the story footer. */
 final class ActionPanel extends LinearLayout {
     private final SceneAction action;
+    private final ForgeView forge;
     private final ActionArtwork art;
     private final View prompt;
     private final LinearLayout row;
@@ -26,26 +27,45 @@ final class ActionPanel extends LinearLayout {
     private long lastPull = -1000;
     private float pullStart;
 
-    ActionPanel(Context context, SceneAction action, String title, Typeface font, Runnable finish) {
+    ActionPanel(Context context, ForgeView forge, SceneAction action, String title,
+                Typeface font, Runnable finish) {
         super(context);
         this.action = action;
+        this.forge = forge;
         this.finish = finish;
         art = new ActionArtwork(font);
         setOrientation(VERTICAL);
         boolean footprints = action.kind == Kind.TRACK;
-        prompt = new View(context) {
-            @Override protected void onDraw(Canvas canvas) {
-                art.prompt(canvas, getWidth(), getHeight(), title, action, displayPosition());
-            }
-        };
-        prompt.setContentDescription(title);
-        addView(prompt, new LayoutParams(-1, 0, footprints ? 152 : 232));
+        if (action.kind == Kind.STAMP) {
+            android.widget.TextView instructions = new android.widget.TextView(context);
+            instructions.setText("도장 찍기\n\n" + title);
+            instructions.setTextColor(0xfffff0d7);
+            instructions.setTypeface(font);
+            instructions.setTextSize(18);
+            instructions.setGravity(android.view.Gravity.CENTER);
+            prompt = instructions;
+            addView(prompt, new LayoutParams(-1, 0, 1));
+        } else {
+            prompt = new View(context) {
+                @Override protected void onDraw(Canvas canvas) {
+                    art.prompt(canvas, getWidth(), getHeight(), title, action, displayPosition());
+                }
+            };
+            prompt.setContentDescription(title);
+            addView(prompt, new LayoutParams(-1, 0, footprints ? 152 : 232));
+        }
         row = new LinearLayout(context);
         LayoutParams rowParams = new LayoutParams(-1, 0, footprints ? 288 : 212);
         rowParams.topMargin = dp(11);
         rowParams.bottomMargin = dp(4);
-        addView(row, rowParams);
-        if (footprints) {
+        if (action.kind != Kind.STAMP) addView(row, rowParams);
+        if (action.kind == Kind.STAMP) {
+            forge.enableStamp(() -> {
+                if (!active) return;
+                action.stamp();
+                refresh();
+            });
+        } else if (footprints) {
             for (Print print : Print.values()) {
                 LayoutParams slot = new LayoutParams(0, -1, 1);
                 if (row.getChildCount() > 0) slot.leftMargin = dp(6);
@@ -70,6 +90,7 @@ final class ActionPanel extends LinearLayout {
         removeCallbacks(frame);
         removeCallbacks(finish);
         setPressed(false);
+        forge.cancelDrag();
         action.pause(SystemClock.elapsedRealtime());
         lastPull = -1000;
     }
@@ -89,7 +110,11 @@ final class ActionPanel extends LinearLayout {
 
     private void refresh() {
         removeCallbacks(frame);
-        prompt.invalidate();
+        if (action.kind == Kind.CROSS && action.result() == Result.ACTIVE) {
+            forge.showGaze(action.gaze());
+        } else {
+            prompt.invalidate();
+        }
         if (action.result() != Result.ACTIVE) {
             active = false;
             // Keep the selection visible before moving to its own story response.
@@ -99,7 +124,11 @@ final class ActionPanel extends LinearLayout {
             }
             postDelayed(finish, action.kind == Kind.TRACK ? 850 : 500);
         } else if (action.running()) {
-            postOnAnimation(frame);
+            if (action.kind == Kind.CROSS) {
+                postDelayed(frame, SceneAction.LOOK_MS - action.progress() % SceneAction.LOOK_MS);
+            } else {
+                postOnAnimation(frame);
+            }
         }
     }
 
@@ -117,6 +146,8 @@ final class ActionPanel extends LinearLayout {
             setContentDescription(switch (action.kind) {
                 case PULL -> "당기기";
                 case STRIKE -> "망치질";
+                case CROSS -> "이동하기";
+                case STAMP -> throw new IllegalStateException("Stamp uses the illustration");
                 case SUPPORT -> "부축하기, 길게 누르기";
                 case TRACK -> switch (print) {
                     case INTACT -> "온전한 발자국";
@@ -138,6 +169,7 @@ final class ActionPanel extends LinearLayout {
                         }
                     }
                     case STRIKE -> action.strike();
+                    case CROSS -> action.cross(forge.displayedGaze());
                     // Keyboard and accessibility clicks toggle the hold.
                     case SUPPORT -> action.hold(!action.holding(), now);
                     case TRACK -> action.inspect(print);

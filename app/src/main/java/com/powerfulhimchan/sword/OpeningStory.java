@@ -393,7 +393,33 @@ final class OpeningStory {
         PAPER_STAIRS("paper-stairs.webp", "짐을 멘 채 창고 옆 돌계단을 내려가는 주민"),
         TAKE_PANELS("take-panels.webp", "돌 뒤에서 종이를 낚아채고 일어선 민우와 놀란 주민"),
         FOLLOW_PANELS("follow-panels.webp", "몸을 숨긴 민우와 종이를 주워 돌계단으로 향하는 주민"),
-        PAPER_LATE_PANELS("paper-late-panels.webp", "종이를 주운 주민이 빗물에 비친 민우를 발견하는 순간");
+        PAPER_LATE_PANELS("paper-late-panels.webp", "종이를 주운 주민이 빗물에 비친 민우를 발견하는 순간"),
+        LETTER_WIPE("letter-wipe.webp", "처마 아래에서 종이에 묻은 빗물을 닦는 민우"),
+        FORGERY("forgery.webp", "대장장이 만복에게. 그대의 제자 민우가 수문에서 크게 다쳤다. 지금 강 건너편에 있는 큰 나무 아래에서 보호하고 있으니 이 글을 전한 자를 따라오도록 하라. 동문 경비대장 형서"),
+        LETTER_GATHER("letter-gather.webp", "종이를 든 채 주민이 버린 짐을 챙기는 민우"),
+        REPORT_CAPTAIN("report-captain.webp", "민우가 형서에게 주민이 달아난 쪽을 가리킨다"),
+        LETTER_CAPTAIN("letter-captain.webp", "민우가 건넨 명령서를 읽는 형서"),
+        REPORT_GUARD("report-guard.webp", "나루 창고 앞에서 철용과 재이에게 돌아온 민우"),
+        LETTER_GUARD("letter-guard.webp", "민우와 재이가 지켜보는 가운데 명령서를 읽는 철용"),
+        SMITH_ALLEY("smith-alley.webp", "골목 담장 뒤에서 대장간으로 향하는 주민을 지켜보는 민우"),
+        SMITH_KNOCK("smith-knock.webp", "짐을 내려놓고 종이를 든 채 대장간 문을 두드리는 주민"),
+        SMITH_TALK("smith-talk.webp", "문을 열고 밀짚모자를 쓴 주민과 마주한 만복"),
+        SMITH_OFFER("smith-offer.webp", "대장간 문 앞에서 만복에게 종이를 건네는 주민"),
+        SMITH_READ("smith-read.webp", "명령서를 펼쳐 읽는 만복"),
+        LOOK_STREET("look-street.webp", "골목을 살펴보는 밀짚모자를 쓴 주민"),
+        LOOK_PLAYER("look-player.webp", "민우 쪽을 바라보는 주민"),
+        LOOK_SHOP("look-shop.webp", "민우에게 등을 돌리고 대장간 안을 바라보는 주민"),
+        SMITH_CROSS("smith-cross.webp", "주민이 다른 곳을 보는 틈에 창문으로 이동하는 민우"),
+        SMITH_TAP("smith-tap.webp", "대장간의 창틀을 두드리는 민우"),
+        SMITH_SIGNAL("smith-signal.webp", "창문 너머로 만복에게 조용히 해 달라는 신호를 보내는 민우"),
+        SMITH_GRAB("smith-grab.webp", "주민이 민우를 발견하고 만복의 손에서 종이를 낚아채는 모습"),
+        SMITH_REUNION("smith-reunion.webp", "주민이 도망치는 사이 대장간 앞에서 마주한 만복과 민우"),
+        CASE_OPEN("case-open.webp", "금속 통에서 꺼낸 붉은 인주가 묻은 도장"),
+        CASE_PAPER("case-paper.webp", "짐 속의 빈 종이와 붓, 인주"),
+        BLANK("blank.webp", "도장을 찍기 위해 돌 위에 펼쳐 둔 빈 종이"),
+        TICKET_MARK("ticket-mark.webp", "망치 모양이 새겨진 나무패를 들여다보는 민우"),
+        TICKET_MEMORY("ticket-memory.webp", "만복이 대장간에서 손님에게 나무패를 건네던 기억"),
+        TICKET_NUMBER("ticket-number.webp", "나무패 뒷면에 새겨진 숫자 17");
 
         final String asset;
         final String description;
@@ -2464,7 +2490,126 @@ final class OpeningStory {
         LATE_FOUND(Cut.PAPER_LATE_PANELS, Speaker.OUTSIDE_VILLAGER, Expression.SURPRISED, "아까 그 녀석이잖아!"),
         LATE_FLEE(Cut.PAPER_FLIGHT, "주민은 종이를 움켜쥐고 달아났다."),
         LATE_LOST(Cut.PAPER_FLIGHT, Speaker.MINU, Expression.TENSE, "이런…!"),
-        LATE_BUNDLE(Cut.PAPER_BUNDLE, "그때 주민이 급하게 떨어뜨리고 간 짐 사이에서 작은 물건 하나가 굴러 나왔다.");
+        LATE_BUNDLE(Cut.PAPER_BUNDLE, "그때 주민이 급하게 떨어뜨리고 간 짐 사이에서 작은 물건 하나가 굴러 나왔다."),
+
+        LETTER_WIPE(Cut.LETTER_WIPE, "민우는 처마 아래로 들어가 종이에 묻은 빗물을 소매로 조심스럽게 닦아 냈다."),
+        LETTER_WHAT(Cut.LETTER_WIPE, Speaker.MINU, Expression.NEUTRAL, "뭐라고 적혀 있는 거지?"),
+        LETTER_FIRST(Cut.LETTER_WIPE, "첫 줄을 읽던 민우의 눈이 커졌다."),
+        LETTER_NAME(Cut.LETTER_WIPE, Speaker.MINU, Expression.SURPRISED, "만복 아저씨…?"),
+        LETTER_READ(Cut.FORGERY, "민우는 종이에 적힌 글을 끝까지 읽어 내려갔다."),
+        LETTER_HURT(Cut.FORGERY, Speaker.MINU, Expression.SURPRISED, "내가 다쳤다고?"),
+        LETTER_AGAIN(Cut.FORGERY, "민우는 자신의 이름이 적힌 부분을 다시 한번 읽었다."),
+        LETTER_LURE(Cut.FORGERY, Speaker.MINU, Expression.TENSE, "이걸 만복 아저씨한테 전하려고 했던 거야?"),
+
+        LETTER_TREE(Cut.FAR_LIGHT, Speaker.MINU, Expression.SURPRISED, "잠깐만. 강 건너편에 있는 큰 나무라면…."),
+        LETTER_RECALL(Cut.FAR_LIGHT, "민우는 나루에서 봤던 배와 숲속으로 사라지던 등불을 떠올렸다."),
+        LETTER_BOAT(Cut.FAR_LIGHT, Speaker.MINU, Expression.TENSE, "그때 봤던 배가 거기에 있었잖아."),
+        LETTER_SUSPECT(Cut.FAR_DARK, Speaker.MINU, Expression.TENSE, "설마 만복 아저씨를 데려가려고 준비해 둔 건가?"),
+        LETTER_RIVER(Cut.LETTER_WIPE, Speaker.MINU, Expression.TENSE, "그런데 왜 하필 강 건너편으로 데려가려는 거지?"),
+        LETTER_GATHER(Cut.LETTER_GATHER, "민우는 주민이 버리고 간 짐을 챙겨 창고 정문으로 돌아갔다."),
+
+        REPORT_CALL(Cut.REPORT_CAPTAIN, Speaker.MINU, Expression.TENSE, "대장님! 방금 저쪽으로 뛰어간 사람 보셨어요?"),
+        REPORT_HAT(Cut.REPORT_CAPTAIN, Speaker.HYEONGSEO, Expression.SURPRISED,
+                "밀짚모자 쓴 사람 말이야? 봤어. 왜 그래?"),
+        REPORT_PASS_NOTE(Cut.REPORT_CAPTAIN, Speaker.MINU, Expression.TENSE,
+                "창고 안에 있는 검은 외투의 남자가 그 사람한테 이걸 건네줬어요."),
+        REPORT_READ(Cut.LETTER_CAPTAIN, "형서는 민우가 건넨 종이를 펼쳤다."),
+        REPORT_NAME(Cut.LETTER_CAPTAIN, Speaker.HYEONGSEO, Expression.TENSE, "……또 내 이름이네."),
+        REPORT_TRICK(Cut.LETTER_CAPTAIN, Speaker.MINU, Expression.TENSE,
+                "저를 핑계로 만복 아저씨를 데려가려고 했던 것 같아요."),
+        REPORT_WHERE(Cut.LETTER_CAPTAIN, Speaker.HYEONGSEO, Expression.NEUTRAL, "만복 아저씨는 지금 어디 계셔?"),
+        REPORT_SHOP(Cut.LETTER_CAPTAIN, Speaker.MINU, Expression.NEUTRAL, "제가 나올 때는 대장간에 계셨어요."),
+        REPORT_RUSH_CAPTAIN(Cut.LETTER_CAPTAIN, Speaker.HYEONGSEO, Expression.TENSE,
+                "그 사람이 도망쳤다면 만복 아저씨에게 가고 있을 수도 있어. 서두르자."),
+
+        REPORT_GUARD(Cut.REPORT_GUARD, Speaker.MINU, Expression.TENSE, "철용 아저씨! 이것 좀 봐 주세요!"),
+        REPORT_WHAT(Cut.REPORT_GUARD, Speaker.CHEOLYONG, Expression.SURPRISED, "왜 그래? 뭔데?"),
+        REPORT_EXPLAIN(Cut.REPORT_GUARD, Speaker.MINU, Expression.TENSE,
+                "창고 안에 있는 검은 외투의 남자가 다른 사람한테 이걸 건네줬어요."),
+        REPORT_TURN(Cut.LETTER_GUARD, "철용이 종이를 읽더니 민우를 바라봤다."),
+        REPORT_WELL(Cut.LETTER_GUARD, Speaker.CHEOLYONG, Expression.SURPRISED, "네가 다쳤다고? 멀쩡히 여기 있는데?"),
+        REPORT_LIE(Cut.LETTER_GUARD, Speaker.MINU, Expression.TENSE, "만복 아저씨를 속여서 데려가려는 것 같아요."),
+        REPORT_WARN(Cut.LETTER_GUARD, Speaker.JAEI, Expression.SURPRISED, "그럼 빨리 알려 드려야 하는 거 아니에요?"),
+        REPORT_RUSH_GUARD(Cut.LETTER_GUARD, Speaker.CHEOLYONG, Expression.TENSE,
+                "그래. 그 사람이 우리보다 먼저 도착할지도 몰라."),
+
+        SMITH_STEPS(Cut.PAPER_TRAIL, "밀짚모자를 쓴 주민은 돌계단을 내려간 뒤 마을 안쪽으로 향했다."),
+        SMITH_HIDE(Cut.SMITH_ALLEY, "민우는 주민이 뒤를 돌아볼 때마다 담벼락에 몸을 숨겼다."),
+        SMITH_LANE(Cut.SMITH_ALLEY, Speaker.MINU, Expression.TENSE, "이쪽 길은…."),
+        SMITH_CORNER(Cut.SMITH_ALLEY, "모퉁이를 돌자 익숙한 건물이 눈에 들어왔다."),
+        SMITH_HOME(Cut.SMITH_ALLEY, Speaker.MINU, Expression.SURPRISED, "우리 대장간이잖아?"),
+        SMITH_STOP(Cut.SMITH_ALLEY, "주민은 대장간 앞에서 걸음을 멈추더니 등에 멘 짐을 내려놓았다."),
+        SMITH_NOTE(Cut.SMITH_KNOCK, "품에서 조금 전 건네받은 종이를 꺼냈다."),
+        SMITH_WHY(Cut.SMITH_KNOCK, Speaker.MINU, Expression.TENSE, "저걸 왜 우리 대장간에…?"),
+        SMITH_KNOCK(Cut.SMITH_KNOCK, "주민이 대장간 문을 두드렸다."),
+        SMITH_CALL(Cut.SMITH_KNOCK, Speaker.OUTSIDE_VILLAGER, Expression.NEUTRAL, "계십니까? 만복 어르신 계십니까?"),
+        SMITH_VOICE(Cut.SMITH_KNOCK, "잠시 후, 대장간 안에서 익숙한 목소리가 들려왔다."),
+        SMITH_WHO(Cut.SMITH_KNOCK, Speaker.MANBOK, Expression.NEUTRAL, "이 아침부터 누구시오?"),
+        SMITH_OPEN(Cut.SMITH_TALK, "대장간 문이 열리고 만복이 모습을 드러냈다."),
+        SMITH_ASK(Cut.SMITH_TALK, Speaker.OUTSIDE_VILLAGER, Expression.TENSE,
+                "혹시 민우라는 아이가 여기서 일하고 있습니까?"),
+        SMITH_BOY(Cut.SMITH_TALK, Speaker.MANBOK, Expression.NEUTRAL, "그렇소만. 우리 민우가 왜 그러시오?"),
+        SMITH_ACCIDENT(Cut.SMITH_TALK, Speaker.OUTSIDE_VILLAGER, Expression.SAD, "수문에서 사고가 났습니다."),
+        SMITH_SHOCK(Cut.SMITH_TALK, Speaker.MANBOK, Expression.SURPRISED, "사고라니?"),
+        SMITH_INJURY(Cut.SMITH_TALK, Speaker.OUTSIDE_VILLAGER, Expression.TENSE,
+                "그 아이가 많이 다쳤습니다. 형서 대장님께서 어르신을 모셔 오라고 하셨습니다."),
+        SMITH_HURT(Cut.SMITH_TALK, Speaker.MANBOK, Expression.SURPRISED, "뭐라고? 민우가 다쳤다고?"),
+        SMITH_OFFER(Cut.SMITH_OFFER, "주민이 만복에게 종이를 건넸다."),
+        SMITH_ORDER(Cut.SMITH_OFFER, Speaker.OUTSIDE_VILLAGER, Expression.NEUTRAL,
+                "대장님께서 직접 써 주신 글입니다. 확인해 보십시오."),
+        SMITH_READ(Cut.SMITH_READ, "만복은 서둘러 종이를 펼쳤다."),
+        SMITH_LIE(Cut.SMITH_READ, Speaker.MINU, Expression.SURPRISED, "저 사람이 지금 무슨 소리를 하는 거야?"),
+
+        SMITH_WATCH(Cut.LOOK_STREET, "만복이 글을 읽는 동안 주민은 골목 이쪽저쪽을 살폈다."),
+        SMITH_RISK(Cut.LOOK_STREET, Speaker.MINU, Expression.TENSE, "지금 나가면 저 사람이 또 도망칠 텐데…."),
+        SMITH_WINDOW(Cut.LOOK_STREET, "민우는 대장간 문 옆에 있는 작은 창문을 바라봤다. 창문까지 가려면 골목을 가로질러야 했다."),
+        SMITH_PLAN(Cut.LOOK_STREET, Speaker.MINU, Expression.NEUTRAL, "저쪽으로 가면 아저씨한테 몰래 알릴 수 있겠어."),
+        SMITH_TEST(Cut.LOOK_STREET, "주민이 대장간 안을 볼 때 이동하세요"),
+        SMITH_CROSS(Cut.SMITH_CROSS, "민우는 주민이 고개를 돌린 틈을 타 골목을 가로질렀다."),
+        SMITH_TAP(Cut.SMITH_TAP, "대장간 옆 창문에 다가간 민우가 손가락으로 창틀을 가볍게 두드렸다."),
+        SMITH_WHISPER(Cut.SMITH_TAP, Speaker.MINU, Expression.TENSE, "아저씨. 저예요, 민우."),
+        SMITH_EYES(Cut.SMITH_TAP, "창문 쪽을 바라본 만복의 눈이 커졌다."),
+        SMITH_STARTLE(Cut.SMITH_TAP, Speaker.MANBOK, Expression.SURPRISED, "……!"),
+        SMITH_HUSH(Cut.SMITH_SIGNAL, "민우가 입술에 손가락을 가져다 댔다."),
+        SMITH_SECRET(Cut.SMITH_SIGNAL, Speaker.MINU, Expression.TENSE, "저 사람한테는 제가 여기 있다고 말하지 마세요."),
+        SMITH_NOD(Cut.SMITH_SIGNAL, "만복은 잠시 민우를 바라보다가 작게 고개를 끄덕였다."),
+
+        SMITH_SPOTTED(Cut.LOOK_PLAYER, "민우가 골목을 건너는 순간, 주민이 고개를 돌렸다."),
+        SMITH_YOU(Cut.LOOK_PLAYER, Speaker.OUTSIDE_VILLAGER, Expression.SURPRISED, "너…!"),
+        SMITH_MINU(Cut.SMITH_READ, Speaker.MANBOK, Expression.SURPRISED, "민우야?"),
+        SMITH_GRAB(Cut.SMITH_GRAB, "주민은 만복의 손에 들린 종이를 낚아채더니 골목 아래로 달아났다."),
+        SMITH_MISSED(Cut.SMITH_REUNION, Speaker.MINU, Expression.TENSE, "아, 이런!"),
+        SMITH_CONFUSED(Cut.SMITH_REUNION, Speaker.MANBOK, Expression.SURPRISED,
+                "너 많이 다쳤다더니… 이게 대체 어떻게 된 일이냐?"),
+
+        CASE_PICK(Cut.PAPER_BUNDLE, "민우는 바닥에 떨어진 작은 금속 통을 집어 들었다."),
+        CASE_WHAT(Cut.PAPER_BUNDLE, Speaker.MINU, Expression.NEUTRAL, "이건 뭐지?"),
+        CASE_OPEN(Cut.CASE_OPEN, "통의 뚜껑을 열자 안에서 붉은 인주가 묻은 작은 도장이 나왔다."),
+        CASE_SEAL(Cut.CASE_OPEN, Speaker.MINU, Expression.SURPRISED, "도장이잖아?"),
+        CASE_CHECK(Cut.CASE_OPEN, "민우가 도장을 뒤집어 밑면을 살펴봤다."),
+        CASE_REVERSE(Cut.CASE_OPEN, Speaker.MINU, Expression.NEUTRAL, "글자가 거꾸로 돼 있어서 잘 모르겠네."),
+        CASE_SEARCH(Cut.CASE_PAPER, "민우가 주민이 버리고 간 짐을 살펴보자 안에서 빈 종이 몇 장이 나왔다."),
+        CASE_SHEET(Cut.BLANK, "민우는 짐에서 꺼낸 종이를 돌 위에 펼쳤다."),
+        CASE_TRY(Cut.BLANK, Speaker.MINU, Expression.NEUTRAL, "찍어 보면 알겠지?"),
+        CASE_TEST(Cut.BLANK, "도장을 종이 위로 끌어 놓으세요"),
+        CASE_COMPARE(Cut.BLANK, "민우는 종이에 찍힌 붉은 문양을 보자 아까 본 명령서를 떠올렸다."),
+        CASE_MATCH(Cut.BLANK, Speaker.MINU, Expression.SURPRISED, "이거… 아까 그 명령서에 있던 도장인데?"),
+        CASE_DRAWER(Cut.SEAL_DRAWER, Speaker.MINU, Expression.TENSE, "그런데 대장님 도장은 분명히 초소에 있었잖아."),
+        CASE_RECALL(Cut.SEAL_DRAWER, "초소에서 형서가 서랍을 열어 도장을 확인하던 모습이 떠올랐다."),
+        CASE_COPY(Cut.CASE_OPEN, Speaker.MINU, Expression.SURPRISED, "설마 똑같은 걸 하나 더 만든 거야?"),
+        CASE_POST(Cut.CASE_OPEN, Speaker.MINU, Expression.TENSE, "대장님은 도장을 초소에 보관한다고 하셨는데…."),
+        CASE_THEFT(Cut.CASE_OPEN, Speaker.MINU, Expression.SURPRISED, "저 사람이 훔쳐 온 건가?"),
+
+        TICKET_SEARCH(Cut.CASE_PAPER, "민우가 짐을 조금 더 풀어 보니 빈 종이와 붓, 인주 아래에 작은 나무패가 하나 있었다."),
+        TICKET_NOTICE(Cut.CASE_PAPER, Speaker.MINU, Expression.NEUTRAL, "어?"),
+        TICKET_WIPE(Cut.TICKET_MARK, "민우는 나무패에 묻은 흙을 손가락으로 닦아 냈다."),
+        TICKET_WHY(Cut.TICKET_MARK, Speaker.MINU, Expression.SURPRISED, "이게 왜 여기 있지?"),
+        TICKET_RECALL(Cut.TICKET_MEMORY, "대장간에서 만복이 손님에게 나무패를 건네던 모습이 떠올랐다."),
+        TICKET_USE(Cut.TICKET_MEMORY, "물건을 맡긴 손님이 나중에 자기 물건을 찾아갈 수 있도록 나눠 주는 표시였다."),
+        TICKET_SHOP(Cut.TICKET_MARK, Speaker.MINU, Expression.TENSE, "우리 대장간에서 쓰는 건데…."),
+        TICKET_TURN(Cut.TICKET_NUMBER, "민우가 나무패를 뒤집자 뒷면에 숫자 하나가 새겨져 있었다."),
+        TICKET_READ(Cut.TICKET_NUMBER, Speaker.MINU, Expression.NEUTRAL, "열일곱 번…."),
+        TICKET_ASK(Cut.TICKET_NUMBER, Speaker.MINU, Expression.TENSE, "만복 아저씨한테 물어봐야겠어. 누가 뭘 맡겼던 건지.");
 
         final Cut cut;
         final Speaker speaker;
@@ -2559,6 +2704,14 @@ final class OpeningStory {
                 case SIGNAL_POST -> SIGNAL_HAT;
                 case SIGNAL_GUARD -> story.junctionChoice == JunctionChoice.POST ? SIGNAL_CAPTAIN : SIGNAL_ALONE;
                 case SIGNAL_NAME -> SIGNAL_EARLY;
+                case TAKE_OPEN -> LETTER_WIPE;
+                case FOLLOW_TRAIL -> SMITH_STEPS;
+                case LATE_BUNDLE -> CASE_PICK;
+                case LETTER_LURE -> story.knowsForestTrail() ? LETTER_TREE : LETTER_RIVER;
+                case LETTER_SUSPECT -> LETTER_GATHER;
+                case LETTER_GATHER -> story.junctionChoice == JunctionChoice.POST ? REPORT_CALL : REPORT_GUARD;
+                case CASE_MATCH -> story.junctionChoice == JunctionChoice.POST ? CASE_DRAWER : CASE_POST;
+                case CASE_COPY -> TICKET_SEARCH;
                 default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
             };
         }
@@ -2569,6 +2722,8 @@ final class OpeningStory {
                 case FIX_TEST -> SceneAction.Kind.STRIKE;
                 case TRACK_TEST -> SceneAction.Kind.TRACK;
                 case CARRY_TEST -> SceneAction.Kind.SUPPORT;
+                case SMITH_TEST -> SceneAction.Kind.CROSS;
+                case CASE_TEST -> SceneAction.Kind.STAMP;
                 default -> null;
             };
         }
@@ -2588,7 +2743,8 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == TAKE_OPEN || this == FOLLOW_TRAIL || this == LATE_BUNDLE;
+            return this == REPORT_RUSH_CAPTAIN || this == REPORT_RUSH_GUARD || this == SMITH_NOD
+                    || this == SMITH_CONFUSED || this == TICKET_ASK;
         }
 
         private boolean isBetween(Beat first, Beat last) {
@@ -2747,6 +2903,8 @@ final class OpeningStory {
             case FIX_TEST -> success ? Beat.FIX_HIT : Beat.FIX_ASSIST;
             case TRACK_TEST -> success ? Beat.TRACK_FOUND : Beat.TRACK_HINT;
             case CARRY_TEST -> success ? Beat.CARRY_DONE : Beat.CARRY_REST;
+            case SMITH_TEST -> success ? Beat.SMITH_CROSS : Beat.SMITH_SPOTTED;
+            case CASE_TEST -> success ? Beat.CASE_COMPARE : beat;
             default -> beat;
         };
     }

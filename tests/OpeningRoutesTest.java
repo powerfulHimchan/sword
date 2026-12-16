@@ -37,16 +37,28 @@ public final class OpeningRoutesTest {
                     ? Cut.HOLD_KEEPER : s.jaeiHurt() ? Cut.HOLD_LAMP : Cut.HOLD_JAEI);
             if (b.isEnding()) {
                 boolean post = s.junctionChoice == JunctionChoice.POST;
-                assert actions == 3 && path.contains(STORE_DUCK) && path.contains(PAPER_CHOICE);
+                boolean take = s.paperChoice == PaperChoice.TAKE;
+                boolean follow = s.paperChoice == PaperChoice.FOLLOW;
+                boolean late = s.paperChoice == PaperChoice.TIMEOUT;
+                assert actions == (take ? 3 : 4) && path.contains(STORE_DUCK) && path.contains(PAPER_CHOICE);
                 assert path.contains(SIGNAL_HEEL) == post && path.contains(SIGNAL_DOOR) == !post;
                 assert path.contains(SIGNAL_NAME) == post && path.contains(SIGNAL_ALONE) == !post;
                 assert s.paperChoice != PaperChoice.UNRECORDED;
-                assert (b == TAKE_OPEN) == (s.paperChoice == PaperChoice.TAKE);
-                assert (b == FOLLOW_TRAIL) == (s.paperChoice == PaperChoice.FOLLOW);
-                assert (b == LATE_BUNDLE) == (s.paperChoice == PaperChoice.TIMEOUT);
-                assert path.contains(TAKE_RUN) == (b == TAKE_OPEN);
-                assert path.contains(FOLLOW_STEPS) == (b == FOLLOW_TRAIL);
-                assert path.contains(LATE_IMAGE) == (b == LATE_BUNDLE);
+                assert path.contains(TAKE_RUN) == take && path.contains(TAKE_OPEN) == take;
+                assert path.contains(FOLLOW_TRAIL) == follow && path.contains(SMITH_TEST) == follow;
+                assert path.contains(LATE_BUNDLE) == late && path.contains(CASE_TEST) == late;
+                assert path.contains(LETTER_TREE) == (take && path.contains(BOAT_FOREST));
+                assert path.contains(LETTER_RIVER) == (take && !path.contains(BOAT_FOREST));
+                assert path.contains(REPORT_CALL) == (take && post);
+                assert path.contains(REPORT_GUARD) == (take && !post);
+                assert (b == REPORT_RUSH_CAPTAIN) == (take && post);
+                assert (b == REPORT_RUSH_GUARD) == (take && !post);
+                assert path.contains(CASE_COPY) == (late && post);
+                assert path.contains(CASE_THEFT) == (late && !post);
+                assert (b == TICKET_ASK) == late && path.contains(TICKET_READ) == late;
+                assert (b == SMITH_NOD || b == SMITH_CONFUSED) == follow;
+                assert path.contains(SMITH_HUSH) == (b == SMITH_NOD);
+                assert path.contains(SMITH_GRAB) == (b == SMITH_CONFUSED);
                 assert path.contains(DRAFT_WARNING) == post && path.contains(CROWD_GO) == !post;
                 assert path.contains(POST_LEAVE) == post && path.contains(VILLAGE_LEAVE) == !post;
                 assert path.contains(STORE_CAPTAIN) == post && path.contains(STORE_GUARD) == !post;
@@ -65,7 +77,7 @@ public final class OpeningRoutesTest {
             if (b.action() != null || b.hasChoices()) {
                 assert b.next(s) == b;
                 int paths = 0;
-                int count = b.timeLimitMs() > 0 ? 3 : 2;
+                int count = b == CASE_TEST ? 1 : b.timeLimitMs() > 0 ? 3 : 2;
                 for (int i = 0; i < count; i++) {
                     OpeningStory next = resume(s);
                     boolean first = i == 0;
@@ -91,6 +103,8 @@ public final class OpeningRoutesTest {
                             assert b.action() != null;
                             next.finishAction(b, first);
                             Beat result = next.beat;
+                            if (b == SMITH_TEST) assert result == (first ? SMITH_CROSS : SMITH_SPOTTED);
+                            if (b == CASE_TEST) assert result == CASE_COMPARE;
                             next.finishAction(b, !first);
                             assert result == next.beat && result != b;
                         }
@@ -99,7 +113,8 @@ public final class OpeningRoutesTest {
                 }
                 return paths;
             }
-            if (b == DRAFT_WARNING || b == CROWD_GO || b == STORE_WHERE_REPLY || b == STORE_DUCK) {
+            if (b == DRAFT_WARNING || b == CROWD_GO || b == STORE_WHERE_REPLY || b == STORE_DUCK
+                    || b == TAKE_OPEN || b == FOLLOW_TRAIL || b == LATE_BUNDLE) {
                 s = resume(s);
                 assert s.beat == b;
             }
@@ -124,7 +139,13 @@ public final class OpeningRoutesTest {
                 DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
         int count = walk(opening, EnumSet.noneOf(Beat.class), 0);
         assert visited.size() == Beat.values().length : EnumSet.complementOf(visited);
-        assert count == 17280 : count;
+        assert count == 23040 : count;
+        assert REPORT_CALL.dialogue.equals("대장님! 방금 저쪽으로 뛰어간 사람 보셨어요?");
+        assert REPORT_CALL.next(opening) == REPORT_HAT && REPORT_HAT.speaker == Speaker.HYEONGSEO;
+        assert REPORT_HAT.next(opening) == REPORT_PASS_NOTE;
+        assert REPORT_WHERE.dialogue.equals("만복 아저씨는 지금 어디 계셔?");
+        assert REPORT_RUSH_CAPTAIN.dialogue.equals("그 사람이 도망쳤다면 만복 아저씨에게 가고 있을 수도 있어. 서두르자.");
+        assert REPORT_WHAT.dialogue.equals("왜 그래? 뭔데?");
         opening.beat = PAPER_CHOICE;
         opening.choosePaper(PaperChoice.TAKE);
         opening.restart();

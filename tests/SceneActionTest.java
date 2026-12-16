@@ -105,6 +105,32 @@ public final class SceneActionTest {
             assert track.selected() == print;
             assert track.result() == (print == SceneAction.Print.TORN_HEEL ? SUCCESS : FAILURE);
         }
+        SceneAction watch = new SceneAction(CROSS, 0, 0);
+        watch.tick(0);
+        watch.tick(1199);
+        assert watch.gaze() == SceneAction.Gaze.STREET;
+        watch.tick(1200);
+        assert watch.gaze() == SceneAction.Gaze.PLAYER;
+        watch.pause(2300);
+        watch = new SceneAction(CROSS, watch.progress(), 0);
+        watch.tick(10000);
+        assert watch.gaze() == SceneAction.Gaze.PLAYER;
+        watch.tick(10100);
+        assert watch.gaze() == SceneAction.Gaze.SHOP;
+        watch.tick(11300);
+        assert watch.gaze() == SceneAction.Gaze.STREET;
+        for (SceneAction.Gaze shown : SceneAction.Gaze.values()) {
+            SceneAction move = new SceneAction(CROSS, 0, 0);
+            move.cross(shown);
+            move.cross(SceneAction.Gaze.SHOP);
+            assert move.result() == (shown == SceneAction.Gaze.SHOP ? SUCCESS : FAILURE);
+        }
+        SceneAction stamp = new SceneAction(STAMP, 0, 0);
+        stamp.tick(0);
+        stamp.tick(60000);
+        assert !stamp.running() && stamp.result() == ACTIVE;
+        stamp.stamp();
+        assert stamp.result() == SUCCESS;
         System.out.println("PASS scene actions");
     }
 }
