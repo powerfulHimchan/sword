@@ -20,6 +20,7 @@ public final class OpeningRoutesTest {
         copy.junctionChoice = s.junctionChoice;
         copy.paperChoice = s.paperChoice;
         copy.ledgerChoice = s.ledgerChoice;
+        copy.alarmChoice = s.alarmChoice;
         copy.crossedUnseen = s.crossedUnseen;
         return copy;
     }
@@ -77,8 +78,23 @@ public final class OpeningRoutesTest {
                 boolean show = s.ledgerChoice == LedgerChoice.SHOW;
                 assert s.ledgerChoice != LedgerChoice.UNRECORDED;
                 assert path.contains(LEDGER_SHOW) == show && path.contains(LEDGER_HIDE) == !show;
-                assert s.currentCut() == (show ? Cut.LEDGER_SHOWN : Cut.LEDGER_HIDDEN);
-                assert b == (show ? LEDGER_ASK : LEDGER_REASON);
+                assert path.contains(LEDGER_ASK) == show && path.contains(LEDGER_REASON) == !show;
+                assert path.contains(TWO_EVENING) == show && path.contains(TWO_DOUBT) == !show;
+                assert path.contains(TWO_AGAIN) == (show && path.contains(WITNESS_SHOW));
+                assert path.contains(TWO_FOUND) == (show && post && s.hasGuardBadge());
+                assert path.contains(TWO_RAN) == (!show && follow && !s.crossedUnseen);
+                assert path.contains(TWO_SLIPPED) == (!show && s.crossedUnseen);
+                assert path.contains(TWO_ONLY) == (!show && late);
+                assert path.contains(TWO_ALONE) == (!show && take);
+                assert path.contains(RECALL_REASON) == show;
+                assert path.contains(RECALL_CAPTAIN) == post && path.contains(RECALL_CALL);
+                assert path.contains(IMPOSTOR_NAME) && path.contains(KEY_ORIGINAL);
+                assert path.contains(KEY_REMEMBER) == post && path.contains(KEY_SEAL) == !post;
+                assert path.contains(ALARM_CHOICE) && ALARM_CHOICE.timeLimitMs() == 5000;
+                assert path.contains(ALARM_MISSED) == (s.alarmChoice == AlarmChoice.TIMEOUT);
+                assert (b == ALARM_RESCUE) == (s.alarmChoice == AlarmChoice.WAREHOUSE);
+                assert (b == ALARM_PURSUIT) == (s.alarmChoice == AlarmChoice.PURSUE);
+                assert (b == ALARM_LATE) == (s.alarmChoice == AlarmChoice.TIMEOUT);
                 assert path.contains(DRAFT_WARNING) == post && path.contains(CROWD_GO) == !post;
                 assert path.contains(POST_LEAVE) == post && path.contains(VILLAGE_LEAVE) == !post;
                 assert path.contains(STORE_CAPTAIN) == post && path.contains(STORE_GUARD) == !post;
@@ -111,6 +127,14 @@ public final class OpeningRoutesTest {
                         case DUTY_CHOICE -> next.chooseDuty(first ? Duty.WHEEL : Duty.LANDING);
                         case WIND_CHOICE -> next.chooseGate(first ? GateChoice.LOCK : GateChoice.RAISE);
                         case BOAT_CHOICE -> next.chooseBoat(first ? BoatChoice.SECURE : i == 1 ? BoatChoice.SIGNAL : BoatChoice.TIMEOUT);
+                        case ALARM_CHOICE -> {
+                            AlarmChoice choice = first ? AlarmChoice.WAREHOUSE
+                                    : i == 1 ? AlarmChoice.PURSUE : AlarmChoice.TIMEOUT;
+                            next.chooseAlarm(choice);
+                            next.chooseAlarm(first ? AlarmChoice.PURSUE : AlarmChoice.WAREHOUSE);
+                            next = resume(next);
+                            assert next.alarmChoice == choice;
+                        }
                         case LEDGER_CHOICE -> {
                             LedgerChoice choice = first ? LedgerChoice.SHOW : LedgerChoice.HIDE;
                             next.chooseLedger(choice);
@@ -166,7 +190,12 @@ public final class OpeningRoutesTest {
                 DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
         int count = walk(opening, EnumSet.noneOf(Beat.class), 0);
         assert visited.size() == Beat.values().length : EnumSet.complementOf(visited);
-        assert count == 46080 : count;
+        assert count == 138240 : count;
+        assert TWO_EVENING.dialogue.equals("어제 저녁에 이미 찾아갔네.");
+        assert TWO_DOUBT.dialogue.equals("민우야. 혹시 나한테 무슨 하려는 말이 있는거야?");
+        assert RECALL_CALL.dialogue.equals("재이가 창문으로 나루지기 아내분을 조용히 불러냈어.");
+        assert RECALL_TRUST.dialogue.equals("나도 그분들이 도적은 아닌 것 같아.");
+        assert IMPOSTOR_NAME.dialogue.equals("철용이라고 했어요.");
         assert REPORT_CALL.dialogue.equals("대장님! 방금 저쪽으로 뛰어간 사람 보셨어요?");
         assert REPORT_CALL.next(opening) == REPORT_HAT && REPORT_HAT.speaker == Speaker.HYEONGSEO;
         assert REPORT_HAT.next(opening) == REPORT_PASS_NOTE;
@@ -183,7 +212,10 @@ public final class OpeningRoutesTest {
         opening.finishAction(SMITH_TEST, true);
         opening.beat = LEDGER_CHOICE;
         opening.chooseLedger(LedgerChoice.HIDE);
+        opening.beat = ALARM_CHOICE;
+        opening.chooseAlarm(AlarmChoice.PURSUE);
         opening.restart();
+        assert opening.alarmChoice == AlarmChoice.UNRECORDED;
         assert !opening.crossedUnseen && opening.ledgerChoice == LedgerChoice.UNRECORDED;
         assert opening.paperChoice == PaperChoice.UNRECORDED;
         System.out.printf("PASS %d routes, %d beats%n", count, visited.size());

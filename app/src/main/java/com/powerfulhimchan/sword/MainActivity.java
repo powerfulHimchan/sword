@@ -35,6 +35,7 @@ import static com.powerfulhimchan.sword.OpeningStory.BoatChoice;
 import static com.powerfulhimchan.sword.OpeningStory.JunctionChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PaperChoice;
 import static com.powerfulhimchan.sword.OpeningStory.LedgerChoice;
+import static com.powerfulhimchan.sword.OpeningStory.AlarmChoice;
 import static com.powerfulhimchan.sword.OpeningStory.OfficeChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PostChoice;
 import static com.powerfulhimchan.sword.OpeningStory.Repair;
@@ -56,6 +57,7 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_DUTY = "chapter_1_duty";
     private static final String CHAPTER_1_GATE_CHOICE = "chapter_1_gate_choice";
     private static final String CHAPTER_1_JUNCTION_CHOICE = "chapter_1_junction_choice";
+    private static final String CHAPTER_1_ALARM_CHOICE = "chapter_1_alarm_choice";
     private static final String CHAPTER_1_LEDGER_CHOICE = "chapter_1_ledger_choice";
     private static final String CHAPTER_1_CROSSED_UNSEEN = "chapter_1_crossed_unseen";
     private static final String CHAPTER_1_PAPER_CHOICE = "chapter_1_paper_choice";
@@ -129,6 +131,8 @@ public final class MainActivity extends Activity {
                 PaperChoice.UNRECORDED.name()));
         story.ledgerChoice = LedgerChoice.valueOf(save.getString(CHAPTER_1_LEDGER_CHOICE,
                 LedgerChoice.UNRECORDED.name()));
+        story.alarmChoice = AlarmChoice.valueOf(save.getString(CHAPTER_1_ALARM_CHOICE,
+                AlarmChoice.UNRECORDED.name()));
         story.crossedUnseen = save.getBoolean(CHAPTER_1_CROSSED_UNSEEN, story.crossedUnseen);
         if (beat.timeLimitMs() > 0) {
             timer = new RescueTimer(beat.timeLimitMs(), save.getInt(CHOICE_REMAINING, beat.timeLimitMs()));
@@ -297,6 +301,8 @@ public final class MainActivity extends Activity {
                 chooseBoat(BoatChoice.TIMEOUT);
             } else if (story.beat == Beat.PAPER_CHOICE) {
                 choosePaper(PaperChoice.TIMEOUT);
+            } else if (story.beat == Beat.ALARM_CHOICE) {
+                chooseAlarm(AlarmChoice.TIMEOUT);
             } else {
                 chooseRescue(RescueChoice.TIMEOUT);
             }
@@ -344,6 +350,13 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void chooseAlarm(AlarmChoice requested) {
+        if (resumed && story.beat == Beat.ALARM_CHOICE) {
+            story.chooseAlarm(timer.expired(SystemClock.elapsedRealtime()) ? AlarmChoice.TIMEOUT : requested);
+            commitBeat();
+        }
+    }
+
     private void chooseLedger(LedgerChoice choice) {
         if (resumed && story.beat == Beat.LEDGER_CHOICE) {
             story.chooseLedger(choice);
@@ -374,6 +387,7 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_1_JUNCTION_CHOICE, story.junctionChoice.name())
                 .putString(CHAPTER_1_PAPER_CHOICE, story.paperChoice.name())
                 .putString(CHAPTER_1_LEDGER_CHOICE, story.ledgerChoice.name())
+                .putString(CHAPTER_1_ALARM_CHOICE, story.alarmChoice.name())
                 .putBoolean(CHAPTER_1_CROSSED_UNSEEN, story.crossedUnseen)
                 .remove(CHOICE_REMAINING)
                 .remove(ACTION_PROGRESS).remove(ACTION_GRACE)
@@ -386,6 +400,7 @@ public final class MainActivity extends Activity {
         if (!resumed) return;
         switch (story.beat) {
             case SIGNAL_ONE, SIGNAL_TWO, SIGNAL_THREE -> sounds.play(bell, .65f, .65f, 1, 0, 1f);
+            case ALARM_SOUND -> sounds.play(bell, .7f, .7f, 1, 2, 1.25f);
             case TIE_SIGNAL, RING_SAFE, LATE_BELL -> sounds.play(signal, .65f, .65f, 1, 0, 1f);
             case REQUEST, FIX_HIT -> playClink();
             case REPAIRING -> {
@@ -427,9 +442,12 @@ public final class MainActivity extends Activity {
     private void showBeat(int pageStart) {
         Beat beat = story.beat;
         int time = beat.isBeforeDawn() ? R.string.time_night : R.string.time_dawn;
-        chapter.setText(beat.isPrologue()
-                ? getString(R.string.prologue_title)
-                : getString(R.string.chapter_opening, getString(time)));
+        chapter.setText(switch (beat) {
+            case ALARM_RESCUE, ALARM_LATE -> "2장 · 불길 속의 창고";
+            case ALARM_PURSUIT -> "2장 · 강 건너편의 불빛";
+            default -> beat.isPrologue() ? getString(R.string.prologue_title)
+                    : getString(R.string.chapter_opening, getString(time));
+        });
         forge.show(story);
         portrait.show(beat.speaker, beat.expression);
         speaker.setText(beat.speaker.name);
@@ -569,6 +587,9 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.PAPER_CHOICE) {
             addButton("종이를 먼저 낚아챈다.", true, () -> choosePaper(PaperChoice.TAKE));
             addButton("숨어서 주민의 뒤를 밟는다.", true, () -> choosePaper(PaperChoice.FOLLOW));
+        } else if (beat == Beat.ALARM_CHOICE) {
+            addButton("철용을 따라 나루 창고로 달려간다.", true, () -> chooseAlarm(AlarmChoice.WAREHOUSE));
+            addButton("밀짚모자를 쓴 남자를 뒤쫓는다.", true, () -> chooseAlarm(AlarmChoice.PURSUE));
         } else if (beat == Beat.LEDGER_CHOICE) {
             addButton("장부를 펼쳐 둔 채 철용을 맞이한다.", true, () -> chooseLedger(LedgerChoice.SHOW));
             addButton("장부를 숨기고 철용이 찾아온 이유부터 확인한다.", true,

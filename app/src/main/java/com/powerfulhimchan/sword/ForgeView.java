@@ -49,7 +49,10 @@ final class ForgeView extends View {
         setFocusable(false);
         minimumAspect = switch (cut) {
             case FORGERY, LEDGER_PAGE -> .78f;
-            case FORGE_STARTLE, LEDGER_KNOCK, LEDGER_SHOWN, LEDGER_HIDDEN -> .91f;
+            case FORGE_STARTLE, LEDGER_KNOCK, LEDGER_SHOWN, LEDGER_HIDDEN,
+                    TWO_BOOK, TWO_EMPTY, TWO_TALK, TWO_PIN, RECALL_GUARD, RECALL_WINDOW,
+                    RECALL_SHOCK, KEY_SHELF, KEY_BOX,
+                    KEY_EMPTY, ALARM_DOOR, ALARM_FORK, ALARM_SMOKE -> .91f;
             default -> 0f;
         };
         compareSeals = beat == Beat.CASE_COMPARE || beat == Beat.CASE_MATCH;
