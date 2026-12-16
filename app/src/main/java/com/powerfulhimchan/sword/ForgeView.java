@@ -32,7 +32,7 @@ final class ForgeView extends View {
     private SceneAction.Gaze drawnGaze;
     private StampScene stamp;
     private boolean compareSeals;
-    private boolean showWhole;
+    private float minimumAspect;
 
     ForgeView(Context context) {
         super(context);
@@ -47,7 +47,11 @@ final class ForgeView extends View {
         stamp = null;
         setClickable(false);
         setFocusable(false);
-        showWhole = cut == Cut.FORGERY;
+        minimumAspect = switch (cut) {
+            case FORGERY, LEDGER_PAGE -> .78f;
+            case FORGE_STARTLE, LEDGER_KNOCK, LEDGER_SHOWN, LEDGER_HIDDEN -> .91f;
+            default -> 0f;
+        };
         compareSeals = beat == Beat.CASE_COMPARE || beat == Beat.CASE_MATCH;
         // These wide views share the same 480px bridge background. Composite the
         // closed doors once when decoding, before any phone-specific crop.
@@ -154,9 +158,9 @@ final class ForgeView extends View {
         float width = Math.min(getWidth(), getHeight() * 1.04f);
         float left = (getWidth() - width) / 2;
         frame.set(left, 0, left + width, getHeight());
-        // Keep the drifting rope or the fleeing figure visible on tall phones.
-        if (showWhole && width < getHeight() * .78f) {
-            float margin = (getHeight() - width / .78f) / 2;
+        // Keep document text and the people by the door in view on tall phones.
+        if (width < getHeight() * minimumAspect) {
+            float margin = (getHeight() - width / minimumAspect) / 2;
             frame.inset(0, margin);
         }
         drawCrop(canvas, illustration, frame, focusRight);

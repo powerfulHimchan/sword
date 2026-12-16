@@ -19,6 +19,8 @@ public final class OpeningRoutesTest {
         copy.boatChoice = s.boatChoice;
         copy.junctionChoice = s.junctionChoice;
         copy.paperChoice = s.paperChoice;
+        copy.ledgerChoice = s.ledgerChoice;
+        copy.crossedUnseen = s.crossedUnseen;
         return copy;
     }
 
@@ -51,14 +53,32 @@ public final class OpeningRoutesTest {
                 assert path.contains(LETTER_RIVER) == (take && !path.contains(BOAT_FOREST));
                 assert path.contains(REPORT_CALL) == (take && post);
                 assert path.contains(REPORT_GUARD) == (take && !post);
-                assert (b == REPORT_RUSH_CAPTAIN) == (take && post);
-                assert (b == REPORT_RUSH_GUARD) == (take && !post);
+                assert path.contains(REPORT_RUSH_CAPTAIN) == (take && post);
+                assert path.contains(REPORT_RUSH_GUARD) == (take && !post);
                 assert path.contains(CASE_COPY) == (late && post);
                 assert path.contains(CASE_THEFT) == (late && !post);
-                assert (b == TICKET_ASK) == late && path.contains(TICKET_READ) == late;
-                assert (b == SMITH_NOD || b == SMITH_CONFUSED) == follow;
-                assert path.contains(SMITH_HUSH) == (b == SMITH_NOD);
-                assert path.contains(SMITH_GRAB) == (b == SMITH_CONFUSED);
+                assert path.contains(TICKET_ASK) == late && path.contains(TICKET_READ) == late;
+                assert (path.contains(SMITH_NOD) || path.contains(SMITH_CONFUSED)) == follow;
+                assert path.contains(SMITH_HUSH) == path.contains(SMITH_NOD);
+                assert path.contains(SMITH_GRAB) == path.contains(SMITH_CONFUSED);
+                assert path.contains(SEND_MOTHER) == (take && !post);
+                assert path.contains(SEND_FIRST) == (take && post);
+                assert path.contains(FORGE_READ) == take;
+                assert path.contains(SEAL_WHERE) == (late && post);
+                assert path.contains(SEAL_GUARD) == (late && !post);
+                assert path.contains(TOKEN_REPLY) == late;
+                assert path.contains(FEIGN_PICK) == s.crossedUnseen;
+                assert s.crossedUnseen == path.contains(SMITH_NOD);
+                assert path.contains(BUNDLE_STAMP) == (take || path.contains(SMITH_CONFUSED));
+                assert path.contains(TOKEN_NUMBER) && path.contains(BOOK_PAGE);
+                assert path.contains(BOOK_MATCH) == (s.officeChoice == OfficeChoice.CHASE);
+                assert path.contains(BOOK_SAMPLE) == (s.officeChoice == OfficeChoice.FREE_KEEPER);
+                assert path.contains(LEDGER_CHOICE) && LEDGER_CHOICE.timeLimitMs() == 0;
+                boolean show = s.ledgerChoice == LedgerChoice.SHOW;
+                assert s.ledgerChoice != LedgerChoice.UNRECORDED;
+                assert path.contains(LEDGER_SHOW) == show && path.contains(LEDGER_HIDE) == !show;
+                assert s.currentCut() == (show ? Cut.LEDGER_SHOWN : Cut.LEDGER_HIDDEN);
+                assert b == (show ? LEDGER_ASK : LEDGER_REASON);
                 assert path.contains(DRAFT_WARNING) == post && path.contains(CROWD_GO) == !post;
                 assert path.contains(POST_LEAVE) == post && path.contains(VILLAGE_LEAVE) == !post;
                 assert path.contains(STORE_CAPTAIN) == post && path.contains(STORE_GUARD) == !post;
@@ -91,6 +111,13 @@ public final class OpeningRoutesTest {
                         case DUTY_CHOICE -> next.chooseDuty(first ? Duty.WHEEL : Duty.LANDING);
                         case WIND_CHOICE -> next.chooseGate(first ? GateChoice.LOCK : GateChoice.RAISE);
                         case BOAT_CHOICE -> next.chooseBoat(first ? BoatChoice.SECURE : i == 1 ? BoatChoice.SIGNAL : BoatChoice.TIMEOUT);
+                        case LEDGER_CHOICE -> {
+                            LedgerChoice choice = first ? LedgerChoice.SHOW : LedgerChoice.HIDE;
+                            next.chooseLedger(choice);
+                            next.chooseLedger(first ? LedgerChoice.HIDE : LedgerChoice.SHOW);
+                            next = resume(next);
+                            assert next.ledgerChoice == choice;
+                        }
                         case PAPER_CHOICE -> {
                             PaperChoice choice = first ? PaperChoice.TAKE : i == 1 ? PaperChoice.FOLLOW : PaperChoice.TIMEOUT;
                             next.choosePaper(choice);
@@ -139,7 +166,7 @@ public final class OpeningRoutesTest {
                 DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
         int count = walk(opening, EnumSet.noneOf(Beat.class), 0);
         assert visited.size() == Beat.values().length : EnumSet.complementOf(visited);
-        assert count == 23040 : count;
+        assert count == 46080 : count;
         assert REPORT_CALL.dialogue.equals("대장님! 방금 저쪽으로 뛰어간 사람 보셨어요?");
         assert REPORT_CALL.next(opening) == REPORT_HAT && REPORT_HAT.speaker == Speaker.HYEONGSEO;
         assert REPORT_HAT.next(opening) == REPORT_PASS_NOTE;
@@ -148,7 +175,16 @@ public final class OpeningRoutesTest {
         assert REPORT_WHAT.dialogue.equals("왜 그래? 뭔데?");
         opening.beat = PAPER_CHOICE;
         opening.choosePaper(PaperChoice.TAKE);
+        assert SEND_FIRST.dialogue.equals("그럼 제가 먼저 가볼게요.");
+        assert SEND_MOTHER.dialogue.contains("창가로") && SEND_JAEI.dialogue.contains("도적");
+        assert SEAL_WHERE.dialogue.equals("이건 어디서 났어?");
+        assert BOOK_RECORD.dialogue.equals("기억은 나지 않지만 여기 적어 놨단다.");
+        opening.beat = SMITH_TEST;
+        opening.finishAction(SMITH_TEST, true);
+        opening.beat = LEDGER_CHOICE;
+        opening.chooseLedger(LedgerChoice.HIDE);
         opening.restart();
+        assert !opening.crossedUnseen && opening.ledgerChoice == LedgerChoice.UNRECORDED;
         assert opening.paperChoice == PaperChoice.UNRECORDED;
         System.out.printf("PASS %d routes, %d beats%n", count, visited.size());
     }

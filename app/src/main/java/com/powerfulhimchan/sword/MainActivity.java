@@ -34,6 +34,7 @@ import static com.powerfulhimchan.sword.OpeningStory.GateChoice;
 import static com.powerfulhimchan.sword.OpeningStory.BoatChoice;
 import static com.powerfulhimchan.sword.OpeningStory.JunctionChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PaperChoice;
+import static com.powerfulhimchan.sword.OpeningStory.LedgerChoice;
 import static com.powerfulhimchan.sword.OpeningStory.OfficeChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PostChoice;
 import static com.powerfulhimchan.sword.OpeningStory.Repair;
@@ -55,6 +56,8 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_DUTY = "chapter_1_duty";
     private static final String CHAPTER_1_GATE_CHOICE = "chapter_1_gate_choice";
     private static final String CHAPTER_1_JUNCTION_CHOICE = "chapter_1_junction_choice";
+    private static final String CHAPTER_1_LEDGER_CHOICE = "chapter_1_ledger_choice";
+    private static final String CHAPTER_1_CROSSED_UNSEEN = "chapter_1_crossed_unseen";
     private static final String CHAPTER_1_PAPER_CHOICE = "chapter_1_paper_choice";
     private static final String CHAPTER_1_BOAT_CHOICE = "chapter_1_boat_choice";
     // Keep the original key so an in-progress rescue survives the update.
@@ -124,6 +127,9 @@ public final class MainActivity extends Activity {
                 JunctionChoice.UNRECORDED.name()));
         story.paperChoice = PaperChoice.valueOf(save.getString(CHAPTER_1_PAPER_CHOICE,
                 PaperChoice.UNRECORDED.name()));
+        story.ledgerChoice = LedgerChoice.valueOf(save.getString(CHAPTER_1_LEDGER_CHOICE,
+                LedgerChoice.UNRECORDED.name()));
+        story.crossedUnseen = save.getBoolean(CHAPTER_1_CROSSED_UNSEEN, story.crossedUnseen);
         if (beat.timeLimitMs() > 0) {
             timer = new RescueTimer(beat.timeLimitMs(), save.getInt(CHOICE_REMAINING, beat.timeLimitMs()));
         }
@@ -338,6 +344,13 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void chooseLedger(LedgerChoice choice) {
+        if (resumed && story.beat == Beat.LEDGER_CHOICE) {
+            story.chooseLedger(choice);
+            commitBeat();
+        }
+    }
+
     private void chooseGate(GateChoice choice) {
         if (story.beat == Beat.WIND_CHOICE) {
             story.chooseGate(choice);
@@ -360,6 +373,8 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_1_BOAT_CHOICE, story.boatChoice.name())
                 .putString(CHAPTER_1_JUNCTION_CHOICE, story.junctionChoice.name())
                 .putString(CHAPTER_1_PAPER_CHOICE, story.paperChoice.name())
+                .putString(CHAPTER_1_LEDGER_CHOICE, story.ledgerChoice.name())
+                .putBoolean(CHAPTER_1_CROSSED_UNSEEN, story.crossedUnseen)
                 .remove(CHOICE_REMAINING)
                 .remove(ACTION_PROGRESS).remove(ACTION_GRACE)
                 .remove(ACTION_TIME).remove(ACTION_TAPS)
@@ -554,6 +569,10 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.PAPER_CHOICE) {
             addButton("종이를 먼저 낚아챈다.", true, () -> choosePaper(PaperChoice.TAKE));
             addButton("숨어서 주민의 뒤를 밟는다.", true, () -> choosePaper(PaperChoice.FOLLOW));
+        } else if (beat == Beat.LEDGER_CHOICE) {
+            addButton("장부를 펼쳐 둔 채 철용을 맞이한다.", true, () -> chooseLedger(LedgerChoice.SHOW));
+            addButton("장부를 숨기고 철용이 찾아온 이유부터 확인한다.", true,
+                    () -> chooseLedger(LedgerChoice.HIDE));
         } else if (beat == Beat.JUNCTION_CHOICE) {
             addButton("형서와 함께 초소로 돌아가 침입한 흔적을 찾는다.", true,
                     () -> chooseAtJunction(JunctionChoice.POST));

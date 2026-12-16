@@ -71,7 +71,12 @@ final class OpeningStory {
         UNRECORDED, TAKE, FOLLOW, TIMEOUT
     }
 
+    enum LedgerChoice {
+        UNRECORDED, SHOW, HIDE
+    }
+
     enum Speaker {
+        DOOR_VOICE("문밖의 목소리", null),
         GRANDMA("짐을 멘 할머니", "grandma.webp"),
         GRANDPA("할아버지", "grandpa.webp"),
         HIDDEN_BOATMAN("배에 있던 남자", "boatman.webp"),
@@ -419,7 +424,28 @@ final class OpeningStory {
         BLANK("blank.webp", "도장을 찍기 위해 돌 위에 펼쳐 둔 빈 종이"),
         TICKET_MARK("ticket-mark.webp", "망치 모양이 새겨진 나무패를 들여다보는 민우"),
         TICKET_MEMORY("ticket-memory.webp", "만복이 대장간에서 손님에게 나무패를 건네던 기억"),
-        TICKET_NUMBER("ticket-number.webp", "나무패 뒷면에 새겨진 숫자 17");
+        TICKET_NUMBER("ticket-number.webp", "나무패 뒷면에 새겨진 숫자 17"),
+        FORGE_RUSH("forge-rush.webp", "주민이 남긴 짐을 메고 대장간 앞에 도착한 민우"),
+        FORGE_STARTLE("forge-startle.webp", "민우가 문을 열고 들어오자 작업대 앞에서 놀란 만복"),
+        FORGE_READ("forge-read.webp", "짐을 내려놓은 민우와 종이를 펼쳐 읽는 만복"),
+        FORGE_RELIEF("forge-relief.webp", "문을 닫고 작업대 앞에서 만복과 이야기하는 민우"),
+        FORGE_FEIGN("forge-feign.webp", "문가에서 이마를 짚으며 주민과 이야기하는 만복"),
+        FORGE_BRIM("forge-brim.webp", "밀짚모자를 눌러쓰는 주민"),
+        FORGE_DROP("forge-drop.webp", "짐을 들어 올리는 순간 바닥으로 떨어지는 나무패"),
+        FORGE_FLEE("forge-flee.webp", "빗속을 달려가는 주민과 돌바닥에 남은 나무패"),
+        SEAL_CAPTAIN("seal-captain.webp", "창고 앞에서 민우가 건넨 도장을 확인하는 형서"),
+        SEAL_GUARD("seal-guard.webp", "민우와 재이 앞에서 도장을 확인하는 철용"),
+        FORGE_BUNDLE("forge-bundle.webp", "작업대에 풀어 놓은 짐과 붉은 도장, 종이와 붓, 나무패"),
+        FORGE_TICKET("forge-ticket.webp", "민우와 만복이 함께 살피는 17번 나무패"),
+        LEDGER_SEARCH("ledger-search.webp", "장부를 펼쳐 수리 기록을 찾아보는 만복과 민우"),
+        LEDGER_BADGE("ledger-badge.webp", "민우가 만복에게 보여 주는 둥근 경비대 장식"),
+        LEDGER_CLASP("ledger-clasp.webp", "만복의 손가락이 가리키는 장식 뒷면의 흠집"),
+        LEDGER_SAMPLE("ledger-sample.webp", "다른 장식의 고리를 가리키며 설명하는 만복"),
+        LEDGER_PAGE("ledger-page.webp", "열일곱 번째. 맡긴 물건 경비대 장식. 수리 내용 부러진 고리 교체. 장식에 새겨진 이름 철용. 수리 완료, 전달함."),
+        LEDGER_KNOCK("ledger-knock.webp", "장부를 펼쳐 둔 채 닫힌 문 쪽을 바라보는 두 사람"),
+        LEDGER_DRAWER("ledger-drawer.webp", "민우와 만복이 장부를 서랍에 넣는 모습"),
+        LEDGER_SHOWN("ledger-shown.webp", "장부가 펼쳐진 작업대와 열린 문 앞의 철용"),
+        LEDGER_HIDDEN("ledger-hidden.webp", "비어 있는 작업대와 열린 문 앞의 철용");
 
         final String asset;
         final String description;
@@ -2609,7 +2635,219 @@ final class OpeningStory {
         TICKET_SHOP(Cut.TICKET_MARK, Speaker.MINU, Expression.TENSE, "우리 대장간에서 쓰는 건데…."),
         TICKET_TURN(Cut.TICKET_NUMBER, "민우가 나무패를 뒤집자 뒷면에 숫자 하나가 새겨져 있었다."),
         TICKET_READ(Cut.TICKET_NUMBER, Speaker.MINU, Expression.NEUTRAL, "열일곱 번…."),
-        TICKET_ASK(Cut.TICKET_NUMBER, Speaker.MINU, Expression.TENSE, "만복 아저씨한테 물어봐야겠어. 누가 뭘 맡겼던 건지.");
+        TICKET_ASK(Cut.TICKET_NUMBER, Speaker.MINU, Expression.TENSE, "만복 아저씨한테 물어봐야겠어. 누가 뭘 맡겼던 건지."),
+
+        SEND_TOGETHER(Cut.LETTER_CAPTAIN, Speaker.MINU, Expression.TENSE, "대장님도 같이 가시는 거예요?"),
+        SEND_STAY(Cut.LETTER_CAPTAIN, Speaker.HYEONGSEO, Expression.TENSE,
+                "아니. 창고 안에 저 사람을 그대로 두고 갈 수는 없어."),
+        SEND_FIRST(Cut.LETTER_CAPTAIN, Speaker.MINU, Expression.NEUTRAL, "그럼 제가 먼저 가볼게요."),
+        SEND_EXPLAIN(Cut.LETTER_CAPTAIN, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "그래. 만복 아저씨한테 무슨 일이 있었는지 설명해 드리고, 당분간 대장간에서 나오지 말라고 전해 줘."),
+        SEND_YES(Cut.LETTER_CAPTAIN, Speaker.MINU, Expression.NEUTRAL, "네. 알겠어요."),
+        SEND_CALL(Cut.LETTER_CAPTAIN, Speaker.HYEONGSEO, Expression.TENSE, "그리고 민우야."),
+        SEND_REPLY(Cut.LETTER_CAPTAIN, Speaker.MINU, Expression.NEUTRAL, "네?"),
+        SEND_CAUTION(Cut.LETTER_CAPTAIN, Speaker.HYEONGSEO, Expression.TENSE,
+                "그 사람을 다시 만나더라도 혼자 쫓아가지는 마."),
+
+        SEND_GO(Cut.LETTER_GUARD, Speaker.CHEOLYONG, Expression.NEUTRAL, "민우야. 너는 먼저 대장간으로 가 봐."),
+        SEND_GUARD(Cut.LETTER_GUARD, Speaker.MINU, Expression.NEUTRAL, "철용 아저씨는요?"),
+        SEND_WORRY(Cut.LETTER_GUARD, Speaker.CHEOLYONG, Expression.TENSE,
+                "난 여기 남아 있어야겠어. 안에 있는 사람들이 걱정돼서."),
+        SEND_OFFER(Cut.LETTER_GUARD, Speaker.JAEI, Expression.NEUTRAL, "그럼 제가 같이 갈게요!"),
+        SEND_JAEI(Cut.LETTER_GUARD, Speaker.CHEOLYONG, Expression.NEUTRAL,
+                "재이야, 넌 나랑 여기 남아 줘. 내가 경비대 옷을 입고 있으니 안에선 날 도적으로 의심하잖아."),
+        SEND_MOTHER(Cut.LETTER_GUARD, Speaker.CHEOLYONG, Expression.NEUTRAL,
+                "아까 네가 도와드린 나루지기 아내분이 안에 계셔. 그분을 창가로 불러서 문을 열어 달라고 부탁해 줄래?"),
+        SEND_WINDOW(Cut.LETTER_GUARD, Speaker.JAEI, Expression.NEUTRAL, "네. 제가 창문 쪽에서 불러 볼게요."),
+        SEND_LEAVE(Cut.LETTER_GUARD, Speaker.MINU, Expression.NEUTRAL, "그럼 제가 먼저 가볼게요."),
+
+        FORGE_RETURN(Cut.FORGE_RUSH, "민우는 명령서를 돌려받아 품에 넣고 대장간으로 달려갔다."),
+        FORGE_LIGHT(Cut.FORGE_RUSH, "문틈과 창문으로 따뜻한 불빛이 새어 나오고 있었다. 대장간 앞에는 아무도 없었다."),
+        FORGE_ENTER(Cut.FORGE_STARTLE, "민우가 급하게 문을 열어젖혔다."),
+        FORGE_CALL(Cut.FORGE_STARTLE, Speaker.MINU, Expression.TENSE, "아저씨!"),
+        FORGE_TURN(Cut.FORGE_STARTLE, "작업대 앞에 앉아 있던 만복이 깜짝 놀라 고개를 들었다."),
+        FORGE_SHOCK(Cut.FORGE_STARTLE, Speaker.MANBOK, Expression.SURPRISED, "아이고, 깜짝이야! 무슨 일이냐?"),
+        FORGE_VISITOR(Cut.FORGE_STARTLE, Speaker.MINU, Expression.TENSE, "혹시 방금 누가 찾아오지 않았어요?"),
+        FORGE_WHO(Cut.FORGE_STARTLE, Speaker.MANBOK, Expression.NEUTRAL, "누가?"),
+        FORGE_GREEN(Cut.FORGE_STARTLE, Speaker.MINU, Expression.TENSE, "밀짚모자를 쓰고 초록색 옷을 입은 사람이요."),
+        FORGE_NOBODY(Cut.FORGE_STARTLE, Speaker.MANBOK, Expression.NEUTRAL, "아니. 네가 나간 뒤로 아무도 안 왔는데?"),
+        FORGE_CLOSE(Cut.FORGE_RELIEF, "민우는 그제야 안도의 한숨을 내쉬며 문을 닫았다."),
+        FORGE_RELIEF(Cut.FORGE_RELIEF, Speaker.MINU, Expression.HAPPY, "다행이다…."),
+        FORGE_SACK(Cut.FORGE_RELIEF, "민우가 작업대로 다가가며 품에서 명령서를 꺼냈다."),
+        FORGE_REASON(Cut.FORGE_RELIEF, Speaker.MANBOK, Expression.NEUTRAL, "그래서 무슨 일인데 그렇게 뛰어온 거냐?"),
+        FORGE_SHOW(Cut.FORGE_RELIEF, Speaker.MINU, Expression.NEUTRAL, "이것 좀 보세요."),
+        FORGE_READ(Cut.FORGE_READ, "민우가 짐을 내려놓았다. 종이를 읽던 만복이 고개를 들어 민우를 바라봤다."),
+        FORGE_INJURY(Cut.FORGE_READ, Speaker.MANBOK, Expression.SURPRISED, "네가 수문에서 다쳤다고?"),
+        FORGE_FINE(Cut.FORGE_READ, Speaker.MINU, Expression.NEUTRAL, "보시다시피 멀쩡해요."),
+        FORGE_SIGN(Cut.FORGE_READ, Speaker.MANBOK, Expression.TENSE, "그런데 이게 왜 형서 대장님 이름으로…."),
+        FORGE_FAKE(Cut.FORGE_READ, Speaker.MINU, Expression.TENSE, "누군가 대장님 이름을 써서 가짜 명령서를 만들고 있어요."),
+        FORGE_REPORT(Cut.FORGE_READ, "민우는 수문에서 있었던 일과 나루 창고에서 목격한 일을 차례로 설명했다."),
+        FORGE_LURE(Cut.FORGE_READ, Speaker.MANBOK, Expression.TENSE, "그래서 그놈들이 너를 핑계로 나를 데려가려고 했다는 거냐?"),
+        FORGE_UNKNOWN(Cut.FORGE_READ, Speaker.MINU, Expression.NEUTRAL,
+                "네. 그런데 아저씨를 왜 데려가려고 하는지 모르겠어요."),
+        FORGE_PAUSE(Cut.FORGE_READ, "만복은 한동안 말없이 종이를 바라봤다."),
+
+        FEIGN_HIDE(Cut.LOOK_SHOP, "민우는 창문 아래로 몸을 숙였다. 만복은 창문에서 시선을 거두고 다시 문 앞으로 돌아갔다."),
+        FEIGN_HURRY(Cut.SMITH_TALK, Speaker.OUTSIDE_VILLAGER, Expression.TENSE, "어르신, 서두르셔야 합니다."),
+        FEIGN_ASK(Cut.SMITH_TALK, Speaker.MANBOK, Expression.TENSE, "그래, 그래. 그런데 우리 민우가 얼마나 다친 거요?"),
+        FEIGN_LEG(Cut.SMITH_TALK, Speaker.OUTSIDE_VILLAGER, Expression.NEUTRAL,
+                "다리를 다쳐서 혼자서는 움직이지 못합니다."),
+        FEIGN_GRIEF(Cut.FORGE_FEIGN, Speaker.MANBOK, Expression.SAD, "아이고… 그 녀석이 어쩌다가…."),
+        FEIGN_SIGH(Cut.FORGE_FEIGN, "만복은 이마를 짚으며 한숨을 내쉬었다."),
+        FEIGN_MEDICINE(Cut.FORGE_FEIGN, Speaker.MANBOK, Expression.NEUTRAL,
+                "잠깐만 기다려 주시오. 약이랑 갈아입을 옷이라도 좀 챙겨야겠소."),
+        FEIGN_WAIT(Cut.FORGE_FEIGN, Speaker.OUTSIDE_VILLAGER, Expression.TENSE, "오래 걸리시면 안 됩니다."),
+        FEIGN_SOON(Cut.FORGE_FEIGN, Speaker.MANBOK, Expression.NEUTRAL, "금방 나오겠소."),
+        FEIGN_STOP(Cut.SMITH_TALK, "대장간 안쪽으로 돌아서던 만복이 걸음을 멈췄다."),
+        FEIGN_CALL(Cut.SMITH_TALK, Speaker.MANBOK, Expression.NEUTRAL, "그런데 말이오."),
+        FEIGN_YES(Cut.SMITH_TALK, Speaker.OUTSIDE_VILLAGER, Expression.NEUTRAL, "예?"),
+        FEIGN_MET(Cut.SMITH_TALK, Speaker.MANBOK, Expression.NEUTRAL, "우리 전에 어디서 본 적 있지 않소?"),
+        FEIGN_STIFF(Cut.FORGE_BRIM, "주민의 표정이 순간적으로 굳어졌다."),
+        FEIGN_WRONG(Cut.FORGE_BRIM, Speaker.OUTSIDE_VILLAGER, Expression.TENSE, "사람을 잘못 보신 것 같습니다."),
+        FEIGN_REPAIR(Cut.FORGE_BRIM, Speaker.MANBOK, Expression.NEUTRAL,
+                "그런가? 며칠 전에 여기 와서 물건을 맡기고 간 사람하고 참 많이 닮았는데."),
+        FEIGN_SILENT(Cut.FORGE_BRIM, Speaker.OUTSIDE_VILLAGER, Expression.TENSE, "……."),
+        FEIGN_HAT(Cut.FORGE_BRIM, "주민은 밀짚모자를 깊게 눌러썼다."),
+        FEIGN_OUT(Cut.FORGE_BRIM, Speaker.OUTSIDE_VILLAGER, Expression.TENSE, "밖에서 기다리겠습니다."),
+        FEIGN_LIFT(Cut.FORGE_DROP, "주민이 대장간 앞에 내려놓았던 짐을 급하게 들어 올렸다."),
+        FEIGN_DROP(Cut.FORGE_DROP, "짐을 묶고 있던 끈이 풀리며 작은 나무패 하나가 돌바닥에 떨어졌다."),
+        FEIGN_GO(Cut.FORGE_FLEE, "주민은 그것을 알아차리지 못한 채 골목으로 빠르게 걸어갔다."),
+        FEIGN_WHERE(Cut.FORGE_FLEE, Speaker.MINU, Expression.SURPRISED, "어? 어디 가는 거지?"),
+        FEIGN_FLEE(Cut.FORGE_FLEE, "골목 모퉁이에 다다른 주민은 뒤를 한번 돌아보더니 빗속으로 달아났다."),
+        FEIGN_KNEW(Cut.FORGE_FLEE, Speaker.MANBOK, Expression.TENSE, "역시 그놈이었구나."),
+        FEIGN_KNOW(Cut.FORGE_FLEE, Speaker.MINU, Expression.SURPRISED, "아저씨, 저 사람을 아세요?"),
+        FEIGN_INSIDE(Cut.FORGE_FLEE, Speaker.MANBOK, Expression.NEUTRAL, "일단 안으로 들어와라."),
+        FEIGN_SEE(Cut.FORGE_FLEE, "대장간으로 들어가려던 민우가 바닥에 떨어진 나무패를 발견했다."),
+        FEIGN_PICK(Cut.TICKET_MARK, Speaker.MINU, Expression.NEUTRAL, "잠깐만요. 저 사람이 뭘 떨어뜨리고 갔어요."),
+        FEIGN_ENTER(Cut.FORGE_RELIEF, "민우는 나무패를 챙겨 안으로 들어가 문을 닫았다."),
+
+        CHASE_FINE(Cut.SMITH_REUNION, Speaker.MINU, Expression.NEUTRAL, "저 안 다쳤어요. 아무 데도요."),
+        CHASE_ANGRY(Cut.SMITH_REUNION, Speaker.MANBOK, Expression.ANGRY, "그럼 저놈이 나한테 거짓말을 했단 말이냐?"),
+        CHASE_FOLLOW(Cut.SMITH_REUNION, Speaker.MINU, Expression.TENSE, "네. 저 사람을 나루 창고에서부터 따라왔어요."),
+        CHASE_STORE(Cut.SMITH_REUNION, Speaker.MANBOK, Expression.NEUTRAL, "나루 창고에서?"),
+        CHASE_TELL(Cut.SMITH_REUNION, "민우는 창고에서 검은 외투의 남자와 주민이 종이를 주고받던 일을 설명했다."),
+        CHASE_MOMENT(Cut.SMITH_REUNION, Speaker.MANBOK, Expression.TENSE, "가만있어 봐라…."),
+        CHASE_LOOK(Cut.SMITH_REUNION, "만복은 주민이 사라진 골목을 바라봤다."),
+        CHASE_FAMILIAR(Cut.SMITH_REUNION, Speaker.MANBOK, Expression.TENSE, "어쩐지 낯이 익더라니."),
+        CHASE_KNOW(Cut.SMITH_REUNION, Speaker.MINU, Expression.SURPRISED, "아는 사람이에요?"),
+        CHASE_CUSTOMER(Cut.SMITH_REUNION, Speaker.MANBOK, Expression.NEUTRAL,
+                "며칠 전에 여기 물건을 맡기러 왔던 사람 같구나."),
+        CHASE_BUNDLE(Cut.SMITH_REUNION, "그때 민우의 눈에 창문 아래에 놓인 짐이 들어왔다."),
+        CHASE_LEFT(Cut.SMITH_REUNION, Speaker.MINU, Expression.NEUTRAL, "아저씨. 저 사람이 짐을 두고 갔어요."),
+        CHASE_BRING(Cut.FORGE_RELIEF, "민우가 짐을 들고 안으로 들어오자 만복이 문을 닫았다."),
+
+        BUNDLE_OPEN(Cut.FORGE_BUNDLE, "민우가 작업대 위에서 짐을 풀자 종이와 붓 사이로 작은 금속 통이 굴러 나왔다."),
+        BUNDLE_CASE(Cut.FORGE_BUNDLE, "뚜껑을 열자 붉은 인주가 묻은 도장이 나왔다."),
+        BUNDLE_STAMP(Cut.FORGE_BUNDLE, Speaker.MINU, Expression.SURPRISED,
+                "이 도장… 아까 본 명령서에 찍혀 있던 거랑 비슷한데요?"),
+        BUNDLE_WOOD(Cut.FORGE_BUNDLE, "민우는 종이 옆에 놓인 나무패를 집어 들었다. 뒷면에는 낯익은 망치 모양이 새겨져 있었다."),
+
+        SEAL_RETURN(Cut.TICKET_NUMBER, "민우는 도장과 나무패를 챙겨 창고 정문으로 돌아갔다."),
+        SEAL_CHECK(Cut.SEAL_CAPTAIN, Speaker.MINU, Expression.TENSE, "대장님, 이 도장 좀 확인해 주실래요?"),
+        SEAL_WHERE(Cut.SEAL_CAPTAIN, Speaker.HYEONGSEO, Expression.SURPRISED, "이건 어디서 났어?"),
+        SEAL_FOUND(Cut.SEAL_CAPTAIN, Speaker.MINU, Expression.NEUTRAL, "방금 도망친 사람이 떨어뜨리고 간 짐에서 찾았어요."),
+        SEAL_LIGHT(Cut.SEAL_CAPTAIN, "형서는 도장을 받아 들고 등불 가까이 가져갔다."),
+        SEAL_SHOCK(Cut.SEAL_CAPTAIN, Speaker.HYEONGSEO, Expression.TENSE, "이럴 수가…."),
+        SEAL_SAME(Cut.SEAL_CAPTAIN, Speaker.MINU, Expression.NEUTRAL, "대장님 도장이랑 똑같죠?"),
+        SEAL_ALIKE(Cut.SEAL_CAPTAIN, Speaker.HYEONGSEO, Expression.TENSE,
+                "거의 똑같아. 자세히 보지 않으면 구분하기 힘들겠는데."),
+        SEAL_MORE(Cut.SEAL_CAPTAIN, Speaker.MINU, Expression.NEUTRAL, "그리고 이것도 같이 있었어요."),
+        SEAL_SHOW(Cut.TICKET_NUMBER, "민우가 나무패를 내밀었다."),
+        SEAL_SHOP(Cut.TICKET_NUMBER, Speaker.MINU, Expression.NEUTRAL,
+                "저희 대장간에서 쓰는 거예요. 만복 아저씨한테 물어보면 저 사람이 누구인지 알아낼 수 있을지도 몰라요."),
+        SEAL_KEEP(Cut.SEAL_CAPTAIN, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "그래. 도장은 내가 가지고 있을게. 넌 대장간에 다녀와."),
+
+        SEAL_GUARD(Cut.SEAL_GUARD, Speaker.MINU, Expression.NEUTRAL, "철용 아저씨, 이거 좀 보세요."),
+        SEAL_LEADER(Cut.SEAL_GUARD, Speaker.CHEOLYONG, Expression.SURPRISED, "이거 대장님 도장이잖아?"),
+        SEAL_OWNER(Cut.SEAL_GUARD, Speaker.MINU, Expression.TENSE, "방금 도망친 사람이 가지고 있던 거예요."),
+        SEAL_HOW(Cut.SEAL_GUARD, Speaker.CHEOLYONG, Expression.TENSE, "대체 어떻게 이걸…."),
+        SEAL_TOKEN(Cut.TICKET_NUMBER, Speaker.MINU, Expression.NEUTRAL,
+                "그런데 이 도장이랑 같이 저희 대장간에서 쓰는 나무패가 있었어요."),
+        SEAL_VISIT(Cut.SEAL_GUARD, Speaker.CHEOLYONG, Expression.NEUTRAL,
+                "그럼 그 사람이 대장간에 다녀간 적이 있다는 거네?"),
+        SEAL_RECALL(Cut.SEAL_GUARD, Speaker.MINU, Expression.NEUTRAL, "네. 만복 아저씨라면 기억하실지도 몰라요."),
+        SEAL_TRUST(Cut.SEAL_GUARD, Speaker.CHEOLYONG, Expression.NEUTRAL,
+                "그럼 다녀와 봐. 도장은 내가 맡아 뒀다가 대장님께 보여 드릴게."),
+        SEAL_RUN(Cut.TICKET_MARK, "민우는 나무패를 들고 대장간으로 달려갔다."),
+        TOKEN_ENTER(Cut.FORGE_RELIEF, "민우가 대장간에 들어서자 만복이 작업대에서 고개를 들었다. 민우는 문을 닫고 만복에게 다가갔다."),
+
+        TOKEN_TABLE(Cut.FORGE_TICKET, "민우가 작업대 앞에서 만복에게 나무패를 보여 줬다."),
+        TOKEN_ASK(Cut.FORGE_TICKET, Speaker.MINU, Expression.NEUTRAL, "아저씨, 혹시 이거 기억하세요?"),
+        TOKEN_SHOP(Cut.FORGE_TICKET, Speaker.MANBOK, Expression.NEUTRAL, "우리 대장간에서 쓰는 거구나."),
+        TOKEN_TURN(Cut.FORGE_TICKET, "만복이 나무패에 새겨진 번호를 확인했다."),
+        TOKEN_NUMBER(Cut.FORGE_TICKET, Speaker.MANBOK, Expression.SURPRISED, "열일곱 번?"),
+        TOKEN_OWNER(Cut.FORGE_TICKET, Speaker.MINU, Expression.NEUTRAL, "네. 누가 맡긴 건지 기억나세요?"),
+        TOKEN_SOURCE(Cut.FORGE_TICKET, Speaker.MANBOK, Expression.TENSE, "이게 왜 너한테 있는 거냐?"),
+        TOKEN_REPLY(Cut.FORGE_TICKET, Speaker.MINU, Expression.TENSE, "나루 창고에서 도망친 사람이 두고 갔어요."),
+
+        BOOK_OPEN(Cut.LEDGER_SEARCH, "만복이 작업대 아래 서랍을 열어 낡은 장부를 꺼냈다."),
+        BOOK_LOOK(Cut.LEDGER_SEARCH, Speaker.MANBOK, Expression.NEUTRAL, "어디 보자. 열일곱 번이면…."),
+        BOOK_STOP(Cut.LEDGER_SEARCH, "만복의 손가락이 장부 한가운데에서 멈췄다."),
+        BOOK_KNEW(Cut.LEDGER_SEARCH, Speaker.MANBOK, Expression.TENSE, "역시나."),
+        BOOK_ASK(Cut.LEDGER_SEARCH, Speaker.MINU, Expression.NEUTRAL, "뭘 맡겼던 건데요?"),
+        BOOK_BADGE(Cut.LEDGER_SEARCH, Speaker.MANBOK, Expression.NEUTRAL, "경비대원들이 가슴에 달고 다니는 장식이다."),
+        BOOK_GUARD(Cut.LEDGER_SEARCH, Speaker.MINU, Expression.SURPRISED, "경비대 장식이요?"),
+        BOOK_HOOK(Cut.LEDGER_SEARCH, Speaker.MANBOK, Expression.NEUTRAL, "그래. 뒤에 달린 고리가 부러졌다고 가져왔더구나."),
+        BOOK_HERE(Cut.LEDGER_SEARCH, Speaker.MINU, Expression.NEUTRAL, "그럼 지금도 여기 있어요?"),
+        BOOK_GONE(Cut.LEDGER_SEARCH, Speaker.MANBOK, Expression.NEUTRAL, "아니. 어제저녁에 찾아갔다."),
+        BOOK_WHY(Cut.LEDGER_SEARCH, Speaker.MINU, Expression.SURPRISED, "그런데 나무패가 왜 아직 저 사람한테 있어요?"),
+        BOOK_LOST(Cut.LEDGER_SEARCH, Speaker.MANBOK, Expression.NEUTRAL,
+                "잃어버렸다고 하더구나. 물건을 맡겼던 사람이 직접 찾아왔으니 그냥 돌려줬지."),
+
+        BOOK_SHOW(Cut.LEDGER_BADGE, "민우가 주머니에서 이름이 지워진 경비대 장식을 꺼냈다."),
+        BOOK_THIS(Cut.LEDGER_BADGE, Speaker.MINU, Expression.TENSE, "아저씨, 혹시 이거였어요?"),
+        BOOK_TURN(Cut.LEDGER_CLASP, "만복은 장식을 뒤집어 뒷면의 고리를 살펴봤다."),
+        BOOK_MATCH(Cut.LEDGER_CLASP, Speaker.MANBOK, Expression.SURPRISED, "맞다. 이거야."),
+        BOOK_SURE(Cut.LEDGER_CLASP, Speaker.MINU, Expression.SURPRISED, "확실해요?"),
+        BOOK_FIXED(Cut.LEDGER_CLASP, Speaker.MANBOK, Expression.NEUTRAL, "내가 직접 고친 건데 그걸 몰라보겠냐?"),
+        BOOK_MARK(Cut.LEDGER_CLASP, "만복이 손가락으로 고리 옆의 작은 자국을 가리켰다."),
+        BOOK_SCRATCH(Cut.LEDGER_CLASP, Speaker.MANBOK, Expression.NEUTRAL,
+                "여기 봐라. 고리를 붙이면서 옆에 흠집이 조금 났었거든."),
+        BOOK_FROWN(Cut.LEDGER_BADGE, "장식을 살펴보던 만복의 표정이 굳어졌다."),
+        BOOK_ODD(Cut.LEDGER_BADGE, Speaker.MANBOK, Expression.TENSE, "그런데 이상하구나."),
+        BOOK_WHAT(Cut.LEDGER_BADGE, Speaker.MINU, Expression.NEUTRAL, "뭐가요?"),
+        BOOK_ERASED(Cut.LEDGER_CLASP, Speaker.MANBOK, Expression.TENSE,
+                "어제 돌려줄 때만 해도 여기 이름이 멀쩡히 새겨져 있었는데."),
+        BOOK_POCKET(Cut.LEDGER_SEARCH, "민우는 장식을 다시 주머니에 넣었다."),
+
+        BOOK_SAMPLE(Cut.LEDGER_SAMPLE, "만복이 작업대 옆에 있던 다른 장식을 꺼내 고리가 달리는 위치를 가리켰다."),
+        BOOK_REAL(Cut.LEDGER_SAMPLE, Speaker.MINU, Expression.NEUTRAL, "그 사람이 정말 경비대원이었을까요?"),
+        BOOK_CLOTHES(Cut.LEDGER_SAMPLE, Speaker.MANBOK, Expression.NEUTRAL, "글쎄다. 경비대 옷은 입고 있지 않았어."),
+        BOOK_CHECK(Cut.LEDGER_SAMPLE, Speaker.MINU, Expression.TENSE, "그럼 누구 건지 확인할 방법은 없어요?"),
+        BOOK_OWNER(Cut.LEDGER_SAMPLE, Speaker.MANBOK, Expression.NEUTRAL,
+                "왜 없어? 경비대 장식에는 주인의 이름이 새겨져 있잖니."),
+        BOOK_NAME(Cut.LEDGER_SAMPLE, Speaker.MINU, Expression.SURPRISED, "이름이요?"),
+
+        BOOK_REMEMBER(Cut.LEDGER_SEARCH, Speaker.MINU, Expression.TENSE, "아저씨, 혹시 그 이름도 기억하세요?"),
+        BOOK_RECORD(Cut.LEDGER_SEARCH, Speaker.MANBOK, Expression.NEUTRAL, "기억은 나지 않지만 여기 적어 놨단다."),
+        BOOK_WHERE(Cut.LEDGER_SEARCH, Speaker.MINU, Expression.NEUTRAL, "어디요?"),
+        BOOK_ROTATE(Cut.LEDGER_SEARCH, "만복이 장부를 민우 쪽으로 돌려놓았다."),
+        BOOK_PAGE(Cut.LEDGER_PAGE, "민우는 장부에 적힌 이름을 한참 동안 바라봤다."),
+        BOOK_REVEAL(Cut.LEDGER_PAGE, Speaker.MINU, Expression.SURPRISED, "……철용?"),
+        BOOK_FRIEND(Cut.LEDGER_PAGE, Speaker.MANBOK, Expression.NEUTRAL, "그래. 너도 아는 사람이냐?"),
+        BOOK_FACE(Cut.GUARD_FACE, "민우의 머릿속에 철용의 얼굴이 떠올랐다."),
+        BOOK_WAS_IT(Cut.LEDGER_SEARCH, Speaker.MINU, Expression.TENSE,
+                "잠깐만요. 그럼 이 장식을 맡기러 온 사람이 철용 아저씨였어요?"),
+        BOOK_NO(Cut.LEDGER_SEARCH, Speaker.MANBOK, Expression.NEUTRAL, "아니."),
+        BOOK_SURPRISE(Cut.LEDGER_SEARCH, Speaker.MINU, Expression.SURPRISED, "네?"),
+        BOOK_KNOW(Cut.LEDGER_SEARCH, Speaker.MANBOK, Expression.TENSE, "철용이라면 나도 몇 번 봐서 얼굴을 알아."),
+        BOOK_OTHER(Cut.LEDGER_SEARCH, Speaker.MANBOK, Expression.TENSE, "그날 장식을 맡기러 온 건 전혀 다른 사람이었다."),
+
+        VISITOR_STEPS(Cut.LEDGER_KNOCK, "갑자기 대장간 밖에서 발소리가 들렸다. 발소리는 문 앞에서 멈췄다."),
+        VISITOR_KNOCK(Cut.LEDGER_KNOCK, "쿵. 쿵. 쿵."),
+        VISITOR_CALL(Cut.LEDGER_KNOCK, Speaker.DOOR_VOICE, Expression.NEUTRAL, "만복 어르신! 안에 계십니까?"),
+        VISITOR_FAMILIAR(Cut.LEDGER_KNOCK, "민우에게 익숙한 목소리였다."),
+        VISITOR_NAME(Cut.LEDGER_KNOCK, Speaker.CHEOLYONG, Expression.TENSE, "접니다. 철용입니다!"),
+        VISITOR_GLANCE(Cut.LEDGER_KNOCK, "민우는 장부에 적힌 이름과 대장간 문을 번갈아 바라봤다."),
+        VISITOR_WHY(Cut.LEDGER_KNOCK, Speaker.MINU, Expression.TENSE, "지금 왜 여기에…?"),
+        LEDGER_CHOICE(Cut.LEDGER_KNOCK, "장부를 보여 주면 철용에게 바로 물어볼 수 있다. 하지만 그가 한패라면 우리가 알아낸 사실까지 드러난다."),
+        LEDGER_SHOW(Cut.LEDGER_SHOWN, "민우는 철용의 이름이 적힌 쪽을 펼쳐 둔 채 문을 열었다."),
+        LEDGER_ASK(Cut.LEDGER_SHOWN, Speaker.MINU, Expression.TENSE,
+                "철용 아저씨, 여기 아저씨 이름이 적혀 있는데 잠깐 보시겠어요?"),
+        LEDGER_HIDE(Cut.LEDGER_DRAWER, "민우는 만복과 함께 장부를 덮어 작업대 아래 서랍에 넣었다."),
+        LEDGER_OPEN(Cut.LEDGER_HIDDEN, "민우가 문을 열자 비에 젖은 철용이 서 있었다."),
+        LEDGER_REASON(Cut.LEDGER_HIDDEN, Speaker.MINU, Expression.NEUTRAL, "철용 아저씨, 무슨 일로 오셨어요?");
 
         final Cut cut;
         final Speaker speaker;
@@ -2712,6 +2950,19 @@ final class OpeningStory {
                 case LETTER_GATHER -> story.junctionChoice == JunctionChoice.POST ? REPORT_CALL : REPORT_GUARD;
                 case CASE_MATCH -> story.junctionChoice == JunctionChoice.POST ? CASE_DRAWER : CASE_POST;
                 case CASE_COPY -> TICKET_SEARCH;
+                case REPORT_RUSH_CAPTAIN -> SEND_TOGETHER;
+                case REPORT_RUSH_GUARD -> SEND_GO;
+                case SMITH_NOD -> FEIGN_HIDE;
+                case SMITH_CONFUSED -> CHASE_FINE;
+                case TICKET_ASK -> SEAL_RETURN;
+                case SEND_CAUTION -> FORGE_RETURN;
+                case FORGE_PAUSE -> BUNDLE_OPEN;
+                case FEIGN_ENTER, BUNDLE_WOOD -> TOKEN_TABLE;
+                case SEAL_RETURN -> story.junctionChoice == JunctionChoice.POST ? SEAL_CHECK : SEAL_GUARD;
+                case SEAL_KEEP -> SEAL_RUN;
+                case TOKEN_OWNER -> story.paperChoice == PaperChoice.TIMEOUT ? TOKEN_SOURCE : BOOK_OPEN;
+                case BOOK_LOST -> story.hasGuardBadge() ? BOOK_SHOW : BOOK_SAMPLE;
+                case BOOK_POCKET -> BOOK_REMEMBER;
                 default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
             };
         }
@@ -2732,7 +2983,7 @@ final class OpeningStory {
             return this == CHOICE || this == POST_CHOICE || this == DIKE_CHOICE
                     || this == STOREHOUSE_CHOICE || this == RESCUE_CHOICE || this == OFFICE_CHOICE
                     || this == DUTY_CHOICE || this == WIND_CHOICE || this == BOAT_CHOICE
-                    || this == JUNCTION_CHOICE || this == PAPER_CHOICE;
+                    || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE;
         }
 
         int timeLimitMs() {
@@ -2743,8 +2994,7 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == REPORT_RUSH_CAPTAIN || this == REPORT_RUSH_GUARD || this == SMITH_NOD
-                    || this == SMITH_CONFUSED || this == TICKET_ASK;
+            return this == LEDGER_ASK || this == LEDGER_REASON;
         }
 
         private boolean isBetween(Beat first, Beat last) {
@@ -2772,6 +3022,8 @@ final class OpeningStory {
     BoatChoice boatChoice = BoatChoice.UNRECORDED;
     JunctionChoice junctionChoice = JunctionChoice.UNRECORDED;
     PaperChoice paperChoice = PaperChoice.UNRECORDED;
+    LedgerChoice ledgerChoice = LedgerChoice.UNRECORDED;
+    boolean crossedUnseen;
 
     OpeningStory(Beat beat, Repair repair, PostChoice postChoice, DikeChoice dikeChoice,
                  StorehouseChoice storehouseChoice) {
@@ -2780,6 +3032,8 @@ final class OpeningStory {
         this.postChoice = postChoice;
         this.dikeChoice = dikeChoice;
         this.storehouseChoice = storehouseChoice;
+        // Older saves only identify the crossing outcome by the current scene.
+        crossedUnseen = beat.isBetween(Beat.SMITH_CROSS, Beat.SMITH_NOD);
     }
 
     // Derive the lasting consequences from the saved choices, including older saves.
@@ -2890,6 +3144,12 @@ final class OpeningStory {
         };
     }
 
+    void chooseLedger(LedgerChoice choice) {
+        if (beat != Beat.LEDGER_CHOICE || choice == LedgerChoice.UNRECORDED) return;
+        ledgerChoice = choice;
+        beat = choice == LedgerChoice.SHOW ? Beat.LEDGER_SHOW : Beat.LEDGER_HIDE;
+    }
+
     void chooseAtJunction(JunctionChoice choice) {
         if (beat != Beat.JUNCTION_CHOICE || choice == JunctionChoice.UNRECORDED) return;
         junctionChoice = choice;
@@ -2903,7 +3163,10 @@ final class OpeningStory {
             case FIX_TEST -> success ? Beat.FIX_HIT : Beat.FIX_ASSIST;
             case TRACK_TEST -> success ? Beat.TRACK_FOUND : Beat.TRACK_HINT;
             case CARRY_TEST -> success ? Beat.CARRY_DONE : Beat.CARRY_REST;
-            case SMITH_TEST -> success ? Beat.SMITH_CROSS : Beat.SMITH_SPOTTED;
+            case SMITH_TEST -> {
+                crossedUnseen = success;
+                yield success ? Beat.SMITH_CROSS : Beat.SMITH_SPOTTED;
+            }
             case CASE_TEST -> success ? Beat.CASE_COMPARE : beat;
             default -> beat;
         };
@@ -3055,5 +3318,7 @@ final class OpeningStory {
         boatChoice = BoatChoice.UNRECORDED;
         junctionChoice = JunctionChoice.UNRECORDED;
         paperChoice = PaperChoice.UNRECORDED;
+        ledgerChoice = LedgerChoice.UNRECORDED;
+        crossedUnseen = false;
     }
 }
