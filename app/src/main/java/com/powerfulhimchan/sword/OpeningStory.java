@@ -361,8 +361,9 @@ final class OpeningStory {
         CAPTAIN_CALL("captain-call.webp", "문 앞에서 창고 안의 주민들을 부르는 형서와 민우"),
         GUARD_CALL("guard-call.webp", "창고 안의 주민들을 부르는 철용과 그 옆의 민우, 재이"),
         STORE_VOICES("store-voices.webp", "창고 문 오른쪽의 작은 창을 올려다보는 민우"),
-        STORE_MOTHER("store-mother.webp", "아이를 안고 창가에 다가온 주민과 창밖의 민우"),
+        STORE_MOTHER("store-mother.webp", "아이를 안고 높은 창가에 다가온 주민을 아래에서 올려다보는 민우"),
         STORE_GLANCE("store-glance.webp", "민우의 질문에 창고 안쪽을 돌아보는 주민"),
+        STORE_PEEK("store-peek.webp", "두 손으로 높은 창턱을 잡고 몸을 끌어올려 창고 안을 들여다보는 민우"),
         CLOAK_BACK("cloak-back.webp", "창고 안쪽에서 주민들 사이에 등을 보이고 선 검은 외투의 남자"),
         CLOAK_TURN("cloak-turn.webp", "얼굴이 그늘에 가려진 채 창 쪽으로 고개를 돌리는 남자"),
         STORE_DUCK("store-duck.webp", "들키지 않도록 창문 아래로 몸을 숙인 민우");
@@ -2334,7 +2335,7 @@ final class OpeningStory {
         STORE_HERE(Cut.STORE_GLANCE, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL,
                 "아직 여기 계시는데요?"),
 
-        STORE_LOOK(Cut.STORE_GLANCE, "주민이 아이를 안고 옆으로 비켜섰다. 민우는 창턱을 짚고 몸을 끌어올려 주민이 바라본 쪽을 살폈다."),
+        STORE_LOOK(Cut.STORE_PEEK, "주민이 아이를 안고 옆으로 비켜섰다. 민우는 창턱을 짚고 몸을 끌어올려 주민이 바라본 쪽을 살폈다."),
         STORE_BACK(Cut.CLOAK_BACK, "사람들 사이에 검은 외투를 입은 남자가 서 있었다."),
         STORE_STARTLE(Cut.CLOAK_BACK, Speaker.MINU, Expression.TENSE, "……!"),
         STORE_TURN(Cut.CLOAK_TURN, "그 순간, 남자가 창문 쪽으로 고개를 돌렸다."),
