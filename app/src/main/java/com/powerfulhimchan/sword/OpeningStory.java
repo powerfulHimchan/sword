@@ -67,6 +67,10 @@ final class OpeningStory {
         UNRECORDED, POST, VILLAGE
     }
 
+    enum PaperChoice {
+        UNRECORDED, TAKE, FOLLOW, TIMEOUT
+    }
+
     enum Speaker {
         GRANDMA("짐을 멘 할머니", "grandma.webp"),
         GRANDPA("할아버지", "grandpa.webp"),
@@ -88,6 +92,7 @@ final class OpeningStory {
         KEEPER("수문 관리인", "keeper.webp"),
         FERRYMAN("돌턱에 앉은 남자", "ferryman.webp"),
         KNOWN_FERRYMAN("나루지기", "ferryman.webp"),
+        BLACK_CLOAK("검은 외투의 남자", "black-cloak.webp"),
         OUTSIDE_VILLAGER("창고 앞 주민", "outside-villager.webp"),
         INSIDE_VILLAGER("창고 안 주민", "inside-villager.webp"),
         VILLAGER_MOTHER("아이를 안은 주민", "villager-mother.webp");
@@ -366,7 +371,29 @@ final class OpeningStory {
         STORE_PEEK("store-peek.webp", "두 손으로 높은 창턱을 잡고 몸을 끌어올려 창고 안을 들여다보는 민우"),
         CLOAK_BACK("cloak-back.webp", "창고 안쪽에서 주민들 사이에 등을 보이고 선 검은 외투의 남자"),
         CLOAK_TURN("cloak-turn.webp", "얼굴이 그늘에 가려진 채 창 쪽으로 고개를 돌리는 남자"),
-        STORE_DUCK("store-duck.webp", "들키지 않도록 창문 아래로 몸을 숙인 민우");
+        STORE_DUCK("store-duck.webp", "들키지 않도록 창문 아래로 몸을 숙인 민우"),
+        CLOAK_SHADOW("cloak-shadow.webp", "창문 불빛을 가린 검은 그림자와 그 아래 숨은 민우"),
+        CLOAK_QUESTION("cloak-question.webp", "창고 안에서 아이를 안은 주민에게 말을 거는 검은 외투의 남자"),
+        CLOAK_LOOK("cloak-look.webp", "창문 너머를 살피는 남자와 그 아래 몸을 웅크린 민우"),
+        CLOAK_TAP("cloak-tap.webp", "젖은 창턱을 손가락으로 두드리는 검은 소매의 남자"),
+        SIGNAL_STEPS("signal-steps.webp", "주민들 사이에서 창고 옆으로 향하는 발걸음"),
+        SIGNAL_HIDE("signal-hide.webp", "창고 오른쪽 돌 뒤로 몸을 숨기는 민우"),
+        SIGNAL_HAT("signal-hat.webp", "높은 창문을 올려다보는 밀짚모자 차림의 주민"),
+        SIGNAL_NOTE("signal-note.webp", "창밖으로 내민 검은 소매 아래 접힌 종이를 향해 손을 뻗는 주민"),
+        PAPER_FALL("paper-fall.webp", "주민의 손에서 미끄러지는 종이"),
+        PAPER_CHOICE("paper-choice.webp", "돌 뒤에 숨은 민우의 발치로 날아온 종이와 다가오는 발"),
+        PAPER_PICKUP("paper-pickup.webp", "허리를 굽혀 젖은 바닥에서 종이를 줍는 주민"),
+        PAPER_REFLECTION("paper-reflection.webp", "돌 틈에 고인 빗물에 비친 민우의 얼굴"),
+        PAPER_TAKEN("paper-taken.webp", "종이를 집어 든 민우를 보고 놀란 주민"),
+        PAPER_OPEN("paper-open.webp", "달아나는 주민을 뒤로하고 종이를 펼쳐 보는 민우"),
+        PAPER_TRAIL("paper-trail.webp", "돌계단을 내려가는 주민을 멀찍이 따라가는 민우"),
+        PAPER_BUNDLE("paper-bundle.webp", "주민의 짐에서 굴러 나와 빗물에 반짝이는 작은 물건"),
+        PAPER_FLIGHT("paper-flight.webp", "짐을 던지고 빗속으로 달아나는 밀짚모자 차림의 주민"),
+        PAPER_FOUND("paper-found.webp", "종이를 움켜쥔 채 아래를 내려다보는 주민"),
+        PAPER_STAIRS("paper-stairs.webp", "짐을 멘 채 창고 옆 돌계단을 내려가는 주민"),
+        TAKE_PANELS("take-panels.webp", "돌 뒤에서 종이를 낚아채고 일어선 민우와 놀란 주민"),
+        FOLLOW_PANELS("follow-panels.webp", "몸을 숨긴 민우와 종이를 주워 돌계단으로 향하는 주민"),
+        PAPER_LATE_PANELS("paper-late-panels.webp", "종이를 주운 주민이 빗물에 비친 민우를 발견하는 순간");
 
         final String asset;
         final String description;
@@ -2339,7 +2366,105 @@ final class OpeningStory {
         STORE_BACK(Cut.CLOAK_BACK, "사람들 사이에 검은 외투를 입은 남자가 서 있었다."),
         STORE_STARTLE(Cut.CLOAK_BACK, Speaker.MINU, Expression.TENSE, "……!"),
         STORE_TURN(Cut.CLOAK_TURN, "그 순간, 남자가 창문 쪽으로 고개를 돌렸다."),
-        STORE_DUCK(Cut.STORE_DUCK, "민우는 얼른 창문 아래로 몸을 숙였다.");
+        STORE_DUCK(Cut.STORE_DUCK, "민우는 얼른 창문 아래로 몸을 숙였다."),
+
+        CLOAK_WAIT(Cut.STORE_DUCK, "민우는 입을 다물고 숨을 죽였다. 창고 안쪽에서 발소리가 점점 가까워졌다."),
+        CLOAK_SEEN(Cut.STORE_DUCK, Speaker.MINU, Expression.TENSE, "설마… 나를 본 건가?"),
+        CLOAK_SHADOW(Cut.CLOAK_SHADOW, "창문을 통해 새어 나오던 불빛이 사람의 그림자에 가려졌다."),
+        CLOAK_ASK(Cut.CLOAK_QUESTION, Speaker.BLACK_CLOAK, Expression.NEUTRAL, "방금 누구랑 이야기하고 있었소?"),
+        CLOAK_HELP(Cut.CLOAK_QUESTION, Speaker.VILLAGER_MOTHER, Expression.TENSE,
+                "아, 아까 저희를 도와주셨던 분인데요."),
+        CLOAK_WHO(Cut.CLOAK_QUESTION, Speaker.BLACK_CLOAK, Expression.NEUTRAL, "어떤 분 말이오?"),
+        CLOAK_FATHER(Cut.CLOAK_QUESTION, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL,
+                "저희 아이 아버지를 구하러 가셨던 분이에요."),
+        CLOAK_PAUSE(Cut.CLOAK_QUESTION, "잠시 침묵이 흘렀다."),
+        CLOAK_WHERE(Cut.CLOAK_QUESTION, Speaker.BLACK_CLOAK, Expression.NEUTRAL, "그분은 어디로 갔소?"),
+        CLOAK_UNSURE(Cut.CLOAK_QUESTION, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL,
+                "글쎄요. 방금까지 여기 계셨는데…."),
+
+        CLOAK_LEAN(Cut.CLOAK_LOOK, "남자가 창밖으로 고개를 내밀었다. 민우는 무릎을 끌어안고 벽에 몸을 바짝 붙였다."),
+        CLOAK_STILL(Cut.CLOAK_LOOK, Speaker.MINU, Expression.TENSE, "……."),
+        CLOAK_SCAN(Cut.CLOAK_LOOK, "남자는 창고 앞에 모여 있는 주민들을 한동안 살펴봤다."),
+        CLOAK_WARN(Cut.CLOAK_LOOK, Speaker.BLACK_CLOAK, Expression.NEUTRAL,
+                "밖에 있는 사람들과는 더 이상 이야기하지 마시오."),
+        CLOAK_BUT(Cut.CLOAK_LOOK, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL, "하지만 그분은…."),
+        CLOAK_THIEVES(Cut.CLOAK_LOOK, Speaker.BLACK_CLOAK, Expression.TENSE,
+                "도적이 어떤 모습으로 나타날지 모르잖소. 아이도 있으니 조심하는 게 좋을 거요."),
+        CLOAK_YES(Cut.CLOAK_LOOK, Speaker.VILLAGER_MOTHER, Expression.TENSE, "……네."),
+        CLOAK_RETREAT(Cut.STORE_DUCK, "남자가 창문 안쪽으로 고개를 거둬들였다."),
+
+        SIGNAL_RISE(Cut.STORE_DUCK, "남자가 물러난 것을 확인한 민우는 천천히 자리에서 일어나려 했다. 그때였다."),
+        KNOCK_THREE(Cut.CLOAK_TAP, "똑. 똑. 똑."),
+        SIGNAL_SOUND(Cut.CLOAK_TAP, Speaker.MINU, Expression.SURPRISED, "무슨 소리지?"),
+        SIGNAL_ANSWER(Cut.SIGNAL_STEPS, "잠시 후, 창고 앞에 모여 있던 주민들 사이에서 비슷한 소리가 들려왔다."),
+        KNOCK_TWO(Cut.SIGNAL_STEPS, "똑. 똑."),
+        SIGNAL_DOUBT(Cut.STORE_DUCK, Speaker.MINU, Expression.TENSE, "누가 대답한 건가?"),
+        SIGNAL_WALK(Cut.SIGNAL_STEPS, "주민들 사이에 서 있던 누군가가 천천히 창고 옆으로 걸어오기 시작했다."),
+        SIGNAL_HIDE(Cut.SIGNAL_HIDE, "민우는 몸을 낮춘 채 창고 오른쪽에 쌓인 돌 뒤로 조심스럽게 이동했다."),
+        SIGNAL_NEAR(Cut.SIGNAL_HIDE, Speaker.MINU, Expression.TENSE, "이쪽으로 오잖아…."),
+
+        SIGNAL_HEEL(Cut.TRACK_HEEL, "젖은 돌바닥에 찍힌 오른발 자국의 뒤꿈치 한쪽이 삼각형 모양으로 비어 있었다."),
+        SIGNAL_PRINT(Cut.TRACK_HEEL, Speaker.MINU, Expression.SURPRISED, "저 발자국…!"),
+        SIGNAL_RECALL(Cut.TRACK_HEEL, "초소 앞에서 발견했던 발자국이 민우의 머릿속을 스쳤다."),
+        SIGNAL_POST(Cut.SIGNAL_HIDE, Speaker.MINU, Expression.TENSE, "초소에 들어갔던 사람이 여기 있었어?"),
+        SIGNAL_COAT(Cut.SIGNAL_STEPS, Speaker.MINU, Expression.NEUTRAL, "저 옷은 아까…."),
+        SIGNAL_DOOR(Cut.STORE_KNOCK, "민우는 창고 앞에 도착했을 때 문을 두드리며 열어 달라고 외치던 사람을 떠올렸다."),
+        SIGNAL_VILLAGE(Cut.STORE_KNOCK, Speaker.MINU, Expression.SURPRISED, "아까 나랑 이야기했던 분이잖아?"),
+
+        SIGNAL_HAT(Cut.SIGNAL_HAT, "밀짚모자를 쓴 주민이 주변을 살피더니 창문 아래에 멈춰 섰다."),
+        SIGNAL_ME(Cut.SIGNAL_HAT, Speaker.OUTSIDE_VILLAGER, Expression.NEUTRAL, "저입니다."),
+        SIGNAL_VOICE(Cut.SIGNAL_HAT, "창문 안쪽에서 낮은 목소리가 들려왔다."),
+        SIGNAL_OUTSIDE(Cut.SIGNAL_HAT, Speaker.BLACK_CLOAK, Expression.NEUTRAL, "밖은 어떻지?"),
+        SIGNAL_GUARD(Cut.SIGNAL_HAT, Speaker.OUTSIDE_VILLAGER, Expression.TENSE, "경비대가 와 있습니다."),
+        SIGNAL_CAPTAIN(Cut.SIGNAL_HAT, Speaker.OUTSIDE_VILLAGER, Expression.TENSE, "대장까지 직접 왔습니다."),
+        SIGNAL_NAME(Cut.SIGNAL_HAT, Speaker.BLACK_CLOAK, Expression.SURPRISED, "형서가?"),
+        SIGNAL_ALONE(Cut.SIGNAL_HAT, Speaker.OUTSIDE_VILLAGER, Expression.NEUTRAL,
+                "철용이라는 대원 한 명입니다. 대장은 아직 보이지 않습니다."),
+        SIGNAL_REPLY(Cut.SIGNAL_HAT, Speaker.BLACK_CLOAK, Expression.NEUTRAL, "그래?"),
+        SIGNAL_EARLY(Cut.SIGNAL_HAT, Speaker.BLACK_CLOAK, Expression.NEUTRAL, "생각보다 일찍 왔군."),
+        SIGNAL_ASK(Cut.SIGNAL_HAT, Speaker.OUTSIDE_VILLAGER, Expression.TENSE, "어떻게 할까요?"),
+        SIGNAL_GIVE(Cut.SIGNAL_HAT, Speaker.BLACK_CLOAK, Expression.NEUTRAL, "우선 이걸 가져가."),
+        SIGNAL_HAND(Cut.SIGNAL_NOTE, "창문 밖으로 검은 소매가 나타났다. 남자의 손에는 작게 접힌 종이 한 장이 들려 있었다."),
+        SIGNAL_PAIR(Cut.SIGNAL_NOTE, Speaker.MINU, Expression.SURPRISED, "두 사람이 한패였어…?"),
+
+        PAPER_SLIP(Cut.PAPER_FALL, "주민이 종이를 받아 들려는 순간, 젖은 손에서 종이가 미끄러졌다."),
+        PAPER_OOPS(Cut.PAPER_FALL, Speaker.OUTSIDE_VILLAGER, Expression.SURPRISED, "앗!"),
+        PAPER_WIND(Cut.PAPER_FALL, "바람에 날린 종이가 젖은 돌바닥을 따라 민우가 숨어 있는 쪽으로 밀려왔다."),
+        PAPER_FEET(Cut.PAPER_CHOICE, "민우의 발치에 종이가 멈췄다."),
+        PAPER_ORDER(Cut.PAPER_CHOICE, Speaker.BLACK_CLOAK, Expression.TENSE, "뭐 하는 거야! 얼른 주워!"),
+        PAPER_APPROACH(Cut.PAPER_CHOICE, "주민이 몸을 돌려 종이를 향해 다가왔다."),
+        PAPER_THINK(Cut.PAPER_CHOICE, Speaker.MINU, Expression.TENSE,
+                "지금이라면 종이를 가져갈 수 있어. 하지만 들키면 저 사람이 어디로 가는지는 알아낼 수 없을 텐데…."),
+        PAPER_CHOICE(Cut.PAPER_CHOICE, "주민이 손을 뻗기 전에 결정해야 한다."),
+
+        TAKE_FIRST(Cut.TAKE_PANELS, "민우는 주민보다 한발 먼저 종이를 집어 들었다."),
+        TAKE_SHOCK(Cut.PAPER_TAKEN, Speaker.OUTSIDE_VILLAGER, Expression.SURPRISED, "너…!"),
+        TAKE_ASK(Cut.PAPER_TAKEN, Speaker.MINU, Expression.TENSE, "이게 뭐예요?"),
+        TAKE_LOOK(Cut.PAPER_TAKEN, "주민은 민우와 창문을 번갈아 바라봤다."),
+        TAKE_RUN(Cut.PAPER_TAKEN, Speaker.BLACK_CLOAK, Expression.ANGRY, "도망가!"),
+        TAKE_DROP(Cut.PAPER_FLIGHT, "주민은 등에 메고 있던 짐을 내던지고 빗속으로 달아났다."),
+        TAKE_WAIT(Cut.PAPER_FLIGHT, Speaker.MINU, Expression.SURPRISED, "잠깐만요!"),
+        TAKE_OPEN(Cut.PAPER_OPEN, "민우는 달아나는 주민을 바라보다가 손에 쥔 종이를 펼쳤다."),
+
+        FOLLOW_HIDE(Cut.FOLLOW_PANELS, "민우는 종이에서 손을 거두고 숨을 죽였다."),
+        FOLLOW_PICK(Cut.PAPER_PICKUP, "주민은 떨어진 종이를 집어 품에 넣었다."),
+        FOLLOW_GO(Cut.PAPER_PICKUP, Speaker.OUTSIDE_VILLAGER, Expression.NEUTRAL, "다녀오겠습니다."),
+        FOLLOW_HURRY(Cut.PAPER_PICKUP, Speaker.BLACK_CLOAK, Expression.NEUTRAL, "서둘러. 날이 밝기 전에 끝내야 해."),
+        FOLLOW_STEPS(Cut.PAPER_STAIRS, "주민이 창고 오른쪽 돌계단을 내려가기 시작했다."),
+        FOLLOW_WAIT(Cut.PAPER_STAIRS, "민우는 주민과 충분히 거리가 벌어질 때까지 기다렸다."),
+        FOLLOW_WHERE(Cut.PAPER_TRAIL, Speaker.MINU, Expression.TENSE, "대체 어디로 가는 거지?"),
+        FOLLOW_TRAIL(Cut.PAPER_TRAIL, "민우는 발소리를 죽이며 주민의 뒤를 따랐다."),
+
+        PAPER_LATE(Cut.PAPER_PICKUP, "민우가 망설이는 사이 주민이 종이를 집어 들었다."),
+        LATE_STILL(Cut.PAPER_FOUND, "그러나 주민은 곧바로 자리를 떠나지 않았다."),
+        LATE_WHO(Cut.PAPER_FOUND, Speaker.OUTSIDE_VILLAGER, Expression.TENSE, "……거기 누구야?"),
+        LATE_STARTLE(Cut.PAPER_FOUND, "민우는 흠칫 놀랐다."),
+        LATE_GAZE(Cut.PAPER_FOUND, "주민의 시선은 돌 아래 고여 있는 빗물을 향해 있었다."),
+        LATE_IMAGE(Cut.PAPER_REFLECTION, "물 위에 민우의 모습이 어렴풋이 비치고 있었다."),
+        LATE_FOUND(Cut.PAPER_LATE_PANELS, Speaker.OUTSIDE_VILLAGER, Expression.SURPRISED, "아까 그 녀석이잖아!"),
+        LATE_FLEE(Cut.PAPER_FLIGHT, "주민은 종이를 움켜쥐고 달아났다."),
+        LATE_LOST(Cut.PAPER_FLIGHT, Speaker.MINU, Expression.TENSE, "이런…!"),
+        LATE_BUNDLE(Cut.PAPER_BUNDLE, "그때 주민이 급하게 떨어뜨리고 간 짐 사이에서 작은 물건 하나가 굴러 나왔다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -2430,6 +2555,10 @@ final class OpeningStory {
                 case STORE_CAPTAIN -> STORE_STIR;
                 case STORE_WARNING -> story.junctionChoice == JunctionChoice.POST ? STORE_DRAFT : STORE_WITNESS;
                 case STORE_BARRED -> STORE_CRY;
+                case SIGNAL_NEAR -> story.junctionChoice == JunctionChoice.POST ? SIGNAL_HEEL : SIGNAL_COAT;
+                case SIGNAL_POST -> SIGNAL_HAT;
+                case SIGNAL_GUARD -> story.junctionChoice == JunctionChoice.POST ? SIGNAL_CAPTAIN : SIGNAL_ALONE;
+                case SIGNAL_NAME -> SIGNAL_EARLY;
                 default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
             };
         }
@@ -2448,18 +2577,18 @@ final class OpeningStory {
             return this == CHOICE || this == POST_CHOICE || this == DIKE_CHOICE
                     || this == STOREHOUSE_CHOICE || this == RESCUE_CHOICE || this == OFFICE_CHOICE
                     || this == DUTY_CHOICE || this == WIND_CHOICE || this == BOAT_CHOICE
-                    || this == JUNCTION_CHOICE;
+                    || this == JUNCTION_CHOICE || this == PAPER_CHOICE;
         }
 
         int timeLimitMs() {
             return switch (this) {
-                case RESCUE_CHOICE, BOAT_CHOICE -> 5_000;
+                case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE -> 5_000;
                 default -> 0;
             };
         }
 
         boolean isEnding() {
-            return this == STORE_DUCK;
+            return this == TAKE_OPEN || this == FOLLOW_TRAIL || this == LATE_BUNDLE;
         }
 
         private boolean isBetween(Beat first, Beat last) {
@@ -2486,6 +2615,7 @@ final class OpeningStory {
     GateChoice gateChoice = GateChoice.UNRECORDED;
     BoatChoice boatChoice = BoatChoice.UNRECORDED;
     JunctionChoice junctionChoice = JunctionChoice.UNRECORDED;
+    PaperChoice paperChoice = PaperChoice.UNRECORDED;
 
     OpeningStory(Beat beat, Repair repair, PostChoice postChoice, DikeChoice dikeChoice,
                  StorehouseChoice storehouseChoice) {
@@ -2591,6 +2721,17 @@ final class OpeningStory {
 
     boolean canCrossByBoat() {
         return boatChoice == BoatChoice.SECURE && beat.ordinal() >= Beat.TIE_SAFE.ordinal();
+    }
+
+    void choosePaper(PaperChoice choice) {
+        if (beat != Beat.PAPER_CHOICE || choice == PaperChoice.UNRECORDED) return;
+        paperChoice = choice;
+        beat = switch (choice) {
+            case TAKE -> Beat.TAKE_FIRST;
+            case FOLLOW -> Beat.FOLLOW_HIDE;
+            case TIMEOUT -> Beat.PAPER_LATE;
+            case UNRECORDED -> throw new IllegalArgumentException();
+        };
     }
 
     void chooseAtJunction(JunctionChoice choice) {
@@ -2755,5 +2896,6 @@ final class OpeningStory {
         gateChoice = GateChoice.UNRECORDED;
         boatChoice = BoatChoice.UNRECORDED;
         junctionChoice = JunctionChoice.UNRECORDED;
+        paperChoice = PaperChoice.UNRECORDED;
     }
 }
