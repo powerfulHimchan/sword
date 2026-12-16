@@ -49,10 +49,13 @@ final class ForgeView extends View {
         setFocusable(false);
         minimumAspect = switch (cut) {
             case FORGERY, LEDGER_PAGE -> .78f;
-            case FORGE_STARTLE, LEDGER_KNOCK, LEDGER_SHOWN, LEDGER_HIDDEN,
+            case VILLAGE_REUNION, VILLAGE_FAMILY_JAEI, VILLAGE_ASK, VILLAGE_HANDOFF,
+                    RETURN_TO_FAMILY, DOOR_ADVICE, WIND, WIND_HURT, PIER_ASCENT,
+                    DIKE_PARTY, DIKE_SUPPORT, GROUP_STANDING, GROUP_SEATED, REUNION,
+                    FORGE_STARTLE, LEDGER_KNOCK, LEDGER_SHOWN, LEDGER_HIDDEN,
                     TWO_BOOK, TWO_EMPTY, TWO_TALK, TWO_PIN, RECALL_GUARD, RECALL_WINDOW,
                     RECALL_SHOCK, KEY_SHELF, KEY_BOX,
-                    KEY_EMPTY, ALARM_DOOR, ALARM_FORK, ALARM_SMOKE -> .91f;
+                    KEY_EMPTY, ALARM_DOOR, ALARM_FORK, ALARM_FORK_EMPTY, ALARM_SMOKE -> .91f;
             default -> 0f;
         };
         compareSeals = beat == Beat.CASE_COMPARE || beat == Beat.CASE_MATCH;
@@ -161,7 +164,7 @@ final class ForgeView extends View {
         float width = Math.min(getWidth(), getHeight() * 1.04f);
         float left = (getWidth() - width) / 2;
         frame.set(left, 0, left + width, getHeight());
-        // Keep document text and the people by the door in view on tall phones.
+        // Keep document text, people and hand positions in view on tall phones.
         if (width < getHeight() * minimumAspect) {
             float margin = (getHeight() - width / minimumAspect) / 2;
             frame.inset(0, margin);

@@ -98,6 +98,7 @@ public final class MainActivity extends Activity {
     private int clink;
     private int bell;
     private int signal;
+    private int fireBell;
 
     private String dialogue;
     private final List<Integer> pageStarts = new ArrayList<>();
@@ -149,6 +150,7 @@ public final class MainActivity extends Activity {
                         .build())
                 .build();
         bell = sounds.load(this, R.raw.pier_bell, 1);
+        fireBell = sounds.load(this, R.raw.fire_bell, 1);
         signal = sounds.load(this, R.raw.pier_signal, 1);
         clink = sounds.load(this, R.raw.clink, 1);
 
@@ -400,7 +402,7 @@ public final class MainActivity extends Activity {
         if (!resumed) return;
         switch (story.beat) {
             case SIGNAL_ONE, SIGNAL_TWO, SIGNAL_THREE -> sounds.play(bell, .65f, .65f, 1, 0, 1f);
-            case ALARM_SOUND -> sounds.play(bell, .7f, .7f, 1, 2, 1.25f);
+            case ALARM_SOUND -> sounds.play(fireBell, .7f, .7f, 1, 0, 1f);
             case TIE_SIGNAL, RING_SAFE, LATE_BELL -> sounds.play(signal, .65f, .65f, 1, 0, 1f);
             case REQUEST, FIX_HIT -> playClink();
             case REPAIRING -> {

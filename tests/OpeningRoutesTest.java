@@ -25,11 +25,62 @@ public final class OpeningRoutesTest {
         return copy;
     }
 
+    private static void checkContinuity(OpeningStory s, EnumSet<Beat> path) {
+        Beat b = s.beat;
+        boolean carriedBundle = path.contains(FEIGN_LIFT);
+        switch (b) {
+            case RECALL_OPEN, DESK_WAIT -> { assert path.contains(WAIT_DRAWER); }
+            case RECALL_DOOR, DESK_STAIRS -> { assert !path.contains(WAIT_DRAWER); }
+            case RESCUE_RETURN -> {
+                assert s.hasBlanket() == (path.contains(DOOR_PACK) || path.contains(VILLAGE_TAKE_BLANKET));
+                assert s.currentCut() == (s.hasBlanket() ? Cut.BRIDGE_BLANKET : Cut.BRIDGE_ROPE);
+            }
+            case RESCUE_TURN -> { assert s.dialogue().contains("담요") == path.contains(DOOR_PACK); }
+            case HAUL_TOGETHER -> { assert path.contains(THROW_LIGHT_BACK) == path.contains(HURT_HANDOFF); }
+            case CHAIN_JAEI -> { assert path.contains(DIKE_INTRO); }
+            case CHAIN_CAPTAIN -> {
+                assert path.contains(CHAIN_SHELTER);
+                assert path.contains(CHAIN_CLOAK) == path.contains(CLOAK_OFFER);
+            }
+            case PIER_HEAVY -> { assert s.dialogue().contains("다친 손") == path.contains(WINDOW_SCRATCH); }
+            case PATROL_PATH -> {
+                assert path.contains(PIER_GATE_RESULT) == path.contains(WARN_REPLY);
+                assert s.currentCut() == (path.contains(RETURN_INJURY) ? Cut.DIKE_SUPPORT : Cut.DIKE_PARTY);
+            }
+            case STORE_SAFE -> { assert path.contains(CHAIN_SHELTER); }
+            case BOOK_SHOW -> { assert path.contains(WITNESS_RETURN) == path.contains(WITNESS_SHOW); }
+            case TWO_HOW, TWO_REPORT -> {
+                assert s.dialogue().contains("명령서") == path.contains(REPORT_EXPLAIN);
+            }
+            case IMPOSTOR_JAEI -> {
+                assert path.contains(RECALL_BRIEF) == path.contains(JUNCTION_VILLAGE);
+                assert path.contains(IMPOSTOR_DESTINATION) == path.contains(LETTER_READ);
+            }
+            case ALARM_BAG -> {
+                assert path.contains(ALARM_GUARD);
+                assert s.dialogue().contains("보따리") == carriedBundle;
+                assert s.currentCut() == (carriedBundle ? Cut.ALARM_PORTER : Cut.ALARM_PORTER_EMPTY);
+            }
+            case ALARM_FORK, ALARM_CHOICE -> {
+                assert s.currentCut() == (carriedBundle ? Cut.ALARM_FORK : Cut.ALARM_FORK_EMPTY);
+            }
+            case ALARM_PURSUIT -> {
+                assert s.currentCut() == (carriedBundle ? Cut.ALARM_PURSUIT : Cut.ALARM_PURSUIT_EMPTY);
+            }
+            default -> { return; }
+        }
+        OpeningStory restored = resume(s);
+        assert restored.currentCut() == s.currentCut() : b;
+        assert restored.dialogue().equals(s.dialogue()) : b;
+        assert b.next(restored) == b.next(s) : b;
+    }
+
     private static int walk(OpeningStory s, EnumSet<Beat> path, int actions) {
         while (true) {
             Beat b = s.beat;
             assert path.add(b) : b;
             visited.add(b);
+            checkContinuity(s, path);
             assert !s.dialogue().isBlank() : b;
             if (b == TRACK_TEST) assert s.currentCut() == Cut.TRACK_HEEL;
             if (b == CARRY_REST) assert s.currentCut() == (s.lowerStreetFlooded()
