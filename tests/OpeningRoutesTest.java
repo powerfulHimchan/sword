@@ -36,7 +36,16 @@ public final class OpeningRoutesTest {
                     ? Cut.HOLD_KEEPER : s.jaeiHurt() ? Cut.HOLD_LAMP : Cut.HOLD_JAEI);
             if (b.isEnding()) {
                 boolean post = s.junctionChoice == JunctionChoice.POST;
-                assert actions == 3 && b == (post ? DRAFT_WARNING : CROWD_GO);
+                assert actions == 3 && b == STORE_DUCK;
+                assert path.contains(DRAFT_WARNING) == post && path.contains(CROWD_GO) == !post;
+                assert path.contains(POST_LEAVE) == post && path.contains(VILLAGE_LEAVE) == !post;
+                assert path.contains(STORE_CAPTAIN) == post && path.contains(STORE_GUARD) == !post;
+                assert path.contains(STORE_DRAFT) == post && path.contains(STORE_WITNESS) == !post;
+                boolean usedWindow = s.storehouseChoice == StorehouseChoice.WINDOW;
+                assert path.contains(STORE_TRY_PUSH) == usedWindow;
+                assert path.contains(STORE_TRY_LIFT) == !usedWindow;
+                assert path.contains(STORE_CLARIFY) && path.contains(STORE_HERE);
+                assert path.contains(STORE_BACK) && path.contains(STORE_TURN);
                 assert path.contains(HAUL_GRIP) != path.contains(HAUL_READY);
                 assert path.contains(FIX_HIT) != path.contains(FIX_AGAIN);
                 assert (path.contains(TRACK_FOUND) != path.contains(TRACK_REALIZE)) == post;
@@ -73,7 +82,17 @@ public final class OpeningRoutesTest {
                 }
                 return paths;
             }
+            if (b == DRAFT_WARNING || b == CROWD_GO || b == STORE_WHERE_REPLY) {
+                s = resume(s);
+                assert s.beat == b;
+            }
             s.beat = b.next(s);
+            if (b == STORE_WHERE_REPLY) {
+                assert s.beat == STORE_CLARIFY && s.beat.speaker == Speaker.MINU;
+                assert s.beat.expression == Expression.NEUTRAL;
+                assert s.dialogue().equals("네. 여기까지 데려다주신 경비대원이 어디로 가셨는지 아시나요?");
+                assert s.beat.next(s) == STORE_HERE;
+            }
         }
     }
 

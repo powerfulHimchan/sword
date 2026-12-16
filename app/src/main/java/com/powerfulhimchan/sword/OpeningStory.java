@@ -88,6 +88,8 @@ final class OpeningStory {
         KEEPER("수문 관리인", "keeper.webp"),
         FERRYMAN("돌턱에 앉은 남자", "ferryman.webp"),
         KNOWN_FERRYMAN("나루지기", "ferryman.webp"),
+        OUTSIDE_VILLAGER("창고 앞 주민", "outside-villager.webp"),
+        INSIDE_VILLAGER("창고 안 주민", "inside-villager.webp"),
         VILLAGER_MOTHER("아이를 안은 주민", "villager-mother.webp");
 
         final String name;
@@ -347,7 +349,23 @@ final class OpeningStory {
         ELDER_TALK("elder-talk.webp", "할머니의 이야기를 듣고 놀란 철용과 민우"),
         CLOAK_MEMORY("cloak-memory.webp", "할머니의 기억 속에서 검은 외투를 입고 주민들을 안내하던 남자"),
         ELDER_BADGE("elder-badge.webp", "할머니에게 경비대 장식을 보여 주는 민우"),
-        CROWD_STORE("crowd-store.webp", "나루 창고 앞에 모여든 주민들의 등불을 바라보는 세 사람");
+        CROWD_STORE("crowd-store.webp", "나루 창고 앞에 모여든 주민들의 등불을 바라보는 세 사람"),
+        POST_DEPARTURE("post-departure.webp", "등불을 든 민우와 형서가 초소를 나서는 모습"),
+        POST_APPROACH("post-approach.webp", "창고 앞에 모인 주민들을 향해 가는 민우와 형서"),
+        VILLAGE_APPROACH("village-approach.webp", "빗속에서 창고로 서두르는 철용과 민우, 재이"),
+        STORE_KNOCK("store-knock.webp", "닫힌 창고 문을 두드리는 주민에게 다가가는 민우"),
+        STORE_LIFT("store-lift.webp", "창고 오른쪽 문짝을 들어 올려 보는 민우"),
+        STORE_PUSH("store-push.webp", "창고 문을 어깨로 밀어 보는 민우"),
+        STORE_LISTEN("store-listen.webp", "창고 문에 귀를 대고 안쪽 소리를 듣는 민우"),
+        STORE_BAR("store-bar.webp", "창고 안에서 문을 나무 막대로 잠그고 모여 있는 주민들"),
+        CAPTAIN_CALL("captain-call.webp", "문 앞에서 창고 안의 주민들을 부르는 형서와 민우"),
+        GUARD_CALL("guard-call.webp", "창고 안의 주민들을 부르는 철용과 그 옆의 민우, 재이"),
+        STORE_VOICES("store-voices.webp", "창고 문 오른쪽의 작은 창을 올려다보는 민우"),
+        STORE_MOTHER("store-mother.webp", "아이를 안고 창가에 다가온 주민과 창밖의 민우"),
+        STORE_GLANCE("store-glance.webp", "민우의 질문에 창고 안쪽을 돌아보는 주민"),
+        CLOAK_BACK("cloak-back.webp", "창고 안쪽에서 주민들 사이에 등을 보이고 선 검은 외투의 남자"),
+        CLOAK_TURN("cloak-turn.webp", "얼굴이 그늘에 가려진 채 창 쪽으로 고개를 돌리는 남자"),
+        STORE_DUCK("store-duck.webp", "들키지 않도록 창문 아래로 몸을 숙인 민우");
 
         final String asset;
         final String description;
@@ -2189,7 +2207,138 @@ final class OpeningStory {
         CROWD_AGREE(Cut.CROWD_STORE, Speaker.MINU, Expression.TENSE,
                 "네. 저도 같은 생각이에요."),
         CROWD_GO(Cut.CROWD_STORE, Speaker.CHEOLYONG, Expression.TENSE,
-                "일단 창고부터 확인하자.");
+                "일단 창고부터 확인하자."),
+
+        POST_LEAVE(Cut.POST_DEPARTURE,
+                "형서는 두 장의 종이를 접어 품에 넣었다. 민우가 등불을 들고 앞장서서 초소를 나섰다."),
+        POST_QUESTION(Cut.POST_DEPARTURE, Speaker.MINU, Expression.TENSE,
+                "대장님, 아까 그 종이에 창고 문을 어떻게 하겠다는 걸까요?"),
+        POST_WORRY(Cut.POST_DEPARTURE, Speaker.HYEONGSEO, Expression.TENSE,
+                "나도 그게 마음에 걸려."),
+        POST_SHELTER(Cut.POST_APPROACH, Speaker.MINU, Expression.NEUTRAL,
+                "그런데 거긴 사람들이 대피하기에 나쁘지 않은 곳 아닌가요? 윗길에 있어서 물도 안 들어오고요."),
+        POST_EXITS(Cut.POST_APPROACH, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "민우야, 아까 밧줄을 가지러 갔을 때 창고에 문이 몇 개 있었어?"),
+        POST_ONE(Cut.POST_APPROACH, Speaker.MINU, Expression.NEUTRAL,
+                "앞에 있는 문 하나뿐이었어요."),
+        POST_TRAP(Cut.POST_APPROACH, Speaker.MINU, Expression.SURPRISED,
+                "설마… 사람들을 안에 가두려는 걸까요?"),
+        POST_HURRY(Cut.POST_APPROACH, Speaker.HYEONGSEO, Expression.TENSE,
+                "그러기 전에 도착해야지. 서두르자."),
+
+        VILLAGE_LEAVE(Cut.VILLAGE_APPROACH,
+                "철용은 할머니와 할아버지에게 처마 밑에서 기다려 달라고 부탁한 뒤 창고로 향했다."),
+        VILLAGE_QUEUE(Cut.VILLAGE_APPROACH, Speaker.JAEI, Expression.TENSE,
+                "이상해요. 창고 앞에 사람들이 계속 서 있어요."),
+        VILLAGE_SPACE(Cut.VILLAGE_APPROACH, Speaker.MINU, Expression.NEUTRAL,
+                "안에 자리가 부족한 걸까요?"),
+        VILLAGE_ROOM(Cut.VILLAGE_APPROACH, Speaker.JAEI, Expression.NEUTRAL,
+                "아니요. 저 창고는 마을 사람들이 다 들어가도 자리가 남아요."),
+        VILLAGE_RAIN(Cut.VILLAGE_APPROACH, Speaker.CHEOLYONG, Expression.TENSE,
+                "그런데 왜 저렇게 비를 맞고 있는 거지?"),
+        VILLAGE_PACE(Cut.VILLAGE_APPROACH, "세 사람은 걸음을 재촉했다."),
+
+        STORE_ARRIVE(Cut.STORE_KNOCK,
+                "창고 앞에 도착하자 나무문을 두드리는 소리가 빗소리 사이로 들려왔다."),
+        STORE_KNOCK(Cut.STORE_KNOCK, Speaker.OUTSIDE_VILLAGER, Expression.TENSE,
+                "이보세요! 우리도 좀 들여보내 주세요!"),
+        STORE_ASK(Cut.STORE_KNOCK, Speaker.MINU, Expression.NEUTRAL,
+                "무슨 일이세요?"),
+        STORE_CLOSED(Cut.STORE_KNOCK, Speaker.OUTSIDE_VILLAGER, Expression.TENSE,
+                "여기로 대피하라고 해서 왔는데, 안에서 문을 열어 주질 않아요."),
+        STORE_PEOPLE(Cut.STORE_KNOCK, Speaker.MINU, Expression.SURPRISED,
+                "안에 사람들이 있는 거예요?"),
+        STORE_REPLY(Cut.STORE_KNOCK, Speaker.OUTSIDE_VILLAGER, Expression.NEUTRAL,
+                "그럼요. 조금 전까지는 계속 사람들이 들어갔는데 갑자기 문을 닫아 버렸어요."),
+        STORE_MAKE_ROOM(Cut.STORE_KNOCK, "주민들이 양옆으로 비켜서자 민우가 문 앞으로 다가갔다."),
+
+        STORE_RECALL_DOOR(Cut.STORE_LIFT, Speaker.MINU, Expression.NEUTRAL,
+                "아까도 비 때문에 문이 바닥에 걸렸었어요. 잠깐만요."),
+        STORE_TRY_LIFT(Cut.STORE_LIFT, "민우는 오른쪽 문짝을 살짝 들어 올리며 밀었다."),
+        STORE_CATCH(Cut.STORE_LIFT, "덜컥! 문은 조금 움직였지만, 안쪽에서 무언가에 걸리는 소리가 났다."),
+        STORE_ODD(Cut.STORE_LIFT, Speaker.MINU, Expression.TENSE,
+                "이상하네…. 아까는 이렇게 하면 열렸는데."),
+        STORE_RECALL_WINDOW(Cut.STORE_PUSH, Speaker.MINU, Expression.NEUTRAL,
+                "아까도 문이 안 열려서 재이 씨가 창문으로 들어갔었어요."),
+        STORE_TRY_PUSH(Cut.STORE_PUSH, "민우가 어깨로 문을 밀었다."),
+        STORE_THUD(Cut.STORE_PUSH, "덜컥! 문 안쪽에서 무거운 나무가 부딪히는 소리가 들렸다."),
+        STORE_SOUND(Cut.STORE_PUSH, Speaker.MINU, Expression.TENSE,
+                "아까랑은 소리가 다른데…."),
+
+        STORE_LISTEN(Cut.STORE_LISTEN, "민우가 문틈 가까이 귀를 기울였다."),
+        STORE_WHISPER(Cut.STORE_LISTEN, "안쪽에서 사람들이 작은 목소리로 이야기를 나누고 있었다."),
+        STORE_HELLO(Cut.STORE_LISTEN, Speaker.MINU, Expression.TENSE,
+                "저기요! 안에 계신 분들, 제 목소리 들리세요?"),
+        STORE_VOICE(Cut.STORE_LISTEN, "잠시 후, 문 너머에서 남자의 목소리가 들려왔다."),
+        STORE_REFUSE(Cut.STORE_BAR, Speaker.INSIDE_VILLAGER, Expression.TENSE,
+                "돌아가세요! 문 안 열어 줄 겁니다!"),
+        STORE_CAPTAIN(Cut.CAPTAIN_CALL, Speaker.HYEONGSEO, Expression.NEUTRAL,
+                "동문 경비대장 형서입니다. 밖에 아직 대피하지 못한 분들이 계십니다. 문 좀 열어 주시겠어요?"),
+        STORE_GUARD(Cut.GUARD_CALL, Speaker.CHEOLYONG, Expression.NEUTRAL,
+                "동문 경비대원입니다. 밖에 주민들이 기다리고 있습니다. 문을 열어 주십시오."),
+        STORE_STIR(Cut.STORE_BAR, "경비대라는 말에 창고 안이 술렁이기 시작했다."),
+        STORE_SURPRISE(Cut.STORE_BAR, Speaker.INSIDE_VILLAGER, Expression.SURPRISED,
+                "경비대라고요?"),
+        STORE_LIE(Cut.STORE_BAR, Speaker.INSIDE_VILLAGER, Expression.ANGRY,
+                "거짓말하지 마시오! 우리도 다 들었으니까!"),
+        STORE_HEARD(Cut.STORE_LISTEN, Speaker.MINU, Expression.SURPRISED,
+                "뭘 들으셨다는 거예요?"),
+        STORE_THIEVES(Cut.STORE_BAR, Speaker.INSIDE_VILLAGER, Expression.TENSE,
+                "도적들이 경비대 옷을 훔쳐 입고 마을을 돌아다닌다면서요!"),
+        STORE_SHOCK(Cut.STORE_LISTEN, Speaker.MINU, Expression.SURPRISED, "네?"),
+        STORE_WARNING(Cut.STORE_BAR, Speaker.INSIDE_VILLAGER, Expression.TENSE,
+                "당신들이 아무리 경비대라고 해도 문을 열어 주지 말라고 했어요!"),
+
+        STORE_DRAFT(Cut.DRAFT_ORDER, Speaker.MINU, Expression.TENSE,
+                "대장님, 아까 그 종이에 적혀 있던 내용이…."),
+        STORE_BARRED(Cut.CAPTAIN_CALL, Speaker.HYEONGSEO, Expression.TENSE,
+                "그래. 주민들이 직접 문을 잠그게 한 거야."),
+        STORE_WITNESS(Cut.CLOAK_MEMORY, Speaker.MINU, Expression.TENSE,
+                "할머니가 말씀하셨던 그 사람일까요?"),
+        STORE_EXPECTED(Cut.GUARD_CALL, Speaker.CHEOLYONG, Expression.TENSE,
+                "아마도. 우리가 올 걸 미리 알고 있었던 모양이야."),
+
+        STORE_CRY(Cut.STORE_VOICES, "그때 창고 안에서 아이의 울음소리가 들려왔다."),
+        STORE_SOOTHE(Cut.STORE_VOICES, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL,
+                "괜찮아. 엄마 여기 있어. 조금만 참자."),
+        STORE_FAMILIAR(Cut.STORE_VOICES, "민우는 어디선가 들어 본 목소리에 걸음을 멈췄다."),
+        STORE_RECOGNIZE(Cut.STORE_VOICES, Speaker.MINU, Expression.SURPRISED,
+                "잠깐만요. 저 목소리…."),
+        STORE_STEP(Cut.STORE_VOICES, "민우가 창문 가까이 다가갔다."),
+        STORE_FAMILY(Cut.STORE_VOICES, Speaker.MINU, Expression.TENSE,
+                "혹시 나루지기님 가족분도 안에 계세요?"),
+        STORE_APPEAR(Cut.STORE_MOTHER, "잠시 후, 아이를 안은 주민이 창문 가까이 모습을 드러냈다."),
+        STORE_GREET(Cut.STORE_MOTHER, Speaker.VILLAGER_MOTHER, Expression.SURPRISED,
+                "어머! 아까 그분이잖아요!"),
+        STORE_YES(Cut.STORE_MOTHER, Speaker.MINU, Expression.HAPPY, "맞아요. 저예요!"),
+        STORE_FATHER(Cut.STORE_MOTHER, Speaker.VILLAGER_MOTHER, Expression.TENSE,
+                "우리 아이 아버지는요? 어떻게 됐어요?"),
+        STORE_SAFE(Cut.STORE_MOTHER, Speaker.MINU, Expression.NEUTRAL,
+                "무사히 구해 드렸어요. 발을 다치시긴 했지만 걱정하지 않으셔도 돼요."),
+        STORE_RELIEF(Cut.STORE_MOTHER, Speaker.VILLAGER_MOTHER, Expression.HAPPY,
+                "정말요? 아이고… 정말 다행이다."),
+        STORE_WHO(Cut.STORE_MOTHER, Speaker.MINU, Expression.TENSE,
+                "그런데 여기 계신 분들한테 문을 잠그라고 한 사람이 누구예요?"),
+        STORE_ESCORT(Cut.STORE_MOTHER, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL,
+                "저희를 여기까지 데려다주신 경비대 나리요."),
+        STORE_COAT(Cut.STORE_MOTHER, Speaker.MINU, Expression.TENSE,
+                "혹시 검은 외투를 입고 있었나요?"),
+        STORE_CONFIRM(Cut.STORE_MOTHER, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL, "네. 맞아요."),
+        STORE_WHERE(Cut.STORE_MOTHER, Speaker.MINU, Expression.NEUTRAL,
+                "그분이 어디로 가셨는지 보셨어요?"),
+        STORE_PUZZLED(Cut.STORE_MOTHER, "주민은 의아한 표정으로 민우를 바라봤다."),
+        STORE_WHERE_REPLY(Cut.STORE_MOTHER, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL,
+                "어디로 가다니요?"),
+        STORE_CLARIFY(Cut.STORE_MOTHER, Speaker.MINU, Expression.NEUTRAL,
+                "네. 여기까지 데려다주신 경비대원이 어디로 가셨는지 아시나요?"),
+        STORE_HERE(Cut.STORE_GLANCE, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL,
+                "아직 여기 계시는데요?"),
+
+        STORE_LOOK(Cut.STORE_GLANCE, "주민이 아이를 안고 옆으로 비켜섰다. 민우는 창턱을 짚고 몸을 끌어올려 주민이 바라본 쪽을 살폈다."),
+        STORE_BACK(Cut.CLOAK_BACK, "사람들 사이에 검은 외투를 입은 남자가 서 있었다."),
+        STORE_STARTLE(Cut.CLOAK_BACK, Speaker.MINU, Expression.TENSE, "……!"),
+        STORE_TURN(Cut.CLOAK_TURN, "그 순간, 남자가 창문 쪽으로 고개를 돌렸다."),
+        STORE_DUCK(Cut.STORE_DUCK, "민우는 얼른 창문 아래로 몸을 숙였다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -2270,6 +2419,16 @@ final class OpeningStory {
                 case CARRY_DONE -> FAMILY_MEET;
                 case WITNESS_BELL -> story.hasGuardBadge() ? WITNESS_SHOW : WITNESS_KEEPER;
                 case WITNESS_ERASED -> CROWD_LIGHTS;
+                case DRAFT_WARNING -> POST_LEAVE;
+                case CROWD_GO -> VILLAGE_LEAVE;
+                case POST_HURRY -> STORE_ARRIVE;
+                case STORE_MAKE_ROOM -> story.storehouseChoice == StorehouseChoice.WINDOW
+                        ? STORE_RECALL_WINDOW : STORE_RECALL_DOOR;
+                case STORE_ODD -> STORE_LISTEN;
+                case STORE_REFUSE -> story.junctionChoice == JunctionChoice.POST ? STORE_CAPTAIN : STORE_GUARD;
+                case STORE_CAPTAIN -> STORE_STIR;
+                case STORE_WARNING -> story.junctionChoice == JunctionChoice.POST ? STORE_DRAFT : STORE_WITNESS;
+                case STORE_BARRED -> STORE_CRY;
                 default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
             };
         }
@@ -2299,7 +2458,7 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == DRAFT_WARNING || this == CROWD_GO;
+            return this == STORE_DUCK;
         }
 
         private boolean isBetween(Beat first, Beat last) {
