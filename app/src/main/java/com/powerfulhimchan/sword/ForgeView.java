@@ -48,7 +48,11 @@ final class ForgeView extends View {
         setClickable(false);
         setFocusable(false);
         minimumAspect = switch (cut) {
-            case FIRE_FRONT, FIRE_ARRIVE, FIRE_CAPTAIN, FIRE_PUSH, FIRE_WINDOW, FIRE_LOWER,
+            case ESCORT_FAMILY, ESCORT_CROWD, ESCORT_SLEEVE, ESCORT_ALLEY, ESCORT_GRAB,
+                    ESCORT_REVEAL, ESCORT_WALL, ESCORT_GLARE, ESCORT_SPARKS, ESCORT_WARNING,
+                    ESCORT_ORDER, ESCORT_STAIRS, ESCORT_RAIL, ESCORT_SHEATH, ESCORT_TURN,
+                    ESCORT_FORK, ESCORT_REPORT, ESCORT_TRAIL, ESCORT_EMPTY, ESCORT_LATE,
+                    FIRE_FRONT, FIRE_ARRIVE, FIRE_CAPTAIN, FIRE_PUSH, FIRE_WINDOW, FIRE_LOWER,
                     FIRE_SAFE, FIRE_WHISPER, FIRE_BAR, FIRE_CRASH, FIRE_DISTRACT, FIRE_RALLY,
                     FIRE_HANDOFF, FIRE_LOOK, FIRE_GAP, FIRE_OPEN -> .96f;
             case FORGERY, LEDGER_PAGE -> .78f;

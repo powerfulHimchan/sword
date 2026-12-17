@@ -38,6 +38,7 @@ import static com.powerfulhimchan.sword.OpeningStory.JunctionChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PaperChoice;
 import static com.powerfulhimchan.sword.OpeningStory.LedgerChoice;
 import static com.powerfulhimchan.sword.OpeningStory.AlarmChoice;
+import static com.powerfulhimchan.sword.OpeningStory.EscortChoice;
 import static com.powerfulhimchan.sword.OpeningStory.FireChoice;
 import static com.powerfulhimchan.sword.OpeningStory.FireOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.OfficeChoice;
@@ -62,6 +63,7 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_GATE_CHOICE = "chapter_1_gate_choice";
     private static final String CHAPTER_1_JUNCTION_CHOICE = "chapter_1_junction_choice";
     private static final String CHAPTER_1_ALARM_CHOICE = "chapter_1_alarm_choice";
+    private static final String CHAPTER_2_ESCORT_CHOICE = "chapter_2_escort_choice";
     private static final String CHAPTER_2_FIRE_CHOICE = "chapter_2_fire_choice";
     private static final String CHAPTER_2_FIRE_OUTCOME = "chapter_2_fire_outcome";
     private static final String CHAPTER_1_LEDGER_CHOICE = "chapter_1_ledger_choice";
@@ -110,6 +112,8 @@ public final class MainActivity extends Activity {
     private int bell;
     private int signal;
     private int fireBell;
+    private int railKnocks;
+    private int sheathKnocks;
 
     private String dialogue;
     private final List<Integer> pageStarts = new ArrayList<>();
@@ -145,6 +149,8 @@ public final class MainActivity extends Activity {
                 LedgerChoice.UNRECORDED.name()));
         story.alarmChoice = AlarmChoice.valueOf(save.getString(CHAPTER_1_ALARM_CHOICE,
                 AlarmChoice.UNRECORDED.name()));
+        story.escortChoice = EscortChoice.valueOf(save.getString(CHAPTER_2_ESCORT_CHOICE,
+                EscortChoice.UNRECORDED.name()));
         story.fireChoice = FireChoice.valueOf(save.getString(CHAPTER_2_FIRE_CHOICE, FireChoice.UNRECORDED.name()));
         story.fireOutcome = FireOutcome.valueOf(save.getString(CHAPTER_2_FIRE_OUTCOME, FireOutcome.PENDING.name()));
         story.crossedUnseen = save.getBoolean(CHAPTER_1_CROSSED_UNSEEN, story.crossedUnseen);
@@ -167,6 +173,8 @@ public final class MainActivity extends Activity {
             if (status == 0 && id == rain && resumed) startRain();
         });
         bell = sounds.load(this, R.raw.pier_bell, 1);
+        railKnocks = sounds.load(this, R.raw.rail_knocks, 1);
+        sheathKnocks = sounds.load(this, R.raw.sheath_knocks, 1);
         fireBell = sounds.load(this, R.raw.fire_bell, 1);
         signal = sounds.load(this, R.raw.pier_signal, 1);
         clink = sounds.load(this, R.raw.clink, 1);
@@ -358,6 +366,8 @@ public final class MainActivity extends Activity {
                 chooseBoat(BoatChoice.TIMEOUT);
             } else if (story.beat == Beat.PAPER_CHOICE) {
                 choosePaper(PaperChoice.TIMEOUT);
+            } else if (story.beat == Beat.ESCORT_CHOICE) {
+                chooseEscort(EscortChoice.TIMEOUT);
             } else if (story.beat == Beat.ALARM_CHOICE) {
                 chooseAlarm(AlarmChoice.TIMEOUT);
             } else {
@@ -403,6 +413,13 @@ public final class MainActivity extends Activity {
     private void choosePaper(PaperChoice requested) {
         if (resumed && story.beat == Beat.PAPER_CHOICE) {
             story.choosePaper(timer.expired(SystemClock.elapsedRealtime()) ? PaperChoice.TIMEOUT : requested);
+            commitBeat();
+        }
+    }
+
+    private void chooseEscort(EscortChoice choice) {
+        if (resumed && story.beat == Beat.ESCORT_CHOICE) {
+            story.chooseEscort(timer.expired(SystemClock.elapsedRealtime()) ? EscortChoice.TIMEOUT : choice);
             commitBeat();
         }
     }
@@ -457,6 +474,7 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_1_ALARM_CHOICE, story.alarmChoice.name())
                 .putString(CHAPTER_2_FIRE_CHOICE, story.fireChoice.name())
                 .putString(CHAPTER_2_FIRE_OUTCOME, story.fireOutcome.name())
+                .putString(CHAPTER_2_ESCORT_CHOICE, story.escortChoice.name())
                 .putBoolean(CHAPTER_1_CROSSED_UNSEEN, story.crossedUnseen)
                 .remove(CHOICE_REMAINING)
                 .remove(ACTION_PROGRESS).remove(ACTION_GRACE)
@@ -469,6 +487,9 @@ public final class MainActivity extends Activity {
         if (!resumed) return;
         switch (story.beat) {
             case SIGNAL_ONE, SIGNAL_TWO, SIGNAL_THREE -> sounds.play(bell, .65f, .65f, 1, 0, 1f);
+            case ESCORT_THREE -> sounds.play(railKnocks, .8f, .8f, 1, 0, 1f);
+            case ESCORT_ECHO -> sounds.play(sheathKnocks, .42f, .42f, 1, 0, .9f);
+            case ESCORT_TWO_TAPS -> sounds.play(sheathKnocks, .8f, .8f, 1, 0, 1f);
             case ALARM_SOUND, FIRE_TITLE -> sounds.play(fireBell, .7f, .7f, 1, 0, 1f);
             case TIE_SIGNAL, RING_SAFE, LATE_BELL -> sounds.play(signal, .65f, .65f, 1, 0, 1f);
             case REQUEST, FIX_HIT -> playClink();
@@ -679,6 +700,11 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.PAPER_CHOICE) {
             addButton("종이를 먼저 낚아챈다.", true, () -> choosePaper(PaperChoice.TAKE));
             addButton("숨어서 주민의 뒤를 밟는다.", true, () -> choosePaper(PaperChoice.FOLLOW));
+        } else if (beat == Beat.ESCORT_CHOICE) {
+            addButton("형서에게 달려가\n방금 들은 신호를 알린다.", true,
+                    () -> chooseEscort(EscortChoice.REPORT));
+            addButton("들키지 않도록 거리를 두고\n세 사람의 뒤를 따라간다.", true,
+                    () -> chooseEscort(EscortChoice.FOLLOW));
         } else if (beat == Beat.FIRE_CHOICE) {
             addButton("만복 아저씨가 도착했다고 외쳐\n남자를 창문 쪽으로 유인한다.", true,
                     () -> chooseFire(FireChoice.LURE));

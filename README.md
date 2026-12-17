@@ -12,7 +12,9 @@
 
 ‘불길 속의 창고’의 첫 선택에는 시간제한이 없다. 창문으로 남자를 유인한 경우 금빛 구간에서 ‘부르기’를 누른다.
 정체를 밝힌 경우에는 ‘밀기’를 연달아 눌러 게이지를 채운다. 선택과 조작 결과는 각각 저장된다.
-현재 플레이 범위는 이 두 조작의 성공 및 실패 결과까지다.
+구조 결과에 따라 도망가는 남자를 발견하는 인물과 열쇠에 관한 심문이 달라진다.
+‘세 번의 신호’에서는 5초 동안 형서에게 알리거나 세 사람을 따라갈 수 있다.
+시간을 넘기면 일행을 놓친 뒤 형서에게 보고한다. 현재 플레이 범위는 이 세 결과까지다.
 
 ## 장면별 조작
 
@@ -51,6 +53,7 @@ JDK 17 이상에서 다음 명령으로 조작 판정과 모든 경로를 확인
 ```bash
 mkdir -p build/tests
 javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction}.java tests/*.java
+java -ea -cp build/tests com.powerfulhimchan.sword.EscortTest
 java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
 java -ea -cp build/tests com.powerfulhimchan.sword.OpeningRoutesTest
 ```

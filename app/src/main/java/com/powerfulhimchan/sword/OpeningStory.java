@@ -79,10 +79,13 @@ final class OpeningStory {
         UNRECORDED, WAREHOUSE, PURSUE, TIMEOUT
     }
 
+    enum EscortChoice { UNRECORDED, REPORT, FOLLOW, TIMEOUT }
     enum FireChoice { UNRECORDED, LURE, EXPOSE }
     enum FireOutcome { PENDING, KEY_CLUE, NARROW_ESCAPE, TRUST, DELAY }
 
     enum Speaker {
+        PRISONER("검은 외투의 남자", "prisoner.webp"),
+        WATCHMAN("경비대원", "watchman.webp"),
         FERRY_WIFE("나루지기 아내", "villager-mother.webp"),
         DOOR_VOICE("문밖의 목소리", null),
         GRANDMA("짐을 멘 할머니", "grandma.webp"),
@@ -492,6 +495,26 @@ final class OpeningStory {
         FIRE_LOOK("fire-look.webp", "창문 밖을 살피는 검은 외투의 남자와 민우"),
         FIRE_GAP("fire-gap.webp", "좁게 열린 문틈으로 나온 나루지기 아내를 돕는 민우"),
         FIRE_OPEN("fire-open.webp", "활짝 열린 문으로 빠져나오는 주민들"),
+        ESCORT_FAMILY("escort-family.webp", "돌담 아래에서 아이를 돌려받은 나루지기 아내와 재이, 민우"),
+        ESCORT_CROWD("escort-crowd.webp", "주민들 사이로 빠져나가는 검은 외투의 남자를 발견한 민우"),
+        ESCORT_SLEEVE("escort-sleeve.webp", "남자의 팔을 붙잡은 창고 안 주민"),
+        ESCORT_ALLEY("escort-alley.webp", "창고 옆 골목으로 향하는 남자를 가리키는 재이"),
+        ESCORT_GRAB("escort-grab.webp", "검은 외투의 남자의 팔을 붙잡은 철용"),
+        ESCORT_REVEAL("escort-reveal.webp", "불빛 아래 처음으로 얼굴이 드러난 검은 외투의 남자와 철용"),
+        ESCORT_WALL("escort-wall.webp", "돌담 앞에 붙잡혀 있는 남자를 심문하는 형서"),
+        ESCORT_GLARE("escort-glare.webp", "민우를 노려보는 검은 외투의 남자"),
+        ESCORT_SPARKS("escort-sparks.webp", "창고 지붕에서 옆집으로 번지는 불씨"),
+        ESCORT_WARNING("escort-warning.webp", "형서에게 달려와 보고하는 경비대원"),
+        ESCORT_ORDER("escort-order.webp", "붙잡힌 남자를 초소로 데려가라고 두 대원에게 지시하는 형서"),
+        ESCORT_STAIRS("escort-stairs.webp", "남자 양옆에 선 대원 두 명이 돌계단을 내려가는 뒷모습"),
+        ESCORT_RAIL("escort-rail.webp", "손이 묶인 남자가 손끝으로 나무 난간을 두드리는 모습"),
+        ESCORT_SHEATH("escort-sheath.webp", "오른쪽 대원이 손가락으로 허리춤의 칼집을 두드리는 모습"),
+        ESCORT_TURN("escort-turn.webp", "소리에 놀라 돌계단을 돌아보는 민우"),
+        ESCORT_FORK("escort-fork.webp", "불이 번진 집과 세 명이 내려가는 돌계단 사이에 선 민우"),
+        ESCORT_REPORT("escort-report.webp", "불을 끄던 형서에게 급히 신호를 알리는 민우"),
+        ESCORT_TRAIL("escort-trail.webp", "돌담에 몸을 숨기고 세 사람을 뒤따르는 민우"),
+        ESCORT_EMPTY("escort-empty.webp", "세 사람이 사라진 텅 빈 돌계단을 내려다보는 민우"),
+        ESCORT_LATE("escort-late.webp", "뒤늦게 형서에게 알리며 고개를 숙이는 민우"),
         ALARM_LATE("alarm-late.webp", "뒤늦게 연기가 피어오르는 창고를 향해 달리는 민우");
 
         final String asset;
@@ -3200,7 +3223,100 @@ final class OpeningStory {
         FIRE_TRUST(Cut.FIRE_OPEN, Speaker.INSIDE_VILLAGER, Expression.NEUTRAL, "아까는 내가 자네 말을 안 믿었지. 미안하네. 이제부턴 우리도 돕겠네."),
         FIRE_CATCH_DOOR(Cut.FIRE_PUSH, "문이 열리려는 순간, 젖은 돌바닥에 민우의 발이 미끄러졌다."),
         FIRE_BRACE(Cut.FIRE_PUSH, Speaker.CHEOLYONG, Expression.TENSE, "내가 버티고 있을게! 열린 쪽으로 한 분씩 나오세요!"),
-        FIRE_QUEUE(Cut.FIRE_GAP, "철용이 한쪽 문을 붙드는 동안 민우는 좁은 틈으로 나오는 주민들을 한 명씩 부축했다.");
+        FIRE_QUEUE(Cut.FIRE_GAP, "철용이 한쪽 문을 붙드는 동안 민우는 좁은 틈으로 나오는 주민들을 한 명씩 부축했다."),
+
+        ESCORT_FAMILY(Cut.ESCORT_FAMILY, "창고를 빠져나온 주민들이 돌담 아래로 모였다. 나루지기 아내는 경비대원에게서 아이를 돌려받아 품에 꼭 안았다."),
+        ESCORT_BABY(Cut.ESCORT_FAMILY, Speaker.FERRY_WIFE, Expression.SAD, "아이고, 우리 아가…. 많이 놀랐지?"),
+        ESCORT_CHECK(Cut.ESCORT_FAMILY, Speaker.JAEI, Expression.TENSE, "아주머니, 어디 다치신 데는 없으세요?"),
+        ESCORT_SAFE(Cut.ESCORT_FAMILY, Speaker.FERRY_WIFE, Expression.NEUTRAL, "그래. 난 괜찮아. 너희 덕분에 우리 둘 다 살았구나."),
+        ESCORT_FATHER(Cut.ESCORT_FAMILY, Speaker.MINU, Expression.NEUTRAL, "아이 아버지께서도 걱정하고 계실 거예요. 얼른 가 보세요."),
+        ESCORT_THANK(Cut.ESCORT_FAMILY, Speaker.FERRY_WIFE, Expression.NEUTRAL, "그래야겠어요. 정말 고마워요."),
+        ESCORT_LOOK(Cut.ESCORT_FAMILY, "아이를 안고 일어서려던 나루지기 아내가 문득 창고 쪽을 돌아봤다."),
+        ESCORT_ASK(Cut.ESCORT_FAMILY, Speaker.FERRY_WIFE, Expression.SURPRISED, "그런데 그 사람은요?"),
+        ESCORT_WHO(Cut.ESCORT_FAMILY, Speaker.MINU, Expression.NEUTRAL, "누구요?"),
+        ESCORT_REMIND(Cut.ESCORT_FAMILY, Speaker.FERRY_WIFE, Expression.TENSE, "우리한테 문을 열지 못하게 했던 그 사람이요."),
+        ESCORT_SPOT(Cut.ESCORT_CROWD, "민우는 창문에서 자신을 내려다보던 남자를 떠올렸다. 주민들 사이로 익숙한 검은 외투가 보였다."),
+        ESCORT_SEE(Cut.ESCORT_CROWD, Speaker.MINU, Expression.SURPRISED, "저기 있다!"),
+        ESCORT_CALL(Cut.ESCORT_CROWD, Speaker.MINU, Expression.TENSE, "아저씨! 저 사람이에요!"),
+        ESCORT_INTERCEPT(Cut.ESCORT_SLEEVE, "아까 민우에게 도움을 약속했던 주민이 사람들 틈에서 빠져나가던 남자의 검은 외투를 붙잡았다."),
+        ESCORT_SLIP(Cut.ESCORT_SLEEVE, Speaker.INSIDE_VILLAGER, Expression.ANGRY, "어딜 그렇게 슬그머니 빠져나가려고 하시오?"),
+        ESCORT_LET_GO(Cut.ESCORT_SLEEVE, Speaker.BLACK_CLOAK, Expression.SURPRISED, "이거 놓으시오!"),
+        ESCORT_ACCUSE(Cut.ESCORT_SLEEVE, Speaker.INSIDE_VILLAGER, Expression.ANGRY, "여기요! 이자가 우리를 가둬 둔 놈이오!"),
+        ESCORT_RUN(Cut.ESCORT_ALLEY, "좁은 문틈으로 주민들을 부축해 나오느라 정신이 없던 사이, 검은 외투의 남자는 이미 창고 옆 골목으로 향하고 있었다."),
+        ESCORT_POINT(Cut.ESCORT_ALLEY, Speaker.JAEI, Expression.SURPRISED, "민우 씨! 저기요!"),
+        ESCORT_RECOGNIZE(Cut.ESCORT_ALLEY, Speaker.MINU, Expression.SURPRISED, "저 사람……!"),
+        ESCORT_SHOUT(Cut.ESCORT_ALLEY, Speaker.JAEI, Expression.TENSE, "아저씨! 저 사람이 도망가요!"),
+        ESCORT_GRAB(Cut.ESCORT_GRAB, "철용이 달려가 남자의 어깨를 붙잡았다. 남자가 몸을 비틀자 철용이 팔을 등 뒤로 꺾었다."),
+        ESCORT_STILL(Cut.ESCORT_GRAB, Speaker.CHEOLYONG, Expression.ANGRY, "가만히 있어!"),
+        ESCORT_FACE(Cut.ESCORT_REVEAL, "몸부림치던 남자가 고개를 들었다. 불빛 아래로 그동안 그늘에 가려져 있던 얼굴이 드러났다."),
+        ESCORT_CLAIM(Cut.ESCORT_REVEAL, Speaker.PRISONER, Expression.ANGRY, "이거 놔! 난 동문 경비대 소속이야!"),
+        ESCORT_NAME(Cut.ESCORT_REVEAL, Speaker.CHEOLYONG, Expression.NEUTRAL, "그래? 이름이 뭔데?"),
+        ESCORT_LIE(Cut.ESCORT_REVEAL, Speaker.PRISONER, Expression.ANGRY, "철용이다! 당장 놓지 못해?"),
+        ESCORT_PAUSE(Cut.ESCORT_REVEAL, "철용은 잠시 어이가 없다는 듯 남자를 바라봤다."),
+        ESCORT_JOKE(Cut.ESCORT_REVEAL, Speaker.CHEOLYONG, Expression.NEUTRAL, "거참, 이름 한번 잘 골랐네."),
+        ESCORT_WHAT(Cut.ESCORT_REVEAL, Speaker.PRISONER, Expression.TENSE, "……뭐?"),
+        ESCORT_REAL(Cut.ESCORT_REVEAL, Speaker.CHEOLYONG, Expression.ANGRY, "내가 철용이다. 이 자식아."),
+        ESCORT_SHOCK(Cut.ESCORT_REVEAL, "남자의 얼굴이 굳어졌다."),
+        ESCORT_WALL(Cut.ESCORT_WALL, "철용이 남자를 돌담 앞으로 데려가 두 손을 등 뒤로 묶었다. 형서가 남자 앞으로 다가섰다."),
+        ESCORT_CAPTAIN(Cut.ESCORT_WALL, Speaker.HYEONGSEO, Expression.NEUTRAL, "내가 동문 경비대장 형서다."),
+        ESCORT_QUIET(Cut.ESCORT_WALL, Speaker.PRISONER, Expression.TENSE, "……."),
+        ESCORT_CHARGE(Cut.ESCORT_WALL, Speaker.HYEONGSEO, Expression.ANGRY, "경비대원을 사칭한 것도 모자라 주민들을 불타는 창고에 가둬 둬?"),
+        ESCORT_DENY(Cut.ESCORT_WALL, Speaker.PRISONER, Expression.TENSE, "불은 내가 지른 게 아니오!"),
+        ESCORT_ASK_FIRE(Cut.ESCORT_WALL, Speaker.HYEONGSEO, Expression.NEUTRAL, "그럼 누가 질렀지?"),
+        ESCORT_UNKNOWN(Cut.ESCORT_WALL, Speaker.PRISONER, Expression.TENSE, "그건 나도 모르오."),
+        ESCORT_BLOCK(Cut.ESCORT_WALL, Speaker.HYEONGSEO, Expression.ANGRY, "불이 난 걸 알면서도 문을 못 열게 한 이유는 뭐야?"),
+        ESCORT_NO_REPLY(Cut.ESCORT_WALL, Speaker.PRISONER, Expression.TENSE, "……."),
+        ESCORT_PRESS(Cut.ESCORT_WALL, Speaker.CHEOLYONG, Expression.ANGRY, "대장님이 물어보시잖아!"),
+        ESCORT_SILENCE(Cut.ESCORT_WALL, "남자는 입을 굳게 다문 채 고개를 숙였다."),
+        ESCORT_KEY(Cut.ESCORT_WALL, Speaker.MINU, Expression.TENSE, "아까 저한테 물어보셨잖아요."),
+        ESCORT_IGNORE(Cut.ESCORT_WALL, Speaker.PRISONER, Expression.TENSE, "……."),
+        ESCORT_DRAWER(Cut.ESCORT_WALL, Speaker.MINU, Expression.NEUTRAL, "열쇠로 서랍이 안 열리면 어디를 손봐야 하냐고요."),
+        ESCORT_SURPRISE(Cut.ESCORT_WALL, Speaker.HYEONGSEO, Expression.SURPRISED, "열쇠?"),
+        ESCORT_MANBOK(Cut.ESCORT_WALL, Speaker.MINU, Expression.TENSE, "네. 만복 아저씨가 만드신 열쇠를 말하는 것 같았어요."),
+        ESCORT_GLARE(Cut.ESCORT_GLARE, "남자가 고개를 들어 민우를 노려봤다."),
+        ESCORT_HUSH(Cut.ESCORT_GLARE, Speaker.PRISONER, Expression.ANGRY, "쓸데없는 소리 하지 마라."),
+        ESCORT_NOTICE(Cut.ESCORT_GLARE, Speaker.HYEONGSEO, Expression.TENSE, "……열쇠 얘기가 나오니까 말을 하는군."),
+        ESCORT_CRASH(Cut.ESCORT_SPARKS, "그때였다. 우지끈!"),
+        ESCORT_SPARKS(Cut.ESCORT_SPARKS, "창고 지붕 한쪽이 무너지며 불씨가 사방으로 튀었다."),
+        ESCORT_WARNING(Cut.ESCORT_WARNING, Speaker.WATCHMAN, Expression.TENSE, "대장님! 옆집 지붕에도 불이 옮겨붙었습니다!"),
+        ESCORT_STARTLE(Cut.ESCORT_WARNING, Speaker.HYEONGSEO, Expression.SURPRISED, "뭐?"),
+        ESCORT_SPREAD(Cut.ESCORT_WARNING, Speaker.WATCHMAN, Expression.TENSE, "이대로 두면 다른 집들까지 번질 것 같습니다!"),
+        ESCORT_GATHER(Cut.ESCORT_WARNING, Speaker.HYEONGSEO, Expression.TENSE, "철용아, 남은 대원들 데리고 와. 주민들부터 더 멀리 대피시켜야겠어."),
+        ESCORT_PRISONER(Cut.ESCORT_WARNING, Speaker.CHEOLYONG, Expression.NEUTRAL, "알겠습니다. 그런데 이놈은 어떻게 할까요?"),
+        ESCORT_POST(Cut.ESCORT_WARNING, Speaker.HYEONGSEO, Expression.NEUTRAL, "일단 초소로 데려가서 묶어 둬. 불부터 끄고 심문하겠다."),
+        ESCORT_TWO(Cut.ESCORT_ORDER, "형서는 근처에 있던 경비대원 두 명을 불렀다."),
+        ESCORT_ORDER(Cut.ESCORT_ORDER, Speaker.HYEONGSEO, Expression.NEUTRAL, "두 사람은 이자를 동문 초소로 데려가. 절대 눈을 떼지 말고."),
+        ESCORT_YES(Cut.ESCORT_ORDER, Speaker.WATCHMAN, Expression.NEUTRAL, "알겠습니다!"),
+        ESCORT_LEAVE(Cut.ESCORT_STAIRS, "두 대원이 남자를 일으켜 세워 창고 옆 돌계단으로 데려갔다. 민우가 형서를 따라가려고 몸을 돌리던 순간이었다."),
+        ESCORT_THREE(Cut.ESCORT_RAIL, "똑. 똑. 똑."),
+        ESCORT_ALERT(Cut.ESCORT_TURN, Speaker.MINU, Expression.SURPRISED, "……!"),
+        ESCORT_LISTEN(Cut.ESCORT_TURN, "어디선가 들어 본 소리였다. 민우는 걸음을 멈추고 뒤를 돌아봤다."),
+        ESCORT_HAND(Cut.ESCORT_RAIL, "남자의 등 뒤로 묶인 두 손이 보였다. 손가락 끝이 나무 난간에서 막 떨어지고 있었다."),
+        ESCORT_RECALL(Cut.CLOAK_TAP, Speaker.MINU, Expression.TENSE, "아까도 저 사람이 창고 창턱을 세 번 두드렸어. 그때는 분명…."),
+        ESCORT_ECHO(Cut.SIGNAL_STEPS, "똑. 똑."),
+        ESCORT_MEMORY(Cut.SIGNAL_HAT, Speaker.MINU, Expression.TENSE, "누군가 대답했었어."),
+        ESCORT_NOW(Cut.ESCORT_STAIRS, "민우는 다시 돌계단 쪽으로 귀를 기울였다."),
+        ESCORT_TWO_TAPS(Cut.ESCORT_SHEATH, "똑. 똑."),
+        ESCORT_DOUBT(Cut.ESCORT_TURN, Speaker.MINU, Expression.SURPRISED, "……설마."),
+        ESCORT_REPLY(Cut.ESCORT_SHEATH, "잘못 들은 게 아니었다. 오른쪽에 선 경비대원이 허리춤에 찬 칼집을 손가락으로 두드렸다."),
+        ESCORT_COUNT(Cut.ESCORT_STAIRS, "검은 외투의 남자가 세 번. 그를 데려가던 경비대원이 두 번."),
+        ESCORT_ALLY(Cut.ESCORT_TURN, Speaker.MINU, Expression.TENSE, "저 사람도 한패인 거야?"),
+        ESCORT_AROUND(Cut.ESCORT_FORK, "민우는 급히 주변을 둘러봤다. 형서와 철용은 불이 옮겨붙은 집으로 달려가고 있었다."),
+        ESCORT_ALONE(Cut.ESCORT_FORK, "재이도 주민들을 따라 골목 안쪽으로 들어간 뒤였다. 두 대원과 검은 외투의 남자는 벌써 계단 중간까지 내려갔다."),
+        ESCORT_WORRY(Cut.ESCORT_TURN, Speaker.MINU, Expression.TENSE, "어떡하지……."),
+        ESCORT_WARN(Cut.ESCORT_FORK, "지금 형서에게 알리면 수상한 대원을 붙잡을 수 있을지도 모른다. 하지만 형서를 데리러 다녀오는 사이 세 사람은 골목 너머로 사라질 것이다."),
+        ESCORT_FOLLOW(Cut.ESCORT_FORK, "몰래 뒤따라가면 저들이 무슨 일을 꾸미는지 알아낼 수 있다. 다만 들키더라도 도와줄 사람은 없다."),
+        ESCORT_CHOICE(Cut.ESCORT_FORK, "세 사람이 곧 골목으로 들어간다. 지금 결정해야 한다."),
+        ESCORT_REPORT(Cut.ESCORT_REPORT, Speaker.MINU, Expression.TENSE, "대장님! 방금 그 남자가 난간을 세 번 두드렸는데, 옆에 있던 대원이 칼집을 두 번 두드렸어요!"),
+        ESCORT_REPORT_WHICH(Cut.ESCORT_REPORT, Speaker.HYEONGSEO, Expression.SURPRISED, "어느 쪽에 있던 대원이야?"),
+        ESCORT_REPORT_RIGHT(Cut.ESCORT_REPORT, Speaker.MINU, Expression.TENSE, "오른쪽이요. 아까 창고에서도 저 남자가 밀짚모자 쓴 사람하고 똑같은 신호를 주고받았어요."),
+        ESCORT_REPORT_END(Cut.ESCORT_REPORT, Speaker.HYEONGSEO, Expression.TENSE, "목소리 낮춰. 그 대원이 누구였는지 나랑 같이 확인하자."),
+        ESCORT_TRAIL(Cut.ESCORT_TRAIL, "민우는 세 사람이 모퉁이를 돌자마자 계단을 내려갔다. 골목 어귀에서 걸음을 늦추고 돌담 뒤로 몸을 숨겼다."),
+        ESCORT_TRAIL_END(Cut.ESCORT_TRAIL, "앞서가던 대원들이 멈춰 섰다. 오른쪽 대원이 고개를 돌리자 민우는 숨을 죽였다."),
+        ESCORT_MISSED(Cut.ESCORT_EMPTY, "민우가 망설이는 사이 마지막 한 사람마저 모퉁이 너머로 사라졌다. 계단 아래엔 아무도 없었다."),
+        ESCORT_LATE(Cut.ESCORT_LATE, "민우는 뒤늦게 형서에게 달려가 난간과 칼집을 두드리던 소리를 이야기했다."),
+        ESCORT_LATE_ASK(Cut.ESCORT_LATE, Speaker.HYEONGSEO, Expression.TENSE, "칼집을 두드린 대원, 얼굴은 봤어?"),
+        ESCORT_LATE_END(Cut.ESCORT_LATE, Speaker.MINU, Expression.TENSE, "오른쪽에 있었다는 건 기억나는데… 뒷모습만 봐서 얼굴은 모르겠어요.");
 
         final Cut cut;
         final Speaker speaker;
@@ -3342,6 +3458,14 @@ final class OpeningStory {
                 case FIRE_TITLE -> story.alarmChoice == AlarmChoice.TIMEOUT ? FIRE_LATE : FIRE_ARRIVE;
                 case FIRE_GREET -> FIRE_ASK;
                 case FIRE_PROMISE -> story.jaeiHurt() ? FIRE_OFFER : FIRE_LOWER;
+                case FIRE_SECRET, FIRE_NARROW, FIRE_TRUST, FIRE_QUEUE -> ESCORT_FAMILY;
+                case ESCORT_REMIND -> switch (story.fireOutcome) {
+                    case KEY_CLUE -> ESCORT_SPOT;
+                    case TRUST -> ESCORT_INTERCEPT;
+                    case NARROW_ESCAPE, DELAY, PENDING -> ESCORT_RUN;
+                };
+                case ESCORT_CALL, ESCORT_ACCUSE -> ESCORT_GRAB;
+                case ESCORT_SILENCE -> story.fireOutcome == FireOutcome.KEY_CLUE ? ESCORT_KEY : ESCORT_CRASH;
                 default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
             };
         }
@@ -3365,19 +3489,19 @@ final class OpeningStory {
                     || this == STOREHOUSE_CHOICE || this == RESCUE_CHOICE || this == OFFICE_CHOICE
                     || this == DUTY_CHOICE || this == WIND_CHOICE || this == BOAT_CHOICE
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
-                    || this == ALARM_CHOICE || this == FIRE_CHOICE;
+                    || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE;
         }
 
         int timeLimitMs() {
             return switch (this) {
-                case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE -> 5_000;
+                case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE -> 5_000;
                 default -> 0;
             };
         }
 
         boolean isEnding() {
-            return this == ALARM_PURSUIT || this == FIRE_SECRET || this == FIRE_NARROW
-                    || this == FIRE_TRUST || this == FIRE_QUEUE;
+            return this == ALARM_PURSUIT || this == ESCORT_REPORT_END
+                    || this == ESCORT_TRAIL_END || this == ESCORT_LATE_END;
         }
 
         boolean isTitle() {
@@ -3385,7 +3509,7 @@ final class OpeningStory {
         }
 
         boolean isWarehouseChapter() {
-            return isBetween(FIRE_TITLE, FIRE_QUEUE);
+            return isBetween(FIRE_TITLE, ESCORT_LATE_END);
         }
 
         private boolean isBetween(Beat first, Beat last) {
@@ -3415,6 +3539,7 @@ final class OpeningStory {
     PaperChoice paperChoice = PaperChoice.UNRECORDED;
     LedgerChoice ledgerChoice = LedgerChoice.UNRECORDED;
     AlarmChoice alarmChoice = AlarmChoice.UNRECORDED;
+    EscortChoice escortChoice = EscortChoice.UNRECORDED;
     FireChoice fireChoice = FireChoice.UNRECORDED;
     FireOutcome fireOutcome = FireOutcome.PENDING;
     boolean crossedUnseen;
@@ -3545,6 +3670,17 @@ final class OpeningStory {
             case WAREHOUSE -> Beat.ALARM_RESCUE;
             case PURSUE -> Beat.RIVER_TITLE;
             case TIMEOUT -> Beat.ALARM_MISSED;
+            case UNRECORDED -> throw new IllegalArgumentException();
+        };
+    }
+
+    void chooseEscort(EscortChoice choice) {
+        if (beat != Beat.ESCORT_CHOICE || choice == EscortChoice.UNRECORDED) return;
+        escortChoice = choice;
+        beat = switch (choice) {
+            case REPORT -> Beat.ESCORT_REPORT;
+            case FOLLOW -> Beat.ESCORT_TRAIL;
+            case TIMEOUT -> Beat.ESCORT_MISSED;
             case UNRECORDED -> throw new IllegalArgumentException();
         };
     }
@@ -3762,6 +3898,7 @@ final class OpeningStory {
     // Each choice occurs at most once, in order. The recorded answers also work
     // as a history for existing saves and omit choices on paths we never took.
     Beat previousChoice() {
+        if (escortChoice != EscortChoice.UNRECORDED) return Beat.ESCORT_CHOICE;
         if (fireChoice != FireChoice.UNRECORDED) return Beat.FIRE_CHOICE;
         if (alarmChoice != AlarmChoice.UNRECORDED) return Beat.ALARM_CHOICE;
         if (ledgerChoice != LedgerChoice.UNRECORDED) return Beat.LEDGER_CHOICE;
@@ -3782,6 +3919,7 @@ final class OpeningStory {
         Beat target = previousChoice();
         if (target == null) return false;
         switch (target) {
+            case ESCORT_CHOICE -> escortChoice = EscortChoice.UNRECORDED;
             case FIRE_CHOICE -> {
                 fireChoice = FireChoice.UNRECORDED;
                 fireOutcome = FireOutcome.PENDING;
@@ -3825,6 +3963,7 @@ final class OpeningStory {
         alarmChoice = AlarmChoice.UNRECORDED;
         fireChoice = FireChoice.UNRECORDED;
         fireOutcome = FireOutcome.PENDING;
+        escortChoice = EscortChoice.UNRECORDED;
         crossedUnseen = false;
     }
 }

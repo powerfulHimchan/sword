@@ -23,6 +23,7 @@ public final class OpeningRoutesTest {
         copy.alarmChoice = s.alarmChoice;
         copy.fireChoice = s.fireChoice;
         copy.fireOutcome = s.fireOutcome;
+        copy.escortChoice = s.escortChoice;
         copy.crossedUnseen = s.crossedUnseen;
         return copy;
     }
@@ -39,6 +40,7 @@ public final class OpeningRoutesTest {
         assert back.junctionChoice == before.junctionChoice && back.paperChoice == before.paperChoice;
         assert back.crossedUnseen == before.crossedUnseen && back.ledgerChoice == before.ledgerChoice;
         assert back.alarmChoice == before.alarmChoice;
+        assert back.escortChoice == before.escortChoice;
         assert back.fireChoice == before.fireChoice && back.fireOutcome == before.fireOutcome;
         assert back.currentCut() == before.currentCut() && back.dialogue().equals(before.dialogue());
     }
@@ -125,13 +127,15 @@ public final class OpeningRoutesTest {
                     assert path.contains(FIRE_HANDOFF) && path.contains(FIRE_THANKS);
                     assert FIRE_AFRAID.speaker == Speaker.VILLAGER_MOTHER && FIRE_THANKS.speaker == Speaker.FERRY_WIFE;
                     assert path.contains(FIRE_LURE_TEST) == lure && path.contains(FIRE_PUSH_TEST) == !lure;
-                    assert (b == FIRE_SECRET) == (s.fireOutcome == FireOutcome.KEY_CLUE);
-                    assert (b == FIRE_NARROW) == (s.fireOutcome == FireOutcome.NARROW_ESCAPE);
-                    assert (b == FIRE_TRUST) == (s.fireOutcome == FireOutcome.TRUST);
-                    assert (b == FIRE_QUEUE) == (s.fireOutcome == FireOutcome.DELAY);
-                    assert path.contains(FIRE_CLUE) == (b == FIRE_SECRET);
-                    assert (b == FIRE_SECRET || b == FIRE_NARROW) == lure;
+                    assert path.contains(FIRE_SECRET) == (s.fireOutcome == FireOutcome.KEY_CLUE);
+                    assert path.contains(FIRE_NARROW) == (s.fireOutcome == FireOutcome.NARROW_ESCAPE);
+                    assert path.contains(FIRE_TRUST) == (s.fireOutcome == FireOutcome.TRUST);
+                    assert path.contains(FIRE_QUEUE) == (s.fireOutcome == FireOutcome.DELAY);
+                    assert path.contains(FIRE_CLUE) == path.contains(FIRE_SECRET);
+                    assert (path.contains(FIRE_SECRET) || path.contains(FIRE_NARROW)) == lure;
                     OpeningStory back = resume(s);
+                    assert back.rewindChoice() && back.beat == ESCORT_CHOICE;
+                    assert back.fireOutcome == s.fireOutcome && back.escortChoice == EscortChoice.UNRECORDED;
                     assert back.rewindChoice() && back.beat == FIRE_CHOICE;
                     assert back.fireChoice == FireChoice.UNRECORDED && back.fireOutcome == FireOutcome.PENDING;
                     assert back.alarmChoice == s.alarmChoice && back.rewindChoice() && back.beat == ALARM_CHOICE;
@@ -221,6 +225,8 @@ public final class OpeningRoutesTest {
                         case DUTY_CHOICE -> next.chooseDuty(first ? Duty.WHEEL : Duty.LANDING);
                         case WIND_CHOICE -> next.chooseGate(first ? GateChoice.LOCK : GateChoice.RAISE);
                         case BOAT_CHOICE -> next.chooseBoat(first ? BoatChoice.SECURE : i == 1 ? BoatChoice.SIGNAL : BoatChoice.TIMEOUT);
+                        case ESCORT_CHOICE -> next.chooseEscort(first ? EscortChoice.REPORT
+                                : i == 1 ? EscortChoice.FOLLOW : EscortChoice.TIMEOUT);
                         case FIRE_CHOICE -> {
                             assert b.timeLimitMs() == 0;
                             next.chooseFire(first ? FireChoice.LURE : FireChoice.EXPOSE);
@@ -291,7 +297,7 @@ public final class OpeningRoutesTest {
                 DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
         int count = walk(opening, EnumSet.noneOf(Beat.class), 0);
         assert visited.size() == Beat.values().length : EnumSet.complementOf(visited);
-        assert count == 414720 : count;
+        assert count == 1152000 : count;
         assert TWO_EVENING.dialogue.equals("어제 저녁에 이미 찾아갔네.");
         assert TWO_DOUBT.dialogue.equals("민우야. 혹시 나한테 무슨 하려는 말이 있는거야?");
         assert RECALL_CALL.dialogue.equals("재이가 창문으로 나루지기 아내분을 조용히 불러냈어.");
