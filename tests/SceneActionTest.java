@@ -32,6 +32,24 @@ public final class SceneActionTest {
             assert idle.result() == ACTIVE && !idle.running();
         }
 
+        SceneAction distract = new SceneAction(DISTRACT, 0, 0);
+        distract.tick(0);
+        distract.tick(800);
+        distract.strike();
+        assert distract.result() == SUCCESS;
+        SceneAction early = new SceneAction(DISTRACT, 0, 0);
+        early.strike();
+        assert early.result() == FAILURE;
+        SceneAction push = new SceneAction(PUSH, 0, 0);
+        push.pull(0);
+        push.tick(100);
+        assert push.progress() == SceneAction.STEP;
+        push.tick(1000);
+        assert push.result() == FAILURE;
+        SceneAction together = new SceneAction(PUSH, 0, 0);
+        for (int i = 0; i < 8; i++) together.pull(i * 95);
+        assert together.result() == SUCCESS;
+
         SceneAction fast = new SceneAction(PULL, 0, 0);
         for (int i = 0; i < 8; i++) {
             fast.pull(i * 100);

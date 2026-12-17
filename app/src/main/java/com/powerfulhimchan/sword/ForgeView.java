@@ -48,6 +48,9 @@ final class ForgeView extends View {
         setClickable(false);
         setFocusable(false);
         minimumAspect = switch (cut) {
+            case FIRE_FRONT, FIRE_ARRIVE, FIRE_CAPTAIN, FIRE_PUSH, FIRE_WINDOW, FIRE_LOWER,
+                    FIRE_SAFE, FIRE_WHISPER, FIRE_BAR, FIRE_CRASH, FIRE_DISTRACT, FIRE_RALLY,
+                    FIRE_HANDOFF, FIRE_LOOK, FIRE_GAP, FIRE_OPEN -> .96f;
             case FORGERY, LEDGER_PAGE -> .78f;
             case VILLAGE_REUNION, VILLAGE_FAMILY_JAEI, VILLAGE_ASK, VILLAGE_HANDOFF,
                     RETURN_TO_FAMILY, DOOR_ADVICE, WIND, WIND_HURT, PIER_ASCENT,
@@ -225,7 +228,7 @@ final class ForgeView extends View {
         canvas.drawBitmap(bitmap, source, box, paint);
     }
 
-    private Bitmap image(String name) {
+    Bitmap image(String name) {
         return image(name, false);
     }
 

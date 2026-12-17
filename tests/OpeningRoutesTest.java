@@ -21,8 +21,26 @@ public final class OpeningRoutesTest {
         copy.paperChoice = s.paperChoice;
         copy.ledgerChoice = s.ledgerChoice;
         copy.alarmChoice = s.alarmChoice;
+        copy.fireChoice = s.fireChoice;
+        copy.fireOutcome = s.fireOutcome;
         copy.crossedUnseen = s.crossedUnseen;
         return copy;
+    }
+
+    private static void checkRewind(OpeningStory before, OpeningStory after) {
+        OpeningStory back = resume(after);
+        assert back.previousChoice() == before.beat : before.beat;
+        assert back.rewindChoice();
+        assert back.beat == before.beat && back.previousChoice() == before.previousChoice();
+        assert back.repair == before.repair && back.postChoice == before.postChoice;
+        assert back.dikeChoice == before.dikeChoice && back.storehouseChoice == before.storehouseChoice;
+        assert back.rescueChoice == before.rescueChoice && back.officeChoice == before.officeChoice;
+        assert back.duty == before.duty && back.gateChoice == before.gateChoice && back.boatChoice == before.boatChoice;
+        assert back.junctionChoice == before.junctionChoice && back.paperChoice == before.paperChoice;
+        assert back.crossedUnseen == before.crossedUnseen && back.ledgerChoice == before.ledgerChoice;
+        assert back.alarmChoice == before.alarmChoice;
+        assert back.fireChoice == before.fireChoice && back.fireOutcome == before.fireOutcome;
+        assert back.currentCut() == before.currentCut() && back.dialogue().equals(before.dialogue());
     }
 
     private static void checkContinuity(OpeningStory s, EnumSet<Beat> path) {
@@ -94,7 +112,32 @@ public final class OpeningRoutesTest {
                 boolean take = s.paperChoice == PaperChoice.TAKE;
                 boolean follow = s.paperChoice == PaperChoice.FOLLOW;
                 boolean late = s.paperChoice == PaperChoice.TIMEOUT;
-                assert actions == (take ? 3 : 4) && path.contains(STORE_DUCK) && path.contains(PAPER_CHOICE);
+                boolean warehouse = s.alarmChoice != AlarmChoice.PURSUE;
+                assert actions == (take ? 3 : 4) + (warehouse ? 1 : 0);
+                assert path.contains(STORE_DUCK) && path.contains(PAPER_CHOICE);
+                assert path.contains(CHAPTER_ONE) && path.contains(FIRE_TITLE) == warehouse;
+                assert path.contains(RIVER_TITLE) == !warehouse && path.contains(FIRE_CHOICE) == warehouse;
+                assert path.contains(FIRE_LATE) == (s.alarmChoice == AlarmChoice.TIMEOUT);
+                assert path.contains(FIRE_GREET) == (s.alarmChoice == AlarmChoice.WAREHOUSE);
+                if (warehouse) {
+                    boolean lure = s.fireChoice == FireChoice.LURE;
+                    assert path.contains(FIRE_PALM) == path.contains(WINDOW_SCRATCH);
+                    assert path.contains(FIRE_HANDOFF) && path.contains(FIRE_THANKS);
+                    assert FIRE_AFRAID.speaker == Speaker.VILLAGER_MOTHER && FIRE_THANKS.speaker == Speaker.FERRY_WIFE;
+                    assert path.contains(FIRE_LURE_TEST) == lure && path.contains(FIRE_PUSH_TEST) == !lure;
+                    assert (b == FIRE_SECRET) == (s.fireOutcome == FireOutcome.KEY_CLUE);
+                    assert (b == FIRE_NARROW) == (s.fireOutcome == FireOutcome.NARROW_ESCAPE);
+                    assert (b == FIRE_TRUST) == (s.fireOutcome == FireOutcome.TRUST);
+                    assert (b == FIRE_QUEUE) == (s.fireOutcome == FireOutcome.DELAY);
+                    assert path.contains(FIRE_CLUE) == (b == FIRE_SECRET);
+                    assert (b == FIRE_SECRET || b == FIRE_NARROW) == lure;
+                    OpeningStory back = resume(s);
+                    assert back.rewindChoice() && back.beat == FIRE_CHOICE;
+                    assert back.fireChoice == FireChoice.UNRECORDED && back.fireOutcome == FireOutcome.PENDING;
+                    assert back.alarmChoice == s.alarmChoice && back.rewindChoice() && back.beat == ALARM_CHOICE;
+                } else {
+                    assert s.fireChoice == FireChoice.UNRECORDED && s.fireOutcome == FireOutcome.PENDING;
+                }
                 assert path.contains(SIGNAL_HEEL) == post && path.contains(SIGNAL_DOOR) == !post;
                 assert path.contains(SIGNAL_NAME) == post && path.contains(SIGNAL_ALONE) == !post;
                 assert s.paperChoice != PaperChoice.UNRECORDED;
@@ -143,9 +186,9 @@ public final class OpeningRoutesTest {
                 assert path.contains(KEY_REMEMBER) == post && path.contains(KEY_SEAL) == !post;
                 assert path.contains(ALARM_CHOICE) && ALARM_CHOICE.timeLimitMs() == 5000;
                 assert path.contains(ALARM_MISSED) == (s.alarmChoice == AlarmChoice.TIMEOUT);
-                assert (b == ALARM_RESCUE) == (s.alarmChoice == AlarmChoice.WAREHOUSE);
+                assert path.contains(ALARM_RESCUE) == (s.alarmChoice == AlarmChoice.WAREHOUSE);
                 assert (b == ALARM_PURSUIT) == (s.alarmChoice == AlarmChoice.PURSUE);
-                assert (b == ALARM_LATE) == (s.alarmChoice == AlarmChoice.TIMEOUT);
+                assert path.contains(ALARM_LATE) == (s.alarmChoice == AlarmChoice.TIMEOUT);
                 assert path.contains(DRAFT_WARNING) == post && path.contains(CROWD_GO) == !post;
                 assert path.contains(POST_LEAVE) == post && path.contains(VILLAGE_LEAVE) == !post;
                 assert path.contains(STORE_CAPTAIN) == post && path.contains(STORE_GUARD) == !post;
@@ -178,6 +221,12 @@ public final class OpeningRoutesTest {
                         case DUTY_CHOICE -> next.chooseDuty(first ? Duty.WHEEL : Duty.LANDING);
                         case WIND_CHOICE -> next.chooseGate(first ? GateChoice.LOCK : GateChoice.RAISE);
                         case BOAT_CHOICE -> next.chooseBoat(first ? BoatChoice.SECURE : i == 1 ? BoatChoice.SIGNAL : BoatChoice.TIMEOUT);
+                        case FIRE_CHOICE -> {
+                            assert b.timeLimitMs() == 0;
+                            next.chooseFire(first ? FireChoice.LURE : FireChoice.EXPOSE);
+                            next.chooseFire(first ? FireChoice.EXPOSE : FireChoice.LURE);
+                            assert next.fireChoice == (first ? FireChoice.LURE : FireChoice.EXPOSE);
+                        }
                         case ALARM_CHOICE -> {
                             AlarmChoice choice = first ? AlarmChoice.WAREHOUSE
                                     : i == 1 ? AlarmChoice.PURSUE : AlarmChoice.TIMEOUT;
@@ -211,6 +260,7 @@ public final class OpeningRoutesTest {
                             assert result == next.beat && result != b;
                         }
                     }
+                    if (b.hasChoices()) checkRewind(s, next);
                     paths += walk(next, path.clone(), actions + (b.action() == null ? 0 : 1));
                 }
                 return paths;
@@ -241,7 +291,7 @@ public final class OpeningRoutesTest {
                 DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
         int count = walk(opening, EnumSet.noneOf(Beat.class), 0);
         assert visited.size() == Beat.values().length : EnumSet.complementOf(visited);
-        assert count == 138240 : count;
+        assert count == 414720 : count;
         assert TWO_EVENING.dialogue.equals("어제 저녁에 이미 찾아갔네.");
         assert TWO_DOUBT.dialogue.equals("민우야. 혹시 나한테 무슨 하려는 말이 있는거야?");
         assert RECALL_CALL.dialogue.equals("재이가 창문으로 나루지기 아내분을 조용히 불러냈어.");
@@ -265,7 +315,14 @@ public final class OpeningRoutesTest {
         opening.chooseLedger(LedgerChoice.HIDE);
         opening.beat = ALARM_CHOICE;
         opening.chooseAlarm(AlarmChoice.PURSUE);
+        OpeningStory back = resume(opening);
+        assert back.rewindChoice() && back.beat == ALARM_CHOICE && back.crossedUnseen;
+        assert back.rewindChoice() && back.beat == LEDGER_CHOICE && back.crossedUnseen;
+        assert back.rewindChoice() && back.beat == PAPER_CHOICE && !back.crossedUnseen;
+        back.choosePaper(PaperChoice.TIMEOUT);
+        assert back.beat == PAPER_LATE && back.rewindChoice() && back.beat == PAPER_CHOICE;
         opening.restart();
+        assert !opening.rewindChoice() && opening.beat == PROLOGUE_RIVER;
         assert opening.alarmChoice == AlarmChoice.UNRECORDED;
         assert !opening.crossedUnseen && opening.ledgerChoice == LedgerChoice.UNRECORDED;
         assert opening.paperChoice == PaperChoice.UNRECORDED;

@@ -97,7 +97,7 @@ final class ActionPanel extends LinearLayout {
 
     private float displayPosition() {
         float position = action.position();
-        if (action.kind != Kind.PULL) return position;
+        if (!action.kind.isRepeatedTap()) return position;
         float f = Math.min(1f, (SystemClock.elapsedRealtime() - lastPull) / 80f);
         return pullStart + (position - pullStart) * f;
     }
@@ -145,6 +145,8 @@ final class ActionPanel extends LinearLayout {
             setPadding(0, 0, 0, 0);
             setContentDescription(switch (action.kind) {
                 case PULL -> "당기기";
+                case PUSH -> "밀기";
+                case DISTRACT -> "부르기";
                 case STRIKE -> "망치질";
                 case CROSS -> "이동하기";
                 case STAMP -> throw new IllegalStateException("Stamp uses the illustration");
@@ -160,7 +162,7 @@ final class ActionPanel extends LinearLayout {
                 long now = SystemClock.elapsedRealtime();
                 pressedAt = now;
                 switch (action.kind) {
-                    case PULL -> {
+                    case PULL, PUSH -> {
                         pullStart = displayPosition();
                         lastPull = now;
                         action.pull(now);
@@ -168,7 +170,7 @@ final class ActionPanel extends LinearLayout {
                             performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                         }
                     }
-                    case STRIKE -> action.strike();
+                    case STRIKE, DISTRACT -> action.strike();
                     case CROSS -> action.cross(forge.displayedGaze());
                     // Keyboard and accessibility clicks toggle the hold.
                     case SUPPORT -> action.hold(!action.holding(), now);

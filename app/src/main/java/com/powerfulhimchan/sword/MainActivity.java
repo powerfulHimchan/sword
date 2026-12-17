@@ -15,6 +15,8 @@ import android.os.SystemClock;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextUtils;
+import android.transition.Fade;
+import android.transition.TransitionManager;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
@@ -36,6 +38,8 @@ import static com.powerfulhimchan.sword.OpeningStory.JunctionChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PaperChoice;
 import static com.powerfulhimchan.sword.OpeningStory.LedgerChoice;
 import static com.powerfulhimchan.sword.OpeningStory.AlarmChoice;
+import static com.powerfulhimchan.sword.OpeningStory.FireChoice;
+import static com.powerfulhimchan.sword.OpeningStory.FireOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.OfficeChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PostChoice;
 import static com.powerfulhimchan.sword.OpeningStory.Repair;
@@ -58,6 +62,8 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_GATE_CHOICE = "chapter_1_gate_choice";
     private static final String CHAPTER_1_JUNCTION_CHOICE = "chapter_1_junction_choice";
     private static final String CHAPTER_1_ALARM_CHOICE = "chapter_1_alarm_choice";
+    private static final String CHAPTER_2_FIRE_CHOICE = "chapter_2_fire_choice";
+    private static final String CHAPTER_2_FIRE_OUTCOME = "chapter_2_fire_outcome";
     private static final String CHAPTER_1_LEDGER_CHOICE = "chapter_1_ledger_choice";
     private static final String CHAPTER_1_CROSSED_UNSEEN = "chapter_1_crossed_unseen";
     private static final String CHAPTER_1_PAPER_CHOICE = "chapter_1_paper_choice";
@@ -87,6 +93,11 @@ public final class MainActivity extends Activity {
     private LinearLayout card;
     private LinearLayout actions;
     private TextView chapter;
+    private Button previousChoice;
+    private View heading;
+    private ChapterCard chapterCard;
+    private int rain;
+    private int rainStream;
     private PortraitView portrait;
     private TextView speaker;
     private Typeface regularFont;
@@ -134,6 +145,8 @@ public final class MainActivity extends Activity {
                 LedgerChoice.UNRECORDED.name()));
         story.alarmChoice = AlarmChoice.valueOf(save.getString(CHAPTER_1_ALARM_CHOICE,
                 AlarmChoice.UNRECORDED.name()));
+        story.fireChoice = FireChoice.valueOf(save.getString(CHAPTER_2_FIRE_CHOICE, FireChoice.UNRECORDED.name()));
+        story.fireOutcome = FireOutcome.valueOf(save.getString(CHAPTER_2_FIRE_OUTCOME, FireOutcome.PENDING.name()));
         story.crossedUnseen = save.getBoolean(CHAPTER_1_CROSSED_UNSEEN, story.crossedUnseen);
         if (beat.timeLimitMs() > 0) {
             timer = new RescueTimer(beat.timeLimitMs(), save.getInt(CHOICE_REMAINING, beat.timeLimitMs()));
@@ -143,12 +156,16 @@ public final class MainActivity extends Activity {
         boldFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_bold.ttf");
 
         sounds = new SoundPool.Builder()
-                .setMaxStreams(1)
+                .setMaxStreams(2)
                 .setAudioAttributes(new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_GAME)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build())
                 .build();
+        rain = sounds.load(this, R.raw.chapter_rain, 1);
+        sounds.setOnLoadCompleteListener((pool, id, status) -> {
+            if (status == 0 && id == rain && resumed) startRain();
+        });
         bell = sounds.load(this, R.raw.pier_bell, 1);
         fireBell = sounds.load(this, R.raw.fire_bell, 1);
         signal = sounds.load(this, R.raw.pier_signal, 1);
@@ -182,7 +199,38 @@ public final class MainActivity extends Activity {
         chapter.setSingleLine();
         chapter.setEllipsize(TextUtils.TruncateAt.END);
         chapter.setPadding(dp(16), dp(8), dp(16), dp(8));
-        root.addView(chapter, new LinearLayout.LayoutParams(-1, -2));
+        if (getPackageName().endsWith(".preview")) {
+            LinearLayout header = new LinearLayout(this);
+            header.setGravity(Gravity.CENTER_VERTICAL);
+            header.setPadding(0, 0, dp(12), 0);
+            header.addView(chapter, new LinearLayout.LayoutParams(0, -2, 1));
+            previousChoice = new Button(this);
+            previousChoice.setAllCaps(false);
+            previousChoice.setText("‹  이전 선택");
+            previousChoice.setContentDescription("이전 선택으로 돌아가기");
+            previousChoice.setTextSize(13);
+            previousChoice.setTextColor(ACCENT);
+            previousChoice.setTypeface(boldFont);
+            previousChoice.setMinHeight(dp(48));
+            previousChoice.setPadding(dp(12), 0, dp(12), 0);
+            previousChoice.setBackground(new RippleDrawable(ColorStateList.valueOf(0x38e4ae72),
+                    new android.graphics.drawable.InsetDrawable(panel(BODY), 0, dp(6), 0, dp(6)), null));
+            previousChoice.setOnClickListener(view -> {
+                if (!resumed || !story.rewindChoice()) return;
+                nextTapAt = 0;
+                commitBeat();
+            });
+            header.addView(previousChoice, new LinearLayout.LayoutParams(-2, -2));
+            heading = header;
+        } else {
+            heading = chapter;
+        }
+        root.addView(heading, new LinearLayout.LayoutParams(-1, -2));
+        chapterCard = new ChapterCard(this, boldFont);
+        chapterCard.setOnClickListener(view -> {
+            if (story.beat.isTitle()) advance();
+        });
+        root.addView(chapterCard, new LinearLayout.LayoutParams(-1, 0, 1));
 
         forge = new ForgeView(this);
         root.addView(forge, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -262,6 +310,7 @@ public final class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         sounds.autoResume();
+        startRain();
         if (actionPanel != null) actionPanel.resumeAction();
         if (timer != null) {
             timeBar.postOnAnimation(tick);
@@ -289,6 +338,12 @@ public final class MainActivity extends Activity {
             save.edit().putInt(CHOICE_REMAINING, timer.remainingAt(now)).apply();
         }
         super.onPause();
+    }
+
+    private void startRain() {
+        if (story.beat.isTitle() && rainStream == 0) {
+            rainStream = sounds.play(rain, .55f, .55f, 0, -1, 1);
+        }
     }
 
     private void tickChoice() {
@@ -352,6 +407,13 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void chooseFire(FireChoice choice) {
+        if (resumed && story.beat == Beat.FIRE_CHOICE) {
+            story.chooseFire(choice);
+            commitBeat();
+        }
+    }
+
     private void chooseAlarm(AlarmChoice requested) {
         if (resumed && story.beat == Beat.ALARM_CHOICE) {
             story.chooseAlarm(timer.expired(SystemClock.elapsedRealtime()) ? AlarmChoice.TIMEOUT : requested);
@@ -376,7 +438,10 @@ public final class MainActivity extends Activity {
     private void commitBeat() {
         timeBar.removeCallbacks(tick);
         timer = null;
-        if (actionPanel != null) footer.removeView(actionPanel);
+        if (actionPanel != null) {
+            actionPanel.pauseAction();
+            footer.removeView(actionPanel);
+        }
         actionPanel = null;
         action = null;
         save.edit().putString("beat", story.beat.name())
@@ -390,6 +455,8 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_1_PAPER_CHOICE, story.paperChoice.name())
                 .putString(CHAPTER_1_LEDGER_CHOICE, story.ledgerChoice.name())
                 .putString(CHAPTER_1_ALARM_CHOICE, story.alarmChoice.name())
+                .putString(CHAPTER_2_FIRE_CHOICE, story.fireChoice.name())
+                .putString(CHAPTER_2_FIRE_OUTCOME, story.fireOutcome.name())
                 .putBoolean(CHAPTER_1_CROSSED_UNSEEN, story.crossedUnseen)
                 .remove(CHOICE_REMAINING)
                 .remove(ACTION_PROGRESS).remove(ACTION_GRACE)
@@ -402,7 +469,7 @@ public final class MainActivity extends Activity {
         if (!resumed) return;
         switch (story.beat) {
             case SIGNAL_ONE, SIGNAL_TWO, SIGNAL_THREE -> sounds.play(bell, .65f, .65f, 1, 0, 1f);
-            case ALARM_SOUND -> sounds.play(fireBell, .7f, .7f, 1, 0, 1f);
+            case ALARM_SOUND, FIRE_TITLE -> sounds.play(fireBell, .7f, .7f, 1, 0, 1f);
             case TIE_SIGNAL, RING_SAFE, LATE_BELL -> sounds.play(signal, .65f, .65f, 1, 0, 1f);
             case REQUEST, FIX_HIT -> playClink();
             case REPAIRING -> {
@@ -427,7 +494,8 @@ public final class MainActivity extends Activity {
     }
 
     private void advance() {
-        if (!resumed || story.beat.action() != null || SystemClock.elapsedRealtime() < nextTapAt) return;
+        if (!resumed || story.beat.hasChoices() || story.beat.action() != null
+                || SystemClock.elapsedRealtime() < nextTapAt) return;
         if (page + 1 < pageStarts.size()) {
             page++;
             displayPage();
@@ -443,9 +511,31 @@ public final class MainActivity extends Activity {
 
     private void showBeat(int pageStart) {
         Beat beat = story.beat;
+        if (previousChoice != null) {
+            previousChoice.setEnabled(story.previousChoice() != null);
+            previousChoice.setAlpha(previousChoice.isEnabled() ? 1f : .38f);
+        }
+        if (beat.isTitle() && resumed) {
+            TransitionManager.beginDelayedTransition((LinearLayout) heading.getParent(),
+                    new Fade(Fade.OUT).setDuration(280));
+        }
+        heading.setVisibility(beat.isTitle() ? View.GONE : View.VISIBLE);
+        forge.setVisibility(heading.getVisibility());
+        footer.setVisibility(heading.getVisibility());
+        if (beat.isTitle()) {
+            pageStarts.clear();
+            page = 0;
+            chapterCard.show(beat, forge.image(beat.cut.asset));
+            if (resumed) startRain();
+            return;
+        }
+        chapterCard.hide();
+        if (rainStream != 0) {
+            sounds.stop(rainStream);
+            rainStream = 0;
+        }
         int time = beat.isBeforeDawn() ? R.string.time_night : R.string.time_dawn;
-        chapter.setText(switch (beat) {
-            case ALARM_RESCUE, ALARM_LATE -> "2장 · 불길 속의 창고";
+        chapter.setText(beat.isWarehouseChapter() ? "2장 · 불길 속의 창고" : switch (beat) {
             case ALARM_PURSUIT -> "2장 · 강 건너편의 불빛";
             default -> beat.isPrologue() ? getString(R.string.prologue_title)
                     : getString(R.string.chapter_opening, getString(time));
@@ -487,7 +577,7 @@ public final class MainActivity extends Activity {
     private void paginate(int anchor) {
         int width = message.getWidth() - message.getTotalPaddingLeft() - message.getTotalPaddingRight();
         int height = message.getHeight() - message.getTotalPaddingTop() - message.getTotalPaddingBottom();
-        if (story.beat.hasChoices() || story.beat.action() != null || dialogue == null || width <= 0 || height <= 0) {
+        if (story.beat.isTitle() || story.beat.hasChoices() || story.beat.action() != null || dialogue == null || width <= 0 || height <= 0) {
             return;
         }
 
@@ -589,6 +679,11 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.PAPER_CHOICE) {
             addButton("종이를 먼저 낚아챈다.", true, () -> choosePaper(PaperChoice.TAKE));
             addButton("숨어서 주민의 뒤를 밟는다.", true, () -> choosePaper(PaperChoice.FOLLOW));
+        } else if (beat == Beat.FIRE_CHOICE) {
+            addButton("만복 아저씨가 도착했다고 외쳐\n남자를 창문 쪽으로 유인한다.", true,
+                    () -> chooseFire(FireChoice.LURE));
+            addButton("창고 안의 주민들에게 남자가\n가짜 경비대원이라는 사실을 알린다.", true,
+                    () -> chooseFire(FireChoice.EXPOSE));
         } else if (beat == Beat.ALARM_CHOICE) {
             addButton("철용을 따라 나루 창고로 달려간다.", true, () -> chooseAlarm(AlarmChoice.WAREHOUSE));
             addButton("밀짚모자를 쓴 남자를 뒤쫓는다.", true, () -> chooseAlarm(AlarmChoice.PURSUE));

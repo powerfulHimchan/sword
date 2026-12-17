@@ -79,7 +79,11 @@ final class OpeningStory {
         UNRECORDED, WAREHOUSE, PURSUE, TIMEOUT
     }
 
+    enum FireChoice { UNRECORDED, LURE, EXPOSE }
+    enum FireOutcome { PENDING, KEY_CLUE, NARROW_ESCAPE, TRUST, DELAY }
+
     enum Speaker {
+        FERRY_WIFE("나루지기 아내", "villager-mother.webp"),
         DOOR_VOICE("문밖의 목소리", null),
         GRANDMA("짐을 멘 할머니", "grandma.webp"),
         GRANDPA("할아버지", "grandpa.webp"),
@@ -472,6 +476,22 @@ final class OpeningStory {
         ALARM_RESCUE("alarm-rescue.webp", "철용을 따라 나루 창고로 달려가는 민우"),
         ALARM_PURSUIT("alarm-pursuit.webp", "골목에서 밀짚모자 남자를 뒤쫓는 민우"),
         ALARM_MISSED("alarm-missed.webp", "남자를 놓치고 빈 골목 앞에 남은 민우"),
+        FIRE_FRONT("fire-front.webp", "지붕 뒤로 불길이 솟는 나루 창고"),
+        FIRE_ARRIVE("fire-arrive.webp", "창고 앞에 모인 민우와 철용, 형서"),
+        FIRE_CAPTAIN("fire-captain.webp", "닫힌 양문 앞에서 상황을 설명하는 형서"),
+        FIRE_PUSH("fire-push.webp", "이웃들이 안에서 당기는 동안 밖에서 문을 미는 민우와 철용"),
+        FIRE_WINDOW("fire-window.webp", "높은 창 너머의 모자와 창 아래에 선 민우와 재이"),
+        FIRE_LOWER("fire-lower.webp", "아이를 조심스레 내리는 주민과 양손을 뻗은 민우"),
+        FIRE_SAFE("fire-safe.webp", "등불 아래 아이를 품에 안은 민우"),
+        FIRE_WHISPER("fire-whisper.webp", "빈손으로 창가에 다가와 목소리를 낮추는 나루지기 아내"),
+        FIRE_BAR("fire-bar.webp", "빗장 앞을 막아선 검은 외투의 남자와 항의하는 주민들"),
+        FIRE_CRASH("fire-crash.webp", "창고 뒤편에서 무너지는 짐과 번지는 불길"),
+        FIRE_DISTRACT("fire-distract.webp", "남자가 창문을 보는 사이 빗장을 드는 나루지기 아내"),
+        FIRE_RALLY("fire-rally.webp", "남자를 둘러싼 주민들과 빗장을 함께 들어 올리는 두 사람"),
+        FIRE_HANDOFF("fire-handoff.webp", "창문 아래에서 아이를 건네받은 경비대원"),
+        FIRE_LOOK("fire-look.webp", "창문 밖을 살피는 검은 외투의 남자와 민우"),
+        FIRE_GAP("fire-gap.webp", "좁게 열린 문틈으로 나온 나루지기 아내를 돕는 민우"),
+        FIRE_OPEN("fire-open.webp", "활짝 열린 문으로 빠져나오는 주민들"),
         ALARM_LATE("alarm-late.webp", "뒤늦게 연기가 피어오르는 창고를 향해 달리는 민우");
 
         final String asset;
@@ -488,6 +508,7 @@ final class OpeningStory {
                 "강을 끼고 자리 잡은 마을에는 물길을 조절하는 수문이 있었다. 그날 밤은 저녁부터 비가 그치지 않아, 동문 경비대가 밤새 강물 높이를 살피고 있었다."),
         PROLOGUE_FORGE(Cut.VILLAGE,
                 "동문으로 이어지는 골목 끝에는 대장장이 만복의 대장간이 있었다. 만복은 먼저 집으로 돌아갔고, 그에게 일을 배우는 민우가 남아 작업대에 흩어진 연장을 정리하고 있었다."),
+        CHAPTER_ONE(Cut.GUARD_POST, "빈 초소"),
         ARRIVAL(Cut.ARRIVAL, "빗소리 사이로 대장간 문이 열렸다."),
         REQUEST(Cut.REQUEST, Speaker.HYEONGSEO, Expression.NEUTRAL,
                 "민우야, 아까 순찰길에서 나뭇가지를 치우다가 검 끝이 돌에 부딪혀 조금 깨졌어. 날 밝으면 다시 순찰을 나가야 하는데, 그전에 좀 손봐 줄 수 있을까?"),
@@ -3084,9 +3105,102 @@ final class OpeningStory {
         ALARM_FORK(Cut.ALARM_FORK, "왼쪽 길로는 철용이 창고를 향해 달려갔다. 오른쪽 골목에선 밀짚모자 남자가 모퉁이를 돌기 직전이었다."),
         ALARM_CHOICE(Cut.ALARM_FORK, "지금 남자를 쫓으면 창고에 늦는다. 창고로 달려가면 남자를 놓치게 된다."),
         ALARM_RESCUE(Cut.ALARM_RESCUE, "민우는 골목에서 눈을 떼고 철용의 뒤를 쫓아 창고로 달렸다."),
+        RIVER_TITLE(Cut.BOAT_ADRIFT, "강 건너편의 불빛"),
         ALARM_PURSUIT(Cut.ALARM_PURSUIT, "민우는 남자가 달아난 골목으로 뛰어들었다. 모퉁이 너머로 밀짚모자가 보였다."),
         ALARM_MISSED(Cut.ALARM_MISSED, "민우가 망설이는 사이 남자는 골목 너머로 사라졌다. 철용의 모습도 보이지 않았다."),
-        ALARM_LATE(Cut.ALARM_LATE, "붉은 연기가 지붕 위로 번졌다. 민우는 뒤늦게 나루 창고를 향해 달렸다.");
+        ALARM_LATE(Cut.ALARM_LATE, "붉은 연기가 지붕 위로 번졌다. 민우는 뒤늦게 나루 창고를 향해 달렸다."),
+
+        FIRE_TITLE(Cut.FIRE_FRONT, "불길 속의 창고"),
+        FIRE_ARRIVE(Cut.FIRE_ARRIVE, "민우와 철용이 나루 창고에 도착했을 때는 이미 불길이 지붕을 타고 번지고 있었다."),
+        FIRE_CALL(Cut.FIRE_ARRIVE, Speaker.CHEOLYONG, Expression.TENSE, "대장님!"),
+        FIRE_GREET(Cut.FIRE_ARRIVE, Speaker.HYEONGSEO, Expression.SURPRISED, "철용아! 민우도 같이 왔구나."),
+        FIRE_LATE(Cut.FIRE_ARRIVE, "민우가 뒤늦게 창고에 도착했다. 지붕 위로 불길이 번지는 사이, 먼저 도착한 철용이 형서 곁에서 민우를 불렀다."),
+        FIRE_LATE_CALL(Cut.FIRE_ARRIVE, Speaker.CHEOLYONG, Expression.TENSE, "민우야! 이제 오는 거야?"),
+        FIRE_LATE_REPLY(Cut.FIRE_ARRIVE, Speaker.MINU, Expression.TENSE, "네. 죄송해요. 골목 쪽을 보다가 그만…."),
+        FIRE_ASK(Cut.FIRE_CAPTAIN, Speaker.MINU, Expression.TENSE, "대장님! 안에 계신 분들은요?"),
+        FIRE_NONE(Cut.FIRE_CAPTAIN, Speaker.HYEONGSEO, Expression.TENSE, "아직 아무도 못 나왔어."),
+        FIRE_LOCK(Cut.FIRE_CAPTAIN, Speaker.CHEOLYONG, Expression.SURPRISED, "아직도 문을 안 열어 준다는 겁니까?"),
+        FIRE_BLOCK(Cut.FIRE_CAPTAIN, Speaker.HYEONGSEO, Expression.ANGRY, "안에 있는 저놈이 사람들을 문 근처에도 못 오게 하고 있어."),
+        FIRE_WHERE(Cut.FIRE_CAPTAIN, Speaker.MINU, Expression.TENSE, "그런데 재이 씨는 어디 있어요?"),
+        FIRE_THERE(Cut.FIRE_CAPTAIN, Speaker.HYEONGSEO, Expression.NEUTRAL, "창문 쪽에 있어. 안에 있는 사람들과 계속 이야기를 나누고 있어."),
+        FIRE_STEP(Cut.FIRE_WINDOW, "민우가 창고 옆으로 돌아가자 높은 창문 아래에서 등불을 들고 있는 재이가 보였다."),
+        FIRE_JAEI(Cut.FIRE_WINDOW, Speaker.MINU, Expression.TENSE, "재이 씨!"),
+        FIRE_BACK(Cut.FIRE_WINDOW, Speaker.JAEI, Expression.SURPRISED, "민우 씨! 돌아오셨네요!"),
+        FIRE_HURT(Cut.FIRE_WINDOW, Speaker.MINU, Expression.TENSE, "괜찮아요? 다친 데는 없어요?"),
+        FIRE_SMOKE(Cut.FIRE_WINDOW, Speaker.JAEI, Expression.TENSE, "저는 괜찮아요. 그런데 안에 연기가 점점 많아지고 있어요."),
+        FIRE_COUGH(Cut.FIRE_WINDOW, "창문 안쪽에서 아이가 콜록거리며 기침을 했다."),
+        FIRE_SOOTHE(Cut.FIRE_WINDOW, Speaker.VILLAGER_MOTHER, Expression.TENSE, "괜찮아. 조금만 참자. 응?"),
+        FIRE_HEAR(Cut.FIRE_WINDOW, Speaker.MINU, Expression.TENSE, "저기요! 제 목소리 들리세요?"),
+        FIRE_NAME(Cut.FIRE_WINDOW, Speaker.VILLAGER_MOTHER, Expression.SURPRISED, "어머, 민우 씨!"),
+        FIRE_BABY(Cut.FIRE_WINDOW, Speaker.MINU, Expression.TENSE, "아이를 먼저 창문으로 내보내 주세요. 제가 받을게요."),
+        FIRE_AFRAID(Cut.FIRE_WINDOW, Speaker.VILLAGER_MOTHER, Expression.TENSE, "그래도 될까요?"),
+        FIRE_PROMISE(Cut.FIRE_WINDOW, Speaker.MINU, Expression.NEUTRAL, "네. 걱정하지 마세요."),
+        FIRE_OFFER(Cut.FIRE_WINDOW, Speaker.JAEI, Expression.TENSE, "제가 같이 받을게요."),
+        FIRE_PALM(Cut.FIRE_WINDOW, Speaker.MINU, Expression.NEUTRAL, "재이 씨는 손을 다쳤잖아요. 제가 받을 테니까 등불 좀 비춰 주세요."),
+        FIRE_LIGHT(Cut.FIRE_WINDOW, Speaker.JAEI, Expression.NEUTRAL, "네. 조심하세요."),
+        FIRE_LOWER(Cut.FIRE_LOWER, "주민이 아이를 창턱 너머로 조심스럽게 내렸다. 민우는 두 팔을 뻗었다."),
+        FIRE_CATCH(Cut.FIRE_SAFE, "작은 몸이 품에 쏙 들어왔다. 민우는 아이를 가슴에 꼭 안았다."),
+        FIRE_CHECK(Cut.FIRE_SAFE, Speaker.FERRY_WIFE, Expression.TENSE, "우리 아이… 괜찮아요?"),
+        FIRE_OK(Cut.FIRE_SAFE, Speaker.MINU, Expression.NEUTRAL, "네. 괜찮아요."),
+        FIRE_GUARD(Cut.FIRE_SAFE, Speaker.JAEI, Expression.NEUTRAL, "저쪽에 계신 경비대원 아저씨를 불러올게요."),
+        FIRE_PLEASE(Cut.FIRE_SAFE, Speaker.MINU, Expression.NEUTRAL, "네. 부탁해요."),
+        FIRE_HANDOFF(Cut.FIRE_HANDOFF, "재이가 근처에 있던 경비대원을 불렀다. 경비대원은 민우에게서 아이를 건네받고 창고에서 멀리 떨어진 곳으로 이동했다."),
+        FIRE_THANKS(Cut.FIRE_WHISPER, Speaker.FERRY_WIFE, Expression.SAD, "정말 고마워요. 우리 아이까지 구해 주시고…."),
+        FIRE_OTHERS(Cut.FIRE_WHISPER, Speaker.MINU, Expression.TENSE, "아직 안에 계신 분들도 나오셔야죠. 어떻게든 문을 열어야 하는데…."),
+        FIRE_ARGUE(Cut.FIRE_BAR, "창고 안에서는 한 주민이 연기를 피해 몸을 낮추고 있다가 참다못해 문 앞으로 나섰다."),
+        FIRE_SHOUT(Cut.FIRE_BAR, Speaker.INSIDE_VILLAGER, Expression.ANGRY, "이러다 우리 다 죽겠소! 당장 문을 여시오!"),
+        FIRE_BANDITS(Cut.FIRE_BAR, Speaker.BLACK_CLOAK, Expression.ANGRY, "밖에 도적들이 기다리고 있다고 몇 번을 말해야 알아듣겠소!"),
+        FIRE_ANGRY(Cut.FIRE_BAR, Speaker.INSIDE_VILLAGER, Expression.ANGRY, "도적이고 뭐고 여기 있다간 불에 타 죽게 생겼잖소!"),
+        FIRE_RISE(Cut.FIRE_BAR, "다른 주민들도 하나둘 자리에서 일어나기 시작했다."),
+        FIRE_WAIT(Cut.FIRE_BAR, Speaker.BLACK_CLOAK, Expression.TENSE, "조금만 기다리시오! 곧 우리 경비대가 도착할 거요!"),
+        FIRE_WHEN(Cut.FIRE_BAR, Speaker.INSIDE_VILLAGER, Expression.ANGRY, "도대체 언제 온다는 거요!"),
+        FIRE_SILENT(Cut.FIRE_BAR, "남자는 대답하지 못한 채 창문 쪽을 바라봤다."),
+        FIRE_WHISPER(Cut.FIRE_WHISPER, "남자가 다시 주민들과 실랑이를 벌이는 사이, 나루지기 아내가 창문 가까이 다가와 목소리를 낮췄다."),
+        FIRE_MANBOK(Cut.FIRE_WHISPER, Speaker.FERRY_WIFE, Expression.TENSE, "민우 씨. 그런데 만복 어르신은 무사하신가요?"),
+        FIRE_WHY(Cut.FIRE_WHISPER, Speaker.MINU, Expression.NEUTRAL, "네. 대장간에 계세요. 그런데 그건 왜요?"),
+        FIRE_SEARCH(Cut.FIRE_WHISPER, Speaker.FERRY_WIFE, Expression.TENSE, "아까부터 저 사람이 계속 만복 어르신을 찾고 있어요."),
+        FIRE_STILL(Cut.FIRE_WHISPER, Speaker.MINU, Expression.SURPRISED, "아직도요?"),
+        FIRE_OUTSIDE(Cut.FIRE_WHISPER, Speaker.FERRY_WIFE, Expression.TENSE, "불이 난 뒤에도 몇 번이나 창밖을 확인하더라고요."),
+        FIRE_PAUSE(Cut.FIRE_WHISPER, Speaker.MINU, Expression.TENSE, "……."),
+        FIRE_KEY(Cut.KEY_OLD, "민우는 대장간에서 만복이 보여 줬던 낡은 열쇠를 떠올렸다."),
+        FIRE_WANT(Cut.FIRE_WHISPER, Speaker.MINU, Expression.TENSE, "도대체 만복 아저씨한테 뭘 원하는 거지?"),
+        FIRE_PLAN(Cut.FIRE_WHISPER, Speaker.FERRY_WIFE, Expression.TENSE, "저 사람이 문 앞에서 잠깐만 비켜 줘도 제가 빗장을 풀 수 있을 텐데…."),
+        FIRE_CRASH(Cut.FIRE_CRASH, "쿵!"),
+        FIRE_FLAMES(Cut.FIRE_CRASH, "창고 안쪽에 쌓여 있던 짐이 무너졌다. 불길이 조금씩 주민들이 있는 곳으로 번지고 있었다."),
+        FIRE_HURRY(Cut.FIRE_WHISPER, Speaker.JAEI, Expression.TENSE, "민우 씨, 더는 기다리기 어려울 것 같아요."),
+        FIRE_THINK(Cut.FIRE_WHISPER, Speaker.MINU, Expression.TENSE, "저 사람만 문 앞에서 떨어뜨려 놓으면 되는데…."),
+        FIRE_IDEA(Cut.FIRE_WHISPER, "민우에게 두 가지 생각이 떠올랐다. 만복이 도착했다고 속이면 남자가 창문으로 다가올지도 모른다."),
+        FIRE_TRUTH(Cut.FIRE_WHISPER, "아니면 남자가 경비대원을 사칭하고 있다는 사실을 주민들에게 직접 알릴 수도 있다."),
+        FIRE_CHOICE(Cut.FIRE_WHISPER, "한 번 입을 열면 남자는 민우가 창밖에 있다는 걸 알게 된다. 놈을 속일 기회는 한 번뿐이다."),
+        FIRE_LURE(Cut.FIRE_WHISPER, Speaker.MINU, Expression.TENSE, "제가 저 사람을 불러낼게요. 문 앞에서 비키면 바로 빗장을 풀어 주세요."),
+        FIRE_BAIT(Cut.FIRE_WHISPER, Speaker.MINU, Expression.TENSE, "만복 아저씨를 모셔 왔어요! 창가로 와 보세요!"),
+        FIRE_TURN(Cut.FIRE_LOOK, "검은 외투의 남자가 창문으로 다가와 고개를 내밀었다."),
+        FIRE_DOUBT(Cut.FIRE_LOOK, Speaker.BLACK_CLOAK, Expression.TENSE, "어르신은 어디 계시지? 왜 너만 보이는 거냐?"),
+        FIRE_GLANCE(Cut.FIRE_DISTRACT, "남자가 문 쪽으로 고개를 돌리려 했다. 그 뒤로 나루지기 아내가 빗장에 손을 뻗었다."),
+        FIRE_LURE_TEST(Cut.FIRE_DISTRACT, "눈금이 금빛에 닿을 때 불러 세우세요"),
+        FIRE_POINT(Cut.FIRE_LOOK, Speaker.MINU, Expression.TENSE, "저기요! 저 처마 밑에 계시잖아요!"),
+        FIRE_CLUE(Cut.FIRE_LOOK, Speaker.BLACK_CLOAK, Expression.TENSE, "어르신한테 물어봐라. 그 열쇠로 서랍이 안 열리면 어디를 손봐야 하는지!"),
+        FIRE_UNBAR(Cut.FIRE_DISTRACT, "남자가 빗속을 내다보는 사이, 나루지기 아내가 두 손으로 빗장을 들어 올렸다."),
+        FIRE_RELEASE(Cut.FIRE_PUSH, "빗장이 바닥에 떨어지는 소리가 났다. 민우가 문 앞으로 달려가 철용과 함께 문짝을 들어 올리며 밀었다."),
+        FIRE_SECRET(Cut.FIRE_OPEN, "문이 활짝 열렸다. 쏟아져 나오는 사람들 사이에서 민우는 남자의 말을 곱씹었다. 아직 서랍을 열지 못한 걸까?"),
+        FIRE_CAUGHT(Cut.FIRE_DISTRACT, "민우가 미처 남자의 시선을 붙잡기도 전에 남자가 뒤를 돌아봤다."),
+        FIRE_STOP(Cut.FIRE_DISTRACT, Speaker.BLACK_CLOAK, Expression.ANGRY, "거기! 그 손 놓으시오!"),
+        FIRE_SLIP(Cut.FIRE_GAP, "놀란 나루지기 아내가 손을 놓쳤다. 빗장이 바닥에 떨어졌다. 밖에서 철용이 문을 밀었지만 한쪽 문짝만 겨우 열렸다."),
+        FIRE_NARROW(Cut.FIRE_GAP, "민우가 나루지기 아내의 손을 잡아끌었다. 한 사람씩 겨우 빠져나올 틈이었다."),
+        FIRE_EXPOSE(Cut.FIRE_WHISPER, Speaker.MINU, Expression.TENSE, "안에 계신 분들, 제 말 좀 들어 보세요! 저 사람, 경비대원 철용 아저씨가 아니에요!"),
+        FIRE_PROOF(Cut.FIRE_WHISPER, Speaker.FERRY_WIFE, Expression.TENSE, "맞아요! 재이가 진짜 철용 씨를 데려왔어요. 제가 이 창문으로 직접 봤어요!"),
+        FIRE_DENY(Cut.FIRE_BAR, Speaker.BLACK_CLOAK, Expression.ANGRY, "저 여자도 한패요! 속지 마시오!"),
+        FIRE_STAND(Cut.FIRE_RALLY, Speaker.INSIDE_VILLAGER, Expression.ANGRY, "그럼 당신은 왜 불이 나도 우릴 못 나가게 하는 거요? 이봐요, 다들 이리 와서 좀 도와주시오!"),
+        FIRE_LIFT(Cut.FIRE_RALLY, "주민들이 남자를 에워쌌다. 그 틈에 나루지기 아내와 한 주민이 빗장을 들어 올렸다."),
+        FIRE_STUCK(Cut.FIRE_RALLY, Speaker.INSIDE_VILLAGER, Expression.TENSE, "빗장은 뺐는데 문이 바닥에 걸렸소! 우린 안에서 당길 테니 밖에서 밀어 주시오!"),
+        FIRE_RUN(Cut.FIRE_PUSH, "민우가 창가에서 문 앞으로 달려갔다. 철용이 오른쪽 문짝을 살짝 들어 올렸다."),
+        FIRE_TOGETHER(Cut.FIRE_PUSH, Speaker.CHEOLYONG, Expression.TENSE, "민우야, 지금이야! 같이 밀어!"),
+        FIRE_PUSH_TEST(Cut.FIRE_PUSH, "연달아 눌러 문을 미세요"),
+        FIRE_WIDE(Cut.FIRE_OPEN, "덜컥! 문짝이 문턱을 넘어가며 활짝 열렸다. 주민들이 서로를 부축하며 밖으로 뛰어나왔다."),
+        FIRE_TRUST(Cut.FIRE_OPEN, Speaker.INSIDE_VILLAGER, Expression.NEUTRAL, "아까는 내가 자네 말을 안 믿었지. 미안하네. 이제부턴 우리도 돕겠네."),
+        FIRE_CATCH_DOOR(Cut.FIRE_PUSH, "문이 열리려는 순간, 젖은 돌바닥에 민우의 발이 미끄러졌다."),
+        FIRE_BRACE(Cut.FIRE_PUSH, Speaker.CHEOLYONG, Expression.TENSE, "내가 버티고 있을게! 열린 쪽으로 한 분씩 나오세요!"),
+        FIRE_QUEUE(Cut.FIRE_GAP, "철용이 한쪽 문을 붙드는 동안 민우는 좁은 틈으로 나오는 주민들을 한 명씩 부축했다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -3224,12 +3338,18 @@ final class OpeningStory {
                 case IMPOSTOR_RUSH -> story.paperChoice == PaperChoice.TAKE ? IMPOSTOR_DESTINATION : IMPOSTOR_JAEI;
                 case KEY_DRAWER -> story.junctionChoice == JunctionChoice.POST ? KEY_REMEMBER : KEY_SEAL;
                 case KEY_ONLY -> KEY_ORIGINAL;
+                case ALARM_RESCUE, ALARM_LATE -> FIRE_TITLE;
+                case FIRE_TITLE -> story.alarmChoice == AlarmChoice.TIMEOUT ? FIRE_LATE : FIRE_ARRIVE;
+                case FIRE_GREET -> FIRE_ASK;
+                case FIRE_PROMISE -> story.jaeiHurt() ? FIRE_OFFER : FIRE_LOWER;
                 default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
             };
         }
 
         SceneAction.Kind action() {
             return switch (this) {
+                case FIRE_LURE_TEST -> SceneAction.Kind.DISTRACT;
+                case FIRE_PUSH_TEST -> SceneAction.Kind.PUSH;
                 case HAUL_TEST -> SceneAction.Kind.PULL;
                 case FIX_TEST -> SceneAction.Kind.STRIKE;
                 case TRACK_TEST -> SceneAction.Kind.TRACK;
@@ -3245,7 +3365,7 @@ final class OpeningStory {
                     || this == STOREHOUSE_CHOICE || this == RESCUE_CHOICE || this == OFFICE_CHOICE
                     || this == DUTY_CHOICE || this == WIND_CHOICE || this == BOAT_CHOICE
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
-                    || this == ALARM_CHOICE;
+                    || this == ALARM_CHOICE || this == FIRE_CHOICE;
         }
 
         int timeLimitMs() {
@@ -3256,7 +3376,16 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == ALARM_RESCUE || this == ALARM_PURSUIT || this == ALARM_LATE;
+            return this == ALARM_PURSUIT || this == FIRE_SECRET || this == FIRE_NARROW
+                    || this == FIRE_TRUST || this == FIRE_QUEUE;
+        }
+
+        boolean isTitle() {
+            return this == CHAPTER_ONE || this == RIVER_TITLE || this == FIRE_TITLE;
+        }
+
+        boolean isWarehouseChapter() {
+            return isBetween(FIRE_TITLE, FIRE_QUEUE);
         }
 
         private boolean isBetween(Beat first, Beat last) {
@@ -3286,6 +3415,8 @@ final class OpeningStory {
     PaperChoice paperChoice = PaperChoice.UNRECORDED;
     LedgerChoice ledgerChoice = LedgerChoice.UNRECORDED;
     AlarmChoice alarmChoice = AlarmChoice.UNRECORDED;
+    FireChoice fireChoice = FireChoice.UNRECORDED;
+    FireOutcome fireOutcome = FireOutcome.PENDING;
     boolean crossedUnseen;
 
     OpeningStory(Beat beat, Repair repair, PostChoice postChoice, DikeChoice dikeChoice,
@@ -3412,10 +3543,16 @@ final class OpeningStory {
         alarmChoice = choice;
         beat = switch (choice) {
             case WAREHOUSE -> Beat.ALARM_RESCUE;
-            case PURSUE -> Beat.ALARM_PURSUIT;
+            case PURSUE -> Beat.RIVER_TITLE;
             case TIMEOUT -> Beat.ALARM_MISSED;
             case UNRECORDED -> throw new IllegalArgumentException();
         };
+    }
+
+    void chooseFire(FireChoice choice) {
+        if (beat != Beat.FIRE_CHOICE || choice == FireChoice.UNRECORDED) return;
+        fireChoice = choice;
+        beat = choice == FireChoice.LURE ? Beat.FIRE_LURE : Beat.FIRE_EXPOSE;
     }
 
     void chooseLedger(LedgerChoice choice) {
@@ -3433,6 +3570,14 @@ final class OpeningStory {
     void finishAction(Beat expected, boolean success) {
         if (beat != expected) return;
         beat = switch (beat) {
+            case FIRE_LURE_TEST -> {
+                fireOutcome = success ? FireOutcome.KEY_CLUE : FireOutcome.NARROW_ESCAPE;
+                yield success ? Beat.FIRE_POINT : Beat.FIRE_CAUGHT;
+            }
+            case FIRE_PUSH_TEST -> {
+                fireOutcome = success ? FireOutcome.TRUST : FireOutcome.DELAY;
+                yield success ? Beat.FIRE_WIDE : Beat.FIRE_CATCH_DOOR;
+            }
             case HAUL_TEST -> success ? Beat.HAUL_GRIP : Beat.HAUL_ASSIST;
             case FIX_TEST -> success ? Beat.FIX_HIT : Beat.FIX_ASSIST;
             case TRACK_TEST -> success ? Beat.TRACK_FOUND : Beat.TRACK_HINT;
@@ -3614,6 +3759,55 @@ final class OpeningStory {
         }
     }
 
+    // Each choice occurs at most once, in order. The recorded answers also work
+    // as a history for existing saves and omit choices on paths we never took.
+    Beat previousChoice() {
+        if (fireChoice != FireChoice.UNRECORDED) return Beat.FIRE_CHOICE;
+        if (alarmChoice != AlarmChoice.UNRECORDED) return Beat.ALARM_CHOICE;
+        if (ledgerChoice != LedgerChoice.UNRECORDED) return Beat.LEDGER_CHOICE;
+        if (paperChoice != PaperChoice.UNRECORDED) return Beat.PAPER_CHOICE;
+        if (junctionChoice != JunctionChoice.UNRECORDED) return Beat.JUNCTION_CHOICE;
+        if (boatChoice != BoatChoice.UNRECORDED) return Beat.BOAT_CHOICE;
+        if (gateChoice != GateChoice.UNRECORDED) return Beat.WIND_CHOICE;
+        if (duty != Duty.UNRECORDED) return Beat.DUTY_CHOICE;
+        if (officeChoice != OfficeChoice.UNRECORDED) return Beat.OFFICE_CHOICE;
+        if (rescueChoice != RescueChoice.UNRECORDED) return Beat.RESCUE_CHOICE;
+        if (storehouseChoice != StorehouseChoice.UNRECORDED) return Beat.STOREHOUSE_CHOICE;
+        if (dikeChoice != DikeChoice.UNRECORDED) return Beat.DIKE_CHOICE;
+        if (postChoice != PostChoice.UNRECORDED) return Beat.POST_CHOICE;
+        return repair != Repair.NONE ? Beat.CHOICE : null;
+    }
+
+    boolean rewindChoice() {
+        Beat target = previousChoice();
+        if (target == null) return false;
+        switch (target) {
+            case FIRE_CHOICE -> {
+                fireChoice = FireChoice.UNRECORDED;
+                fireOutcome = FireOutcome.PENDING;
+            }
+            case ALARM_CHOICE -> alarmChoice = AlarmChoice.UNRECORDED;
+            case LEDGER_CHOICE -> ledgerChoice = LedgerChoice.UNRECORDED;
+            case PAPER_CHOICE -> {
+                paperChoice = PaperChoice.UNRECORDED;
+                crossedUnseen = false;
+            }
+            case JUNCTION_CHOICE -> junctionChoice = JunctionChoice.UNRECORDED;
+            case BOAT_CHOICE -> boatChoice = BoatChoice.UNRECORDED;
+            case WIND_CHOICE -> gateChoice = GateChoice.UNRECORDED;
+            case DUTY_CHOICE -> duty = Duty.UNRECORDED;
+            case OFFICE_CHOICE -> officeChoice = OfficeChoice.UNRECORDED;
+            case RESCUE_CHOICE -> rescueChoice = RescueChoice.UNRECORDED;
+            case STOREHOUSE_CHOICE -> storehouseChoice = StorehouseChoice.UNRECORDED;
+            case DIKE_CHOICE -> dikeChoice = DikeChoice.UNRECORDED;
+            case POST_CHOICE -> postChoice = PostChoice.UNRECORDED;
+            case CHOICE -> repair = Repair.NONE;
+            default -> throw new IllegalStateException(target.name());
+        }
+        beat = target;
+        return true;
+    }
+
     void restart() {
         beat = Beat.PROLOGUE_RIVER;
         repair = Repair.NONE;
@@ -3629,6 +3823,8 @@ final class OpeningStory {
         paperChoice = PaperChoice.UNRECORDED;
         ledgerChoice = LedgerChoice.UNRECORDED;
         alarmChoice = AlarmChoice.UNRECORDED;
+        fireChoice = FireChoice.UNRECORDED;
+        fireOutcome = FireOutcome.PENDING;
         crossedUnseen = false;
     }
 }

@@ -90,7 +90,7 @@ final class ActionArtwork {
         path.addRoundRect(0, 14, 654, 58, 9, 9, Path.Direction.CW);
         paint(0xff3a303b, 0);
         c.drawPath(path, ink);
-        if (kind == Kind.STRIKE) {
+        if (kind.isTiming()) {
             float left = 654 * SceneAction.LEFT, right = 654 * SceneAction.RIGHT;
             ink.setShader(target);
             c.drawRect(left, 14, right, 58, ink);
@@ -111,7 +111,7 @@ final class ActionArtwork {
         }
         c.save();
         c.clipPath(path);
-        if (kind == Kind.PULL) stripes(c, 0xff493b45);
+        if (kind.isRepeatedTap()) stripes(c, 0xff493b45);
         if (x > 0) {
             c.save();
             c.clipRect(0, 14, x, 58);
@@ -119,7 +119,7 @@ final class ActionArtwork {
             ink.setShader(fill);
             c.drawRect(0, 14, x, 58, ink);
             ink.setShader(null);
-            if (kind == Kind.PULL) stripes(c, 0x60a04c24);
+            if (kind.isRepeatedTap()) stripes(c, 0x60a04c24);
             box(c, x-5, 14, 5, 44, 0, 0xfffff4bd, 0);
             c.restore();
         }
@@ -156,10 +156,12 @@ final class ActionArtwork {
         } else if (action.kind == Kind.SUPPORT) {
             hand(c, down);
         } else {
-            boolean pulling = action.kind == Kind.PULL;
+            boolean pulling = action.kind.isRepeatedTap();
             ink.setTextSize(58);
             String label = switch (action.kind) {
                 case PULL -> "당기기";
+                case PUSH -> "밀기";
+                case DISTRACT -> "부르기";
                 case CROSS -> "이동하기";
                 default -> "망치질";
             };

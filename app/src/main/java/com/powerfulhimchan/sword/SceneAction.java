@@ -2,7 +2,12 @@ package com.powerfulhimchan.sword;
 
 /** One playable beat. The caller advances time only while the scene is visible. */
 final class SceneAction {
-    enum Kind { PULL, STRIKE, TRACK, SUPPORT, CROSS, STAMP }
+    enum Kind {
+        PULL, STRIKE, TRACK, SUPPORT, CROSS, STAMP, DISTRACT, PUSH;
+
+        boolean isTiming() { return this == STRIKE || this == DISTRACT; }
+        boolean isRepeatedTap() { return this == PULL || this == PUSH; }
+    }
     enum Result { ACTIVE, SUCCESS, FAILURE }
     enum Gaze { STREET, PLAYER, SHOP }
     static final int LOOK_MS = 1200;
@@ -30,7 +35,7 @@ final class SceneAction {
     SceneAction(Kind kind, int savedProgress, int savedGrace) {
         this.kind = kind;
         progress = switch (kind) {
-            case STRIKE -> Math.max(0, savedProgress) % (2 * SWEEP_MS);
+            case STRIKE, DISTRACT -> Math.max(0, savedProgress) % (2 * SWEEP_MS);
             case CROSS -> Math.max(0, savedProgress) % LOOK_CYCLE;
             case TRACK, STAMP -> 0;
             default -> Math.min(FULL, Math.max(0, savedProgress));
@@ -41,9 +46,9 @@ final class SceneAction {
 
     static SceneAction fromLegacy(Kind kind, int millis, int taps) {
         int value = switch (kind) {
-            case PULL -> Math.min(7, Math.max(0, taps)) * STEP;
+            case PULL, PUSH -> Math.min(7, Math.max(0, taps)) * STEP;
             case SUPPORT -> Math.min(HOLD_MS, Math.max(0, millis)) * (FULL / HOLD_MS);
-            case STRIKE -> millis;
+            case STRIKE, DISTRACT -> millis;
             case TRACK, CROSS, STAMP -> 0;
         };
         return new SceneAction(kind, value, GRACE_MS);
@@ -56,14 +61,14 @@ final class SceneAction {
     Print selected() { return selected; }
 
     boolean running() {
-        return result == Result.ACTIVE && (kind == Kind.STRIKE || kind == Kind.CROSS || holding || progress > 0);
+        return result == Result.ACTIVE && (kind.isTiming() || kind == Kind.CROSS || holding || progress > 0);
     }
 
     void tick(long now) {
         long delta = lastTime < 0 ? 0 : Math.max(0, now - lastTime);
         lastTime = now;
         if (!running() || delta == 0) return;
-        if (kind == Kind.STRIKE) {
+        if (kind.isTiming()) {
             progress = (int) ((progress + delta) % (2 * SWEEP_MS));
         } else if (kind == Kind.CROSS) {
             progress = (int) ((progress + delta) % LOOK_CYCLE);
@@ -84,7 +89,7 @@ final class SceneAction {
     }
 
     float position() {
-        if (kind == Kind.STRIKE) {
+        if (kind.isTiming()) {
             return Math.min(progress, 2 * SWEEP_MS - progress) / (float) SWEEP_MS;
         }
         return progress / (float) FULL;
@@ -96,7 +101,7 @@ final class SceneAction {
     }
 
     void pull(long now) {
-        if (kind != Kind.PULL) return;
+        if (!kind.isRepeatedTap()) return;
         tick(now);
         if (result != Result.ACTIVE) return;
         fill(STEP);
@@ -113,7 +118,7 @@ final class SceneAction {
 
     // Judge the marker the player saw, even if the next frame is late.
     void strike() {
-        if (kind == Kind.STRIKE && result == Result.ACTIVE) {
+        if (kind.isTiming() && result == Result.ACTIVE) {
             result = position() >= LEFT && position() <= RIGHT ? Result.SUCCESS : Result.FAILURE;
         }
     }
