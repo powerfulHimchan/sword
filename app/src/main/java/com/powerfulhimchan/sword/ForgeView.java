@@ -48,7 +48,16 @@ final class ForgeView extends View {
         setClickable(false);
         setFocusable(false);
         minimumAspect = switch (cut) {
-            case ESCORT_FAMILY, ESCORT_CROWD, ESCORT_SLEEVE, ESCORT_ALLEY, ESCORT_GRAB,
+            // The falling tag is just inside the left edge. Keep it in frame on tall phones.
+            case FORGE_DROP -> 1f;
+            case DIKE_BRIDGE, DOOR_OPEN, CARRY_ROPE, CARRY_BLANKET, ROPE_HOOK, BLANKET,
+                    BOAT_MEMORY, BOAT_BELL, BOAT_MOORED, PIER, PIER_HIGH, BELL, BELL_HIGH,
+                    SIGNAL_RETURN, SIGNAL_RETURN_HIGH, SIGNAL_BELL, SIGNAL_BELL_HIGH,
+                    DESK_KEY, SEAL_DRAWER, OPEN_DRAWER, DESK_PAPER, CLOAK_BACK, CLOAK_TURN,
+                    STORE_DUCK, CLOAK_SHADOW, CLOAK_LOOK, LOOK_SHOP, LOOK_STREET, LOOK_PLAYER,
+                    SMITH_SIGNAL, LEDGER_SEARCH, TICKET_MARK, TICKET_MEMORY, TICKET_NUMBER,
+                    FORGE_FLEE, FORGE_BUNDLE, FORGE_TICKET,
+                    ESCORT_FAMILY, ESCORT_CROWD, ESCORT_SLEEVE, ESCORT_ALLEY, ESCORT_GRAB,
                     ESCORT_REVEAL, ESCORT_WALL, ESCORT_GLARE, ESCORT_SPARKS, ESCORT_WARNING,
                     ESCORT_ORDER, ESCORT_STAIRS, ESCORT_RAIL, ESCORT_SHEATH, ESCORT_TURN,
                     ESCORT_FORK, ESCORT_REPORT, ESCORT_TRAIL, ESCORT_EMPTY, ESCORT_LATE,
