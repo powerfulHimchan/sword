@@ -49,7 +49,7 @@ final class ForgeView extends View {
         setFocusable(false);
         minimumAspect = switch (cut) {
             // The falling tag is just inside the left edge. Keep it in frame on tall phones.
-            case FORGE_DROP -> 1f;
+            case FORGE_DROP, RECORD_NOTE -> 1f;
             case DIKE_BRIDGE, DOOR_OPEN, CARRY_ROPE, CARRY_BLANKET, ROPE_HOOK, BLANKET,
                     BOAT_MEMORY, BOAT_BELL, BOAT_MOORED, PIER, PIER_HIGH, BELL, BELL_HIGH,
                     SIGNAL_RETURN, SIGNAL_RETURN_HIGH, SIGNAL_BELL, SIGNAL_BELL_HIGH,
@@ -61,6 +61,11 @@ final class ForgeView extends View {
                     ESCORT_REVEAL, ESCORT_WALL, ESCORT_GLARE, ESCORT_SPARKS, ESCORT_WARNING,
                     ESCORT_ORDER, ESCORT_STAIRS, ESCORT_RAIL, ESCORT_SHEATH, ESCORT_TURN,
                     ESCORT_FORK, ESCORT_REPORT, ESCORT_TRAIL, ESCORT_EMPTY, ESCORT_LATE,
+                    RECORD_COINS, RECORD_KEYS, RECORD_DEMAND, RECORD_FREE, RECORD_BIND,
+                    RECORD_READ, RECORD_TEAR, RECORD_DRAIN, RECORD_ESCAPE, RECORD_POUCH,
+                    RECORD_STANDOFF, RECORD_SPILL, RECORD_SHOUT, RECORD_ARRIVE, RECORD_EXIT, RECORD_PEEK,
+                    RECORD_UNTIE, RECORD_PLAN, RECORD_HIDE, RECORD_ENTRY, RECORD_FALL,
+                    RECORD_LAMP, RECORD_DESK, RECORD_PAGE, RECORD_CONCEAL,
                     ALLEY_DETAILS, ALLEY_PAIR, ALLEY_PUSH,
                     ALLEY_HANDOFF, ALLEY_CORNER, ALLEY_FACE, ALLEY_ROPE, ALLEY_CART, ALLEY_HIDE,
                     ALLEY_KNOT, ALLEY_LISTEN, ALLEY_EMPTY, ALLEY_RETURN, ALLEY_SCOLD, ALLEY_RUSH,

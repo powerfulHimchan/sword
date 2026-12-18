@@ -20,7 +20,16 @@
 - 직접 따라가면 대화를 엿듣고 경고하거나 계속 미행한다. 1장 초소 조사와 2장 열쇠 단서에 따라 회상이 달라진다.
 - 늦게 알리면 혼자 돌아온 대원을 만난 뒤 형서와 정문으로 가거나 뒤쪽 창문으로 향한다.
 
-장면 17의 선택은 시간제한이 없으며, 각 선택 직후의 결과 컷까지 플레이할 수 있다.
+장면 17의 선택은 시간제한이 없다. 저장된 선택에 따라 장면 18 ‘사라져야 하는 기록’까지 이어진다.
+
+| 선택 | 장면 18에서 확인한 단서와 상황 |
+| --- | --- |
+| 소지품 확인 | 복제 열쇠로 의심되는 물건을 얻고 지시서는 물에 떠내려간다. |
+| 손목 확인 | 장부를 없애라는 지시서를 확보하지만 대원이 주머니를 가지고 달아난다. |
+| 대원에게 경고 | 수레를 옮기던 대원과 함께 장부를 없애라는 외침을 듣는다. |
+| 계속 미행 | 두 사람이 장부 전체를 태울 계획임을 엿듣는다. |
+| 정문 진입 | 등잔을 기울이는 남자와 바닥에 펼쳐진 장부를 발견한다. |
+| 뒤쪽 창문 | 남자가 어제 해 질 무렵의 기록 한 장을 숨기는 것을 민우만 본다. |
 
 ## 장면별 조작
 
@@ -61,6 +70,7 @@ mkdir -p build/tests
 javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction}.java tests/*.java
 java -ea -cp build/tests com.powerfulhimchan.sword.EscortTest
 java -ea -cp build/tests com.powerfulhimchan.sword.AlleyTest
+java -ea -cp build/tests com.powerfulhimchan.sword.RecordsTest
 java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
 java -ea -cp build/tests com.powerfulhimchan.sword.OpeningRoutesTest
 ```

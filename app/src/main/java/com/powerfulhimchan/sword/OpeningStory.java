@@ -558,6 +558,32 @@ final class OpeningStory {
         SHADOW_FOLLOW("shadow-follow.webp", "다시 걷기 시작한 세 사람을 몰래 따라가는 민우"),
         APPROACH_DOOR("approach-door.webp", "형서와 민우가 닫힌 초소 정문으로 다가가는 모습"),
         APPROACH_WINDOW("approach-window.webp", "초소 뒤쪽 창문으로 몸을 낮춰 다가가는 민우"),
+        RECORD_COINS("record-coins.webp", "민우의 손바닥에 놓인 동전과 작은 열쇠"),
+        RECORD_KEYS("record-keys.webp", "민우의 손 위에 나란히 놓인 두 열쇠"),
+        RECORD_DEMAND("record-demand.webp", "열쇠를 들어 보이며 출처를 묻는 형서"),
+        RECORD_FREE("record-free.webp", "밧줄을 벗고 외투 안으로 손을 넣는 남자"),
+        RECORD_BIND("record-bind.webp", "형서가 팔을 붙들고 대원이 손목을 다시 묶는 모습"),
+        RECORD_READ("record-read.webp", "지시서를 함께 읽는 형서와 민우"),
+        RECORD_TEAR("record-tear.webp", "외투에서 꺼낸 종이를 찢는 남자"),
+        RECORD_DRAIN("record-drain.webp", "배수로의 빗물에 휩쓸리는 종잇조각"),
+        RECORD_ESCAPE("record-escape.webp", "형서가 남자를 제압하는 사이 달아나는 대원"),
+        RECORD_POUCH("record-pouch.webp", "허리춤의 주머니를 감싸 쥐고 달아나는 대원"),
+        RECORD_STANDOFF("record-standoff.webp", "짐수레 옆에서 대치하는 두 대원과 그 곁의 민우"),
+        RECORD_SHOUT("record-shout.webp", "초소 쪽으로 달아나는 대원에게 소리치는 검은 외투의 남자"),
+        RECORD_SPILL("record-spill.webp", "수레가 기울며 쏟아지는 짐을 피하는 민우와 대원"),
+        RECORD_ARRIVE("record-arrive.webp", "경비대원 둘이 남자를 데리고 동문 초소 앞에 도착한 모습"),
+        RECORD_EXIT("record-exit.webp", "초소 문을 나서는 경비대원"),
+        RECORD_PEEK("record-peek.webp", "덧문 틈으로 초소 안을 살피는 민우"),
+        RECORD_UNTIE("record-untie.webp", "책상 옆에서 손목에 감긴 밧줄을 풀어내는 남자"),
+        RECORD_PLAN("record-plan.webp", "장부를 찾으라고 대원에게 지시하는 남자"),
+        RECORD_HIDE("record-hide.webp", "창문 아래 숨은 민우의 놀란 얼굴"),
+        RECORD_ENTRY("record-entry.webp", "정문을 열고 들어온 형서와 민우, 책상 옆의 두 사람"),
+        RECORD_FALL("record-fall.webp", "대원의 손에서 떨어져 바닥에 펼쳐진 장부"),
+        RECORD_LAMP("record-lamp.webp", "장부 위로 등잔을 기울이는 남자"),
+        RECORD_DESK("record-desk.webp", "등잔을 든 대원 옆에서 장부를 짚는 남자"),
+        RECORD_PAGE("record-page.webp", "장부 한 장의 귀퉁이를 집어 든 손"),
+        RECORD_CONCEAL("record-conceal.webp", "형서에게 등을 보인 채 장부 한 장을 품에 감추는 남자"),
+        RECORD_NOTE("record-note.webp", "어제 동문을 드나든 사람들의 기록을 없애라는 손글씨 지시서"),
         ALARM_LATE("alarm-late.webp", "뒤늦게 연기가 피어오르는 창고를 향해 달리는 민우");
 
         final String asset;
@@ -3429,7 +3455,102 @@ final class OpeningStory {
         SHADOW_WARN(Cut.SHADOW_WARN, Speaker.MINU, Expression.TENSE, "잠깐만요! 저 두 사람, 한패예요!"),
         SHADOW_FOLLOW(Cut.SHADOW_FOLLOW, "세 사람이 다시 걷기 시작했다. 민우는 발소리가 빗소리에 묻힐 만큼 거리를 두고 뒤따랐다."),
         APPROACH_DOOR(Cut.APPROACH_DOOR, "민우가 형서의 등 뒤에 바짝 붙었다. 형서가 소리를 죽여 정문의 고리를 잡았다."),
-        APPROACH_WINDOW(Cut.APPROACH_WINDOW, "민우는 형서에게 뒤쪽을 살피겠다고 귀띔하고 초소 옆으로 돌아갔다. 창문 아래에 다다르자 몸을 낮췄다.");
+        APPROACH_WINDOW(Cut.APPROACH_WINDOW, "민우는 형서에게 뒤쪽을 살피겠다고 귀띔하고 초소 옆으로 돌아갔다. 창문 아래에 다다르자 몸을 낮췄다."),
+
+        // 18-1. 주머니를 살피는 동안 남자가 손을 뺀다.
+        RECORD_COINS(Cut.RECORD_COINS, "민우의 손바닥 위로 동전 몇 개와 작은 열쇠 하나가 떨어졌다."),
+        RECORD_SHOW(Cut.RECORD_COINS, Speaker.MINU, Expression.SURPRISED, "대장님, 이것 좀 보세요."),
+        RECORD_KEY(Cut.RECORD_COINS, Speaker.HYEONGSEO, Expression.NEUTRAL, "열쇠잖아?"),
+        RECORD_FILED(Cut.RECORD_COINS, Speaker.MINU, Expression.TENSE, "네. 그런데 여기 보시면 누가 최근에 갈아낸 흔적이 있어요."),
+        RECORD_COMPARE(Cut.RECORD_KEYS, "형서가 허리춤에서 자신의 열쇠를 꺼내 민우의 손바닥 위에 나란히 올려놓았다. 한쪽 열쇠에만 이를 갈아낸 자국이 선명했다."),
+        RECORD_SIMILAR(Cut.RECORD_KEYS, Speaker.HYEONGSEO, Expression.SURPRISED, "내 서랍 열쇠랑 닮았는데?"),
+        RECORD_LOST(Cut.RECORD_KEYS, Speaker.MINU, Expression.TENSE, "혹시 만복 아저씨가 처음 만드셨다가 잃어버린 열쇠 아닐까요?"),
+        RECORD_DEMAND(Cut.RECORD_DEMAND, Speaker.HYEONGSEO, Expression.ANGRY, "이걸 어디서 구했어?"),
+        RECORD_HESITATE(Cut.RECORD_DEMAND, Speaker.RIGHT_GUARD, Expression.TENSE, "그게……."),
+        RECORD_DROP(Cut.RECORD_DEMAND, "대원이 대답을 망설이던 순간, 등 뒤에서 무언가 바닥에 떨어지는 소리가 났다.\n\n툭."),
+        RECORD_FREE(Cut.RECORD_FREE, "젖은 돌바닥에 밧줄이 떨어져 있었다. 검은 외투의 남자가 풀려난 손으로 외투 안쪽을 뒤지고 있었다."),
+        RECORD_WARN(Cut.RECORD_FREE, Speaker.MINU, Expression.SURPRISED, "대장님! 저 사람 손이 풀렸어요!"),
+
+        // 18-2. 먼저 손목을 확인하면 지시서를 확보한다.
+        RECORD_CATCH(Cut.SEARCH_WRISTS, "밧줄 사이로 남자의 한쪽 손이 거의 빠져나와 있었다. 민우가 재빨리 늘어진 밧줄을 붙잡았다."),
+        RECORD_WRIST(Cut.SEARCH_WRISTS, Speaker.MINU, Expression.SURPRISED, "대장님! 이 사람 손이 거의 다 빠졌어요!"),
+        RECORD_STOP(Cut.ALLEY_FACE, Speaker.HYEONGSEO, Expression.ANGRY, "움직이지 마!"),
+        RECORD_HELP(Cut.RECORD_BIND, "형서가 남자의 팔을 붙잡았다. 수레를 옮기던 대원도 소리를 듣고 달려왔다."),
+        RECORD_ORDER(Cut.RECORD_BIND, Speaker.HYEONGSEO, Expression.TENSE, "이자 손목부터 다시 묶어."),
+        RECORD_YES(Cut.RECORD_BIND, Speaker.LEFT_GUARD, Expression.TENSE, "알겠습니다!"),
+        RECORD_PAPER(Cut.RECORD_BIND, "형서의 눈에 남자의 외투 안쪽에서 삐져나온 종이 한 귀퉁이가 들어왔다."),
+        RECORD_WHAT(Cut.RECORD_BIND, Speaker.HYEONGSEO, Expression.NEUTRAL, "잠깐만. 이건 뭐지?"),
+        RECORD_UNFOLD(Cut.RECORD_READ, "형서가 종이를 꺼내 펼쳤다."),
+        RECORD_NOTE(Cut.RECORD_NOTE, "어제 동문을 드나든 사람들의 기록을 없애라.\n날이 밝기 전에 끝내야 한다."),
+        RECORD_NAMES(Cut.RECORD_READ, Speaker.MINU, Expression.TENSE, "동문을 드나든 사람들의 기록이요?"),
+        RECORD_BOOK(Cut.RECORD_READ, Speaker.HYEONGSEO, Expression.TENSE, "동문 초소에 있는 장부를 말하는 것 같아."),
+        RECORD_ASK(Cut.RECORD_READ, Speaker.MINU, Expression.SURPRISED, "장부요?"),
+        RECORD_EXPLAIN(Cut.RECORD_READ, Speaker.HYEONGSEO, Expression.NEUTRAL, "성문을 통과한 사람들의 이름과 시간을 적어 두는 장부야."),
+        RECORD_BACK(Cut.RECORD_READ, "그때 오른쪽 경비대원이 뒷걸음질 치기 시작했다."),
+
+        // 18-3. 대원은 달아나지만 어느 증거를 지켰는지는 달라진다.
+        RECORD_TEAR(Cut.RECORD_TEAR, "남자가 품에서 꺼낸 종이를 반으로 찢었다."),
+        RECORD_DRAIN(Cut.RECORD_DRAIN, "남자가 찢어진 종잇조각을 배수로에 던졌다. 빗물이 순식간에 조각들을 휩쓸어 갔다."),
+        RECORD_ESCAPE(Cut.RECORD_ESCAPE, "형서가 남자를 제압하는 사이 오른쪽 경비대원이 골목으로 달아났다."),
+        RECORD_CHASE(Cut.RECORD_ESCAPE, Speaker.HYEONGSEO, Expression.ANGRY, "저 녀석 잡아!"),
+        RECORD_POUCH(Cut.RECORD_POUCH, "오른쪽 경비대원이 허리춤에 달린 주머니를 손으로 감싸 쥔 채 골목으로 달아났다."),
+        RECORD_CALL(Cut.RECORD_POUCH, Speaker.LEFT_GUARD, Expression.SURPRISED, "야! 어디 가!"),
+        RECORD_PURSUE(Cut.RECORD_POUCH, Speaker.HYEONGSEO, Expression.ANGRY, "저 녀석 잡아!"),
+
+        // 18-4. 수레를 옮기는 대원에게 경고했다.
+        CART_SHOCK(Cut.SHADOW_WARN, Speaker.LEFT_GUARD, Expression.SURPRISED, "뭐? 한패라니?"),
+        CART_REPORT(Cut.SHADOW_WARN, Speaker.MINU, Expression.TENSE, "저 사람이 방금 밧줄을 풀어 주려고 했어요. 초소에 도착하면 아저씨를 먼저 내보내라고 하는 것도 들었고요!"),
+        CART_ASK(Cut.SHADOW_WARN, Speaker.LEFT_GUARD, Expression.TENSE, "그게 무슨 소리야?"),
+        CART_TURN(Cut.RECORD_STANDOFF, "수레를 옮기던 대원이 뒤를 돌아봤다. 오른쪽 대원이 밧줄에서 손을 거두고 천천히 일어섰다."),
+        CART_DOUBT(Cut.RECORD_STANDOFF, Speaker.RIGHT_GUARD, Expression.TENSE, "그 애 말을 믿는 거야?"),
+        CART_CHALLENGE(Cut.RECORD_STANDOFF, Speaker.LEFT_GUARD, Expression.NEUTRAL, "그럼 네가 설명해 봐. 멀쩡히 묶어 놓은 밧줄이 왜 저렇게 풀려 있어?"),
+        CART_SILENCE(Cut.RECORD_STANDOFF, "잠시 동안 아무도 대답하지 않았다. 그때 검은 외투의 남자가 입을 열었다."),
+        CART_RUN(Cut.RECORD_STANDOFF, Speaker.PRISONER, Expression.ANGRY, "뭐 해! 얼른 가!"),
+        CART_TIP(Cut.RECORD_SPILL, "오른쪽 대원이 갑자기 수레를 힘껏 밀어 넘어뜨렸다. 자루들이 골목을 가로막으며 쏟아졌다."),
+        CART_DODGE(Cut.RECORD_SPILL, Speaker.MINU, Expression.SURPRISED, "으악!"),
+        CART_BLOCK(Cut.RECORD_SPILL, "민우와 대원이 쏟아지는 짐을 피해 옆으로 몸을 던졌다. 그 사이 오른쪽 대원은 초소 방향으로 달아났다."),
+        CART_DESTROY(Cut.RECORD_SHOUT, Speaker.PRISONER, Expression.ANGRY, "장부부터 없애!"),
+        CART_LEDGER(Cut.RECORD_SHOUT, Speaker.MINU, Expression.SURPRISED, "장부……?"),
+
+        // 18-5. 초소까지 발각되지 않고 따라왔다.
+        WATCH_ARRIVE(Cut.RECORD_ARRIVE, "두 대원이 검은 외투의 남자를 데리고 초소 앞에 도착했다. 민우는 세 사람이 안으로 들어갈 때까지 돌담 뒤에 숨어 있었다."),
+        WATCH_EXIT(Cut.RECORD_EXIT, "얼마 지나지 않아 경비대원 한 명이 초소에서 나왔다. 문을 닫은 대원이 안쪽을 향해 소리쳤다."),
+        WATCH_RETURN(Cut.RECORD_EXIT, Speaker.LEFT_GUARD, Expression.NEUTRAL, "그럼 난 창고 쪽으로 돌아갈게. 무슨 일 있으면 바로 알려."),
+        WATCH_REPLY(Cut.RECORD_EXIT, Speaker.RIGHT_GUARD, Expression.NEUTRAL, "그래. 걱정하지 마."),
+        WATCH_SHUT(Cut.RECORD_PEEK, "대원이 계단 아래로 사라지자 민우는 발소리를 죽이고 창문 옆으로 다가갔다."),
+        WATCH_LOOSE(Cut.RECORD_UNTIE, "창문 틈으로 초소 안이 보였다. 남자는 이미 밧줄을 풀어 손에 들고 있었고 대원은 책상 앞에 서 있었다."),
+        WATCH_PROMISE(Cut.RECORD_UNTIE, Speaker.RIGHT_GUARD, Expression.TENSE, "여기까지 데려왔으니까 이제 약속은 지키는 거지?"),
+        WATCH_FIND(Cut.RECORD_PLAN, Speaker.PRISONER, Expression.NEUTRAL, "장부부터 찾아."),
+        WATCH_YESTERDAY(Cut.RECORD_PLAN, Speaker.RIGHT_GUARD, Expression.TENSE, "어제 기록만 없애면 되는 거 아니었어?"),
+        WATCH_PAGE(Cut.RECORD_PLAN, Speaker.PRISONER, Expression.NEUTRAL, "한 장만 찢어 놓으면 누가 봐도 이상하잖아."),
+        WATCH_BURN(Cut.RECORD_PLAN, Speaker.RIGHT_GUARD, Expression.SURPRISED, "그럼 전부 태우겠다고?"),
+        WATCH_FIRE(Cut.RECORD_PLAN, Speaker.PRISONER, Expression.NEUTRAL, "그래. 어차피 창고에도 불이 났잖아."),
+        WATCH_FEAR(Cut.RECORD_HIDE, Speaker.MINU, Expression.TENSE, "설마… 여기도 불을 지르려고?"),
+
+        // 18-6. 정문으로 들어가 불을 붙이기 전에 발견한다.
+        LAMP_ENTRY(Cut.RECORD_ENTRY, "형서가 문을 밀어 열었다. 책상 서랍을 뒤지던 대원이 고개를 들었다. 검은 외투의 남자 손에는 불이 붙은 등잔이 들려 있었다."),
+        LAMP_STOP(Cut.RECORD_ENTRY, Speaker.HYEONGSEO, Expression.ANGRY, "지금 뭐 하는 짓이야!"),
+        LAMP_CAPTAIN(Cut.RECORD_ENTRY, Speaker.RIGHT_GUARD, Expression.SURPRISED, "대장님!"),
+        LAMP_DROP(Cut.RECORD_FALL, "대원이 놀라 뒤로 물러서면서 손에 들고 있던 두꺼운 장부를 떨어뜨렸다."),
+        LAMP_TILT(Cut.RECORD_LAMP, "바닥에 떨어진 장부가 펼쳐졌다. 검은 외투의 남자가 장부를 향해 등잔을 기울이려 했다."),
+        LAMP_ALERT(Cut.RECORD_LAMP, Speaker.MINU, Expression.SURPRISED, "대장님! 불이요!"),
+        LAMP_DOWN(Cut.RECORD_LAMP, Speaker.HYEONGSEO, Expression.ANGRY, "그거 내려놔!"),
+        LAMP_LATE(Cut.RECORD_LAMP, Speaker.PRISONER, Expression.NEUTRAL, "조금만 늦게 오지 그랬어."),
+
+        // 18-7. 창문에서만 보이는 한 장.
+        PAGE_PEEK(Cut.RECORD_PEEK, "나무 덧문 사이로 희미한 등불이 새어 나왔다. 민우가 창문 틈으로 안쪽을 들여다봤다."),
+        PAGE_POINT(Cut.RECORD_DESK, "검은 외투의 남자가 책상 위에 펼쳐진 장부를 손가락으로 짚었다. 옆에 선 대원이 등잔을 가까이 가져갔다."),
+        PAGE_FOUND(Cut.RECORD_DESK, Speaker.PRISONER, Expression.NEUTRAL, "여기 있네."),
+        PAGE_SURE(Cut.RECORD_DESK, Speaker.RIGHT_GUARD, Expression.TENSE, "확실해?"),
+        PAGE_TIME(Cut.RECORD_DESK, Speaker.PRISONER, Expression.NEUTRAL, "그래. 어제 해 질 무렵에 들어왔군."),
+        PAGE_NAME(Cut.RECORD_DESK, Speaker.RIGHT_GUARD, Expression.TENSE, "이름까지 적혀 있어?"),
+        PAGE_ORIGIN(Cut.RECORD_DESK, Speaker.PRISONER, Expression.NEUTRAL, "이름도, 어디서 왔는지도."),
+        PAGE_CORNER(Cut.RECORD_PAGE, "남자가 장부의 한쪽 모서리를 잡았다."),
+        PAGE_WHO(Cut.RECORD_PEEK, Speaker.MINU, Expression.TENSE, "누구 얘기를 하는 거지?"),
+        PAGE_OPEN(Cut.RECORD_PAGE, "그 순간 초소 정문이 열리며 형서의 목소리가 들렸다."),
+        PAGE_SHOUT(Cut.RECORD_PAGE, Speaker.HYEONGSEO, Expression.ANGRY, "지금 뭐 하는 짓이야!"),
+        PAGE_HIDE(Cut.RECORD_CONCEAL, "남자가 다급하게 장부 한 장을 찢어 품에 넣었다. 형서에게는 남자의 등만 보였지만, 창문 밖의 민우는 그 모습을 똑똑히 봤다."),
+        PAGE_WITNESS(Cut.RECORD_CONCEAL, Speaker.MINU, Expression.SURPRISED, "저 사람이 장부를……!");
 
         final Cut cut;
         final Speaker speaker;
@@ -3586,6 +3707,14 @@ final class OpeningStory {
                     if (this == ALLEY_GOAL && story.junctionChoice == JunctionChoice.POST) yield ALLEY_DRAWER;
                     yield story.fireOutcome == FireOutcome.KEY_CLUE ? ALLEY_MEMORY : ALLEY_READY;
                 }
+                case SEARCH_POUCH -> RECORD_COINS;
+                case SEARCH_WRISTS -> RECORD_CATCH;
+                case RECORD_WARN -> RECORD_TEAR;
+                case RECORD_BACK -> RECORD_POUCH;
+                case SHADOW_WARN -> CART_SHOCK;
+                case SHADOW_FOLLOW -> WATCH_ARRIVE;
+                case APPROACH_DOOR -> LAMP_ENTRY;
+                case APPROACH_WINDOW -> PAGE_PEEK;
                 default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
             };
         }
@@ -3625,7 +3754,11 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == ALARM_PURSUIT || isBetween(SEARCH_POUCH, APPROACH_WINDOW);
+            return switch (this) {
+                case ALARM_PURSUIT, RECORD_CHASE, RECORD_PURSUE, CART_LEDGER, WATCH_FEAR,
+                        LAMP_LATE, PAGE_WITNESS -> true;
+                default -> false;
+            };
         }
 
         boolean isTitle() {
@@ -3633,7 +3766,7 @@ final class OpeningStory {
         }
 
         boolean isWarehouseChapter() {
-            return isBetween(FIRE_TITLE, APPROACH_WINDOW);
+            return isBetween(FIRE_TITLE, PAGE_WITNESS);
         }
 
         private boolean isBetween(Beat first, Beat last) {

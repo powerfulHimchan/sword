@@ -16,7 +16,8 @@ public final class AlleyTest {
         s.junctionChoice = junction;
         s.fireOutcome = fire;
         EnumSet<Beat> path = EnumSet.noneOf(Beat.class);
-        while (!s.beat.isEnding()) {
+        while (s.beat != expected) {
+            assert !s.beat.isEnding() : s.beat;
             Beat b = s.beat;
             assert path.add(b) && b.isWarehouseChapter() && b.timeLimitMs() == 0 : b;
             assert !s.dialogue().isBlank() && s.currentCut() != null;
@@ -35,7 +36,7 @@ public final class AlleyTest {
             }
         }
         assert s.beat == expected && s.alleyChoice == choice;
-        assert s.beat.isWarehouseChapter() && s.beat.next(s) == expected;
+        assert s.beat.isWarehouseChapter() && s.beat.next(s) != expected;
         assert !s.dialogue().isBlank() && s.currentCut() == Cut.valueOf(expected.name());
         boolean follow = escort == EscortChoice.FOLLOW;
         assert path.contains(ALLEY_DRAWER) == (follow && junction == JunctionChoice.POST);
