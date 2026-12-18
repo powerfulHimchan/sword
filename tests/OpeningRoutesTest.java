@@ -24,6 +24,7 @@ public final class OpeningRoutesTest {
         copy.fireChoice = s.fireChoice;
         copy.fireOutcome = s.fireOutcome;
         copy.escortChoice = s.escortChoice;
+        copy.alleyChoice = s.alleyChoice;
         copy.crossedUnseen = s.crossedUnseen;
         return copy;
     }
@@ -41,6 +42,7 @@ public final class OpeningRoutesTest {
         assert back.crossedUnseen == before.crossedUnseen && back.ledgerChoice == before.ledgerChoice;
         assert back.alarmChoice == before.alarmChoice;
         assert back.escortChoice == before.escortChoice;
+        assert back.alleyChoice == before.alleyChoice;
         assert back.fireChoice == before.fireChoice && back.fireOutcome == before.fireOutcome;
         assert back.currentCut() == before.currentCut() && back.dialogue().equals(before.dialogue());
     }
@@ -134,6 +136,8 @@ public final class OpeningRoutesTest {
                     assert path.contains(FIRE_CLUE) == path.contains(FIRE_SECRET);
                     assert (path.contains(FIRE_SECRET) || path.contains(FIRE_NARROW)) == lure;
                     OpeningStory back = resume(s);
+                    assert back.rewindChoice() && back.beat == s.alleyChoice.prompt;
+                    assert back.alleyChoice == AlleyChoice.UNRECORDED && back.escortChoice == s.escortChoice;
                     assert back.rewindChoice() && back.beat == ESCORT_CHOICE;
                     assert back.fireOutcome == s.fireOutcome && back.escortChoice == EscortChoice.UNRECORDED;
                     assert back.rewindChoice() && back.beat == FIRE_CHOICE;
@@ -225,6 +229,9 @@ public final class OpeningRoutesTest {
                         case DUTY_CHOICE -> next.chooseDuty(first ? Duty.WHEEL : Duty.LANDING);
                         case WIND_CHOICE -> next.chooseGate(first ? GateChoice.LOCK : GateChoice.RAISE);
                         case BOAT_CHOICE -> next.chooseBoat(first ? BoatChoice.SECURE : i == 1 ? BoatChoice.SIGNAL : BoatChoice.TIMEOUT);
+                        case SEARCH_CHOICE -> next.chooseAlley(first ? AlleyChoice.POUCH : AlleyChoice.WRISTS);
+                        case SHADOW_CHOICE -> next.chooseAlley(first ? AlleyChoice.WARN : AlleyChoice.FOLLOW);
+                        case APPROACH_CHOICE -> next.chooseAlley(first ? AlleyChoice.DOOR : AlleyChoice.WINDOW);
                         case ESCORT_CHOICE -> next.chooseEscort(first ? EscortChoice.REPORT
                                 : i == 1 ? EscortChoice.FOLLOW : EscortChoice.TIMEOUT);
                         case FIRE_CHOICE -> {
@@ -297,7 +304,7 @@ public final class OpeningRoutesTest {
                 DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
         int count = walk(opening, EnumSet.noneOf(Beat.class), 0);
         assert visited.size() == Beat.values().length : EnumSet.complementOf(visited);
-        assert count == 1152000 : count;
+        assert count == 2_257_920 : count;
         assert TWO_EVENING.dialogue.equals("어제 저녁에 이미 찾아갔네.");
         assert TWO_DOUBT.dialogue.equals("민우야. 혹시 나한테 무슨 하려는 말이 있는거야?");
         assert RECALL_CALL.dialogue.equals("재이가 창문으로 나루지기 아내분을 조용히 불러냈어.");

@@ -83,7 +83,29 @@ final class OpeningStory {
     enum FireChoice { UNRECORDED, LURE, EXPOSE }
     enum FireOutcome { PENDING, KEY_CLUE, NARROW_ESCAPE, TRUST, DELAY }
 
+    enum AlleyChoice {
+        UNRECORDED(null, null, null),
+        POUCH(Beat.SEARCH_CHOICE, "경비대원의 소지품을 확인한다.", Beat.SEARCH_POUCH),
+        WRISTS(Beat.SEARCH_CHOICE, "검은 외투의 남자를 먼저 살핀다.", Beat.SEARCH_WRISTS),
+        WARN(Beat.SHADOW_CHOICE, "다른 경비대원에게 위험을 알린다.", Beat.SHADOW_WARN),
+        FOLLOW(Beat.SHADOW_CHOICE, "초소까지 계속 몰래 따라간다.", Beat.SHADOW_FOLLOW),
+        DOOR(Beat.APPROACH_CHOICE, "형서와 함께 정문으로 향한다.", Beat.APPROACH_DOOR),
+        WINDOW(Beat.APPROACH_CHOICE, "초소 뒤쪽으로 돌아가 창문을 살핀다.", Beat.APPROACH_WINDOW);
+
+        final Beat prompt;
+        final String label;
+        final Beat result;
+
+        AlleyChoice(Beat prompt, String label, Beat result) {
+            this.prompt = prompt;
+            this.label = label;
+            this.result = result;
+        }
+    }
+
     enum Speaker {
+        LEFT_GUARD("왼쪽 경비대원", "watchman.webp"),
+        RIGHT_GUARD("오른쪽 경비대원", "watchman.webp"),
         PRISONER("검은 외투의 남자", "prisoner.webp"),
         WATCHMAN("경비대원", "watchman.webp"),
         FERRY_WIFE("나루지기 아내", "villager-mother.webp"),
@@ -515,6 +537,27 @@ final class OpeningStory {
         ESCORT_TRAIL("escort-trail.webp", "돌담에 몸을 숨기고 세 사람을 뒤따르는 민우"),
         ESCORT_EMPTY("escort-empty.webp", "세 사람이 사라진 텅 빈 돌계단을 내려다보는 민우"),
         ESCORT_LATE("escort-late.webp", "뒤늦게 형서에게 알리며 고개를 숙이는 민우"),
+        ALLEY_DETAILS("alley-details.webp", "남자의 손목에 감긴 밧줄과 대원의 허리춤에 매달린 주머니"),
+        ALLEY_PAIR("alley-pair.webp", "수레 쪽으로 시선을 돌린 대원과 묶인 남자"),
+        ALLEY_PUSH("alley-push.webp", "수레를 골목 한쪽으로 밀어 길을 트는 대원"),
+        ALLEY_HANDOFF("alley-handoff.webp", "불이 번진 집 앞에서 철용에게 현장을 맡기는 형서"),
+        ALLEY_CORNER("alley-corner.webp", "수레 앞에 멈춘 일행을 돌담 뒤에서 지켜보는 민우와 형서"),
+        ALLEY_FACE("alley-face.webp", "남자를 사이에 두고 오른쪽 대원에게 따져 묻는 형서"),
+        ALLEY_ROPE("alley-rope.webp", "검은 외투의 남자 손목에서 풀려 가는 매듭"),
+        ALLEY_CART("alley-cart.webp", "골목을 막은 짐수레 앞에 멈춘 세 사람"),
+        ALLEY_HIDE("alley-hide.webp", "돌담에 등을 붙이고 입을 가린 민우"),
+        ALLEY_KNOT("alley-knot.webp", "남자의 등 뒤에서 매듭을 만지는 오른쪽 대원"),
+        ALLEY_LISTEN("alley-listen.webp", "돌담 너머 대화에 놀란 민우"),
+        ALLEY_EMPTY("alley-empty.webp", "수레가 길가로 치워진 골목을 지나는 민우와 형서"),
+        ALLEY_RETURN("alley-return.webp", "맞은편에서 혼자 돌아오는 경비대원"),
+        ALLEY_SCOLD("alley-scold.webp", "경비대원을 꾸짖는 형서와 곁에 선 민우"),
+        ALLEY_RUSH("alley-rush.webp", "초소 정문으로 달려가는 형서와 민우"),
+        SEARCH_POUCH("search-pouch.webp", "형서가 지켜보는 가운데 대원의 주머니를 확인하는 민우"),
+        SEARCH_WRISTS("search-wrists.webp", "남자의 손목에 감긴 밧줄을 확인하는 민우"),
+        SHADOW_WARN("shadow-warn.webp", "수레를 옮기는 대원에게 경고하는 민우"),
+        SHADOW_FOLLOW("shadow-follow.webp", "다시 걷기 시작한 세 사람을 몰래 따라가는 민우"),
+        APPROACH_DOOR("approach-door.webp", "형서와 민우가 닫힌 초소 정문으로 다가가는 모습"),
+        APPROACH_WINDOW("approach-window.webp", "초소 뒤쪽 창문으로 몸을 낮춰 다가가는 민우"),
         ALARM_LATE("alarm-late.webp", "뒤늦게 연기가 피어오르는 창고를 향해 달리는 민우");
 
         final String asset;
@@ -3316,7 +3359,77 @@ final class OpeningStory {
         ESCORT_MISSED(Cut.ESCORT_EMPTY, "민우가 망설이는 사이 마지막 한 사람마저 모퉁이 너머로 사라졌다. 계단 아래엔 아무도 없었다."),
         ESCORT_LATE(Cut.ESCORT_LATE, "민우는 뒤늦게 형서에게 달려가 난간과 칼집을 두드리던 소리를 이야기했다."),
         ESCORT_LATE_ASK(Cut.ESCORT_LATE, Speaker.HYEONGSEO, Expression.TENSE, "칼집을 두드린 대원, 얼굴은 봤어?"),
-        ESCORT_LATE_END(Cut.ESCORT_LATE, Speaker.MINU, Expression.TENSE, "오른쪽에 있었다는 건 기억나는데… 뒷모습만 봐서 얼굴은 모르겠어요.");
+        ESCORT_LATE_END(Cut.ESCORT_LATE, Speaker.MINU, Expression.TENSE, "오른쪽에 있었다는 건 기억나는데… 뒷모습만 봐서 얼굴은 모르겠어요."),
+
+        // 16-1~3. 형서에게 바로 알렸다.
+        ALLEY_HANDOFF(Cut.ALLEY_HANDOFF, Speaker.HYEONGSEO, Expression.TENSE, "철용아, 여기 좀 맡아 줘. 난 잠깐 동문 초소에 다녀와야겠어."),
+        ALLEY_ASK(Cut.ALLEY_HANDOFF, Speaker.CHEOLYONG, Expression.SURPRISED, "지금요? 무슨 일이라도 생겼습니까?"),
+        ALLEY_SUSPECT(Cut.ALLEY_HANDOFF, Speaker.HYEONGSEO, Expression.TENSE, "아까 그 남자를 데려간 대원 중에 수상한 녀석이 있어."),
+        ALLEY_ACCEPT(Cut.ALLEY_HANDOFF, Speaker.CHEOLYONG, Expression.TENSE, "알겠습니다. 여긴 제가 맡겠습니다."),
+        ALLEY_DESCEND(Cut.ALLEY_CORNER, "돌계단을 내려간 형서와 민우는 골목 모퉁이에서 걸음을 멈췄다."),
+        ALLEY_BLOCKED(Cut.ALLEY_CORNER, "골목 끝에 짐수레가 비스듬히 길을 막고 있었다. 대원 한 명이 수레를 옮기려고 애쓰고 있었다."),
+        ALLEY_FOUND(Cut.ALLEY_CORNER, Speaker.MINU, Expression.SURPRISED, "대장님, 저기 있어요!"),
+        ALLEY_WHICH(Cut.ALLEY_CORNER, Speaker.HYEONGSEO, Expression.TENSE, "어느 쪽이었어?"),
+        ALLEY_IDENTIFY(Cut.ALLEY_CORNER, Speaker.MINU, Expression.TENSE, "지금 저 남자 옆에 서 있는 사람이요."),
+        ALLEY_REACH(Cut.ALLEY_KNOT, "형서가 대원의 얼굴을 확인하려고 몸을 조금 내밀었다. 그때 대원이 검은 외투의 남자 등 뒤로 손을 뻗었다."),
+        ALLEY_UNTIE(Cut.ALLEY_KNOT, Speaker.MINU, Expression.SURPRISED, "저 사람… 밧줄을 풀어 주려는 거 아니에요?"),
+        ALLEY_INTERRUPT(Cut.ALLEY_FACE, "형서가 골목 모퉁이에서 걸어 나오자 대원이 황급히 손을 거뒀다."),
+        ALLEY_HALT(Cut.ALLEY_FACE, Speaker.HYEONGSEO, Expression.ANGRY, "거기서 뭐 하는 거야?"),
+        ALLEY_ALARM(Cut.ALLEY_FACE, Speaker.RIGHT_GUARD, Expression.SURPRISED, "대, 대장님?"),
+        ALLEY_QUESTION(Cut.ALLEY_FACE, Speaker.HYEONGSEO, Expression.TENSE, "방금 그 손으로 뭘 하려고 했냐고."),
+        ALLEY_EXCUSE(Cut.ALLEY_FACE, Speaker.RIGHT_GUARD, Expression.TENSE, "밧줄이 느슨해진 것 같아서 다시 묶으려고 했습니다."),
+        ALLEY_CHECK(Cut.ALLEY_FACE, Speaker.HYEONGSEO, Expression.NEUTRAL, "그래? 그럼 어디 한번 보자."),
+        ALLEY_LOOSE(Cut.ALLEY_ROPE, "형서가 남자의 손목을 살펴봤다. 단단히 묶어 두었던 매듭이 절반쯤 풀려 있었다."),
+        ALLEY_DISARM(Cut.ALLEY_FACE, Speaker.HYEONGSEO, Expression.ANGRY, "칼 내려놔."),
+        ALLEY_DISTRACT(Cut.ALLEY_DETAILS, "대원이 칼을 내려놓으려 몸을 숙였다. 그 순간 대원의 허리춤에서 작은 주머니가 흔들리고, 남자의 등 뒤에서 밧줄이 스르르 미끄러졌다."),
+        SEARCH_CHOICE(Cut.ALLEY_DETAILS, "두 사람이 동시에 움직였다. 민우가 먼저 확인할 수 있는 건 한쪽뿐이다."),
+
+        // 16-4~6. 민우 혼자 뒤따라갔다.
+        ALLEY_HIDE(Cut.ALLEY_HIDE, "민우는 돌담에 등을 바짝 붙이고 손으로 입을 막았다."),
+        ALLEY_TURN(Cut.ALLEY_CART, "오른쪽 대원이 한동안 뒤를 살폈다. 그사이 왼쪽 대원은 골목을 막고 있는 짐수레를 붙잡았다."),
+        ALLEY_COMPLAIN(Cut.ALLEY_PAIR, Speaker.LEFT_GUARD, Expression.TENSE, "이거 누가 길 한가운데다 이렇게 놔둔 거야?"),
+        ALLEY_MOVE_CART(Cut.ALLEY_PAIR, Speaker.RIGHT_GUARD, Expression.NEUTRAL, "내가 이자를 보고 있을 테니 수레 좀 치워 줘."),
+        ALLEY_WAIT(Cut.ALLEY_PAIR, Speaker.LEFT_GUARD, Expression.NEUTRAL, "그래. 잠깐만 기다려."),
+        ALLEY_NOISE(Cut.ALLEY_PAIR, "왼쪽 대원이 수레 앞쪽으로 돌아갔다. 나무 바퀴가 바닥에 끌리는 소리가 골목에 울렸다."),
+        ALLEY_WHISPER(Cut.ALLEY_KNOT, "오른쪽 대원이 남자의 손목을 묶은 밧줄에 손을 대며 속삭였다."),
+        ALLEY_ESCAPE(Cut.ALLEY_KNOT, Speaker.RIGHT_GUARD, Expression.TENSE, "지금 풀어 줄 테니까 뒤쪽 골목으로 빠져나가."),
+        ALLEY_LEAVE(Cut.ALLEY_KNOT, Speaker.PRISONER, Expression.NEUTRAL, "놔둬."),
+        ALLEY_WHAT(Cut.ALLEY_KNOT, Speaker.RIGHT_GUARD, Expression.SURPRISED, "뭐?"),
+        ALLEY_INSIDE(Cut.ALLEY_KNOT, Speaker.PRISONER, Expression.TENSE, "여기서 도망치면 내가 무슨 수로 초소 안에 들어가?"),
+        ALLEY_STILL(Cut.ALLEY_KNOT, Speaker.RIGHT_GUARD, Expression.TENSE, "설마 아직도 그걸 찾을 생각이야?"),
+        ALLEY_SEND(Cut.ALLEY_KNOT, Speaker.PRISONER, Expression.NEUTRAL, "초소에 도착하면 저 녀석부터 내보내."),
+        ALLEY_SHOCK(Cut.ALLEY_LISTEN, Speaker.MINU, Expression.SURPRISED, "도망치려는 게 아니었어?"),
+        ALLEY_GOAL(Cut.ALLEY_LISTEN, Speaker.MINU, Expression.TENSE, "초소에 뭐가 있길래……."),
+        ALLEY_DRAWER(Cut.SEAL_DRAWER, Speaker.MINU, Expression.TENSE, "혹시 대장님 도장이 들어 있던 그 서랍을 말하는 건가?"),
+        ALLEY_MEMORY(Cut.FIRE_LOOK, "불길이 번지던 창고에서 남자가 외친 말이 떠올랐다."),
+        ALLEY_KEY(Cut.FIRE_LOOK, Speaker.BLACK_CLOAK, Expression.TENSE, "그 열쇠로 서랍이 안 열리면 어디를 손봐야 하는지!"),
+        ALLEY_MANBOK(Cut.ALLEY_LISTEN, Speaker.MINU, Expression.SURPRISED, "그래서 만복 아저씨한테 열쇠 얘기를 물어보려고 했던 거구나."),
+        ALLEY_READY(Cut.ALLEY_PUSH, "수레 바퀴가 삐걱거리며 길가로 밀려났다. 곧 세 사람이 다시 출발할 것 같았다."),
+        SHADOW_CHOICE(Cut.ALLEY_PUSH, "다른 대원에게 경고하려면 숨어 있던 곳에서 나가야 한다. 그러면 몰래 뒤를 밟을 수 없다."),
+
+        // 16-7~8. 신호를 뒤늦게 알렸다.
+        ALLEY_REASSURE(Cut.ESCORT_LATE, Speaker.HYEONGSEO, Expression.NEUTRAL, "괜찮아. 누굴 보냈는지는 내가 아니까."),
+        ALLEY_EMPTY(Cut.ALLEY_EMPTY, "둘이 골목에 들어섰을 때는 아무도 보이지 않았다. 길가에 짐수레 한 대만 덩그러니 서 있었다."),
+        ALLEY_TOO_LATE(Cut.ALLEY_EMPTY, Speaker.MINU, Expression.TENSE, "벌써 초소에 도착했을까요?"),
+        ALLEY_HURRY(Cut.ALLEY_EMPTY, Speaker.HYEONGSEO, Expression.TENSE, "서두르자."),
+        ALLEY_RETURN(Cut.ALLEY_RETURN, "동문 초소로 가는 길에 경비대원 한 명이 혼자 걸어오고 있었다. 형서를 발견한 대원이 걸음을 멈췄다."),
+        ALLEY_CAPTAIN(Cut.ALLEY_RETURN, Speaker.WATCHMAN, Expression.SURPRISED, "대장님?"),
+        ALLEY_ALONE(Cut.ALLEY_RETURN, Speaker.HYEONGSEO, Expression.TENSE, "왜 혼자 돌아오는 거야? 그 남자는?"),
+        ALLEY_RELAY(Cut.ALLEY_RETURN, Speaker.WATCHMAN, Expression.TENSE, "초소에 데려다 놨습니다. 같이 간 녀석이 불난 곳에 일손이 부족할 테니 먼저 돌아가라고 해서요."),
+        ALLEY_SCOLD(Cut.ALLEY_SCOLD, Speaker.HYEONGSEO, Expression.ANGRY, "내가 둘이서 함께 지키라고 했잖아!"),
+        ALLEY_SORRY(Cut.ALLEY_SCOLD, Speaker.WATCHMAN, Expression.SURPRISED, "죄, 죄송합니다!"),
+        ALLEY_NOW(Cut.ALLEY_SCOLD, Speaker.MINU, Expression.TENSE, "대장님, 그럼 지금 초소에는……."),
+        ALLEY_TWO(Cut.ALLEY_SCOLD, Speaker.HYEONGSEO, Expression.TENSE, "둘만 남아 있겠네."),
+        ALLEY_RUSH(Cut.ALLEY_RUSH, "형서가 검 손잡이를 움켜쥐고 초소를 향해 달리기 시작했다."),
+        APPROACH_CHOICE(Cut.ALLEY_RUSH, "형서가 곧 정문을 열 것이다. 안에 있는 두 사람이 눈치채기 전에 뒤쪽 창문을 살피려면 지금 갈라져야 한다."),
+
+        // 17. 각 선택 직후의 장면
+        SEARCH_POUCH(Cut.SEARCH_POUCH, "형서가 대원을 지켜보는 사이, 민우는 대원의 허리춤에 달린 작은 주머니의 끈을 풀었다."),
+        SEARCH_WRISTS(Cut.SEARCH_WRISTS, "민우는 남자의 등 뒤로 돌아갔다. 느슨해진 밧줄 사이로 남자가 한쪽 손을 빼내려 하고 있었다."),
+        SHADOW_WARN(Cut.SHADOW_WARN, Speaker.MINU, Expression.TENSE, "잠깐만요! 저 두 사람, 한패예요!"),
+        SHADOW_FOLLOW(Cut.SHADOW_FOLLOW, "세 사람이 다시 걷기 시작했다. 민우는 발소리가 빗소리에 묻힐 만큼 거리를 두고 뒤따랐다."),
+        APPROACH_DOOR(Cut.APPROACH_DOOR, "민우가 형서의 등 뒤에 바짝 붙었다. 형서가 소리를 죽여 정문의 고리를 잡았다."),
+        APPROACH_WINDOW(Cut.APPROACH_WINDOW, "민우는 형서에게 뒤쪽을 살피겠다고 귀띔하고 초소 옆으로 돌아갔다. 창문 아래에 다다르자 몸을 낮췄다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -3466,6 +3579,13 @@ final class OpeningStory {
                 };
                 case ESCORT_CALL, ESCORT_ACCUSE -> ESCORT_GRAB;
                 case ESCORT_SILENCE -> story.fireOutcome == FireOutcome.KEY_CLUE ? ESCORT_KEY : ESCORT_CRASH;
+                case ESCORT_REPORT_END -> ALLEY_HANDOFF;
+                case ESCORT_TRAIL_END -> ALLEY_HIDE;
+                case ESCORT_LATE_END -> ALLEY_REASSURE;
+                case ALLEY_GOAL, ALLEY_DRAWER -> {
+                    if (this == ALLEY_GOAL && story.junctionChoice == JunctionChoice.POST) yield ALLEY_DRAWER;
+                    yield story.fireOutcome == FireOutcome.KEY_CLUE ? ALLEY_MEMORY : ALLEY_READY;
+                }
                 default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
             };
         }
@@ -3484,12 +3604,17 @@ final class OpeningStory {
             };
         }
 
+        boolean isAlleyChoice() {
+            return this == SEARCH_CHOICE || this == SHADOW_CHOICE || this == APPROACH_CHOICE;
+        }
+
         boolean hasChoices() {
             return this == CHOICE || this == POST_CHOICE || this == DIKE_CHOICE
                     || this == STOREHOUSE_CHOICE || this == RESCUE_CHOICE || this == OFFICE_CHOICE
                     || this == DUTY_CHOICE || this == WIND_CHOICE || this == BOAT_CHOICE
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
-                    || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE;
+                    || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
+                    || isAlleyChoice();
         }
 
         int timeLimitMs() {
@@ -3500,8 +3625,7 @@ final class OpeningStory {
         }
 
         boolean isEnding() {
-            return this == ALARM_PURSUIT || this == ESCORT_REPORT_END
-                    || this == ESCORT_TRAIL_END || this == ESCORT_LATE_END;
+            return this == ALARM_PURSUIT || isBetween(SEARCH_POUCH, APPROACH_WINDOW);
         }
 
         boolean isTitle() {
@@ -3509,7 +3633,7 @@ final class OpeningStory {
         }
 
         boolean isWarehouseChapter() {
-            return isBetween(FIRE_TITLE, ESCORT_LATE_END);
+            return isBetween(FIRE_TITLE, APPROACH_WINDOW);
         }
 
         private boolean isBetween(Beat first, Beat last) {
@@ -3539,6 +3663,7 @@ final class OpeningStory {
     PaperChoice paperChoice = PaperChoice.UNRECORDED;
     LedgerChoice ledgerChoice = LedgerChoice.UNRECORDED;
     AlarmChoice alarmChoice = AlarmChoice.UNRECORDED;
+    AlleyChoice alleyChoice = AlleyChoice.UNRECORDED;
     EscortChoice escortChoice = EscortChoice.UNRECORDED;
     FireChoice fireChoice = FireChoice.UNRECORDED;
     FireOutcome fireOutcome = FireOutcome.PENDING;
@@ -3672,6 +3797,12 @@ final class OpeningStory {
             case TIMEOUT -> Beat.ALARM_MISSED;
             case UNRECORDED -> throw new IllegalArgumentException();
         };
+    }
+
+    void chooseAlley(AlleyChoice choice) {
+        if (beat != choice.prompt) return;
+        alleyChoice = choice;
+        beat = choice.result;
     }
 
     void chooseEscort(EscortChoice choice) {
@@ -3898,6 +4029,7 @@ final class OpeningStory {
     // Each choice occurs at most once, in order. The recorded answers also work
     // as a history for existing saves and omit choices on paths we never took.
     Beat previousChoice() {
+        if (alleyChoice != AlleyChoice.UNRECORDED) return alleyChoice.prompt;
         if (escortChoice != EscortChoice.UNRECORDED) return Beat.ESCORT_CHOICE;
         if (fireChoice != FireChoice.UNRECORDED) return Beat.FIRE_CHOICE;
         if (alarmChoice != AlarmChoice.UNRECORDED) return Beat.ALARM_CHOICE;
@@ -3919,6 +4051,7 @@ final class OpeningStory {
         Beat target = previousChoice();
         if (target == null) return false;
         switch (target) {
+            case SEARCH_CHOICE, SHADOW_CHOICE, APPROACH_CHOICE -> alleyChoice = AlleyChoice.UNRECORDED;
             case ESCORT_CHOICE -> escortChoice = EscortChoice.UNRECORDED;
             case FIRE_CHOICE -> {
                 fireChoice = FireChoice.UNRECORDED;
@@ -3964,6 +4097,7 @@ final class OpeningStory {
         fireChoice = FireChoice.UNRECORDED;
         fireOutcome = FireOutcome.PENDING;
         escortChoice = EscortChoice.UNRECORDED;
+        alleyChoice = AlleyChoice.UNRECORDED;
         crossedUnseen = false;
     }
 }

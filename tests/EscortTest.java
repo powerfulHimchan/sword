@@ -25,7 +25,7 @@ public final class EscortTest {
             if (b == ESCORT_FACE) visible = true;
             assert b.speaker != (visible ? Speaker.BLACK_CLOAK : Speaker.PRISONER) : b;
             assert b.timeLimitMs() == (b == ESCORT_CHOICE ? 5000 : 0);
-            if (b.isEnding()) break;
+            if (b == ESCORT_REPORT_END || b == ESCORT_TRAIL_END || b == ESCORT_LATE_END) break;
             if (b.hasChoices()) {
                 assert b == ESCORT_CHOICE && b.next(s) == b && s.previousChoice() == FIRE_CHOICE;
                 s.chooseEscort(choice);

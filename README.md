@@ -14,7 +14,13 @@
 정체를 밝힌 경우에는 ‘밀기’를 연달아 눌러 게이지를 채운다. 선택과 조작 결과는 각각 저장된다.
 구조 결과에 따라 도망가는 남자를 발견하는 인물과 열쇠에 관한 심문이 달라진다.
 ‘세 번의 신호’에서는 5초 동안 형서에게 알리거나 세 사람을 따라갈 수 있다.
-시간을 넘기면 일행을 놓친 뒤 형서에게 보고한다. 현재 플레이 범위는 이 세 결과까지다.
+시간을 넘기면 일행을 놓친 뒤 형서에게 보고한다. 이어지는 ‘수상한 호송’에서 세 경로가 갈라진다.
+
+- 즉시 보고하면 형서와 매듭을 확인하고 대원의 소지품과 남자의 손목 중 하나를 살핀다.
+- 직접 따라가면 대화를 엿듣고 경고하거나 계속 미행한다. 1장 초소 조사와 2장 열쇠 단서에 따라 회상이 달라진다.
+- 늦게 알리면 혼자 돌아온 대원을 만난 뒤 형서와 정문으로 가거나 뒤쪽 창문으로 향한다.
+
+장면 17의 선택은 시간제한이 없으며, 각 선택 직후의 결과 컷까지 플레이할 수 있다.
 
 ## 장면별 조작
 
@@ -54,6 +60,7 @@ JDK 17 이상에서 다음 명령으로 조작 판정과 모든 경로를 확인
 mkdir -p build/tests
 javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction}.java tests/*.java
 java -ea -cp build/tests com.powerfulhimchan.sword.EscortTest
+java -ea -cp build/tests com.powerfulhimchan.sword.AlleyTest
 java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
 java -ea -cp build/tests com.powerfulhimchan.sword.OpeningRoutesTest
 ```
