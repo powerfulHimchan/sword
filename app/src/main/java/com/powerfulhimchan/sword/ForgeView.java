@@ -25,6 +25,7 @@ final class ForgeView extends View {
     private final RectF inset = new RectF();
     private Bitmap illustration;
     private Bitmap detail;
+    private Bitmap entryInk;
     private boolean focusRight;
     private boolean ropeInset;
     private boolean lowering;
@@ -51,7 +52,7 @@ final class ForgeView extends View {
         setFocusable(false);
         minimumAspect = switch (cut) {
             // The falling tag is just inside the left edge. Keep it in frame on tall phones.
-            case FORGE_DROP, RECORD_NOTE -> 1f;
+            case FORGE_DROP, RECORD_NOTE, ENTRY_PAGE -> 1f;
             case DIKE_BRIDGE, DOOR_OPEN, CARRY_ROPE, CARRY_BLANKET, ROPE_HOOK, BLANKET,
                     BOAT_MEMORY, BOAT_BELL, BOAT_MOORED, PIER, PIER_HIGH, BELL, BELL_HIGH,
                     SIGNAL_RETURN, SIGNAL_RETURN_HIGH, SIGNAL_BELL, SIGNAL_BELL_HIGH,
@@ -63,6 +64,15 @@ final class ForgeView extends View {
                     ESCORT_REVEAL, ESCORT_WALL, ESCORT_GLARE, ESCORT_SPARKS, ESCORT_WARNING,
                     ESCORT_ORDER, ESCORT_STAIRS, ESCORT_RAIL, ESCORT_SHEATH, ESCORT_TURN,
                     ESCORT_FORK, ESCORT_REPORT, ESCORT_TRAIL, ESCORT_EMPTY, ESCORT_LATE,
+                    ENTRY_PIN, ENTRY_ROPE, ENTRY_TIED, ENTRY_DRAWER,
+                    ENTRY_LIFT, ENTRY_CAPTAIN, ENTRY_COVER, ENTRY_COUGH,
+                    ENTRY_STUB, ENTRY_BURNT, ENTRY_RETURN, ENTRY_EMPTY,
+                    ENTRY_WATCH, ENTRY_KNIFE, ENTRY_KNOCK, ENTRY_POCKET,
+                    ENTRY_FLEE, ENTRY_ASH, ENTRY_LISTEN, ENTRY_HIDE,
+                    ENTRY_ALLEY, ENTRY_CLIMB, ENTRY_FACE, ENTRY_REACH,
+                    ENTRY_DUEL, ENTRY_TWIST, ENTRY_KNEEL, ENTRY_SPLIT,
+                    ENTRY_TRAIL, ENTRY_ENTER, ENTRY_ASSIGN, ENTRY_STEPS,
+                    ENTRY_HELP, ENTRY_PARTNER, ENTRY_SOOT,
                     EMBER_HANDOVER, EMBER_LOCKED, EMBER_PRY, EMBER_RAISE_KEY,
                     EMBER_GLANCE, EMBER_UNLOCK, EMBER_RIP, EMBER_TIP,
                     EMBER_BOLT, EMBER_CART_HOLD, EMBER_FORK, EMBER_SMOKE,
@@ -107,6 +117,7 @@ final class ForgeView extends View {
             default -> false;
         };
         illustration = image(cut.asset, bridgeView);
+        entryInk = cut == Cut.ENTRY_PAGE ? image("entry-ink.webp") : null;
         focusRight = cut == Cut.ROPE_DRIFT || cut == Cut.ROPE_FLOOD
                 || cut == Cut.ROPE_LIFT || cut == Cut.ROPE_LIFT_HIGH
                 || cut == Cut.FUGITIVE;
@@ -132,6 +143,13 @@ final class ForgeView extends View {
         } else if (ropeInset) {
             detail = image(story.ledgeFlooded() ? Cut.ROPE_FLOOD.asset : Cut.ROPE_DRIFT.asset);
             description += ". 확대 컷에 나루지기의 손끝에서 멀어진 밧줄이 보인다.";
+        }
+        if (beat == Beat.STUB_NAME || beat == Beat.STUB_DOUBT) {
+            detail = image("entry-slip.webp");
+            description += ". 종이 조각에 민우라는 이름만 남아 있다.";
+        } else if (beat == Beat.AID_JOB || beat == Beat.AID_WHAT || beat == Beat.AID_CROSS || beat == Beat.AID_LOST) {
+            detail = image("entry-occupation.webp");
+            description += ". 이름은 타서 사라지고 직업란에 대장장이 견습생이라고 적혀 있다.";
         }
         if (compareSeals) {
             detail = image(Cut.FALSE_ORDER.asset);
@@ -224,6 +242,15 @@ final class ForgeView extends View {
             frame.inset(0, margin);
         }
         drawCrop(canvas, illustration, frame, focusRight);
+        if (entryInk != null) {
+            // The hand-lettered insert is only shown on routes with the full entry.
+            float w = frame.width() * .90f;
+            float h = w * entryInk.getHeight() / entryInk.getWidth();
+            float x = frame.centerX() + .02f * frame.width(), y = frame.centerY();
+            inset.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
+            canvas.drawBitmap(entryInk, null, inset, paint);
+            return;
+        }
         if (drag != null) {
             drag.draw(canvas, frame);
             return;

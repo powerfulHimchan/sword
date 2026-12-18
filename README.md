@@ -41,6 +41,23 @@
 - 정문으로 들어갔다면 바닥의 장부를 구한다. 책상과 바닥 양쪽 모두 3초 안에 장부를 아래로 끌어내지 못하면 기록 일부가 탄다.
 - 뒤쪽 창문에서 지켜봤다면 5초 안에 형서에게 외치거나 덧문을 열어 대원의 시선을 끈다. 늦으면 형서가 직접 검을 막는 사이 남자가 문 쪽으로 돌아선다.
 
+## 2장 A 장면 20 · 장부에 적힌 이름
+
+장면 19의 마지막 대사에서 ‘계속’을 누르면 저장된 선택과 조작 결과에 따라 이야기가 이어진다.
+장부를 어디서 봤는지와 훼손 정도에 따라 민우가 읽을 수 있는 정보가 달라진다.
+
+| 장면 19에서 일어난 일 | 장면 20에서 확인할 수 있는 내용 |
+| --- | --- |
+| 열쇠를 빼앗음 | 형서가 대원을 제압하고 민우와 함께 온전한 기록을 읽는다. |
+| 한 장을 빼앗긴 뒤 장부를 구함 | 찢긴 조각에서 이름만 읽는다. 불이 옮겨붙었다면 글씨를 읽지 못한다. |
+| 갈림길에서 보고하거나 혼자 초소로 감 | 보고하면 빈 서랍을 발견한다. 혼자 가면 창문을 두드리거나 대원을 지켜볼 수 있다. 갈림길에서 시간을 넘겼다면 어제 기록이 탄다. |
+| 몰래 미행함 | 들키지 않고 덧문을 열면 이름과 직업을 읽고 만복 이야기를 듣는다. 들키면 도망치거나 창문으로 들어간다. 미리 자리를 떴다면 형서에게 알린다. |
+| 정문에서 장부를 챙김 | 철용과 온전한 기록을 읽는다. 장부가 그을렸다면 직업만 확인한다. |
+| 형서의 등 뒤에서 검을 뽑는 대원을 봄 | 외치면 남자가 민우를 알아보고, 시선을 끌면 형서가 대원을 붙잡는다. 늦었다면 남자를 쫓거나 형서를 돕는다. |
+
+세 선택에는 각각 5초가 주어진다. 시간을 넘기면 종이의 행방을 놓치거나, 대원에게 쫓기거나, 대원이 다시 형서를 공격하는 결과가 나온다.
+이후 장면에서 장부 단서를 참조할 때는 `OpeningStory.entryClue()`를 사용한다. 창문에서 이름을 불린 것과 장부에서 직접 읽은 것을 구분한다.
+
 ## 장면별 조작
 
 새 장면을 구성할 때는 이야기 속 행동에 맞춰 연타, 타이밍 맞추기, 단서 찾기, 길게 누르기 등의 짧은 조작을 섞는다.
@@ -82,6 +99,7 @@ java -ea -cp build/tests com.powerfulhimchan.sword.EscortTest
 java -ea -cp build/tests com.powerfulhimchan.sword.AlleyTest
 java -ea -cp build/tests com.powerfulhimchan.sword.RecordsTest
 java -ea -cp build/tests com.powerfulhimchan.sword.EmbersTest
+java -ea -cp build/tests com.powerfulhimchan.sword.NamesTest
 java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
 java -ea -cp build/tests com.powerfulhimchan.sword.OpeningRoutesTest
 ```

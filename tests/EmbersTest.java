@@ -32,7 +32,8 @@ public final class EmbersTest {
             assert !s.dialogue().isBlank() && s.currentCut() != null;
             assert b.timeLimitMs() == (b == FORK_CHOICE || b == BLADE_CHOICE ? 5000 : 0);
             s = load(b, from, s.emberChoice, s.emberOutcome);
-            if (b.isEnding()) break;
+            if (b == end) break;
+            assert !b.isEnding();
             if (b.hasChoices()) {
                 assert choice.prompt == b && b.next(s) == b;
                 s.chooseEmber(choice);
@@ -45,7 +46,7 @@ public final class EmbersTest {
                 assert s.emberOutcome == outcome;
             } else s.beat = b.next(s);
         }
-        assert s.beat == end && end.next(s) == end && endings.add(end) : s.beat;
+        assert s.beat == end && end.next(s) != end && endings.add(end) : s.beat;
         assert s.emberChoice == choice && s.emberOutcome == outcome;
         if (choice != UNRECORDED) {
             assert s.rewindChoice() && s.beat == choice.prompt;

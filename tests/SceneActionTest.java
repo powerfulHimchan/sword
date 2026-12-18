@@ -12,7 +12,8 @@ public final class SceneActionTest {
         for (OpeningStory.Beat beat : OpeningStory.Beat.values()) {
             int limit = beat.timeLimitMs();
             switch (beat) {
-                case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE, FORK_CHOICE, BLADE_CHOICE -> {
+                case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE, FORK_CHOICE, BLADE_CHOICE,
+                        SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE -> {
                     assert limit == 5000 && beat.hasChoices();
                     RescueTimer timer = new RescueTimer(limit, 10000);
                     assert timer.remainingAt(0) == 5000;

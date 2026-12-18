@@ -26,6 +26,7 @@ public final class OpeningRoutesTest {
         copy.escortChoice = s.escortChoice;
         copy.alleyChoice = s.alleyChoice;
         copy.emberChoice = s.emberChoice;
+        copy.entryChoice = s.entryChoice;
         copy.emberOutcome = s.emberOutcome;
         copy.crossedUnseen = s.crossedUnseen;
         return copy;
@@ -46,6 +47,7 @@ public final class OpeningRoutesTest {
         assert back.escortChoice == before.escortChoice;
         assert back.alleyChoice == before.alleyChoice;
         assert back.emberChoice == before.emberChoice && back.emberOutcome == before.emberOutcome;
+        assert back.entryChoice == before.entryChoice && back.entryClue() == before.entryClue();
         assert back.fireChoice == before.fireChoice && back.fireOutcome == before.fireOutcome;
         assert back.currentCut() == before.currentCut() && back.dialogue().equals(before.dialogue());
     }
@@ -140,6 +142,9 @@ public final class OpeningRoutesTest {
                     assert path.contains(FIRE_CLUE) == path.contains(FIRE_SECRET);
                     assert (path.contains(FIRE_SECRET) || path.contains(FIRE_NARROW)) == lure;
                     OpeningStory back = resume(s);
+                    if (s.entryChoice != EntryChoice.UNRECORDED) {
+                        assert back.rewindChoice() && back.beat == s.entryChoice.prompt;
+                    }
                     if (s.emberChoice != EmberChoice.UNRECORDED) {
                         assert back.rewindChoice() && back.beat == s.emberChoice.prompt;
                     }
@@ -236,6 +241,12 @@ public final class OpeningRoutesTest {
                         case DUTY_CHOICE -> next.chooseDuty(first ? Duty.WHEEL : Duty.LANDING);
                         case WIND_CHOICE -> next.chooseGate(first ? GateChoice.LOCK : GateChoice.RAISE);
                         case BOAT_CHOICE -> next.chooseBoat(first ? BoatChoice.SECURE : i == 1 ? BoatChoice.SIGNAL : BoatChoice.TIMEOUT);
+                        case SLICE_CHOICE -> next.chooseEntry(first ? EntryChoice.KNOCK
+                                : i == 1 ? EntryChoice.WATCH : EntryChoice.CUT);
+                        case HIDE_CHOICE -> next.chooseEntry(first ? EntryChoice.RUN
+                                : i == 1 ? EntryChoice.CLIMB : EntryChoice.CHASED);
+                        case FIGHT_CHOICE -> next.chooseEntry(first ? EntryChoice.FOLLOW
+                                : i == 1 ? EntryChoice.HELP : EntryChoice.DELAY);
                         case FORK_CHOICE -> next.chooseEmber(first ? EmberChoice.REPORT
                                 : i == 1 ? EmberChoice.SCOUT : EmberChoice.SMOKE);
                         case PEEK_CHOICE -> next.chooseEmber(first ? EmberChoice.PEEK : EmberChoice.LEAVE);
@@ -316,7 +327,7 @@ public final class OpeningRoutesTest {
                 DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
         int count = walk(opening, EnumSet.noneOf(Beat.class), 0);
         assert visited.size() == Beat.values().length : EnumSet.complementOf(visited);
-        assert count == 5_207_040 : count;
+        assert count == 7_418_880 : count;
         assert TWO_EVENING.dialogue.equals("어제 저녁에 이미 찾아갔네.");
         assert TWO_DOUBT.dialogue.equals("민우야. 혹시 나한테 무슨 하려는 말이 있는거야?");
         assert RECALL_CALL.dialogue.equals("재이가 창문으로 나루지기 아내분을 조용히 불러냈어.");

@@ -40,6 +40,7 @@ import static com.powerfulhimchan.sword.OpeningStory.LedgerChoice;
 import static com.powerfulhimchan.sword.OpeningStory.AlarmChoice;
 import static com.powerfulhimchan.sword.OpeningStory.AlleyChoice;
 import static com.powerfulhimchan.sword.OpeningStory.EmberChoice;
+import static com.powerfulhimchan.sword.OpeningStory.EntryChoice;
 import static com.powerfulhimchan.sword.OpeningStory.EmberOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.EscortChoice;
 import static com.powerfulhimchan.sword.OpeningStory.FireChoice;
@@ -66,6 +67,7 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_GATE_CHOICE = "chapter_1_gate_choice";
     private static final String CHAPTER_1_JUNCTION_CHOICE = "chapter_1_junction_choice";
     private static final String CHAPTER_1_ALARM_CHOICE = "chapter_1_alarm_choice";
+    private static final String ENTRY_CHOICE = "chapter_2_entry_choice";
     private static final String EMBER_CHOICE = "chapter_2_ember_choice";
     private static final String EMBER_OUTCOME = "chapter_2_ember_outcome";
     private static final String CHAPTER_2_ALLEY_CHOICE = "chapter_2_alley_choice";
@@ -155,6 +157,7 @@ public final class MainActivity extends Activity {
                 LedgerChoice.UNRECORDED.name()));
         story.alarmChoice = AlarmChoice.valueOf(save.getString(CHAPTER_1_ALARM_CHOICE,
                 AlarmChoice.UNRECORDED.name()));
+        story.entryChoice = EntryChoice.valueOf(save.getString(ENTRY_CHOICE, EntryChoice.UNRECORDED.name()));
         story.emberChoice = EmberChoice.valueOf(save.getString(EMBER_CHOICE, EmberChoice.UNRECORDED.name()));
         story.emberOutcome = EmberOutcome.valueOf(save.getString(EMBER_OUTCOME, EmberOutcome.PENDING.name()));
         story.alleyChoice = AlleyChoice.valueOf(save.getString(CHAPTER_2_ALLEY_CHOICE,
@@ -372,7 +375,9 @@ public final class MainActivity extends Activity {
         timer.start(now);
         int left = timer.remainingAt(now);
         if (left == 0) {
-            if (story.beat.isEmberChoice()) {
+            if (story.beat.isEntryChoice()) {
+                chooseEntry(EntryChoice.timeout(story.beat));
+            } else if (story.beat.isEmberChoice()) {
                 chooseEmber(null);
             } else if (story.beat == Beat.BOAT_CHOICE) {
                 chooseBoat(BoatChoice.TIMEOUT);
@@ -427,6 +432,12 @@ public final class MainActivity extends Activity {
             story.choosePaper(timer.expired(SystemClock.elapsedRealtime()) ? PaperChoice.TIMEOUT : requested);
             commitBeat();
         }
+    }
+
+    private void chooseEntry(EntryChoice choice) {
+        if (!resumed || story.beat != choice.prompt) return;
+        story.chooseEntry(timer.expired(SystemClock.elapsedRealtime()) ? EntryChoice.timeout(story.beat) : choice);
+        commitBeat();
     }
 
     private void chooseEmber(EmberChoice choice) {
@@ -498,6 +509,7 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_2_FIRE_CHOICE, story.fireChoice.name())
                 .putString(CHAPTER_2_FIRE_OUTCOME, story.fireOutcome.name())
                 .putString(CHAPTER_2_ESCORT_CHOICE, story.escortChoice.name())
+                .putString(ENTRY_CHOICE, story.entryChoice.name())
                 .putString(EMBER_CHOICE, story.emberChoice.name())
                 .putString(EMBER_OUTCOME, story.emberOutcome.name())
                 .putString(CHAPTER_2_ALLEY_CHOICE, story.alleyChoice.name())
@@ -513,9 +525,9 @@ public final class MainActivity extends Activity {
         if (!resumed) return;
         switch (story.beat) {
             case SIGNAL_ONE, SIGNAL_TWO, SIGNAL_THREE -> sounds.play(bell, .65f, .65f, 1, 0, 1f);
-            case ESCORT_THREE -> sounds.play(railKnocks, .8f, .8f, 1, 0, 1f);
+            case ESCORT_THREE, STUB_KNOCK -> sounds.play(railKnocks, .8f, .8f, 1, 0, 1f);
             case ESCORT_ECHO -> sounds.play(sheathKnocks, .42f, .42f, 1, 0, .9f);
-            case ESCORT_TWO_TAPS -> sounds.play(sheathKnocks, .8f, .8f, 1, 0, 1f);
+            case ESCORT_TWO_TAPS, STUB_ECHO -> sounds.play(sheathKnocks, .8f, .8f, 1, 0, 1f);
             case ALARM_SOUND, FIRE_TITLE -> sounds.play(fireBell, .7f, .7f, 1, 0, 1f);
             case TIE_SIGNAL, RING_SAFE, LATE_BELL -> sounds.play(signal, .65f, .65f, 1, 0, 1f);
             case REQUEST, FIX_HIT -> playClink();
@@ -726,6 +738,12 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.PAPER_CHOICE) {
             addButton("종이를 먼저 낚아챈다.", true, () -> choosePaper(PaperChoice.TAKE));
             addButton("숨어서 주민의 뒤를 밟는다.", true, () -> choosePaper(PaperChoice.FOLLOW));
+        } else if (beat.isEntryChoice()) {
+            for (EntryChoice choice : EntryChoice.values()) {
+                if (choice.prompt == beat && choice.label != null) {
+                    addButton(choice.label, true, () -> chooseEntry(choice));
+                }
+            }
         } else if (beat.isEmberChoice()) {
             for (EmberChoice choice : EmberChoice.values()) {
                 if (choice.prompt == beat && choice.label != null) {
