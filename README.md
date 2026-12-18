@@ -20,7 +20,7 @@
 - 직접 따라가면 대화를 엿듣고 경고하거나 계속 미행한다. 1장 초소 조사와 2장 열쇠 단서에 따라 회상이 달라진다.
 - 늦게 알리면 혼자 돌아온 대원을 만난 뒤 형서와 정문으로 가거나 뒤쪽 창문으로 향한다.
 
-장면 17의 선택은 시간제한이 없다. 저장된 선택에 따라 장면 18 ‘사라져야 하는 기록’까지 이어진다.
+장면 17의 선택은 시간제한이 없다. 저장된 선택에 따라 장면 18 ‘사라져야 하는 기록’으로 이어진다.
 
 | 선택 | 장면 18에서 확인한 단서와 상황 |
 | --- | --- |
@@ -30,6 +30,16 @@
 | 계속 미행 | 두 사람이 장부 전체를 태울 계획임을 엿듣는다. |
 | 정문 진입 | 등잔을 기울이는 남자와 바닥에 펼쳐진 장부를 발견한다. |
 | 뒤쪽 창문 | 남자가 어제 해 질 무렵의 기록 한 장을 숨기는 것을 민우만 본다. |
+
+## 2장 A 장면 19 · 불길보다 먼저
+
+이전 버전에서 장면 18의 마지막 대사를 저장했다면 ‘계속’을 눌러 해당 갈래를 이어 간다.
+
+- 소지품에서 열쇠를 확보했다면 형서가 서랍 앞에서 대원을 추궁한다. 지시서를 확보했다면 대원이 한 장을 찢어 간 뒤 민우가 책상 위의 장부를 구한다.
+- 수레 옆에서 경고했다면 5초 안에 형서에게 알리거나 혼자 살피러 간다. 시간이 지나면 초소에서 연기가 난다.
+- 계속 미행했다면 덧문을 열거나 창고로 돌아간다. 덧문을 천천히 위로 밀면 이름을 확인하고, 급하게 밀면 두 사람에게 들킨다.
+- 정문으로 들어갔다면 바닥의 장부를 구한다. 책상과 바닥 양쪽 모두 3초 안에 장부를 아래로 끌어내지 못하면 기록 일부가 탄다.
+- 뒤쪽 창문에서 지켜봤다면 5초 안에 형서에게 외치거나 덧문을 열어 대원의 시선을 끈다. 늦으면 형서가 직접 검을 막는 사이 남자가 문 쪽으로 돌아선다.
 
 ## 장면별 조작
 
@@ -71,6 +81,7 @@ javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,R
 java -ea -cp build/tests com.powerfulhimchan.sword.EscortTest
 java -ea -cp build/tests com.powerfulhimchan.sword.AlleyTest
 java -ea -cp build/tests com.powerfulhimchan.sword.RecordsTest
+java -ea -cp build/tests com.powerfulhimchan.sword.EmbersTest
 java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
 java -ea -cp build/tests com.powerfulhimchan.sword.OpeningRoutesTest
 ```

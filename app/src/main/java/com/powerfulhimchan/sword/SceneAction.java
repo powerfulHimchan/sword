@@ -3,7 +3,9 @@ package com.powerfulhimchan.sword;
 /** One playable beat. The caller advances time only while the scene is visible. */
 final class SceneAction {
     enum Kind {
-        PULL, STRIKE, TRACK, SUPPORT, CROSS, STAMP, DISTRACT, PUSH;
+        PULL, STRIKE, TRACK, SUPPORT, CROSS, STAMP, DISTRACT, PUSH, LEDGER, SHUTTER;
+
+        boolean isDrag() { return this == LEDGER || this == SHUTTER; }
 
         boolean isTiming() { return this == STRIKE || this == DISTRACT; }
         boolean isRepeatedTap() { return this == PULL || this == PUSH; }
@@ -17,6 +19,11 @@ final class SceneAction {
     // Integer units keep the result independent of the display refresh rate.
     static final int FULL = 100_000;
     static final int STEP = FULL / 8;
+    static final int LEDGER_MS = 3000;
+    private static final int SHUTTER_MS = 900;
+    private float dragPosition;
+    private float noise;
+
     static final int HOLD_MS = 2000;
     static final int GRACE_MS = 100;
     private static final int LOSS_PER_MS = 22; // 22% per second
@@ -37,11 +44,13 @@ final class SceneAction {
         progress = switch (kind) {
             case STRIKE, DISTRACT -> Math.max(0, savedProgress) % (2 * SWEEP_MS);
             case CROSS -> Math.max(0, savedProgress) % LOOK_CYCLE;
-            case TRACK, STAMP -> 0;
+            case TRACK, STAMP, SHUTTER -> 0;
+            case LEDGER -> Math.max(0, Math.min(LEDGER_MS, savedProgress));
             default -> Math.min(FULL, Math.max(0, savedProgress));
         };
         grace = Math.max(0, Math.min(savedGrace, GRACE_MS));
         if (progress == FULL) result = Result.SUCCESS;
+        if (kind == Kind.LEDGER && progress == LEDGER_MS) result = Result.FAILURE;
     }
 
     static SceneAction fromLegacy(Kind kind, int millis, int taps) {
@@ -49,7 +58,7 @@ final class SceneAction {
             case PULL, PUSH -> Math.min(7, Math.max(0, taps)) * STEP;
             case SUPPORT -> Math.min(HOLD_MS, Math.max(0, millis)) * (FULL / HOLD_MS);
             case STRIKE, DISTRACT -> millis;
-            case TRACK, CROSS, STAMP -> 0;
+            case TRACK, CROSS, STAMP, LEDGER, SHUTTER -> 0;
         };
         return new SceneAction(kind, value, GRACE_MS);
     }
@@ -61,7 +70,7 @@ final class SceneAction {
     Print selected() { return selected; }
 
     boolean running() {
-        return result == Result.ACTIVE && (kind.isTiming() || kind == Kind.CROSS || holding || progress > 0);
+        return result == Result.ACTIVE && (kind.isTiming() || kind == Kind.CROSS || kind == Kind.LEDGER || holding || progress > 0);
     }
 
     void tick(long now) {
@@ -72,6 +81,9 @@ final class SceneAction {
             progress = (int) ((progress + delta) % (2 * SWEEP_MS));
         } else if (kind == Kind.CROSS) {
             progress = (int) ((progress + delta) % LOOK_CYCLE);
+        } else if (kind == Kind.LEDGER) {
+            progress = (int) Math.min(LEDGER_MS, progress + delta);
+            if (progress == LEDGER_MS) result = Result.FAILURE;
         } else if (holding) {
             fill(delta * (FULL / HOLD_MS));
         } else {
@@ -85,10 +97,34 @@ final class SceneAction {
     void pause(long now) {
         tick(now);
         if (holding) hold(false, now);
+        releaseDrag();
         lastTime = -1;
     }
 
+    float dragPosition() { return dragPosition; }
+
+    // Only motion builds noise. Waiting before a fast flick cannot buy a quiet opening.
+    void drag(float fraction, long elapsedSinceMove, long now) {
+        if (!kind.isDrag() || result != Result.ACTIVE) return;
+        tick(now);
+        if (result != Result.ACTIVE) return;
+        float next = Math.max(0f, Math.min(1f, fraction));
+        if (kind == Kind.SHUTTER) {
+            float allowance = Math.min(120, Math.max(0, elapsedSinceMove)) / (float) SHUTTER_MS;
+            noise = Math.max(0, noise + Math.abs(next - dragPosition) - allowance);
+            if (noise > .22f) result = Result.FAILURE;
+        }
+        dragPosition = next;
+        if (next == 1f && result == Result.ACTIVE) result = Result.SUCCESS;
+    }
+
+    void releaseDrag() {
+        if (result == Result.ACTIVE) dragPosition = noise = 0;
+    }
+
     float position() {
+        if (kind == Kind.LEDGER) return 1f - progress / (float) LEDGER_MS;
+        if (kind == Kind.SHUTTER) return dragPosition;
         if (kind.isTiming()) {
             return Math.min(progress, 2 * SWEEP_MS - progress) / (float) SWEEP_MS;
         }

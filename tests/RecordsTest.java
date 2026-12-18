@@ -31,10 +31,11 @@ public final class RecordsTest {
             assert restored.beat.next(restored) == b.next(s);
             assert restored.rewindChoice() && restored.beat == choice.prompt;
             assert restored.escortChoice == escort && restored.alleyChoice == AlleyChoice.UNRECORDED;
-            if (b.isEnding()) break;
+            if (b == last) break;
+            assert !b.isEnding();
             s.beat = b.next(s);
         }
-        assert s.beat == last && last.next(s) == last && s.alleyChoice == choice : s.beat;
+        assert s.beat == last && last.next(s) != last && s.alleyChoice == choice : s.beat;
         assert path.contains(RECORD_COMPARE) == (choice == AlleyChoice.POUCH);
         assert path.contains(RECORD_DRAIN) == (choice == AlleyChoice.POUCH);
         assert path.contains(RECORD_NOTE) == (choice == AlleyChoice.WRISTS);

@@ -20,6 +20,7 @@ final class ActionPanel extends LinearLayout {
     private final ForgeView forge;
     private final ActionArtwork art;
     private final View prompt;
+    private android.widget.ProgressBar meter;
     private final LinearLayout row;
     private final Runnable frame = this::update;
     private final Runnable finish;
@@ -36,13 +37,23 @@ final class ActionPanel extends LinearLayout {
         art = new ActionArtwork(font);
         setOrientation(VERTICAL);
         boolean footprints = action.kind == Kind.TRACK;
-        if (action.kind == Kind.STAMP) {
+        if (action.kind == Kind.STAMP || action.kind.isDrag()) {
             android.widget.TextView instructions = new android.widget.TextView(context);
-            instructions.setText("도장 찍기\n\n" + title);
+            instructions.setText(switch (action.kind) {
+                case LEDGER -> title + "\n\n3초 안에 아래로 끌어당기세요.";
+                case SHUTTER -> title;
+                default -> "도장 찍기\n\n" + title;
+            });
             instructions.setTextColor(0xfffff0d7);
             instructions.setTypeface(font);
             instructions.setTextSize(18);
             instructions.setGravity(android.view.Gravity.CENTER);
+            if (action.kind.isDrag()) {
+                meter = new android.widget.ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
+                meter.setMax(1000);
+                meter.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffedbd83));
+                addView(meter, new LayoutParams(-1, dp(18)));
+            }
             prompt = instructions;
             addView(prompt, new LayoutParams(-1, 0, 1));
         } else {
@@ -58,8 +69,10 @@ final class ActionPanel extends LinearLayout {
         LayoutParams rowParams = new LayoutParams(-1, 0, footprints ? 288 : 212);
         rowParams.topMargin = dp(11);
         rowParams.bottomMargin = dp(4);
-        if (action.kind != Kind.STAMP) addView(row, rowParams);
-        if (action.kind == Kind.STAMP) {
+        if (action.kind != Kind.STAMP && !action.kind.isDrag()) addView(row, rowParams);
+        if (action.kind.isDrag()) {
+            forge.enableDrag(action, () -> { if (active) refresh(); });
+        } else if (action.kind == Kind.STAMP) {
             forge.enableStamp(() -> {
                 if (!active) return;
                 action.stamp();
@@ -110,6 +123,13 @@ final class ActionPanel extends LinearLayout {
 
     private void refresh() {
         removeCallbacks(frame);
+        if (meter != null) {
+            meter.setProgress(Math.round(1000 * action.position()));
+            if (action.result() == Result.FAILURE) {
+                ((android.widget.TextView) prompt).setText(action.kind == Kind.LEDGER
+                        ? "불이 장부에 옮겨붙었다." : "끼익…!");
+            }
+        }
         if (action.kind == Kind.CROSS && action.result() == Result.ACTIVE) {
             forge.showGaze(action.gaze());
         } else {
@@ -149,7 +169,7 @@ final class ActionPanel extends LinearLayout {
                 case DISTRACT -> "부르기";
                 case STRIKE -> "망치질";
                 case CROSS -> "이동하기";
-                case STAMP -> throw new IllegalStateException("Stamp uses the illustration");
+                case STAMP, LEDGER, SHUTTER -> throw new IllegalStateException("Use the illustration");
                 case SUPPORT -> "부축하기, 길게 누르기";
                 case TRACK -> switch (print) {
                     case INTACT -> "온전한 발자국";

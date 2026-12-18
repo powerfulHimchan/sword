@@ -31,6 +31,7 @@ final class ForgeView extends View {
     private SceneAction.Gaze gaze;
     private SceneAction.Gaze drawnGaze;
     private StampScene stamp;
+    private SceneDrag drag;
     private boolean compareSeals;
     private float minimumAspect;
 
@@ -45,6 +46,7 @@ final class ForgeView extends View {
         Cut cut = story.currentCut();
         gaze = drawnGaze = null;
         stamp = null;
+        drag = null;
         setClickable(false);
         setFocusable(false);
         minimumAspect = switch (cut) {
@@ -61,6 +63,15 @@ final class ForgeView extends View {
                     ESCORT_REVEAL, ESCORT_WALL, ESCORT_GLARE, ESCORT_SPARKS, ESCORT_WARNING,
                     ESCORT_ORDER, ESCORT_STAIRS, ESCORT_RAIL, ESCORT_SHEATH, ESCORT_TURN,
                     ESCORT_FORK, ESCORT_REPORT, ESCORT_TRAIL, ESCORT_EMPTY, ESCORT_LATE,
+                    EMBER_HANDOVER, EMBER_LOCKED, EMBER_PRY, EMBER_RAISE_KEY,
+                    EMBER_GLANCE, EMBER_UNLOCK, EMBER_RIP, EMBER_TIP,
+                    EMBER_BOLT, EMBER_CART_HOLD, EMBER_FORK, EMBER_SMOKE,
+                    EMBER_TAKE, EMBER_PASS, EMBER_BROWSE, EMBER_ROW,
+                    EMBER_CAUGHT, EMBER_LEAVE, EMBER_FLOOR, EMBER_TABLE,
+                    EMBER_SAFE, EMBER_CHAR, EMBER_DAMAGED, EMBER_BLOCK,
+                    EMBER_HANDS, EMBER_BEHIND, EMBER_GRIP, EMBER_SHOUT,
+                    EMBER_PARRY, EMBER_OPEN, EMBER_SHUTTER, EMBER_CALL,
+                    EMBER_DISTRACT,
                     RECORD_COINS, RECORD_KEYS, RECORD_DEMAND, RECORD_FREE, RECORD_BIND,
                     RECORD_READ, RECORD_TEAR, RECORD_DRAIN, RECORD_ESCAPE, RECORD_POUCH,
                     RECORD_STANDOFF, RECORD_SPILL, RECORD_SHOUT, RECORD_ARRIVE, RECORD_EXIT, RECORD_PEEK,
@@ -155,7 +166,20 @@ final class ForgeView extends View {
         invalidate();
     }
 
+    void enableDrag(SceneAction action, Runnable refresh) {
+        boolean book = action.kind == SceneAction.Kind.LEDGER;
+        drag = new SceneDrag(action, image(book ? "ember-book.webp" : "ember-panel.webp"), refresh);
+        setContentDescription(book ? "3초 안에 장부를 아래로 끌어당기세요." : "덧문을 천천히 위로 밀어 올리세요.");
+        setClickable(true);
+        setFocusable(true);
+        invalidate();
+    }
+
     void cancelDrag() {
+        if (drag != null) {
+            drag.cancel();
+            invalidate();
+        }
         if (stamp != null) {
             stamp.cancel();
             invalidate();
@@ -163,6 +187,11 @@ final class ForgeView extends View {
     }
 
     @Override public boolean onTouchEvent(MotionEvent event) {
+        if (drag != null) {
+            drag.touch(event);
+            invalidate();
+            return true;
+        }
         if (stamp == null) return super.onTouchEvent(event);
         if (stamp.touch(event)) performClick();
         invalidate();
@@ -195,6 +224,10 @@ final class ForgeView extends View {
             frame.inset(0, margin);
         }
         drawCrop(canvas, illustration, frame, focusRight);
+        if (drag != null) {
+            drag.draw(canvas, frame);
+            return;
+        }
         drawnGaze = gaze;
         if (stamp != null || compareSeals) {
             // Match the same center crop as the square paper artwork, even on tall devices.

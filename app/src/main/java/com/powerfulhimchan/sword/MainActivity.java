@@ -39,6 +39,8 @@ import static com.powerfulhimchan.sword.OpeningStory.PaperChoice;
 import static com.powerfulhimchan.sword.OpeningStory.LedgerChoice;
 import static com.powerfulhimchan.sword.OpeningStory.AlarmChoice;
 import static com.powerfulhimchan.sword.OpeningStory.AlleyChoice;
+import static com.powerfulhimchan.sword.OpeningStory.EmberChoice;
+import static com.powerfulhimchan.sword.OpeningStory.EmberOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.EscortChoice;
 import static com.powerfulhimchan.sword.OpeningStory.FireChoice;
 import static com.powerfulhimchan.sword.OpeningStory.FireOutcome;
@@ -64,6 +66,8 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_GATE_CHOICE = "chapter_1_gate_choice";
     private static final String CHAPTER_1_JUNCTION_CHOICE = "chapter_1_junction_choice";
     private static final String CHAPTER_1_ALARM_CHOICE = "chapter_1_alarm_choice";
+    private static final String EMBER_CHOICE = "chapter_2_ember_choice";
+    private static final String EMBER_OUTCOME = "chapter_2_ember_outcome";
     private static final String CHAPTER_2_ALLEY_CHOICE = "chapter_2_alley_choice";
     private static final String CHAPTER_2_ESCORT_CHOICE = "chapter_2_escort_choice";
     private static final String CHAPTER_2_FIRE_CHOICE = "chapter_2_fire_choice";
@@ -151,6 +155,8 @@ public final class MainActivity extends Activity {
                 LedgerChoice.UNRECORDED.name()));
         story.alarmChoice = AlarmChoice.valueOf(save.getString(CHAPTER_1_ALARM_CHOICE,
                 AlarmChoice.UNRECORDED.name()));
+        story.emberChoice = EmberChoice.valueOf(save.getString(EMBER_CHOICE, EmberChoice.UNRECORDED.name()));
+        story.emberOutcome = EmberOutcome.valueOf(save.getString(EMBER_OUTCOME, EmberOutcome.PENDING.name()));
         story.alleyChoice = AlleyChoice.valueOf(save.getString(CHAPTER_2_ALLEY_CHOICE,
                 AlleyChoice.UNRECORDED.name()));
         story.escortChoice = EscortChoice.valueOf(save.getString(CHAPTER_2_ESCORT_CHOICE,
@@ -366,7 +372,9 @@ public final class MainActivity extends Activity {
         timer.start(now);
         int left = timer.remainingAt(now);
         if (left == 0) {
-            if (story.beat == Beat.BOAT_CHOICE) {
+            if (story.beat.isEmberChoice()) {
+                chooseEmber(null);
+            } else if (story.beat == Beat.BOAT_CHOICE) {
                 chooseBoat(BoatChoice.TIMEOUT);
             } else if (story.beat == Beat.PAPER_CHOICE) {
                 choosePaper(PaperChoice.TIMEOUT);
@@ -419,6 +427,17 @@ public final class MainActivity extends Activity {
             story.choosePaper(timer.expired(SystemClock.elapsedRealtime()) ? PaperChoice.TIMEOUT : requested);
             commitBeat();
         }
+    }
+
+    private void chooseEmber(EmberChoice choice) {
+        Beat beat = story.beat;
+        if (!resumed || !beat.isEmberChoice()) return;
+        if (timer != null && timer.expired(SystemClock.elapsedRealtime())) {
+            choice = beat == Beat.FORK_CHOICE ? EmberChoice.SMOKE : EmberChoice.LATE;
+        }
+        if (choice == null || choice.prompt != beat) return;
+        story.chooseEmber(choice);
+        commitBeat();
     }
 
     private void chooseEscort(EscortChoice choice) {
@@ -479,6 +498,8 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_2_FIRE_CHOICE, story.fireChoice.name())
                 .putString(CHAPTER_2_FIRE_OUTCOME, story.fireOutcome.name())
                 .putString(CHAPTER_2_ESCORT_CHOICE, story.escortChoice.name())
+                .putString(EMBER_CHOICE, story.emberChoice.name())
+                .putString(EMBER_OUTCOME, story.emberOutcome.name())
                 .putString(CHAPTER_2_ALLEY_CHOICE, story.alleyChoice.name())
                 .putBoolean(CHAPTER_1_CROSSED_UNSEEN, story.crossedUnseen)
                 .remove(CHOICE_REMAINING)
@@ -705,6 +726,12 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.PAPER_CHOICE) {
             addButton("종이를 먼저 낚아챈다.", true, () -> choosePaper(PaperChoice.TAKE));
             addButton("숨어서 주민의 뒤를 밟는다.", true, () -> choosePaper(PaperChoice.FOLLOW));
+        } else if (beat.isEmberChoice()) {
+            for (EmberChoice choice : EmberChoice.values()) {
+                if (choice.prompt == beat && choice.label != null) {
+                    addButton(choice.label, true, () -> chooseEmber(choice));
+                }
+            }
         } else if (beat.isAlleyChoice()) {
             for (AlleyChoice choice : AlleyChoice.values()) {
                 if (choice.prompt != beat) continue;

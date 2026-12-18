@@ -25,6 +25,8 @@ public final class OpeningRoutesTest {
         copy.fireOutcome = s.fireOutcome;
         copy.escortChoice = s.escortChoice;
         copy.alleyChoice = s.alleyChoice;
+        copy.emberChoice = s.emberChoice;
+        copy.emberOutcome = s.emberOutcome;
         copy.crossedUnseen = s.crossedUnseen;
         return copy;
     }
@@ -43,6 +45,7 @@ public final class OpeningRoutesTest {
         assert back.alarmChoice == before.alarmChoice;
         assert back.escortChoice == before.escortChoice;
         assert back.alleyChoice == before.alleyChoice;
+        assert back.emberChoice == before.emberChoice && back.emberOutcome == before.emberOutcome;
         assert back.fireChoice == before.fireChoice && back.fireOutcome == before.fireOutcome;
         assert back.currentCut() == before.currentCut() && back.dialogue().equals(before.dialogue());
     }
@@ -117,7 +120,8 @@ public final class OpeningRoutesTest {
                 boolean follow = s.paperChoice == PaperChoice.FOLLOW;
                 boolean late = s.paperChoice == PaperChoice.TIMEOUT;
                 boolean warehouse = s.alarmChoice != AlarmChoice.PURSUE;
-                assert actions == (take ? 3 : 4) + (warehouse ? 1 : 0);
+                assert actions == (take ? 3 : 4) + (warehouse ? 1 : 0)
+                        + (s.emberOutcome == EmberOutcome.PENDING ? 0 : 1);
                 assert path.contains(STORE_DUCK) && path.contains(PAPER_CHOICE);
                 assert path.contains(CHAPTER_ONE) && path.contains(FIRE_TITLE) == warehouse;
                 assert path.contains(RIVER_TITLE) == !warehouse && path.contains(FIRE_CHOICE) == warehouse;
@@ -136,6 +140,9 @@ public final class OpeningRoutesTest {
                     assert path.contains(FIRE_CLUE) == path.contains(FIRE_SECRET);
                     assert (path.contains(FIRE_SECRET) || path.contains(FIRE_NARROW)) == lure;
                     OpeningStory back = resume(s);
+                    if (s.emberChoice != EmberChoice.UNRECORDED) {
+                        assert back.rewindChoice() && back.beat == s.emberChoice.prompt;
+                    }
                     assert back.rewindChoice() && back.beat == s.alleyChoice.prompt;
                     assert back.alleyChoice == AlleyChoice.UNRECORDED && back.escortChoice == s.escortChoice;
                     assert back.rewindChoice() && back.beat == ESCORT_CHOICE;
@@ -229,6 +236,11 @@ public final class OpeningRoutesTest {
                         case DUTY_CHOICE -> next.chooseDuty(first ? Duty.WHEEL : Duty.LANDING);
                         case WIND_CHOICE -> next.chooseGate(first ? GateChoice.LOCK : GateChoice.RAISE);
                         case BOAT_CHOICE -> next.chooseBoat(first ? BoatChoice.SECURE : i == 1 ? BoatChoice.SIGNAL : BoatChoice.TIMEOUT);
+                        case FORK_CHOICE -> next.chooseEmber(first ? EmberChoice.REPORT
+                                : i == 1 ? EmberChoice.SCOUT : EmberChoice.SMOKE);
+                        case PEEK_CHOICE -> next.chooseEmber(first ? EmberChoice.PEEK : EmberChoice.LEAVE);
+                        case BLADE_CHOICE -> next.chooseEmber(first ? EmberChoice.SHOUT
+                                : i == 1 ? EmberChoice.OPEN : EmberChoice.LATE);
                         case SEARCH_CHOICE -> next.chooseAlley(first ? AlleyChoice.POUCH : AlleyChoice.WRISTS);
                         case SHADOW_CHOICE -> next.chooseAlley(first ? AlleyChoice.WARN : AlleyChoice.FOLLOW);
                         case APPROACH_CHOICE -> next.chooseAlley(first ? AlleyChoice.DOOR : AlleyChoice.WINDOW);
@@ -304,7 +316,7 @@ public final class OpeningRoutesTest {
                 DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
         int count = walk(opening, EnumSet.noneOf(Beat.class), 0);
         assert visited.size() == Beat.values().length : EnumSet.complementOf(visited);
-        assert count == 2_257_920 : count;
+        assert count == 5_207_040 : count;
         assert TWO_EVENING.dialogue.equals("어제 저녁에 이미 찾아갔네.");
         assert TWO_DOUBT.dialogue.equals("민우야. 혹시 나한테 무슨 하려는 말이 있는거야?");
         assert RECALL_CALL.dialogue.equals("재이가 창문으로 나루지기 아내분을 조용히 불러냈어.");
