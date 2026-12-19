@@ -58,6 +58,17 @@
 세 선택에는 각각 5초가 주어진다. 시간을 넘기면 종이의 행방을 놓치거나, 대원에게 쫓기거나, 대원이 다시 형서를 공격하는 결과가 나온다.
 이후 장면에서 장부 단서를 참조할 때는 `OpeningStory.entryClue()`를 사용한다. 창문에서 이름을 불린 것과 장부에서 직접 읽은 것을 구분한다.
 
+## 2장 A 장면 21 · 어제 동문을 지나간 사람
+
+장면 20의 마지막 대사에서 ‘계속’을 누르면 이전 선택과 장부 상태를 반영해 이어진다.
+
+- 초소에서 원본을 찾으면 형서가 대원을 심문한다. 창고에서는 남은 기록을 바탕으로 철용이 어제 본 아이를 떠올린다.
+- 신호를 엿들었다면 5초 안에 종이를 가져간 남자를 쫓거나 경비대원을 붙잡는다. 시간이 지나면 두 사람 모두 달아난다.
+- 창문 밖에서 소매를 잡히거나 안에서 손목을 잡히면 5초 안에 그림을 좌우로 번갈아 네 번 밀어 손을 뿌리친다. 손가락을 떼지 않고 방향을 바꿔도 된다. 실패하면 남자가 만복의 이름을 꺼낸다.
+- 재이에게 소식을 듣는 경우와 대장간을 지키던 대원에게 직접 듣는 경우를 구분한다. 창고에서 만날 때와 초소에서 만날 때 배경도 달라진다.
+
+1장에서 서랍을 확인한 뒤 형서가 다시 잠그는 과정을 추가했다. 밀짚모자를 쓴 남자의 짐, 가짜 명령서에 관한 민우의 설명, 장부에 남은 불자국이 앞선 선택에 따라 달라진다.
+
 ## 장면별 조작
 
 새 장면을 구성할 때는 이야기 속 행동에 맞춰 연타, 타이밍 맞추기, 단서 찾기, 길게 누르기 등의 짧은 조작을 섞는다.
@@ -100,6 +111,7 @@ java -ea -cp build/tests com.powerfulhimchan.sword.AlleyTest
 java -ea -cp build/tests com.powerfulhimchan.sword.RecordsTest
 java -ea -cp build/tests com.powerfulhimchan.sword.EmbersTest
 java -ea -cp build/tests com.powerfulhimchan.sword.NamesTest
+java -ea -cp build/tests com.powerfulhimchan.sword.WitnessTest
 java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
 java -ea -cp build/tests com.powerfulhimchan.sword.OpeningRoutesTest
 ```

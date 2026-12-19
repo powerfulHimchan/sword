@@ -44,7 +44,8 @@ public final class NamesTest {
             assert restored.currentCut() == s.currentCut() && restored.entryClue() == s.entryClue();
             assert restored.previousChoice() == s.previousChoice() && b.next(s) == b.next(restored);
             s = restored;
-            if (b.isEnding()) break;
+            if (b == end) break;
+            assert !b.isEnding();
             if (b.hasChoices()) {
                 assert b == choice.prompt && b.next(s) == b && b.timeLimitMs() == 5000;
                 int buttons = 0;
@@ -61,7 +62,7 @@ public final class NamesTest {
                 s.beat = b.next(s);
             }
         }
-        assert s.beat == end && s.beat.next(s) == end : start + " -> " + s.beat;
+        assert s.beat == end && !s.beat.isEnding() && s.beat.next(s) != end : start + " -> " + s.beat;
         assert s.entryChoice == choice && s.entryClue() == clue : start;
         assert sawPage == (clue == FULL);
         assert path.contains(ENTRY_DATE) == (start == KEY_GLANCE);

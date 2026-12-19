@@ -161,7 +161,25 @@ final class OpeningStory {
 
     enum EntryClue { NONE, NAME_ONLY, JOB_ONLY, FULL, PAGE_MISSING, BOOK_MISSING, DESTROYED }
 
+    enum SignalChoice {
+        UNRECORDED(null, null),
+        CHASE("형서에게 밀짚모자 남자를 쫓아가라고 한다.", Beat.HUSH_CHASE),
+        CATCH("초소로 돌아온 경비대원을 붙잡자고 한다.", Beat.HUSH_CATCH),
+        TIMEOUT(null, Beat.HUSH_TIMEOUT);
+
+        final String label;
+        final Beat result;
+
+        SignalChoice(String label, Beat result) {
+            this.label = label;
+            this.result = result;
+        }
+    }
+
+    enum StruggleOutcome { PENDING, FREE, HELD }
+
     enum Speaker {
+        UNKNOWN_VOICE("낯선 목소리", null),
         LEFT_GUARD("왼쪽 경비대원", "watchman.webp"),
         RIGHT_GUARD("오른쪽 경비대원", "watchman.webp"),
         PRISONER("검은 외투의 남자", "prisoner.webp"),
@@ -642,6 +660,48 @@ final class OpeningStory {
         RECORD_PAGE("record-page.webp", "장부 한 장의 귀퉁이를 집어 든 손"),
         RECORD_CONCEAL("record-conceal.webp", "형서에게 등을 보인 채 장부 한 장을 품에 감추는 남자"),
         RECORD_NOTE("record-note.webp", "어제 동문을 드나든 사람들의 기록을 없애라는 손글씨 지시서"),
+        WITNESS_LOCK("witness-lock.webp", "책상 서랍을 잠그는 형서"),
+        WITNESS_BROWSE("witness-browse.webp", "등잔 아래서 장부를 넘기는 대원"),
+        WITNESS_ENTRANCE("witness-entrance.webp", "초소 문 앞에 선 형서와 민우"),
+        WITNESS_SCORCHED("witness-scorched.webp", "모서리가 탄 장부를 안은 민우 뒤에서 검을 맞댄 형서와 대원"),
+        WITNESS_FLAME("witness-flame.webp", "책상 위에서 불타는 장부"),
+        WITNESS_BOUND("witness-bound.webp", "어두운 초소 기둥에 묶인 대원"),
+        WITNESS_PASS_EMPTY("witness-pass-empty.webp", "빈손으로 왔다가 종이를 건네받는 밀짚모자 남자"),
+        WITNESS_READ_EMPTY("witness-read-empty.webp", "종이를 읽는 밀짚모자 남자"),
+        WITNESS_FORK_EMPTY("witness-fork-empty.webp", "종이만 들고 떠나는 남자와 초소로 돌아오는 대원"),
+        WITNESS_EXCHANGE("witness-exchange.webp", "검은 외투의 남자에게 종이를 받는 짐꾼"),
+        WITNESS_WOUND("witness-wound.webp", "팔의 상처를 확인하는 형서와 민우"),
+        WITNESS_FLEE("witness-flee.webp", "골목으로 달아나는 경비대원"),
+        WITNESS_QUESTION("witness-question.webp", "기둥에 묶인 대원과 형서, 민우"),
+        WITNESS_KNEEL("witness-kneel.webp", "형서가 장부를 펼쳐 대원에게 묻는다"),
+        WITNESS_SHAME("witness-shame.webp", "고개를 떨군 대원"),
+        WITNESS_DUSK("witness-dusk.webp", "해 질 무렵 동문에 들어오는 짐꾼과 아이"),
+        WITNESS_HOOD("witness-hood.webp", "얼굴을 가린 아이"),
+        WITNESS_HEIGHT("witness-height.webp", "민우 키를 가늠하는 철용"),
+        WITNESS_LAMP("witness-lamp.webp", "등잔을 끄는 형서"),
+        WITNESS_WATCH("witness-watch.webp", "어두워진 초소에서 밖을 살피는 두 사람"),
+        WITNESS_PASS("witness-pass.webp", "종이를 건네는 경비대원"),
+        WITNESS_READ("witness-read.webp", "종이를 읽는 밀짚모자 남자"),
+        WITNESS_FORK("witness-fork.webp", "서로 갈라지는 두 사람"),
+        WITNESS_DOOR("witness-door.webp", "초소 문을 연 경비대원"),
+        WITNESS_SHOW("witness-show.webp", "창밖으로 장부를 보여 주는 경비대원"),
+        WITNESS_SLEEVE("witness-sleeve.webp", "창문 사이로 소매를 붙잡힌 민우"),
+        WITNESS_FREE("witness-free.webp", "창밖에서 팔을 빼낸 민우"),
+        WITNESS_OFFER("witness-offer.webp", "책상 너머로 장부를 내미는 남자"),
+        WITNESS_WRIST("witness-wrist.webp", "초소 안에서 손목을 붙잡힌 민우"),
+        WITNESS_RELEASE("witness-release.webp", "남자에게서 벗어난 민우"),
+        WITNESS_TAIL("witness-tail.webp", "대원을 뒤따라간 민우"),
+        WITNESS_CLOAK("witness-cloak.webp", "종이를 넘기는 검은 외투의 남자"),
+        WITNESS_REST("witness-rest.webp", "돌계단 아래에서 숨을 고르는 민우"),
+        WITNESS_MEET("witness-meet.webp", "등불을 든 재이와 만난 민우"),
+        WITNESS_NEWS("witness-news.webp", "머뭇거리며 소식을 전하는 재이"),
+        WITNESS_CHASE("witness-chase.webp", "민우를 쫓아오는 대원"),
+        WITNESS_OUTSIDE("witness-outside.webp", "초소 앞에 도착한 대장간 경비대원"),
+        WITNESS_WAREHOUSE("witness-warehouse.webp", "창고 근처에서 마주친 경비대원"),
+        WITNESS_POUND("witness-pound.webp", "대장간 문을 두드리는 대원"),
+        WITNESS_SHELF("witness-shelf.webp", "부서진 문과 쓰러진 선반"),
+        WITNESS_SECRET("witness-secret.webp", "선반 뒤의 계단"),
+        WITNESS_STUN("witness-stun.webp", "형서의 질문에 당황한 민우"),
         ENTRY_PIN("entry-pin.webp", "대원의 손목을 붙잡아 등잔을 지킨 형서"),
         ENTRY_ROPE("entry-rope.webp", "벽에서 밧줄을 꺼내는 민우"),
         ENTRY_TIED("entry-tied.webp", "기둥에 묶인 대원"),
@@ -724,9 +784,9 @@ final class OpeningStory {
 
     enum Beat {
         PROLOGUE_RIVER(Cut.VILLAGE,
-                "강을 끼고 자리 잡은 마을에는 물길을 조절하는 수문이 있었다. 그날 밤은 저녁부터 비가 그치지 않아, 동문 경비대가 밤새 강물 높이를 살피고 있었다."),
+                "강을 끼고 자리 잡은 마을에는 물길을 조절하는 수문이 있었다. 그날은 해가 진 뒤부터 비가 그치지 않아 동문 경비대가 밤새 강물 높이를 살피고 있었다."),
         PROLOGUE_FORGE(Cut.VILLAGE,
-                "동문으로 이어지는 골목 끝에는 대장장이 만복의 대장간이 있었다. 만복은 먼저 집으로 돌아갔고, 그에게 일을 배우는 민우가 남아 작업대에 흩어진 연장을 정리하고 있었다."),
+                "동문으로 이어지는 골목 끝에는 대장장이 만복의 대장간이 있었다. 해 질 무렵까지 제자 민우와 함께 일한 만복은 집으로 돌아갔다. 민우는 혼자 남아 연장을 정리하고 있었다."),
         CHAPTER_ONE(Cut.GUARD_POST, "빈 초소"),
         ARRIVAL(Cut.ARRIVAL, "빗소리 사이로 대장간 문이 열렸다."),
         REQUEST(Cut.REQUEST, Speaker.HYEONGSEO, Expression.NEUTRAL,
@@ -2345,18 +2405,18 @@ final class OpeningStory {
 
         DESK_WAIT(Cut.OPEN_DRAWER, Speaker.MINU, Expression.NEUTRAL,
                 "저거예요. 제가 말씀드렸던 서랍이요."),
-        DESK_SINCE(Cut.DESK_KEY, Speaker.HYEONGSEO, Expression.TENSE,
+        DESK_SINCE(Cut.OPEN_DRAWER, Speaker.HYEONGSEO, Expression.TENSE,
                 "아까부터 저렇게 열려 있었다는 거지?"),
-        DESK_CONFIRM(Cut.DESK_KEY, Speaker.MINU, Expression.NEUTRAL,
+        DESK_CONFIRM(Cut.OPEN_DRAWER, Speaker.MINU, Expression.NEUTRAL,
                 "네. 그때도 딱 저만큼 열려 있었어요."),
         DESK_STAIRS(Cut.OPEN_DRAWER, Speaker.HYEONGSEO, Expression.SURPRISED,
                 "열려 있네…."),
-        DESK_ASK(Cut.DESK_KEY, Speaker.MINU, Expression.NEUTRAL,
+        DESK_ASK(Cut.OPEN_DRAWER, Speaker.MINU, Expression.NEUTRAL,
                 "저기가 도장을 보관하시는 곳이에요?"),
-        DESK_LOCKED(Cut.DESK_KEY, Speaker.HYEONGSEO, Expression.TENSE,
+        DESK_LOCKED(Cut.OPEN_DRAWER, Speaker.HYEONGSEO, Expression.TENSE,
                 "응. 분명히 잠그고 나갔는데…."),
         DESK_UNLOCK(Cut.DESK_KEY,
-                "형서는 허리춤에서 작은 열쇠를 꺼냈다. 하지만 열쇠를 쓸 필요도 없이 서랍이 열렸다."),
+                "형서는 허리춤에서 작은 열쇠를 꺼냈다. 살짝 당겨 보니 열쇠를 꽂기도 전에 서랍이 쑥 열렸다."),
         DESK_ODD(Cut.DESK_KEY, Speaker.HYEONGSEO, Expression.TENSE,
                 "이상하네."),
         DESK_WHY(Cut.DESK_KEY, Speaker.MINU, Expression.NEUTRAL,
@@ -2370,7 +2430,7 @@ final class OpeningStory {
         DESK_SPARE(Cut.DESK_KEY, Speaker.MINU, Expression.NEUTRAL,
                 "저기 벽에 걸린 열쇠로도 열 수 있나요?"),
         DESK_ONLY(Cut.DESK_KEY, Speaker.HYEONGSEO, Expression.TENSE,
-                "아니. 저건 초소 문이랑 보관함 열쇠야. 이 서랍 열쇠는 나만 갖고 있어."),
+                "아니. 저건 초소 문이랑 보관함 열쇠야. 이 서랍은 어제 새로 맞춘 열쇠로 잠갔어. 그건 나만 갖고 있고."),
 
         SEAL_THERE(Cut.SEAL_DRAWER, Speaker.HYEONGSEO, Expression.NEUTRAL,
                 "도장은 그대로 있네."),
@@ -2566,6 +2626,8 @@ final class OpeningStory {
         CROWD_GO(Cut.CROWD_STORE, Speaker.CHEOLYONG, Expression.TENSE,
                 "일단 창고부터 확인하자."),
 
+        POST_RELOCK(Cut.WITNESS_LOCK,
+                "구겨진 종이를 빼내자 서랍이 끝까지 닫혔다. 형서는 열쇠를 돌린 뒤 손잡이를 당겨 잠긴 걸 확인했다."),
         POST_LEAVE(Cut.POST_DEPARTURE,
                 "형서는 두 장의 종이를 접어 품에 넣었다. 민우가 등불을 들고 앞장서서 초소를 나섰다."),
         POST_QUESTION(Cut.POST_DEPARTURE, Speaker.MINU, Expression.TENSE,
@@ -2583,6 +2645,8 @@ final class OpeningStory {
         POST_HURRY(Cut.POST_APPROACH, Speaker.HYEONGSEO, Expression.TENSE,
                 "그러기 전에 도착해야지. 서두르자."),
 
+        VILLAGE_RELOCK(Cut.WITNESS_LOCK,
+                "그 무렵, 혼자 초소에 들른 형서는 열려 있던 서랍을 다시 잠갔다. 밖에서 창고로 대피하라는 외침이 들리자 형서도 길을 나섰다."),
         VILLAGE_LEAVE(Cut.VILLAGE_APPROACH,
                 "철용은 할머니와 할아버지에게 처마 밑에서 기다려 달라고 부탁한 뒤 창고로 향했다."),
         VILLAGE_QUEUE(Cut.VILLAGE_APPROACH, Speaker.JAEI, Expression.TENSE,
@@ -3698,9 +3762,9 @@ final class OpeningStory {
         DESK_CHASE(Cut.RECORD_POUCH, "형서가 수레를 옮기던 대원에게 남자를 맡기고 달아난 대원을 뒤쫓았다. 민우도 뒤따라 달렸다."),
         DESK_KEY_TURN(Cut.EMBER_UNLOCK, "먼저 초소에 도착한 대원이 주머니에서 작은 열쇠를 꺼내 서랍에 꽂았다. 열쇠가 한 번에 돌아가지 않자 조금씩 앞뒤로 움직였다."),
         DESK_CLICK(Cut.EMBER_UNLOCK, "철컥. 서랍이 열렸다."),
-        DESK_FIND(Cut.EMBER_UNLOCK, "대원은 서랍 안쪽에서 두꺼운 장부를 꺼내 급하게 책장을 넘겼다."),
-        DESK_DATE(Cut.EMBER_UNLOCK, Speaker.RIGHT_GUARD, Expression.TENSE, "어제 기록이……."),
-        DESK_VOICE(Cut.EMBER_RIP, Speaker.HYEONGSEO, Expression.ANGRY, "거기서 멈춰!"),
+        DESK_FIND(Cut.WITNESS_BROWSE, "대원은 서랍 안쪽에서 두꺼운 장부를 꺼내 급하게 책장을 넘겼다."),
+        DESK_DATE(Cut.WITNESS_BROWSE, Speaker.RIGHT_GUARD, Expression.TENSE, "어제 기록이……."),
+        DESK_VOICE(Cut.WITNESS_BROWSE, Speaker.HYEONGSEO, Expression.ANGRY, "거기서 멈춰!"),
         DESK_TEAR(Cut.EMBER_RIP, "대원이 장부에서 한 장을 거칠게 찢어 품에 넣었다."),
         DESK_TIP(Cut.EMBER_TIP, "형서가 초소 안으로 들어서자 대원이 책상 위의 등잔을 밀어 넘어뜨렸다."),
         DESK_FIRE(Cut.EMBER_TIP, Speaker.MINU, Expression.SURPRISED, "대장님! 불이요!"),
@@ -3834,8 +3898,8 @@ final class OpeningStory {
         BACK_ASSIGN(Cut.ENTRY_ASSIGN, Speaker.HYEONGSEO, Expression.TENSE, "철용아! 여기 좀 맡아 줘!"),
         BACK_ACCEPT(Cut.ENTRY_ASSIGN, Speaker.CHEOLYONG, Expression.NEUTRAL, "알겠습니다!"),
         BACK_STEPS(Cut.ENTRY_STEPS, "형서와 민우가 돌계단을 내려가 동문 초소로 향했다."),
-        BACK_DOOR(Cut.ENTRY_STEPS, "두 사람이 초소에 도착했을 때는 이미 문이 활짝 열려 있었다."),
-        BACK_STAY(Cut.ENTRY_STEPS, Speaker.HYEONGSEO, Expression.TENSE, "민우야. 잠깐 여기 있어."),
+        BACK_DOOR(Cut.WITNESS_ENTRANCE, "두 사람이 초소에 도착했을 때는 이미 문이 활짝 열려 있었다."),
+        BACK_STAY(Cut.WITNESS_ENTRANCE, Speaker.HYEONGSEO, Expression.TENSE, "민우야. 잠깐 여기 있어."),
         BACK_ENTER(Cut.ENTRY_EMPTY, "형서가 검을 뽑고 안으로 들어갔다."),
         BACK_SHOCK(Cut.ENTRY_EMPTY, Speaker.HYEONGSEO, Expression.SURPRISED, "……이런."),
         BACK_EMPTY(Cut.ENTRY_EMPTY, "책상 서랍은 열려 있었고, 장부가 있어야 할 자리는 비어 있었다."),
@@ -3858,8 +3922,8 @@ final class OpeningStory {
         // 20-3C. 초소에서 연기가 났다.
         SMOKE_RUN(Cut.ENTRY_FLEE, "민우가 초소로 달려가는데 반대편 골목으로 사라지는 대원의 뒷모습이 보였다."),
         SMOKE_CRY(Cut.ENTRY_FLEE, Speaker.MINU, Expression.SURPRISED, "불이야!"),
-        SMOKE_OPEN(Cut.ENTRY_FLEE, "열린 문 너머로 불길이 보였다. 책상 위에서 장부가 불타고 있었다."),
-        SMOKE_NO(Cut.ENTRY_COVER, Speaker.MINU, Expression.TENSE, "안 돼!"),
+        SMOKE_OPEN(Cut.WITNESS_FLAME, "열린 문 너머로 불길이 보였다. 책상 위에서 장부가 불타고 있었다."),
+        SMOKE_NO(Cut.WITNESS_FLAME, Speaker.MINU, Expression.TENSE, "안 돼!"),
         SMOKE_COVER(Cut.ENTRY_COVER, "민우가 벽에 걸려 있던 두꺼운 천을 끌어내려 불길을 덮었다."),
         SMOKE_LOSS(Cut.ENTRY_ASH, "불은 꺼졌지만 장부의 절반 이상이 이미 타 버린 뒤였다. 어제 기록도 그 안에 있었다."),
 
@@ -3876,11 +3940,11 @@ final class OpeningStory {
 
         // 20-4B. 덧문 소리에 이미 들켰다.
         HIDE_GUARD(Cut.EMBER_CAUGHT, Speaker.WATCHMAN, Expression.TENSE, "제가 확인해 보겠습니다."),
-        HIDE_CHAIR(Cut.ENTRY_HIDE, "의자가 바닥에 끌리는 소리가 들렸다. 이어서 정문 쪽으로 발소리가 가까워졌다."),
-        HIDE_THINK(Cut.ENTRY_HIDE, Speaker.MINU, Expression.TENSE, "어떡하지? 곧 나올 텐데…."),
+        HIDE_CHAIR(Cut.RECORD_HIDE, "의자가 바닥에 끌리는 소리가 들렸다. 이어서 정문 쪽으로 발소리가 가까워졌다."),
+        HIDE_THINK(Cut.RECORD_HIDE, Speaker.MINU, Expression.TENSE, "어떡하지? 곧 나올 텐데…."),
         HIDE_CHOICE(Cut.ENTRY_HIDE, "골목으로 빠지면 장부를 두고 가야 한다. 창문으로 들어가면 검은 외투의 남자와 단둘이 남는다."),
-        HIDE_ALLEY(Cut.ENTRY_ALLEY, "정문이 열리는 순간, 민우는 좁은 골목으로 몸을 날렸다. 등 뒤로 대원의 발소리가 멀어졌다."),
-        HIDE_INSIDE(Cut.ENTRY_CLIMB, "문이 열리는 소리에 맞춰 민우가 창턱을 넘었다. 장부 앞에 있던 남자와 눈이 마주쳤다."),
+        HIDE_ALLEY(Cut.ENTRY_ALLEY, "대원이 문을 열고 고개를 돌리기 전에 민우는 좁은 골목으로 몸을 날렸다. 등 뒤로 대원의 발소리가 멀어졌다."),
+        HIDE_INSIDE(Cut.ENTRY_CLIMB, "대원이 정문에서 멀어지자 민우가 창턱을 넘었다. 장부 앞에 있던 남자와 눈이 마주쳤다."),
         HIDE_SURPRISE(Cut.ENTRY_CLIMB, Speaker.PRISONER, Expression.SURPRISED, "네가 왜 여기 있어?"),
         HIDE_LATE(Cut.ENTRY_ALLEY, "민우가 망설이는 사이 대원이 모퉁이까지 나왔다. 민우가 골목으로 뛰어들자 뒤에서 발소리가 따라붙었다."),
         HIDE_HALT(Cut.ENTRY_ALLEY, Speaker.WATCHMAN, Expression.ANGRY, "거기 서!"),
@@ -3892,7 +3956,7 @@ final class OpeningStory {
         RELAY_ASK(Cut.EMBER_CALL, Speaker.HYEONGSEO, Expression.TENSE, "무슨 장부?"),
         RELAY_TIME(Cut.EMBER_CALL, Speaker.MINU, Expression.NEUTRAL, "어제 해 질 무렵에 마을로 들어온 사람을 찾고 있었어요."),
         RELAY_ENTRY(Cut.EMBER_CALL, Speaker.HYEONGSEO, Expression.TENSE, "동문 출입 장부……."),
-        RELAY_HURRY(Cut.ENTRY_STEPS, Speaker.HYEONGSEO, Expression.TENSE, "서두르자. 아직 늦지 않았을지도 몰라."),
+        RELAY_HURRY(Cut.EMBER_CALL, Speaker.HYEONGSEO, Expression.TENSE, "서두르자. 아직 늦지 않았을지도 몰라."),
 
         // 20-5. 형서를 도울 대원들을 부른다.
         AID_DOOR(Cut.ENTRY_DUEL, "민우가 장부를 품에 안고 정문 쪽으로 물러섰다. 등 뒤에서 형서가 검을 든 대원과 맞서고 있었다."),
@@ -3967,10 +4031,188 @@ final class OpeningStory {
         // 어느 쪽이든 원본이 남아 있을 때만 보여 준다.
         ENTRY_MINE(Cut.ENTRY_PAGE, Speaker.MINU, Expression.SURPRISED, "제 이름이요?"),
         ENTRY_READ(Cut.ENTRY_PAGE, "민우가 장부를 가까이 들여다봤다."),
-        ENTRY_FORGE(Cut.ENTRY_PAGE, Speaker.MINU, Expression.TENSE, "전 어제 하루 종일 대장간에 있었어요. 저녁에도 만복 아저씨랑 같이 있었고요."),
+        ENTRY_FORGE(Cut.ENTRY_PAGE, Speaker.MINU, Expression.TENSE, "전 어제 하루 종일 대장간에 있었어요. 해 질 때까지 만복 아저씨랑 같이 일했고요."),
         ENTRY_FINGER(Cut.ENTRY_PAGE, "민우의 시선이 이름 옆에 적힌 글씨로 옮겨갔다."),
         ENTRY_JOB(Cut.ENTRY_PAGE, "대장장이 견습생."),
-        ENTRY_REALIZE(Cut.ENTRY_PAGE, Speaker.MINU, Expression.TENSE, "이름만 같은 사람이 아니네요…….");
+        ENTRY_REALIZE(Cut.ENTRY_PAGE, Speaker.MINU, Expression.TENSE, "이름만 같은 사람이 아니네요……."),
+
+        // 21-1. 초소에서 원본을 확보했다.
+        ASK_DENY(Cut.ENTRY_CAPTAIN, Speaker.MINU, Expression.TENSE, "대장님, 정말 저 아니에요."),
+        ASK_KNOW(Cut.ENTRY_CAPTAIN, Speaker.HYEONGSEO, Expression.NEUTRAL, "알아."),
+        ASK_HUH(Cut.ENTRY_CAPTAIN, Speaker.MINU, Expression.SURPRISED, "네?"),
+        ASK_BLADE(Cut.ENTRY_CAPTAIN, Speaker.HYEONGSEO, Expression.NEUTRAL, "어젯밤에 내가 직접 너한테 검을 맡겼잖아. 네가 아니라는 건 나도 알아."),
+        ASK_YES(Cut.ENTRY_CAPTAIN, Speaker.MINU, Expression.NEUTRAL, "아, 맞다……."),
+        ASK_WHY(Cut.ENTRY_CAPTAIN, Speaker.HYEONGSEO, Expression.TENSE, "그런데 왜 하필 네 이름을 썼을까?"),
+        ASK_TIED(Cut.WITNESS_QUESTION, "형서가 장부를 들고 기둥에 묶인 대원에게 다가갔다."),
+        ASK_WATCH(Cut.WITNESS_QUESTION, Speaker.HYEONGSEO, Expression.NEUTRAL, "어제 해 질 무렵에 동문을 지킨 게 너희 둘이었지?"),
+        ASK_SILENT(Cut.WITNESS_QUESTION, "대원은 대답하지 않았다."),
+        ASK_ANSWER(Cut.WITNESS_QUESTION, Speaker.HYEONGSEO, Expression.ANGRY, "대답해."),
+        ASK_GUARD(Cut.WITNESS_SHAME, Speaker.WATCHMAN, Expression.TENSE, "……예."),
+        ASK_WRITE(Cut.WITNESS_KNEEL, Speaker.HYEONGSEO, Expression.NEUTRAL, "그럼 이 기록도 네가 썼어?"),
+        ASK_ADMIT(Cut.WITNESS_KNEEL, Speaker.WATCHMAN, Expression.TENSE, "제가 쓴 건 맞습니다."),
+        ASK_FACE(Cut.WITNESS_KNEEL, Speaker.HYEONGSEO, Expression.TENSE, "잘 봐. 어제 들어온 사람이 이 아이야?"),
+        ASK_LIFT(Cut.WITNESS_QUESTION, "대원이 천천히 고개를 들어 민우를 바라봤다."),
+        ASK_NO(Cut.WITNESS_QUESTION, Speaker.WATCHMAN, Expression.NEUTRAL, "아닙니다."),
+        ASK_WHO(Cut.WITNESS_KNEEL, Speaker.HYEONGSEO, Expression.NEUTRAL, "그럼 누구였지?"),
+        ASK_UNSURE(Cut.WITNESS_SHAME, Speaker.WATCHMAN, Expression.TENSE, "그건 저도 모릅니다."),
+        ASK_DOUBT(Cut.WITNESS_KNEEL, Speaker.HYEONGSEO, Expression.TENSE, "네가 직접 적었다며?"),
+        ASK_PROXY(Cut.WITNESS_SHAME, Speaker.WATCHMAN, Expression.TENSE, "같이 온 사람이 대신 대답했습니다. 전 들은 대로 적었을 뿐입니다."),
+        ASK_COMPANY(Cut.WITNESS_SHAME, Speaker.MINU, Expression.NEUTRAL, "같이 온 사람이요?"),
+        ASK_PORTER(Cut.WITNESS_SHAME, Speaker.WATCHMAN, Expression.NEUTRAL, "나루에서 짐을 나르는 사람입니다."),
+        ASK_HAT(Cut.WITNESS_QUESTION, Speaker.MINU, Expression.SURPRISED, "혹시 밀짚모자를 쓰고 있었어요?"),
+        ASK_FLINCH(Cut.WITNESS_SHAME, "대원의 눈동자가 흔들렸다."),
+        ASK_CONFIRM(Cut.WITNESS_SHAME, Speaker.WATCHMAN, Expression.TENSE, "……예."),
+
+        // 21-2. 창고 앞에서 남은 기록에 따라 대화를 달리한다.
+        CART_NAME(Cut.ENTRY_PARTNER, Speaker.MINU, Expression.TENSE, "아저씨, 누가 제 이름을 쓰고 다니는 걸까요?"),
+        CART_FAKE(Cut.ENTRY_PARTNER, Speaker.CHEOLYONG, Expression.TENSE, "글쎄다. 내 이름을 댄 놈도 있었는데 네 이름까지……."),
+        CART_KNOW(Cut.ENTRY_PARTNER, Speaker.MINU, Expression.NEUTRAL, "두 사람이 서로 아는 사이일까요?"),
+        CART_MAYBE(Cut.ENTRY_PARTNER, Speaker.CHEOLYONG, Expression.NEUTRAL, "그럴 수도 있겠구나."),
+        CART_JOB(Cut.ENTRY_SOOT, Speaker.MINU, Expression.NEUTRAL, "그런데 이 마을에 다른 대장간이 또 있나요?"),
+        CART_ONLY(Cut.ENTRY_SOOT, Speaker.CHEOLYONG, Expression.NEUTRAL, "아니. 만복 어르신 대장간이 유일하지."),
+        CART_NEW(Cut.ENTRY_SOOT, Speaker.MINU, Expression.TENSE, "만복 아저씨한테 새로 일을 배우러 온 사람도 없었는데……."),
+        CART_PAUSE(Cut.ENTRY_SOOT, Speaker.CHEOLYONG, Expression.SURPRISED, "잠깐만. 대장장이 견습생이라고?"),
+        CART_RECALL(Cut.ENTRY_PARTNER, Speaker.CHEOLYONG, Expression.NEUTRAL, "그러고 보니 어제 저녁에 이상한 일이 하나 있었어."),
+        CART_WHAT(Cut.ENTRY_PARTNER, Speaker.MINU, Expression.NEUTRAL, "무슨 일이요?"),
+        CART_DUSK(Cut.WITNESS_DUSK, Speaker.CHEOLYONG, Expression.NEUTRAL, "동문 근처를 순찰하다가 낯선 아이를 한 명 봤거든."),
+        CART_PAIR(Cut.WITNESS_DUSK, Speaker.CHEOLYONG, Expression.NEUTRAL, "나루에서 일하는 짐꾼이랑 같이 들어오던 아이였어."),
+        CART_PORTER(Cut.WITNESS_DUSK, Speaker.MINU, Expression.SURPRISED, "짐꾼이요?"),
+        CART_PIN(Cut.WITNESS_DUSK, Speaker.CHEOLYONG, Expression.NEUTRAL, "그래. 내 장식을 대장간에 맡겨 달라고 부탁했던 그 사람이야."),
+        CART_HAT(Cut.WITNESS_DUSK, Speaker.MINU, Expression.SURPRISED, "밀짚모자를 쓴 그 사람이요?"),
+        CART_RIGHT(Cut.WITNESS_DUSK, Speaker.CHEOLYONG, Expression.NEUTRAL, "그래."),
+        CART_CHILD(Cut.WITNESS_HOOD, Speaker.MINU, Expression.NEUTRAL, "그 아이는 어떻게 생겼어요?"),
+        CART_SHADOW(Cut.WITNESS_HOOD, Speaker.CHEOLYONG, Expression.TENSE, "얼굴은 제대로 못 봤어. 그런데……."),
+        CART_HEIGHT(Cut.WITNESS_HEIGHT, "철용은 장부를 덮고 민우의 머리 위에 손을 들어 키를 가늠해 봤다."),
+        CART_MATCH(Cut.WITNESS_HEIGHT, Speaker.CHEOLYONG, Expression.TENSE, "키도 그렇고, 체격도 딱 너만 했어."),
+
+        // 21-3. 장부를 찢고 도주한 대원이 신호를 보냈다.
+        HUSH_LAMP(Cut.WITNESS_LAMP, "형서는 입술에 검지를 대고 창가에 남은 등잔불을 껐다."),
+        HUSH_SAME(Cut.WITNESS_LAMP, Speaker.HYEONGSEO, Expression.TENSE, "아까도 똑같은 소리가 났다고?"),
+        HUSH_REPLY(Cut.WITNESS_LAMP, Speaker.MINU, Expression.TENSE, "네. 한 사람이 세 번 두드리면 다른 사람이 두 번 두드렸어요."),
+        HUSH_TWO(Cut.WITNESS_WATCH, Speaker.HYEONGSEO, Expression.TENSE, "……밖에 적어도 두 명은 있겠네."),
+        HUSH_STEPS(Cut.WITNESS_WATCH, "형서는 정문 옆에 바짝 붙었다. 민우가 덧문 틈으로 밖을 내다보자 두 사람이 처마 밑에서 만났다."),
+        HUSH_ASK(Cut.WITNESS_WATCH, Speaker.UNKNOWN_VOICE, Expression.NEUTRAL, "가져왔어?"),
+        HUSH_GIVE(Cut.WITNESS_PASS, Speaker.WATCHMAN, Expression.TENSE, "여기 있습니다."),
+        HUSH_OPEN(Cut.WITNESS_READ, "종이를 펼치는 소리가 들렸다."),
+        HUSH_ONLY(Cut.WITNESS_READ, Speaker.UNKNOWN_VOICE, Expression.NEUTRAL, "이것밖에 없어?"),
+        HUSH_CAPTAIN(Cut.WITNESS_READ, Speaker.WATCHMAN, Expression.TENSE, "대장님이 갑자기 들이닥치는 바람에……."),
+        HUSH_REST(Cut.WITNESS_READ, Speaker.UNKNOWN_VOICE, Expression.NEUTRAL, "나머지는?"),
+        HUSH_BURN(Cut.WITNESS_READ, Speaker.WATCHMAN, Expression.TENSE, "불을 붙이고 나오긴 했는데, 다 탔는지는 모르겠습니다."),
+        HUSH_FAIL(Cut.WITNESS_READ, Speaker.UNKNOWN_VOICE, Expression.ANGRY, "쓸모없는 놈."),
+        HUSH_SCORCH(Cut.WITNESS_READ, Speaker.WATCHMAN, Expression.TENSE, "장부에 불이 옮겨붙는 것까지 확인했습니다."),
+        HUSH_GOOD(Cut.WITNESS_READ, Speaker.UNKNOWN_VOICE, Expression.NEUTRAL, "그래. 그럼 됐어."),
+        HUSH_HAT(Cut.WITNESS_READ, "남자가 종이를 접어 품에 넣었다. 고개를 들자 밀짚모자 아래로 낯익은 얼굴이 드러났다."),
+        HUSH_GASP(Cut.WITNESS_WATCH, Speaker.MINU, Expression.SURPRISED, "……!"),
+        HUSH_KNOW(Cut.WITNESS_WATCH, Speaker.HYEONGSEO, Expression.TENSE, "누군지 알겠어?"),
+        HUSH_LIE(Cut.WITNESS_WATCH, Speaker.MINU, Expression.TENSE, "그 사람이에요. 가짜 명령서를 들고 만복 아저씨를 찾아갔던 사람."),
+        HUSH_RETURN(Cut.WITNESS_FORK, "밀짚모자 남자가 골목으로 향했다. 대원은 불이 꺼진 초소 쪽으로 되돌아왔다."),
+        HUSH_SPLIT(Cut.WITNESS_WATCH, Speaker.HYEONGSEO, Expression.TENSE, "저 대원을 붙잡는 사이에 종이를 들고 간 놈은 놓칠 텐데……."),
+        HUSH_CHOICE(Cut.WITNESS_FORK, "형서가 남자를 쫓아가면 민우 혼자 대원을 막아야 한다. 둘이 대원을 붙잡는 동안엔 남자가 달아날 것이다."),
+        HUSH_CHASE(Cut.WITNESS_WATCH, Speaker.MINU, Expression.TENSE, "대장님, 종이를 가져간 사람을 쫓아가세요!"),
+        HUSH_MOVE(Cut.WITNESS_DOOR, "대원이 문을 여는 순간 형서가 어깨로 대원을 밀치고 밀짚모자 남자를 뒤쫓았다."),
+        HUSH_SLIP(Cut.WITNESS_FLEE, "민우가 문간에 다다랐을 때 대원은 벌써 반대편 골목으로 달아나고 있었다."),
+        HUSH_CATCH(Cut.WITNESS_WATCH, Speaker.MINU, Expression.TENSE, "저 대원부터 붙잡아요. 두 사람이 어디서 만나기로 했는지 알지도 몰라요."),
+        HUSH_ENTER(Cut.WITNESS_DOOR, "문을 열고 들어온 대원이 형서와 눈이 마주쳤다."),
+        HUSH_POINT(Cut.WITNESS_DOOR, Speaker.HYEONGSEO, Expression.ANGRY, "손 보여. 천천히."),
+        HUSH_HOLD(Cut.WITNESS_BOUND, "형서가 대원을 제압하자 민우가 벽에 걸린 밧줄을 가져왔다. 둘은 대원을 기둥에 묶었다. 밖에선 발소리가 멀어졌다."),
+        HUSH_TIMEOUT(Cut.WITNESS_DOOR, "두 사람이 망설이는 사이 문이 열렸다. 대원이 안을 들여다보다가 다급히 뒤를 돌아봤다."),
+        HUSH_CRY(Cut.WITNESS_DOOR, Speaker.WATCHMAN, Expression.ANGRY, "들켰습니다! 뛰세요!"),
+        HUSH_GONE(Cut.WITNESS_WATCH, "대원이 문을 힘껏 닫았다. 형서가 다시 문을 열었을 때는 두 사람 모두 골목 너머로 사라진 뒤였다."),
+
+        // 21-4. 창문을 두드린 경우와 지켜본 경우
+        SHOW_ASK(Cut.ENTRY_KNOCK, Speaker.MINU, Expression.TENSE, "그 장부에 뭐가 적혀 있는데요?"),
+        SHOW_WARN(Cut.ENTRY_KNOCK, Speaker.WATCHMAN, Expression.ANGRY, "네가 알 것 없어. 당장 돌아가!"),
+        SHOW_TELL(Cut.ENTRY_KNOCK, Speaker.MINU, Expression.TENSE, "대장님한테 다 말씀드릴 거예요."),
+        SHOW_STOP(Cut.ENTRY_KNOCK, "장부를 덮으려던 대원의 손이 멈췄다."),
+        SHOW_SURE(Cut.WITNESS_SHOW, Speaker.WATCHMAN, Expression.NEUTRAL, "……정말 그래도 괜찮겠어?"),
+        SHOW_WHAT(Cut.WITNESS_SHOW, Speaker.MINU, Expression.SURPRISED, "뭐가요?"),
+        SHOW_NAME(Cut.WITNESS_SHOW, Speaker.WATCHMAN, Expression.NEUTRAL, "여기 적힌 이름을 대장님이 보셔도 괜찮겠냐고."),
+        SHOW_LINE(Cut.WITNESS_SHOW, "대원이 장부를 창가로 가져왔다. 손가락 사이로 이름 하나가 보였다."),
+        SHOW_MINE(Cut.WITNESS_SHOW, Speaker.MINU, Expression.SURPRISED, "……제 이름이 왜 거기에 있어요?"),
+        TAIL_STEPS(Cut.WITNESS_TAIL, "대원이 초소를 나섰다. 민우는 대원이 모퉁이를 돌 때까지 기다렸다가 뒤를 밟았다."),
+        TAIL_SORRY(Cut.WITNESS_TAIL, Speaker.WATCHMAN, Expression.TENSE, "늦어서 죄송합니다."),
+        TAIL_ASK(Cut.WITNESS_TAIL, Speaker.UNKNOWN_VOICE, Expression.NEUTRAL, "아무도 따라오지 않았겠지?"),
+        TAIL_NO(Cut.WITNESS_TAIL, Speaker.WATCHMAN, Expression.NEUTRAL, "예."),
+        TAIL_GET(Cut.WITNESS_PASS, "밀짚모자를 쓴 남자가 손을 내밀었다. 대원이 품에서 접어 둔 종이를 꺼내 그 손에 올려놓았다."),
+        TAIL_AGAIN(Cut.WITNESS_READ, Speaker.MINU, Expression.TENSE, "또 저 사람이야……?"),
+
+        // 재이에게 소식을 들은 세 경로
+        RUN_DODGE(Cut.WITNESS_CHASE, "민우는 모퉁이를 돌자마자 나무 상자 뒤로 몸을 숨겼다. 대원의 발소리가 바로 앞을 지나쳤다."),
+        RUN_WAIT(Cut.WITNESS_REST, "발소리가 멀어진 뒤에야 민우는 돌계단 아래로 빠져나왔다."),
+        RUN_FORGE(Cut.WITNESS_REST, "민우는 창문에서 조용히 물러났다. 대장간으로 가려고 돌계단 아래까지 단숨에 달렸다."),
+        RUN_SWIFT(Cut.WITNESS_REST, "민우는 돌계단 아래에 다다라서야 걸음을 멈췄다."),
+        RUN_BREATH(Cut.WITNESS_REST, Speaker.MINU, Expression.TENSE, "하아…… 하아……."),
+        RUN_SAFE(Cut.WITNESS_REST, Speaker.MINU, Expression.TENSE, "따라오지는 않았나 봐."),
+        RUN_CALL(Cut.WITNESS_MEET, Speaker.JAEI, Expression.SURPRISED, "민우 씨?"),
+        RUN_JAEI(Cut.WITNESS_MEET, Speaker.MINU, Expression.SURPRISED, "재이 씨!"),
+        RUN_SEARCH(Cut.WITNESS_MEET, Speaker.JAEI, Expression.TENSE, "마침 잘 만났어요. 다들 민우 씨를 찾고 있어요!"),
+        RUN_WHY(Cut.WITNESS_MEET, Speaker.MINU, Expression.SURPRISED, "저를요? 무슨 일인데요?"),
+        RUN_NEWS(Cut.WITNESS_NEWS, Speaker.JAEI, Expression.TENSE, "대장간 앞을 지키던 경비대원분이 오셨는데……."),
+        RUN_PAUSE(Cut.WITNESS_NEWS, "재이는 잠시 말을 멈췄다."),
+        RUN_MISSING(Cut.WITNESS_NEWS, Speaker.JAEI, Expression.TENSE, "만복 어르신이 사라지셨대요."),
+
+        // 21-5. 창턱을 넘은 경우와 밖에서 붙잡힌 경우
+        LURE_ORDER(Cut.ENTRY_CLIMB, Speaker.MINU, Expression.TENSE, "그 장부 내려놔요."),
+        LURE_LAUGH(Cut.WITNESS_OFFER, Speaker.PRISONER, Expression.NEUTRAL, "허, 제 발로 들어올 줄은 몰랐는데."),
+        LURE_SMITH(Cut.WITNESS_OFFER, Speaker.MINU, Expression.TENSE, "왜 자꾸 만복 아저씨를 찾는 거예요?"),
+        LURE_WHY(Cut.WITNESS_OFFER, Speaker.PRISONER, Expression.NEUTRAL, "그 영감한테 물어볼 게 있었거든. 너한테도 그렇고."),
+        LURE_ME(Cut.WITNESS_OFFER, Speaker.MINU, Expression.SURPRISED, "저한테도요?"),
+        LURE_BOOK(Cut.WITNESS_OFFER, "남자가 책상 너머로 장부를 밀었다. 민우가 한 걸음 다가섰다."),
+        LURE_READ(Cut.WITNESS_OFFER, Speaker.PRISONER, Expression.NEUTRAL, "이게 누구 이름인지 읽어 보겠어?"),
+        LURE_NAME(Cut.WITNESS_OFFER, Speaker.MINU, Expression.SURPRISED, "……민우?"),
+        LURE_CATCH(Cut.WITNESS_WRIST, "민우가 장부에 손을 뻗는 순간 남자가 손목을 낚아챘다."),
+        GRIP_CATCH(Cut.WITNESS_SLEEVE, "형서가 대원의 검을 막는 사이, 창밖으로 뻗어 나온 손이 민우의 소매를 움켜쥐었다."),
+        GRIP_NO(Cut.WITNESS_SLEEVE, Speaker.MINU, Expression.TENSE, "이거 놔요!"),
+        GRIP_STILL(Cut.WITNESS_SLEEVE, Speaker.PRISONER, Expression.NEUTRAL, "가만히 있어. 다치게 할 생각은 없으니까."),
+        GRIP_CRY(Cut.WITNESS_SLEEVE, Speaker.MINU, Expression.ANGRY, "놓으라고요!"),
+        GRIP_TEST(Cut.WITNESS_SLEEVE, "손을 뿌리치세요."),
+        GRIP_FREE(Cut.WITNESS_FREE, "민우가 몸을 틀어 남자의 손을 뿌리쳤다."),
+        GRIP_GASP(Cut.WITNESS_FREE, Speaker.PRISONER, Expression.SURPRISED, "이런……!"),
+        GRIP_BACK(Cut.WITNESS_FREE, "민우는 남자의 손이 닿지 않는 곳까지 물러섰다."),
+        GRIP_WHY(Cut.WITNESS_FREE, Speaker.MINU, Expression.TENSE, "저한테 대체 왜 이러는 거예요?"),
+        GRIP_REPLY(Cut.WITNESS_FREE, Speaker.PRISONER, Expression.NEUTRAL, "네가 아직 여기 있으면 곤란하거든."),
+        GRIP_FAIL(Cut.WITNESS_SLEEVE, "남자가 민우의 팔을 더 단단히 붙잡았다."),
+        GRIP_WHERE(Cut.WITNESS_SLEEVE, Speaker.MINU, Expression.TENSE, "왜…… 왜 저를 데려가려고 하는 거예요?"),
+        GRIP_KNOW(Cut.WITNESS_SLEEVE, Speaker.PRISONER, Expression.NEUTRAL, "걱정하지 마. 네가 아는 사람도 거기 있으니까."),
+        GRIP_WHO(Cut.WITNESS_SLEEVE, Speaker.MINU, Expression.SURPRISED, "제가 아는 사람이요?"),
+        GRIP_SMITH(Cut.WITNESS_SLEEVE, Speaker.PRISONER, Expression.NEUTRAL, "만복이라고 했던가?"),
+
+        // 21-6. 합류 위치와 전투 결과
+        LOST_BOOK(Cut.WITNESS_ENTRANCE, Speaker.HYEONGSEO, Expression.TENSE, "민우야, 장부를 통째로 가져갔어."),
+        LOST_WATCH(Cut.WITNESS_FLEE, "민우가 다시 고개를 들었을 때는 대원이 이미 달아난 뒤였다. 골목 쪽에서 형서의 목소리가 들렸다."),
+        LOST_CALL(Cut.WITNESS_OUTSIDE, Speaker.HYEONGSEO, Expression.TENSE, "민우야! 수레 옆에 있던 대원이 네가 이쪽으로 갔다더구나. 괜찮아?"),
+        LOST_FIRE(Cut.WITNESS_OUTSIDE, "불이 났다는 외침을 듣고 달려온 형서가 민우를 초소 밖으로 데리고 나왔다."),
+        LOST_SILENCE(Cut.ENTRY_KNEEL, "대원은 이를 악문 채 대답하지 않았다. 형서는 대원을 기둥에 묶은 뒤 밖으로 나가 민우와 합류했다."),
+        LOST_HELP(Cut.ENTRY_ENTER, "민우가 발밑의 의자를 대원 쪽으로 힘껏 밀었다. 대원이 발을 헛디뎠다."),
+        LOST_PIN(Cut.ENTRY_KNEEL, "형서가 그 틈에 대원의 팔을 꺾어 검을 떨어뜨렸다."),
+        LOST_SAFE(Cut.ENTRY_KNEEL, Speaker.HYEONGSEO, Expression.TENSE, "고마워, 민우야. 다친 데 없지?"),
+        LOST_WOUND(Cut.ENTRY_ENTER, "대원의 칼끝이 형서의 팔을 스쳤다. 형서는 벽을 박차고 대원의 품으로 파고들었다."),
+        LOST_WRIST(Cut.ENTRY_KNEEL, "형서가 대원의 손목을 비틀자 검이 바닥에 떨어졌다."),
+        LOST_ARM(Cut.WITNESS_WOUND, Speaker.MINU, Expression.SURPRISED, "대장님, 팔에서 피가……!"),
+        LOST_LATER(Cut.WITNESS_WOUND, Speaker.HYEONGSEO, Expression.TENSE, "얕게 베였어. 이 녀석부터 묶자."),
+        LOST_BIND(Cut.ENTRY_TIED, "둘은 대원을 기둥에 묶은 뒤 달아난 남자를 찾으러 문밖으로 나섰다."),
+        LOST_TRAIL(Cut.ENTRY_TRAIL, "민우는 골목 끝에서 속도를 늦췄다. 앞서가던 남자가 누군가에게 다가가고 있었다."),
+        LOST_PASS(Cut.WITNESS_CLOAK, "검은 외투의 남자가 품에서 종이를 꺼냈다. 밀짚모자를 쓴 남자가 그것을 받아 들었다."),
+        LOST_PAIR(Cut.WITNESS_EXCHANGE, Speaker.MINU, Expression.TENSE, "저 두 사람, 처음부터 저 종이를 노렸던 거야?"),
+        LOST_GUARD(Cut.WITNESS_OUTSIDE, "초소 앞에 다급한 발소리가 울렸다. 대장간을 지키던 경비대원이 형서와 민우를 향해 달려왔다."),
+        LOST_CAPTAIN(Cut.WITNESS_OUTSIDE, Speaker.WATCHMAN, Expression.TENSE, "대장님!"),
+        LOST_ASK(Cut.WITNESS_OUTSIDE, Speaker.HYEONGSEO, Expression.TENSE, "무슨 일이야?"),
+        LOST_GLANCE(Cut.WITNESS_OUTSIDE, "대원이 민우를 보고 잠시 말을 망설였다."),
+        LOST_MISSING(Cut.WITNESS_OUTSIDE, Speaker.WATCHMAN, Expression.TENSE, "만복 어르신이 사라지셨습니다."),
+        LOST_SHOCK(Cut.WITNESS_OUTSIDE, Speaker.MINU, Expression.SURPRISED, "네?"),
+        LOST_ORDER(Cut.WITNESS_OUTSIDE, Speaker.HYEONGSEO, Expression.TENSE, "네가 대장간 앞을 지키고 있던 거 아니야?"),
+        LOST_STAY(Cut.WITNESS_OUTSIDE, Speaker.WATCHMAN, Expression.TENSE, "계속 지키고 있었습니다! 문 앞을 떠난 적이 없습니다!"),
+        LOST_HOW(Cut.WITNESS_OUTSIDE, Speaker.HYEONGSEO, Expression.TENSE, "그런데 어떻게 사라져?"),
+        LOST_NOISE(Cut.WITNESS_POUND, Speaker.WATCHMAN, Expression.TENSE, "안에서 뭐가 떨어지는 소리가 났습니다. 문을 두드렸는데 아무 대답도 없으셨습니다."),
+        LOST_BREAK(Cut.WITNESS_SHELF, Speaker.WATCHMAN, Expression.TENSE, "그래서 문을 부수고 들어갔더니……."),
+        LOST_FALL(Cut.WITNESS_SHELF, "대장간 바닥에 연장이 흩어져 있었다. 벽에 기대 세워 둔 선반도 쓰러져 있었다."),
+        LOST_HIDDEN(Cut.WITNESS_SECRET, Speaker.WATCHMAN, Expression.TENSE, "선반 뒤에 작은 문이 하나 있었습니다."),
+        LOST_DOOR(Cut.WITNESS_SECRET, Speaker.HYEONGSEO, Expression.SURPRISED, "문?"),
+        LOST_OPEN(Cut.WITNESS_SECRET, Speaker.WATCHMAN, Expression.TENSE, "예. 문이 열려 있었는데, 안쪽에 계단이 보였습니다."),
+        LOST_WHERE(Cut.WITNESS_STUN, Speaker.HYEONGSEO, Expression.TENSE, "민우야. 그 문이 어디로 이어지는지 알아?"),
+        LOST_PAUSE(Cut.WITNESS_STUN, Speaker.MINU, Expression.TENSE, "……."),
+        LOST_AGAIN(Cut.WITNESS_STUN, Speaker.HYEONGSEO, Expression.TENSE, "민우야?"),
+        LOST_FIRST(Cut.WITNESS_STUN, Speaker.MINU, Expression.SURPRISED, "저도 그런 문이 있는 건 처음 들어요.");
 
         final Cut cut;
         final Speaker speaker;
@@ -4053,8 +4295,8 @@ final class OpeningStory {
                 case CARRY_DONE -> FAMILY_MEET;
                 case WITNESS_BELL -> story.hasGuardBadge() ? WITNESS_SHOW : WITNESS_KEEPER;
                 case WITNESS_RETURN -> CROWD_LIGHTS;
-                case DRAFT_WARNING -> POST_LEAVE;
-                case CROWD_GO -> VILLAGE_LEAVE;
+                case DRAFT_WARNING -> POST_RELOCK;
+                case CROWD_GO -> VILLAGE_RELOCK;
                 case POST_HURRY -> STORE_ARRIVE;
                 case STORE_MAKE_ROOM -> story.storehouseChoice == StorehouseChoice.WINDOW
                         ? STORE_RECALL_WINDOW : STORE_RECALL_DOOR;
@@ -4159,12 +4401,38 @@ final class OpeningStory {
                 case AID_GUARDS -> story.emberOutcome == EmberOutcome.BOOK_SAVED ? AID_ASK : AID_BURNT;
                 case AID_OPEN -> ENTRY_START;
                 case ENTRY_YOURS -> ENTRY_MINE;
+                case ENTRY_REALIZE -> story.alleyChoice == AlleyChoice.POUCH ? ASK_DENY : CART_NAME;
+                case AID_LOST -> CART_JOB;
+                case CART_MAYBE -> CART_RECALL;
+                case STUB_SIGNAL -> HUSH_LAMP;
+                case HUSH_REST -> story.emberOutcome == EmberOutcome.BOOK_SAVED ? HUSH_BURN : HUSH_SCORCH;
+                case HUSH_FAIL -> HUSH_HAT;
+                case SLICE_SPOTTED -> SHOW_ASK;
+                case SLICE_TRAIL -> TAIL_STEPS;
+                case HIDE_HALT -> RUN_DODGE;
+                case HIDE_ALLEY -> RUN_SWIFT;
+                case SILL_FEAR -> RUN_FORGE;
+                case RUN_WAIT, RUN_FORGE -> RUN_BREATH;
+                case RUN_BREATH -> story.emberOutcome == EmberOutcome.NAME_SEEN ? RUN_CALL : RUN_SAFE;
+                case HIDE_SURPRISE -> LURE_ORDER;
+                case LURE_CATCH -> GRIP_NO;
+                case REACH_ARM -> GRIP_CATCH;
+                case BACK_EMPTY -> LOST_BOOK;
+                case SLICE_LOST -> LOST_WATCH;
+                case SMOKE_LOSS -> LOST_FIRE;
+                case TWIST_DEMAND -> LOST_SILENCE;
+                case FIGHT_SHOUT -> LOST_HELP;
+                case FIGHT_LATE -> LOST_WOUND;
+                case LOST_SAFE -> LOST_BIND;
+                case FIGHT_FOLLOW -> LOST_TRAIL;
+                case RELAY_HURRY, LOST_BOOK, LOST_CALL, LOST_FIRE, LOST_SILENCE, LOST_BIND -> LOST_GUARD;
                 default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
             };
         }
 
         SceneAction.Kind action() {
             return switch (this) {
+                case GRIP_TEST -> SceneAction.Kind.ESCAPE;
                 case DESK_TEST, FLOOR_TEST -> SceneAction.Kind.LEDGER;
                 case PEEK_TEST -> SceneAction.Kind.SHUTTER;
                 case FIRE_LURE_TEST -> SceneAction.Kind.DISTRACT;
@@ -4197,23 +4465,23 @@ final class OpeningStory {
                     || this == DUTY_CHOICE || this == WIND_CHOICE || this == BOAT_CHOICE
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
-                    || isAlleyChoice() || isEmberChoice() || isEntryChoice();
+                    || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE;
         }
 
         int timeLimitMs() {
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
-                        FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE -> 5_000;
+                        FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
+                        HUSH_CHOICE -> 5_000;
                 default -> 0;
             };
         }
 
         boolean isEnding() {
             return switch (this) {
-                case ALARM_PURSUIT, STUB_SIGNAL, BACK_EMPTY, SLICE_SPOTTED, SLICE_TRAIL,
-                        SLICE_LOST, SMOKE_LOSS, SILL_FEAR, HIDE_ALLEY, HIDE_SURPRISE, HIDE_HALT,
-                        RELAY_HURRY, AID_LOST, REACH_ARM, TWIST_DEMAND, FIGHT_FOLLOW,
-                        FIGHT_SHOUT, FIGHT_LATE, ENTRY_REALIZE -> true;
+                case ALARM_PURSUIT, ASK_CONFIRM, CART_MATCH, HUSH_SLIP, HUSH_HOLD, HUSH_GONE,
+                        SHOW_MINE, TAIL_AGAIN, RUN_MISSING, GRIP_REPLY, GRIP_SMITH, LOST_PAIR,
+                        LOST_FIRST -> true;
                 default -> false;
             };
         }
@@ -4223,7 +4491,7 @@ final class OpeningStory {
         }
 
         boolean isWarehouseChapter() {
-            return isBetween(FIRE_TITLE, ENTRY_REALIZE);
+            return isBetween(FIRE_TITLE, LOST_FIRST);
         }
 
         private boolean isBetween(Beat first, Beat last) {
@@ -4253,6 +4521,8 @@ final class OpeningStory {
     PaperChoice paperChoice = PaperChoice.UNRECORDED;
     LedgerChoice ledgerChoice = LedgerChoice.UNRECORDED;
     AlarmChoice alarmChoice = AlarmChoice.UNRECORDED;
+    SignalChoice signalChoice = SignalChoice.UNRECORDED;
+    StruggleOutcome struggleOutcome = StruggleOutcome.PENDING;
     EntryChoice entryChoice = EntryChoice.UNRECORDED;
     EmberChoice emberChoice = EmberChoice.UNRECORDED;
     EmberOutcome emberOutcome = EmberOutcome.PENDING;
@@ -4392,6 +4662,12 @@ final class OpeningStory {
         };
     }
 
+    void chooseSignal(SignalChoice choice) {
+        if (beat != Beat.HUSH_CHOICE || choice == SignalChoice.UNRECORDED) return;
+        signalChoice = choice;
+        beat = choice.result;
+    }
+
     void chooseEntry(EntryChoice choice) {
         if (beat != choice.prompt) return;
         entryChoice = choice;
@@ -4402,6 +4678,10 @@ final class OpeningStory {
     // Seeing a stolen page does not mean knowing the name written on it.
     EntryClue entryClue() {
         if (beat.ordinal() < Beat.WRIST_WARN.ordinal()) return EntryClue.NONE;
+        if ((entryChoice == EntryChoice.KNOCK && beat == Beat.SHOW_MINE)
+                || (entryChoice == EntryChoice.CLIMB && beat.ordinal() >= Beat.LURE_NAME.ordinal())) {
+            return EntryClue.NAME_ONLY;
+        }
         return switch (alleyChoice) {
             case POUCH -> beat.ordinal() >= Beat.ENTRY_MINE.ordinal() ? EntryClue.FULL : EntryClue.NONE;
             case WRISTS -> {
@@ -4476,6 +4756,10 @@ final class OpeningStory {
     void finishAction(Beat expected, boolean success) {
         if (beat != expected) return;
         beat = switch (beat) {
+            case GRIP_TEST -> {
+                struggleOutcome = success ? StruggleOutcome.FREE : StruggleOutcome.HELD;
+                yield success ? Beat.GRIP_FREE : Beat.GRIP_FAIL;
+            }
             case DESK_TEST, FLOOR_TEST -> {
                 emberOutcome = success ? EmberOutcome.BOOK_SAVED : EmberOutcome.BOOK_SCORCHED;
                 if (expected == Beat.DESK_TEST) yield success ? Beat.DESK_SAVED : Beat.DESK_BURNT;
@@ -4512,8 +4796,16 @@ final class OpeningStory {
     }
 
     Cut currentCut() {
-        // The damage must already be visible when the ledger first opens.
+        // Preserve damage, location and possessions when different paths share a beat.
         return switch (beat.cut) {
+            case WITNESS_PASS -> porterKeptBundle() ? beat.cut : Cut.WITNESS_PASS_EMPTY;
+            case WITNESS_READ -> porterKeptBundle() ? beat.cut : Cut.WITNESS_READ_EMPTY;
+            case WITNESS_FORK -> porterKeptBundle() ? beat.cut : Cut.WITNESS_FORK_EMPTY;
+            case ENTRY_DUEL -> emberOutcome == EmberOutcome.BOOK_SCORCHED ? Cut.WITNESS_SCORCHED : beat.cut;
+            case WITNESS_SLEEVE -> entryChoice == EntryChoice.CLIMB ? Cut.WITNESS_WRIST : beat.cut;
+            case WITNESS_FREE -> entryChoice == EntryChoice.CLIMB ? Cut.WITNESS_RELEASE : beat.cut;
+            case WITNESS_OUTSIDE -> emberChoice == EmberChoice.LEAVE ? Cut.WITNESS_WAREHOUSE : beat.cut;
+            case ENTRY_PARTNER -> emberOutcome == EmberOutcome.BOOK_SCORCHED ? Cut.ENTRY_SOOT : beat.cut;
             case ENTRY_STUB -> emberOutcome == EmberOutcome.BOOK_SCORCHED ? Cut.ENTRY_BURNT : beat.cut;
             case ALARM_PORTER -> porterKeptBundle() ? beat.cut : Cut.ALARM_PORTER_EMPTY;
             case ALARM_FORK -> porterKeptBundle() ? beat.cut : Cut.ALARM_FORK_EMPTY;
@@ -4573,6 +4865,18 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            case HUSH_LIE -> switch (paperChoice) {
+                case TAKE -> "그 사람이에요. 만복 아저씨한테 가짜 명령서를 전하려던 사람.";
+                case TIMEOUT -> "그 사람이에요. 창고 앞에 도장이 든 짐을 버리고 간 사람.";
+                default -> beat.dialogue;
+            };
+            case LOST_GUARD -> emberChoice == EmberChoice.LEAVE
+                    ? "두 사람이 창고 옆 계단에 막 발을 디딜 때였다. 대장간을 지키던 경비대원이 계단을 뛰어 올라왔다."
+                    : beat.dialogue;
+            case RUN_SAFE -> entryChoice == EntryChoice.CHASED
+                    ? "휴…… 따돌렸다." : beat.dialogue;
+            case RUN_WHY -> emberOutcome == EmberOutcome.NAME_SEEN
+                    ? "재이 씨, 혹시 만복 아저씨한테 무슨 일 생겼어요?" : beat.dialogue;
             case RESCUE_TURN -> hasBlanket()
                     ? "민우는 담요와 밧줄을 난간 옆에 내려놓고 아래를 향해 목소리를 높였다." : beat.dialogue;
             case HELP_PALM -> rescueChoice == RescueChoice.THROW
@@ -4679,6 +4983,7 @@ final class OpeningStory {
     // Each choice occurs at most once, in order. The recorded answers also work
     // as a history for existing saves and omit choices on paths we never took.
     Beat previousChoice() {
+        if (signalChoice != SignalChoice.UNRECORDED) return Beat.HUSH_CHOICE;
         if (entryChoice != EntryChoice.UNRECORDED) return entryChoice.prompt;
         if (emberChoice != EmberChoice.UNRECORDED) return emberChoice.prompt;
         if (alleyChoice != AlleyChoice.UNRECORDED) return alleyChoice.prompt;
@@ -4702,7 +5007,9 @@ final class OpeningStory {
     boolean rewindChoice() {
         Beat target = previousChoice();
         if (target == null) return false;
+        struggleOutcome = StruggleOutcome.PENDING;
         switch (target) {
+            case HUSH_CHOICE -> signalChoice = SignalChoice.UNRECORDED;
             case SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE -> entryChoice = EntryChoice.UNRECORDED;
             case FORK_CHOICE, PEEK_CHOICE, BLADE_CHOICE -> {
                 emberChoice = EmberChoice.UNRECORDED;
@@ -4761,6 +5068,8 @@ final class OpeningStory {
         emberChoice = EmberChoice.UNRECORDED;
         emberOutcome = EmberOutcome.PENDING;
         entryChoice = EntryChoice.UNRECORDED;
+        signalChoice = SignalChoice.UNRECORDED;
+        struggleOutcome = StruggleOutcome.PENDING;
         crossedUnseen = false;
     }
 }

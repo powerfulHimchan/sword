@@ -41,6 +41,8 @@ import static com.powerfulhimchan.sword.OpeningStory.AlarmChoice;
 import static com.powerfulhimchan.sword.OpeningStory.AlleyChoice;
 import static com.powerfulhimchan.sword.OpeningStory.EmberChoice;
 import static com.powerfulhimchan.sword.OpeningStory.EntryChoice;
+import static com.powerfulhimchan.sword.OpeningStory.SignalChoice;
+import static com.powerfulhimchan.sword.OpeningStory.StruggleOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.EmberOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.EscortChoice;
 import static com.powerfulhimchan.sword.OpeningStory.FireChoice;
@@ -67,6 +69,8 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_GATE_CHOICE = "chapter_1_gate_choice";
     private static final String CHAPTER_1_JUNCTION_CHOICE = "chapter_1_junction_choice";
     private static final String CHAPTER_1_ALARM_CHOICE = "chapter_1_alarm_choice";
+    private static final String SIGNAL_CHOICE = "chapter_2_signal_choice";
+    private static final String STRUGGLE_OUTCOME = "chapter_2_struggle_outcome";
     private static final String ENTRY_CHOICE = "chapter_2_entry_choice";
     private static final String EMBER_CHOICE = "chapter_2_ember_choice";
     private static final String EMBER_OUTCOME = "chapter_2_ember_outcome";
@@ -81,6 +85,7 @@ public final class MainActivity extends Activity {
     // Keep the original key so an in-progress rescue survives the update.
     private static final String CHOICE_REMAINING = "rescue_remaining_ms";
 
+    private static final String ACTION_STROKES = "action_strokes";
     private static final String ACTION_PROGRESS = "action_progress";
     private static final String ACTION_GRACE = "action_grace_ms";
     // Older saves used a tap count and elapsed milliseconds.
@@ -157,6 +162,8 @@ public final class MainActivity extends Activity {
                 LedgerChoice.UNRECORDED.name()));
         story.alarmChoice = AlarmChoice.valueOf(save.getString(CHAPTER_1_ALARM_CHOICE,
                 AlarmChoice.UNRECORDED.name()));
+        story.signalChoice = SignalChoice.valueOf(save.getString(SIGNAL_CHOICE, SignalChoice.UNRECORDED.name()));
+        story.struggleOutcome = StruggleOutcome.valueOf(save.getString(STRUGGLE_OUTCOME, StruggleOutcome.PENDING.name()));
         story.entryChoice = EntryChoice.valueOf(save.getString(ENTRY_CHOICE, EntryChoice.UNRECORDED.name()));
         story.emberChoice = EmberChoice.valueOf(save.getString(EMBER_CHOICE, EmberChoice.UNRECORDED.name()));
         story.emberOutcome = EmberOutcome.valueOf(save.getString(EMBER_OUTCOME, EmberOutcome.PENDING.name()));
@@ -349,7 +356,7 @@ public final class MainActivity extends Activity {
                 finishAction(story.beat);
             } else {
                 save.edit().putInt(ACTION_PROGRESS, action.progress())
-                        .putInt(ACTION_GRACE, action.grace()).apply();
+                        .putInt(ACTION_GRACE, action.grace()).putInt(ACTION_STROKES, action.strokes()).apply();
             }
         }
         timeBar.removeCallbacks(tick);
@@ -375,7 +382,9 @@ public final class MainActivity extends Activity {
         timer.start(now);
         int left = timer.remainingAt(now);
         if (left == 0) {
-            if (story.beat.isEntryChoice()) {
+            if (story.beat == Beat.HUSH_CHOICE) {
+                chooseSignal(SignalChoice.TIMEOUT);
+            } else if (story.beat.isEntryChoice()) {
                 chooseEntry(EntryChoice.timeout(story.beat));
             } else if (story.beat.isEmberChoice()) {
                 chooseEmber(null);
@@ -432,6 +441,12 @@ public final class MainActivity extends Activity {
             story.choosePaper(timer.expired(SystemClock.elapsedRealtime()) ? PaperChoice.TIMEOUT : requested);
             commitBeat();
         }
+    }
+
+    private void chooseSignal(SignalChoice choice) {
+        if (!resumed || story.beat != Beat.HUSH_CHOICE) return;
+        story.chooseSignal(timer.expired(SystemClock.elapsedRealtime()) ? SignalChoice.TIMEOUT : choice);
+        commitBeat();
     }
 
     private void chooseEntry(EntryChoice choice) {
@@ -509,13 +524,15 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_2_FIRE_CHOICE, story.fireChoice.name())
                 .putString(CHAPTER_2_FIRE_OUTCOME, story.fireOutcome.name())
                 .putString(CHAPTER_2_ESCORT_CHOICE, story.escortChoice.name())
+                .putString(SIGNAL_CHOICE, story.signalChoice.name())
+                .putString(STRUGGLE_OUTCOME, story.struggleOutcome.name())
                 .putString(ENTRY_CHOICE, story.entryChoice.name())
                 .putString(EMBER_CHOICE, story.emberChoice.name())
                 .putString(EMBER_OUTCOME, story.emberOutcome.name())
                 .putString(CHAPTER_2_ALLEY_CHOICE, story.alleyChoice.name())
                 .putBoolean(CHAPTER_1_CROSSED_UNSEEN, story.crossedUnseen)
                 .remove(CHOICE_REMAINING)
-                .remove(ACTION_PROGRESS).remove(ACTION_GRACE)
+                .remove(ACTION_PROGRESS).remove(ACTION_GRACE).remove(ACTION_STROKES)
                 .remove(ACTION_TIME).remove(ACTION_TAPS)
                 .putString(CHAPTER_1_POST_CHOICE, story.postChoice.name())
                 .putString(CHAPTER_1_DIKE_CHOICE, story.dikeChoice.name())
@@ -683,7 +700,8 @@ public final class MainActivity extends Activity {
     private void showAction(Beat beat) {
         actions.removeAllViews();
         action = save.contains(ACTION_PROGRESS)
-                ? new SceneAction(beat.action(), save.getInt(ACTION_PROGRESS, 0), save.getInt(ACTION_GRACE, 0))
+                ? new SceneAction(beat.action(), save.getInt(ACTION_PROGRESS, 0), save.getInt(ACTION_GRACE, 0),
+                        save.getInt(ACTION_STROKES, 0))
                 : SceneAction.fromLegacy(beat.action(), save.getInt(ACTION_TIME, 0), save.getInt(ACTION_TAPS, 0));
         actionPanel = new ActionPanel(this, forge, action, dialogue, boldFont, () -> finishAction(beat));
         footer.addView(actionPanel, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -738,6 +756,10 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.PAPER_CHOICE) {
             addButton("종이를 먼저 낚아챈다.", true, () -> choosePaper(PaperChoice.TAKE));
             addButton("숨어서 주민의 뒤를 밟는다.", true, () -> choosePaper(PaperChoice.FOLLOW));
+        } else if (beat == Beat.HUSH_CHOICE) {
+            for (SignalChoice choice : SignalChoice.values()) {
+                if (choice.label != null) addButton(choice.label, true, () -> chooseSignal(choice));
+            }
         } else if (beat.isEntryChoice()) {
             for (EntryChoice choice : EntryChoice.values()) {
                 if (choice.prompt == beat && choice.label != null) {

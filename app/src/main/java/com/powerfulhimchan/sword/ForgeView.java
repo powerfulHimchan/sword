@@ -64,6 +64,17 @@ final class ForgeView extends View {
                     ESCORT_REVEAL, ESCORT_WALL, ESCORT_GLARE, ESCORT_SPARKS, ESCORT_WARNING,
                     ESCORT_ORDER, ESCORT_STAIRS, ESCORT_RAIL, ESCORT_SHEATH, ESCORT_TURN,
                     ESCORT_FORK, ESCORT_REPORT, ESCORT_TRAIL, ESCORT_EMPTY, ESCORT_LATE,
+                    WITNESS_LOCK, WITNESS_BROWSE, WITNESS_ENTRANCE, WITNESS_SCORCHED,
+                    WITNESS_FLAME, WITNESS_BOUND, WITNESS_PASS_EMPTY, WITNESS_READ_EMPTY,
+                    WITNESS_FORK_EMPTY, WITNESS_EXCHANGE, WITNESS_WOUND, WITNESS_FLEE,
+                    WITNESS_QUESTION, WITNESS_KNEEL, WITNESS_SHAME, WITNESS_DUSK,
+                    WITNESS_HOOD, WITNESS_HEIGHT, WITNESS_LAMP, WITNESS_WATCH,
+                    WITNESS_PASS, WITNESS_READ, WITNESS_FORK, WITNESS_DOOR,
+                    WITNESS_SHOW, WITNESS_SLEEVE, WITNESS_FREE, WITNESS_OFFER,
+                    WITNESS_WRIST, WITNESS_RELEASE, WITNESS_TAIL, WITNESS_CLOAK,
+                    WITNESS_REST, WITNESS_MEET, WITNESS_NEWS, WITNESS_CHASE,
+                    WITNESS_OUTSIDE, WITNESS_WAREHOUSE, WITNESS_POUND, WITNESS_SHELF,
+                    WITNESS_SECRET, WITNESS_STUN,
                     ENTRY_PIN, ENTRY_ROPE, ENTRY_TIED, ENTRY_DRAWER,
                     ENTRY_LIFT, ENTRY_CAPTAIN, ENTRY_COVER, ENTRY_COUGH,
                     ENTRY_STUB, ENTRY_BURNT, ENTRY_RETURN, ENTRY_EMPTY,
@@ -144,9 +155,10 @@ final class ForgeView extends View {
             detail = image(story.ledgeFlooded() ? Cut.ROPE_FLOOD.asset : Cut.ROPE_DRIFT.asset);
             description += ". 확대 컷에 나루지기의 손끝에서 멀어진 밧줄이 보인다.";
         }
-        if (beat == Beat.STUB_NAME || beat == Beat.STUB_DOUBT) {
+        if (beat == Beat.STUB_NAME || beat == Beat.STUB_DOUBT
+                || beat == Beat.SHOW_MINE || beat == Beat.LURE_NAME) {
             detail = image("entry-slip.webp");
-            description += ". 종이 조각에 민우라는 이름만 남아 있다.";
+            description += ". 확대 컷에 민우라는 이름이 보인다.";
         } else if (beat == Beat.AID_JOB || beat == Beat.AID_WHAT || beat == Beat.AID_CROSS || beat == Beat.AID_LOST) {
             detail = image("entry-occupation.webp");
             description += ". 이름은 타서 사라지고 직업란에 대장장이 견습생이라고 적혀 있다.";
@@ -186,8 +198,14 @@ final class ForgeView extends View {
 
     void enableDrag(SceneAction action, Runnable refresh) {
         boolean book = action.kind == SceneAction.Kind.LEDGER;
-        drag = new SceneDrag(action, image(book ? "ember-book.webp" : "ember-panel.webp"), refresh);
-        setContentDescription(book ? "3초 안에 장부를 아래로 끌어당기세요." : "덧문을 천천히 위로 밀어 올리세요.");
+        Bitmap object = action.kind == SceneAction.Kind.ESCAPE ? null
+                : image(book ? "ember-book.webp" : "ember-panel.webp");
+        drag = new SceneDrag(action, object, refresh);
+        setContentDescription(switch (action.kind) {
+            case ESCAPE -> "5초 안에 장면을 좌우로 번갈아 미세요.";
+            case LEDGER -> "3초 안에 장부를 아래로 끌어당기세요.";
+            default -> "덧문을 천천히 위로 밀어 올리세요.";
+        });
         setClickable(true);
         setFocusable(true);
         invalidate();

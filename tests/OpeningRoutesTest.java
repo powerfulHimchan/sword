@@ -26,6 +26,8 @@ public final class OpeningRoutesTest {
         copy.escortChoice = s.escortChoice;
         copy.alleyChoice = s.alleyChoice;
         copy.emberChoice = s.emberChoice;
+        copy.signalChoice = s.signalChoice;
+        copy.struggleOutcome = s.struggleOutcome;
         copy.entryChoice = s.entryChoice;
         copy.emberOutcome = s.emberOutcome;
         copy.crossedUnseen = s.crossedUnseen;
@@ -47,6 +49,7 @@ public final class OpeningRoutesTest {
         assert back.escortChoice == before.escortChoice;
         assert back.alleyChoice == before.alleyChoice;
         assert back.emberChoice == before.emberChoice && back.emberOutcome == before.emberOutcome;
+        assert back.struggleOutcome == before.struggleOutcome && back.signalChoice == before.signalChoice;
         assert back.entryChoice == before.entryChoice && back.entryClue() == before.entryClue();
         assert back.fireChoice == before.fireChoice && back.fireOutcome == before.fireOutcome;
         assert back.currentCut() == before.currentCut() && back.dialogue().equals(before.dialogue());
@@ -56,6 +59,19 @@ public final class OpeningRoutesTest {
         Beat b = s.beat;
         boolean carriedBundle = path.contains(FEIGN_LIFT);
         switch (b) {
+            case DESK_UNLOCK -> { assert s.currentCut() == Cut.DESK_KEY; }
+            case DESK_CONFIRM, DESK_LOCKED -> { assert s.currentCut() == Cut.OPEN_DRAWER; }
+            case KEY_STUCK, DESK_KEY_TURN, PEEK_UNLOCK -> {
+                assert path.contains(POST_RELOCK) != path.contains(VILLAGE_RELOCK);
+            }
+            case AID_DOOR, AID_RUN -> { assert (s.currentCut() == Cut.WITNESS_SCORCHED) == path.contains(FLOOR_OUT); }
+            case HUSH_GIVE, TAIL_GET -> { assert (s.currentCut() == Cut.WITNESS_PASS) == carriedBundle; }
+            case HUSH_LIE -> {
+                assert s.dialogue().contains("전하려던") == path.contains(TAKE_OPEN);
+                assert s.dialogue().contains("도장이 든 짐") == path.contains(CASE_TEST);
+            }
+            case LOST_GUARD -> { assert (s.currentCut() == Cut.WITNESS_WAREHOUSE) == path.contains(RELAY_HURRY); }
+            case GRIP_TEST -> { assert (s.currentCut() == Cut.WITNESS_WRIST) == path.contains(HIDE_INSIDE); }
             case RECALL_OPEN, DESK_WAIT -> { assert path.contains(WAIT_DRAWER); }
             case RECALL_DOOR, DESK_STAIRS -> { assert !path.contains(WAIT_DRAWER); }
             case RESCUE_RETURN -> {
@@ -123,7 +139,8 @@ public final class OpeningRoutesTest {
                 boolean late = s.paperChoice == PaperChoice.TIMEOUT;
                 boolean warehouse = s.alarmChoice != AlarmChoice.PURSUE;
                 assert actions == (take ? 3 : 4) + (warehouse ? 1 : 0)
-                        + (s.emberOutcome == EmberOutcome.PENDING ? 0 : 1);
+                        + (s.emberOutcome == EmberOutcome.PENDING ? 0 : 1)
+                        + (s.struggleOutcome == StruggleOutcome.PENDING ? 0 : 1);
                 assert path.contains(STORE_DUCK) && path.contains(PAPER_CHOICE);
                 assert path.contains(CHAPTER_ONE) && path.contains(FIRE_TITLE) == warehouse;
                 assert path.contains(RIVER_TITLE) == !warehouse && path.contains(FIRE_CHOICE) == warehouse;
@@ -142,6 +159,12 @@ public final class OpeningRoutesTest {
                     assert path.contains(FIRE_CLUE) == path.contains(FIRE_SECRET);
                     assert (path.contains(FIRE_SECRET) || path.contains(FIRE_NARROW)) == lure;
                     OpeningStory back = resume(s);
+                    assert path.contains(GRIP_TEST) == (s.struggleOutcome != StruggleOutcome.PENDING);
+                    assert path.contains(HUSH_CHOICE) == (s.signalChoice != SignalChoice.UNRECORDED);
+                    if (s.signalChoice != SignalChoice.UNRECORDED) {
+                        assert back.rewindChoice() && back.beat == HUSH_CHOICE;
+                        assert back.signalChoice == SignalChoice.UNRECORDED;
+                    }
                     if (s.entryChoice != EntryChoice.UNRECORDED) {
                         assert back.rewindChoice() && back.beat == s.entryChoice.prompt;
                     }
@@ -210,6 +233,7 @@ public final class OpeningRoutesTest {
                 assert (b == ALARM_PURSUIT) == (s.alarmChoice == AlarmChoice.PURSUE);
                 assert path.contains(ALARM_LATE) == (s.alarmChoice == AlarmChoice.TIMEOUT);
                 assert path.contains(DRAFT_WARNING) == post && path.contains(CROWD_GO) == !post;
+                assert path.contains(POST_RELOCK) == post && path.contains(VILLAGE_RELOCK) == !post;
                 assert path.contains(POST_LEAVE) == post && path.contains(VILLAGE_LEAVE) == !post;
                 assert path.contains(STORE_CAPTAIN) == post && path.contains(STORE_GUARD) == !post;
                 assert path.contains(STORE_DRAFT) == post && path.contains(STORE_WITNESS) == !post;
@@ -241,6 +265,8 @@ public final class OpeningRoutesTest {
                         case DUTY_CHOICE -> next.chooseDuty(first ? Duty.WHEEL : Duty.LANDING);
                         case WIND_CHOICE -> next.chooseGate(first ? GateChoice.LOCK : GateChoice.RAISE);
                         case BOAT_CHOICE -> next.chooseBoat(first ? BoatChoice.SECURE : i == 1 ? BoatChoice.SIGNAL : BoatChoice.TIMEOUT);
+                        case HUSH_CHOICE -> next.chooseSignal(first ? SignalChoice.CHASE
+                                : i == 1 ? SignalChoice.CATCH : SignalChoice.TIMEOUT);
                         case SLICE_CHOICE -> next.chooseEntry(first ? EntryChoice.KNOCK
                                 : i == 1 ? EntryChoice.WATCH : EntryChoice.CUT);
                         case HIDE_CHOICE -> next.chooseEntry(first ? EntryChoice.RUN
@@ -327,7 +353,7 @@ public final class OpeningRoutesTest {
                 DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
         int count = walk(opening, EnumSet.noneOf(Beat.class), 0);
         assert visited.size() == Beat.values().length : EnumSet.complementOf(visited);
-        assert count == 7_418_880 : count;
+        assert count == 9_630_720 : count;
         assert TWO_EVENING.dialogue.equals("어제 저녁에 이미 찾아갔네.");
         assert TWO_DOUBT.dialogue.equals("민우야. 혹시 나한테 무슨 하려는 말이 있는거야?");
         assert RECALL_CALL.dialogue.equals("재이가 창문으로 나루지기 아내분을 조용히 불러냈어.");

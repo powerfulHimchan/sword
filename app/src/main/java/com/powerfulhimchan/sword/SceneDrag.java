@@ -15,7 +15,7 @@ final class SceneDrag {
     private final boolean book;
     private final RectF target = new RectF();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    private float startY, travel;
+    private float startX, startY, travel;
     private int finger = -1;
     private long lastMove;
 
@@ -28,6 +28,24 @@ final class SceneDrag {
 
     void draw(Canvas canvas, RectF frame) {
         float w = frame.width(), h = frame.height();
+        if (action.kind == SceneAction.Kind.ESCAPE) {
+            travel = w * .14f;
+            target.set(frame);
+            float x = frame.centerX(), y = frame.top + .79f * h;
+            float d = .038f * w;
+            paint.setColor(0xe31b1621);
+            canvas.drawRoundRect(x - 4 * d, y - 1.4f * d, x + 4 * d, y + 1.4f * d, d, d, paint);
+            paint.setStrokeWidth(.009f * w);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            for (int sign = -1; sign <= 1; sign += 2) {
+                paint.setColor(sign * action.strokes() > 0 ? 0xff67564c : 0xffffdda4);
+                float tip = x + sign * 3 * d;
+                canvas.drawLine(x + sign * .55f * d, y, tip, y, paint);
+                canvas.drawLine(tip - sign * .8f * d, y - .7f * d, tip, y, paint);
+                canvas.drawLine(tip - sign * .8f * d, y + .7f * d, tip, y, paint);
+            }
+            return;
+        }
         travel = h * (book ? .28f : -.35f);
         if (book) {
             float half = .345f * w;
@@ -57,6 +75,17 @@ final class SceneDrag {
         canvas.restore();
     }
 
+    private void moveAcross(float x, long now) {
+        float shift = x - startX;
+        // Track the furthest point so reversals count without lifting the finger.
+        if (Math.abs(shift) >= travel) {
+            action.swipe(shift > 0 ? 1 : -1, now);
+            startX = x;
+        } else if (action.strokes() * shift > 0) {
+            startX = x;
+        }
+    }
+
     void cancel() {
         finger = -1;
         action.releaseDrag();
@@ -68,6 +97,7 @@ final class SceneDrag {
         if (type == MotionEvent.ACTION_DOWN) {
             if (!target.contains(event.getX(), event.getY())) return;
             finger = event.getPointerId(0);
+            startX = event.getX();
             startY = event.getY();
             lastMove = event.getEventTime();
             return;
@@ -79,7 +109,15 @@ final class SceneDrag {
         } else if (type == MotionEvent.ACTION_MOVE || type == MotionEvent.ACTION_UP
                 || (type == MotionEvent.ACTION_POINTER_UP && index == event.getActionIndex())) {
             long time = event.getEventTime();
-            action.drag((event.getY(index) - startY) / travel, time - lastMove, SystemClock.elapsedRealtime());
+            long now = SystemClock.elapsedRealtime();
+            if (action.kind == SceneAction.Kind.ESCAPE) {
+                for (int i = 0; i < event.getHistorySize(); i++) {
+                    moveAcross(event.getHistoricalX(index, i), now);
+                }
+                moveAcross(event.getX(index), now);
+            } else {
+                action.drag((event.getY(index) - startY) / travel, time - lastMove, now);
+            }
             lastMove = time;
             if (type != MotionEvent.ACTION_MOVE) cancel();
         }

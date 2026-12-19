@@ -20,11 +20,13 @@ final class ActionPanel extends LinearLayout {
     private final ForgeView forge;
     private final ActionArtwork art;
     private final View prompt;
+    private final String titleText;
     private android.widget.ProgressBar meter;
     private final LinearLayout row;
     private final Runnable frame = this::update;
     private final Runnable finish;
     private boolean active;
+    private int secondsShown = -1;
     private long lastPull = -1000;
     private float pullStart;
 
@@ -32,6 +34,7 @@ final class ActionPanel extends LinearLayout {
                 Typeface font, Runnable finish) {
         super(context);
         this.action = action;
+        titleText = title;
         this.forge = forge;
         this.finish = finish;
         art = new ActionArtwork(font);
@@ -42,6 +45,7 @@ final class ActionPanel extends LinearLayout {
             instructions.setText(switch (action.kind) {
                 case LEDGER -> title + "\n\n3초 안에 아래로 끌어당기세요.";
                 case SHUTTER -> title;
+                case ESCAPE -> title;
                 default -> "도장 찍기\n\n" + title;
             });
             instructions.setTextColor(0xfffff0d7);
@@ -123,11 +127,21 @@ final class ActionPanel extends LinearLayout {
 
     private void refresh() {
         removeCallbacks(frame);
+        if (action.kind == Kind.ESCAPE && action.result() == Result.ACTIVE) {
+            int seconds = (SceneAction.ESCAPE_MS - action.progress() + 999) / 1000;
+            if (seconds != secondsShown) {
+                secondsShown = seconds;
+                ((android.widget.TextView) prompt).setText(titleText + "\n\n그림을 좌우로 번갈아 미세요.  " + seconds + "초");
+            }
+        }
         if (meter != null) {
             meter.setProgress(Math.round(1000 * action.position()));
             if (action.result() == Result.FAILURE) {
-                ((android.widget.TextView) prompt).setText(action.kind == Kind.LEDGER
-                        ? "불이 장부에 옮겨붙었다." : "끼익…!");
+                ((android.widget.TextView) prompt).setText(switch (action.kind) {
+                    case LEDGER -> "불이 장부에 옮겨붙었다.";
+                    case ESCAPE -> "손을 뿌리치지 못했다.";
+                    default -> "끼익…!";
+                });
             }
         }
         if (action.kind == Kind.CROSS && action.result() == Result.ACTIVE) {
@@ -169,7 +183,7 @@ final class ActionPanel extends LinearLayout {
                 case DISTRACT -> "부르기";
                 case STRIKE -> "망치질";
                 case CROSS -> "이동하기";
-                case STAMP, LEDGER, SHUTTER -> throw new IllegalStateException("Use the illustration");
+                case STAMP, LEDGER, SHUTTER, ESCAPE -> throw new IllegalStateException("Use the illustration");
                 case SUPPORT -> "부축하기, 길게 누르기";
                 case TRACK -> switch (print) {
                     case INTACT -> "온전한 발자국";

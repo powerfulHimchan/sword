@@ -3,9 +3,9 @@ package com.powerfulhimchan.sword;
 /** One playable beat. The caller advances time only while the scene is visible. */
 final class SceneAction {
     enum Kind {
-        PULL, STRIKE, TRACK, SUPPORT, CROSS, STAMP, DISTRACT, PUSH, LEDGER, SHUTTER;
+        PULL, STRIKE, TRACK, SUPPORT, CROSS, STAMP, DISTRACT, PUSH, LEDGER, SHUTTER, ESCAPE;
 
-        boolean isDrag() { return this == LEDGER || this == SHUTTER; }
+        boolean isDrag() { return this == LEDGER || this == SHUTTER || this == ESCAPE; }
 
         boolean isTiming() { return this == STRIKE || this == DISTRACT; }
         boolean isRepeatedTap() { return this == PULL || this == PUSH; }
@@ -19,6 +19,10 @@ final class SceneAction {
     // Integer units keep the result independent of the display refresh rate.
     static final int FULL = 100_000;
     static final int STEP = FULL / 8;
+    static final int ESCAPE_MS = 5000;
+    static final int ESCAPE_STROKES = 4;
+    // Magnitude counts strokes, sign records the last direction across lifts and pauses.
+    private int strokes;
     static final int LEDGER_MS = 3000;
     private static final int SHUTTER_MS = 900;
     private float dragPosition;
@@ -40,15 +44,25 @@ final class SceneAction {
     private Print selected;
 
     SceneAction(Kind kind, int savedProgress, int savedGrace) {
+        this(kind, savedProgress, savedGrace, 0);
+    }
+
+    SceneAction(Kind kind, int savedProgress, int savedGrace, int savedStrokes) {
         this.kind = kind;
+        if (kind == Kind.ESCAPE) {
+            strokes = Math.max(-ESCAPE_STROKES, Math.min(ESCAPE_STROKES, savedStrokes));
+        }
         progress = switch (kind) {
             case STRIKE, DISTRACT -> Math.max(0, savedProgress) % (2 * SWEEP_MS);
             case CROSS -> Math.max(0, savedProgress) % LOOK_CYCLE;
             case TRACK, STAMP, SHUTTER -> 0;
+            case ESCAPE -> Math.max(0, Math.min(ESCAPE_MS, savedProgress));
             case LEDGER -> Math.max(0, Math.min(LEDGER_MS, savedProgress));
             default -> Math.min(FULL, Math.max(0, savedProgress));
         };
         grace = Math.max(0, Math.min(savedGrace, GRACE_MS));
+        if (kind == Kind.ESCAPE && progress == ESCAPE_MS) result = Result.FAILURE;
+        if (Math.abs(strokes) == ESCAPE_STROKES) result = Result.SUCCESS;
         if (progress == FULL) result = Result.SUCCESS;
         if (kind == Kind.LEDGER && progress == LEDGER_MS) result = Result.FAILURE;
     }
@@ -58,7 +72,7 @@ final class SceneAction {
             case PULL, PUSH -> Math.min(7, Math.max(0, taps)) * STEP;
             case SUPPORT -> Math.min(HOLD_MS, Math.max(0, millis)) * (FULL / HOLD_MS);
             case STRIKE, DISTRACT -> millis;
-            case TRACK, CROSS, STAMP, LEDGER, SHUTTER -> 0;
+            case TRACK, CROSS, STAMP, LEDGER, SHUTTER, ESCAPE -> 0;
         };
         return new SceneAction(kind, value, GRACE_MS);
     }
@@ -70,7 +84,8 @@ final class SceneAction {
     Print selected() { return selected; }
 
     boolean running() {
-        return result == Result.ACTIVE && (kind.isTiming() || kind == Kind.CROSS || kind == Kind.LEDGER || holding || progress > 0);
+        return result == Result.ACTIVE && (kind.isTiming() || kind == Kind.CROSS || kind == Kind.LEDGER
+                || kind == Kind.ESCAPE || holding || progress > 0);
     }
 
     void tick(long now) {
@@ -81,6 +96,9 @@ final class SceneAction {
             progress = (int) ((progress + delta) % (2 * SWEEP_MS));
         } else if (kind == Kind.CROSS) {
             progress = (int) ((progress + delta) % LOOK_CYCLE);
+        } else if (kind == Kind.ESCAPE) {
+            progress = (int) Math.min(ESCAPE_MS, progress + delta);
+            if (progress == ESCAPE_MS) result = Result.FAILURE;
         } else if (kind == Kind.LEDGER) {
             progress = (int) Math.min(LEDGER_MS, progress + delta);
             if (progress == LEDGER_MS) result = Result.FAILURE;
@@ -101,11 +119,21 @@ final class SceneAction {
         lastTime = -1;
     }
 
+    int strokes() { return strokes; }
+
+    void swipe(int direction, long now) {
+        if (kind != Kind.ESCAPE || Math.abs(direction) != 1) return;
+        tick(now);
+        if (result != Result.ACTIVE || direction * strokes > 0) return;
+        strokes = direction * (Math.abs(strokes) + 1);
+        if (Math.abs(strokes) == ESCAPE_STROKES) result = Result.SUCCESS;
+    }
+
     float dragPosition() { return dragPosition; }
 
     // Only motion builds noise. Waiting before a fast flick cannot buy a quiet opening.
     void drag(float fraction, long elapsedSinceMove, long now) {
-        if (!kind.isDrag() || result != Result.ACTIVE) return;
+        if (!kind.isDrag() || kind == Kind.ESCAPE || result != Result.ACTIVE) return;
         tick(now);
         if (result != Result.ACTIVE) return;
         float next = Math.max(0f, Math.min(1f, fraction));
@@ -123,6 +151,7 @@ final class SceneAction {
     }
 
     float position() {
+        if (kind == Kind.ESCAPE) return Math.abs(strokes) / (float) ESCAPE_STROKES;
         if (kind == Kind.LEDGER) return 1f - progress / (float) LEDGER_MS;
         if (kind == Kind.SHUTTER) return dragPosition;
         if (kind.isTiming()) {
