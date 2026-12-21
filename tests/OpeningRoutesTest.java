@@ -21,6 +21,7 @@ public final class OpeningRoutesTest {
         copy.paperChoice = s.paperChoice;
         copy.ledgerChoice = s.ledgerChoice;
         copy.alarmChoice = s.alarmChoice;
+        copy.riverChoice = RiverChoice.valueOf(s.riverChoice.name());
         copy.fireChoice = s.fireChoice;
         copy.fireOutcome = s.fireOutcome;
         copy.escortChoice = s.escortChoice;
@@ -137,7 +138,8 @@ public final class OpeningRoutesTest {
                     ? Cut.HOLD_KEEPER : s.jaeiHurt() ? Cut.HOLD_LAMP : Cut.HOLD_JAEI);
             // Enumerate the prefix once. WitnessTest and CellarTest cover every continuation
             // from these saves without multiplying millions of equivalent chapter 1 paths.
-            if (b.isEnding() || (b.ordinal() >= ASK_DENY.ordinal() && b.next(s).ordinal() > LOST_FIRST.ordinal())) {
+            // RiverTest continues from the original 2B checkpoint.
+            if (b == ALARM_PURSUIT || b.isEnding() || (b.ordinal() >= ASK_DENY.ordinal() && b.next(s).ordinal() > LOST_FIRST.ordinal())) {
                 boolean post = s.junctionChoice == JunctionChoice.POST;
                 boolean take = s.paperChoice == PaperChoice.TAKE;
                 boolean follow = s.paperChoice == PaperChoice.FOLLOW;

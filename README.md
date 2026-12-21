@@ -79,6 +79,14 @@
 - 민우의 이름을 장부에서 직접 읽었다면 서진에게 동문 기록을 묻는다. 손수건을 챙겼다면 두 열쇠를 비교한다.
 - 마지막 5초 동안 수레를 쫓으면 3장 A ‘땅속에 숨겨진 길’, 서진인 척 문을 열면 3장 B ‘경비대의 또 다른 얼굴’로 이어진다. 시간이 지나 정체가 드러난 경우도 3장 B로 이어지며 위장 성공과 구별해 저장한다. 현재는 두 경로의 제목과 도입 한 컷까지 진행할 수 있다.
 
+## 2장 B 장면 15 · 사라진 밀짚모자
+
+1장 마지막 선택에서 밀짚모자를 쓴 남자를 추적하면 ‘강 건너편의 불빛’이 시작된다. 이전 버전에서 골목에 멈춰 있던 저장 기록도 ‘계속’을 누르면 이어진다.
+
+- 마을에서 짐꾼이 보따리를 되찾았는지에 따라 추격 장면과 짐꾼을 알아보는 설명이 달라진다.
+- 나루에 갔던 민우는 뱃사공과 본 불빛과 마지막 배를 떠올린다. 수문에 남았다면 직접 목격한 등불 신호로 상황을 파악한다.
+- 상자 뒤에 숨은 여자아이를 찾은 뒤 5초 안에 밧줄을 풀고 달아나거나 숨어서 배를 지켜본다. 시간이 지나면 발각된다. 세 결과는 각각 저장되며 현재는 이 선택의 결과 컷까지 진행된다.
+
 ## 장면별 조작
 
 새 장면을 구성할 때는 이야기 속 행동에 맞춰 연타, 타이밍 맞추기, 단서 찾기, 길게 누르기 등의 짧은 조작을 섞는다.
@@ -123,6 +131,7 @@ java -ea -cp build/tests com.powerfulhimchan.sword.RecordsTest
 java -ea -cp build/tests com.powerfulhimchan.sword.EmbersTest
 java -ea -cp build/tests com.powerfulhimchan.sword.NamesTest
 java -ea -cp build/tests com.powerfulhimchan.sword.WitnessTest
+java -ea -cp build/tests com.powerfulhimchan.sword.RiverTest
 java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
 java -ea -cp build/tests com.powerfulhimchan.sword.OpeningRoutesTest
 ```

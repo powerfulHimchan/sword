@@ -176,6 +176,21 @@ final class OpeningStory {
         }
     }
 
+    enum RiverChoice {
+        UNRECORDED(null, null),
+        FREE("밧줄을 풀고 아이와 함께 달아난다.", Beat.RIVER_FREE),
+        HIDE("상자 뒤에 숨어 지켜본다.", Beat.RIVER_HIDE),
+        TIMEOUT(null, Beat.RIVER_LATE);
+
+        final String label;
+        final Beat result;
+
+        RiverChoice(String label, Beat result) {
+            this.label = label;
+            this.result = result;
+        }
+    }
+
     enum CellarChoice {
         UNRECORDED(null, null),
         FOLLOW("형서를 따라 곧바로 내려간다.", Beat.CELLAR_FOLLOW),
@@ -210,6 +225,8 @@ final class OpeningStory {
     enum StruggleOutcome { PENDING, FREE, HELD }
 
     enum Speaker {
+        RIVER_MAN("낯선 남자", "river-man.webp"),
+        RIVER_GIRL("여자아이", "river-girl.webp"),
         APPRENTICE("낯선 아이", "seojin.webp"),
         SEOJIN("서진", "seojin.webp"),
         PORTER("밀짚모자 남자", "outside-villager.webp"),
@@ -857,7 +874,32 @@ final class OpeningStory {
         CELLAR_THINK("cellar-think.webp", "쪽문과 통로 사이에서 망설이는 민우"),
         CELLAR_TUNNEL("cellar-tunnel.webp", "어둠으로 이어지는 지하 통로"),
         CELLAR_CHOICE("cellar-choice.webp", "멀어지는 수레와 쪽문 아래의 그림자를 살피는 민우"),
-        CELLAR_SHADOW("cellar-shadow.webp", "통로 모퉁이 너머로 달아나는 아이");
+        CELLAR_SHADOW("cellar-shadow.webp", "통로 모퉁이 너머로 달아나는 아이"),
+        RIVER_TITLE("river-title.webp", "비 내리는 강 건너 숲에서 새어 나오는 작은 불빛"),
+        RIVER_ALLEY("river-alley.webp", "강가로 열린 골목 끝에 멈춰 선 민우"),
+        RIVER_HAT("river-hat.webp", "돌계단 위 물웅덩이에 떨어진 밀짚모자"),
+        RIVER_HIDE("river-hide.webp", "돌계단 아래 짐 상자 뒤에서 나루를 엿보는 민우"),
+        RIVER_MEETING("river-meeting.webp", "등불을 든 낯선 남자와 초록색 옷을 입은 짐꾼"),
+        RIVER_SHOCK("river-shock.webp", "상자에 몸을 숨긴 채 대화에 귀를 기울이는 민우"),
+        RIVER_LAMP("river-lamp.webp", "강 건너편을 향해 등불을 들어 올리는 남자"),
+        RIVER_COVER("river-cover.webp", "옷자락으로 등불을 가리는 남자"),
+        RIVER_ANSWER("river-answer.webp", "강 건너 큰 나무 아래에 켜진 작은 불빛"),
+        RIVER_ORDER("river-order.webp", "짐꾼에게 대장간으로 돌아가라고 하는 낯선 남자"),
+        RIVER_BOAT("river-boat.webp", "나루 쪽으로 다가오는 등불을 단 배"),
+        RIVER_STEPS("river-steps.webp", "상자 쪽으로 다가오는 발과 젖은 돌바닥에 비친 그림자"),
+        RIVER_HAND("river-hand.webp", "상자 뒤 짚자리 밑에서 뻗어 나온 작은 손"),
+        RIVER_GIRL("river-girl.webp", "돌벽과 상자 사이에서 손이 묶인 여자아이를 발견한 민우"),
+        RIVER_QUIET("river-quiet.webp", "조용히 하라는 손짓을 하는 민우"),
+        RIVER_SISTER("river-sister.webp", "동생 이야기를 하는 여자아이"),
+        RIVER_KNOT("river-knot.webp", "아이의 두 손목을 묶은 밧줄의 매듭"),
+        RIVER_LIGHT("river-light.webp", "다가오는 등불을 피해 몸을 낮춘 두 사람"),
+        RIVER_LOOSE("river-loose.webp", "매듭이 풀려 바닥으로 떨어진 밧줄"),
+        RIVER_ESCAPE("river-escape.webp", "아이와 손을 잡고 돌계단을 올라가는 민우"),
+        RIVER_WATCH("river-watch.webp", "상자 틈으로 선착장을 지켜보는 민우"),
+        RIVER_BOARD("river-board.webp", "아이를 배로 데려가는 남자"),
+        RIVER_CAUGHT("river-caught.webp", "상자 뒤의 두 사람을 발견한 남자"),
+        RIVER_SHIELD("river-shield.webp", "아이 앞을 막아서는 민우"),
+        RIVER_CHOICE("river-choice.webp", "아이의 손목에 묶인 밧줄과 선착장에 닿은 배");
 
         final String asset;
         final String description;
@@ -3474,11 +3516,1373 @@ final class OpeningStory {
         ALARM_FORK(Cut.ALARM_FORK, "왼쪽 길로는 철용이 창고를 향해 달려갔다. 오른쪽 골목에선 밀짚모자 남자가 모퉁이를 돌기 직전이었다."),
         ALARM_CHOICE(Cut.ALARM_FORK, "지금 남자를 쫓으면 창고에 늦는다. 창고로 달려가면 남자를 놓치게 된다."),
         ALARM_RESCUE(Cut.ALARM_RESCUE, "민우는 골목에서 눈을 떼고 철용의 뒤를 쫓아 창고로 달렸다."),
-        RIVER_TITLE(Cut.BOAT_ADRIFT, "강 건너편의 불빛"),
+        RIVER_TITLE(Cut.RIVER_TITLE, "강 건너편의 불빛"),
         ALARM_PURSUIT(Cut.ALARM_PURSUIT, "민우는 남자가 달아난 골목으로 뛰어들었다. 모퉁이 너머로 밀짚모자가 보였다."),
         ALARM_MISSED(Cut.ALARM_MISSED, "민우가 망설이는 사이 남자는 골목 너머로 사라졌다. 철용의 모습도 보이지 않았다."),
         ALARM_LATE(Cut.ALARM_LATE, "붉은 연기가 지붕 위로 번졌다. 민우는 뒤늦게 나루 창고를 향해 달렸다."),
 
+        FIRE_TITLE(ChapterTwo.FIRE_TITLE),
+        FIRE_ARRIVE(ChapterTwo.FIRE_ARRIVE),
+        FIRE_CALL(ChapterTwo.FIRE_CALL),
+        FIRE_GREET(ChapterTwo.FIRE_GREET),
+        FIRE_LATE(ChapterTwo.FIRE_LATE),
+        FIRE_LATE_CALL(ChapterTwo.FIRE_LATE_CALL),
+        FIRE_LATE_REPLY(ChapterTwo.FIRE_LATE_REPLY),
+        FIRE_ASK(ChapterTwo.FIRE_ASK),
+        FIRE_NONE(ChapterTwo.FIRE_NONE),
+        FIRE_LOCK(ChapterTwo.FIRE_LOCK),
+        FIRE_BLOCK(ChapterTwo.FIRE_BLOCK),
+        FIRE_WHERE(ChapterTwo.FIRE_WHERE),
+        FIRE_THERE(ChapterTwo.FIRE_THERE),
+        FIRE_STEP(ChapterTwo.FIRE_STEP),
+        FIRE_JAEI(ChapterTwo.FIRE_JAEI),
+        FIRE_BACK(ChapterTwo.FIRE_BACK),
+        FIRE_HURT(ChapterTwo.FIRE_HURT),
+        FIRE_SMOKE(ChapterTwo.FIRE_SMOKE),
+        FIRE_COUGH(ChapterTwo.FIRE_COUGH),
+        FIRE_SOOTHE(ChapterTwo.FIRE_SOOTHE),
+        FIRE_HEAR(ChapterTwo.FIRE_HEAR),
+        FIRE_NAME(ChapterTwo.FIRE_NAME),
+        FIRE_BABY(ChapterTwo.FIRE_BABY),
+        FIRE_AFRAID(ChapterTwo.FIRE_AFRAID),
+        FIRE_PROMISE(ChapterTwo.FIRE_PROMISE),
+        FIRE_OFFER(ChapterTwo.FIRE_OFFER),
+        FIRE_PALM(ChapterTwo.FIRE_PALM),
+        FIRE_LIGHT(ChapterTwo.FIRE_LIGHT),
+        FIRE_LOWER(ChapterTwo.FIRE_LOWER),
+        FIRE_CATCH(ChapterTwo.FIRE_CATCH),
+        FIRE_CHECK(ChapterTwo.FIRE_CHECK),
+        FIRE_OK(ChapterTwo.FIRE_OK),
+        FIRE_GUARD(ChapterTwo.FIRE_GUARD),
+        FIRE_PLEASE(ChapterTwo.FIRE_PLEASE),
+        FIRE_HANDOFF(ChapterTwo.FIRE_HANDOFF),
+        FIRE_THANKS(ChapterTwo.FIRE_THANKS),
+        FIRE_OTHERS(ChapterTwo.FIRE_OTHERS),
+        FIRE_ARGUE(ChapterTwo.FIRE_ARGUE),
+        FIRE_SHOUT(ChapterTwo.FIRE_SHOUT),
+        FIRE_BANDITS(ChapterTwo.FIRE_BANDITS),
+        FIRE_ANGRY(ChapterTwo.FIRE_ANGRY),
+        FIRE_RISE(ChapterTwo.FIRE_RISE),
+        FIRE_WAIT(ChapterTwo.FIRE_WAIT),
+        FIRE_WHEN(ChapterTwo.FIRE_WHEN),
+        FIRE_SILENT(ChapterTwo.FIRE_SILENT),
+        FIRE_WHISPER(ChapterTwo.FIRE_WHISPER),
+        FIRE_MANBOK(ChapterTwo.FIRE_MANBOK),
+        FIRE_WHY(ChapterTwo.FIRE_WHY),
+        FIRE_SEARCH(ChapterTwo.FIRE_SEARCH),
+        FIRE_STILL(ChapterTwo.FIRE_STILL),
+        FIRE_OUTSIDE(ChapterTwo.FIRE_OUTSIDE),
+        FIRE_PAUSE(ChapterTwo.FIRE_PAUSE),
+        FIRE_KEY(ChapterTwo.FIRE_KEY),
+        FIRE_WANT(ChapterTwo.FIRE_WANT),
+        FIRE_PLAN(ChapterTwo.FIRE_PLAN),
+        FIRE_CRASH(ChapterTwo.FIRE_CRASH),
+        FIRE_FLAMES(ChapterTwo.FIRE_FLAMES),
+        FIRE_HURRY(ChapterTwo.FIRE_HURRY),
+        FIRE_THINK(ChapterTwo.FIRE_THINK),
+        FIRE_IDEA(ChapterTwo.FIRE_IDEA),
+        FIRE_TRUTH(ChapterTwo.FIRE_TRUTH),
+        FIRE_CHOICE(ChapterTwo.FIRE_CHOICE),
+        FIRE_LURE(ChapterTwo.FIRE_LURE),
+        FIRE_BAIT(ChapterTwo.FIRE_BAIT),
+        FIRE_TURN(ChapterTwo.FIRE_TURN),
+        FIRE_DOUBT(ChapterTwo.FIRE_DOUBT),
+        FIRE_GLANCE(ChapterTwo.FIRE_GLANCE),
+        FIRE_LURE_TEST(ChapterTwo.FIRE_LURE_TEST),
+        FIRE_POINT(ChapterTwo.FIRE_POINT),
+        FIRE_CLUE(ChapterTwo.FIRE_CLUE),
+        FIRE_UNBAR(ChapterTwo.FIRE_UNBAR),
+        FIRE_RELEASE(ChapterTwo.FIRE_RELEASE),
+        FIRE_SECRET(ChapterTwo.FIRE_SECRET),
+        FIRE_CAUGHT(ChapterTwo.FIRE_CAUGHT),
+        FIRE_STOP(ChapterTwo.FIRE_STOP),
+        FIRE_SLIP(ChapterTwo.FIRE_SLIP),
+        FIRE_NARROW(ChapterTwo.FIRE_NARROW),
+        FIRE_EXPOSE(ChapterTwo.FIRE_EXPOSE),
+        FIRE_PROOF(ChapterTwo.FIRE_PROOF),
+        FIRE_DENY(ChapterTwo.FIRE_DENY),
+        FIRE_STAND(ChapterTwo.FIRE_STAND),
+        FIRE_LIFT(ChapterTwo.FIRE_LIFT),
+        FIRE_STUCK(ChapterTwo.FIRE_STUCK),
+        FIRE_RUN(ChapterTwo.FIRE_RUN),
+        FIRE_TOGETHER(ChapterTwo.FIRE_TOGETHER),
+        FIRE_PUSH_TEST(ChapterTwo.FIRE_PUSH_TEST),
+        FIRE_WIDE(ChapterTwo.FIRE_WIDE),
+        FIRE_TRUST(ChapterTwo.FIRE_TRUST),
+        FIRE_CATCH_DOOR(ChapterTwo.FIRE_CATCH_DOOR),
+        FIRE_BRACE(ChapterTwo.FIRE_BRACE),
+        FIRE_QUEUE(ChapterTwo.FIRE_QUEUE),
+        ESCORT_FAMILY(ChapterTwo.ESCORT_FAMILY),
+        ESCORT_BABY(ChapterTwo.ESCORT_BABY),
+        ESCORT_CHECK(ChapterTwo.ESCORT_CHECK),
+        ESCORT_SAFE(ChapterTwo.ESCORT_SAFE),
+        ESCORT_FATHER(ChapterTwo.ESCORT_FATHER),
+        ESCORT_THANK(ChapterTwo.ESCORT_THANK),
+        ESCORT_LOOK(ChapterTwo.ESCORT_LOOK),
+        ESCORT_ASK(ChapterTwo.ESCORT_ASK),
+        ESCORT_WHO(ChapterTwo.ESCORT_WHO),
+        ESCORT_REMIND(ChapterTwo.ESCORT_REMIND),
+        ESCORT_SPOT(ChapterTwo.ESCORT_SPOT),
+        ESCORT_SEE(ChapterTwo.ESCORT_SEE),
+        ESCORT_CALL(ChapterTwo.ESCORT_CALL),
+        ESCORT_INTERCEPT(ChapterTwo.ESCORT_INTERCEPT),
+        ESCORT_SLIP(ChapterTwo.ESCORT_SLIP),
+        ESCORT_LET_GO(ChapterTwo.ESCORT_LET_GO),
+        ESCORT_ACCUSE(ChapterTwo.ESCORT_ACCUSE),
+        ESCORT_RUN(ChapterTwo.ESCORT_RUN),
+        ESCORT_POINT(ChapterTwo.ESCORT_POINT),
+        ESCORT_RECOGNIZE(ChapterTwo.ESCORT_RECOGNIZE),
+        ESCORT_SHOUT(ChapterTwo.ESCORT_SHOUT),
+        ESCORT_GRAB(ChapterTwo.ESCORT_GRAB),
+        ESCORT_STILL(ChapterTwo.ESCORT_STILL),
+        ESCORT_FACE(ChapterTwo.ESCORT_FACE),
+        ESCORT_CLAIM(ChapterTwo.ESCORT_CLAIM),
+        ESCORT_NAME(ChapterTwo.ESCORT_NAME),
+        ESCORT_LIE(ChapterTwo.ESCORT_LIE),
+        ESCORT_PAUSE(ChapterTwo.ESCORT_PAUSE),
+        ESCORT_JOKE(ChapterTwo.ESCORT_JOKE),
+        ESCORT_WHAT(ChapterTwo.ESCORT_WHAT),
+        ESCORT_REAL(ChapterTwo.ESCORT_REAL),
+        ESCORT_SHOCK(ChapterTwo.ESCORT_SHOCK),
+        ESCORT_WALL(ChapterTwo.ESCORT_WALL),
+        ESCORT_CAPTAIN(ChapterTwo.ESCORT_CAPTAIN),
+        ESCORT_QUIET(ChapterTwo.ESCORT_QUIET),
+        ESCORT_CHARGE(ChapterTwo.ESCORT_CHARGE),
+        ESCORT_DENY(ChapterTwo.ESCORT_DENY),
+        ESCORT_ASK_FIRE(ChapterTwo.ESCORT_ASK_FIRE),
+        ESCORT_UNKNOWN(ChapterTwo.ESCORT_UNKNOWN),
+        ESCORT_BLOCK(ChapterTwo.ESCORT_BLOCK),
+        ESCORT_NO_REPLY(ChapterTwo.ESCORT_NO_REPLY),
+        ESCORT_PRESS(ChapterTwo.ESCORT_PRESS),
+        ESCORT_SILENCE(ChapterTwo.ESCORT_SILENCE),
+        ESCORT_KEY(ChapterTwo.ESCORT_KEY),
+        ESCORT_IGNORE(ChapterTwo.ESCORT_IGNORE),
+        ESCORT_DRAWER(ChapterTwo.ESCORT_DRAWER),
+        ESCORT_SURPRISE(ChapterTwo.ESCORT_SURPRISE),
+        ESCORT_MANBOK(ChapterTwo.ESCORT_MANBOK),
+        ESCORT_GLARE(ChapterTwo.ESCORT_GLARE),
+        ESCORT_HUSH(ChapterTwo.ESCORT_HUSH),
+        ESCORT_NOTICE(ChapterTwo.ESCORT_NOTICE),
+        ESCORT_CRASH(ChapterTwo.ESCORT_CRASH),
+        ESCORT_SPARKS(ChapterTwo.ESCORT_SPARKS),
+        ESCORT_WARNING(ChapterTwo.ESCORT_WARNING),
+        ESCORT_STARTLE(ChapterTwo.ESCORT_STARTLE),
+        ESCORT_SPREAD(ChapterTwo.ESCORT_SPREAD),
+        ESCORT_GATHER(ChapterTwo.ESCORT_GATHER),
+        ESCORT_PRISONER(ChapterTwo.ESCORT_PRISONER),
+        ESCORT_POST(ChapterTwo.ESCORT_POST),
+        ESCORT_TWO(ChapterTwo.ESCORT_TWO),
+        ESCORT_ORDER(ChapterTwo.ESCORT_ORDER),
+        ESCORT_YES(ChapterTwo.ESCORT_YES),
+        ESCORT_LEAVE(ChapterTwo.ESCORT_LEAVE),
+        ESCORT_THREE(ChapterTwo.ESCORT_THREE),
+        ESCORT_ALERT(ChapterTwo.ESCORT_ALERT),
+        ESCORT_LISTEN(ChapterTwo.ESCORT_LISTEN),
+        ESCORT_HAND(ChapterTwo.ESCORT_HAND),
+        ESCORT_RECALL(ChapterTwo.ESCORT_RECALL),
+        ESCORT_ECHO(ChapterTwo.ESCORT_ECHO),
+        ESCORT_MEMORY(ChapterTwo.ESCORT_MEMORY),
+        ESCORT_NOW(ChapterTwo.ESCORT_NOW),
+        ESCORT_TWO_TAPS(ChapterTwo.ESCORT_TWO_TAPS),
+        ESCORT_DOUBT(ChapterTwo.ESCORT_DOUBT),
+        ESCORT_REPLY(ChapterTwo.ESCORT_REPLY),
+        ESCORT_COUNT(ChapterTwo.ESCORT_COUNT),
+        ESCORT_ALLY(ChapterTwo.ESCORT_ALLY),
+        ESCORT_AROUND(ChapterTwo.ESCORT_AROUND),
+        ESCORT_ALONE(ChapterTwo.ESCORT_ALONE),
+        ESCORT_WORRY(ChapterTwo.ESCORT_WORRY),
+        ESCORT_WARN(ChapterTwo.ESCORT_WARN),
+        ESCORT_FOLLOW(ChapterTwo.ESCORT_FOLLOW),
+        ESCORT_CHOICE(ChapterTwo.ESCORT_CHOICE),
+        ESCORT_REPORT(ChapterTwo.ESCORT_REPORT),
+        ESCORT_REPORT_WHICH(ChapterTwo.ESCORT_REPORT_WHICH),
+        ESCORT_REPORT_RIGHT(ChapterTwo.ESCORT_REPORT_RIGHT),
+        ESCORT_REPORT_END(ChapterTwo.ESCORT_REPORT_END),
+        ESCORT_TRAIL(ChapterTwo.ESCORT_TRAIL),
+        ESCORT_TRAIL_END(ChapterTwo.ESCORT_TRAIL_END),
+        ESCORT_MISSED(ChapterTwo.ESCORT_MISSED),
+        ESCORT_LATE(ChapterTwo.ESCORT_LATE),
+        ESCORT_LATE_ASK(ChapterTwo.ESCORT_LATE_ASK),
+        ESCORT_LATE_END(ChapterTwo.ESCORT_LATE_END),
+        ALLEY_HANDOFF(ChapterTwo.ALLEY_HANDOFF),
+        ALLEY_ASK(ChapterTwo.ALLEY_ASK),
+        ALLEY_SUSPECT(ChapterTwo.ALLEY_SUSPECT),
+        ALLEY_ACCEPT(ChapterTwo.ALLEY_ACCEPT),
+        ALLEY_DESCEND(ChapterTwo.ALLEY_DESCEND),
+        ALLEY_BLOCKED(ChapterTwo.ALLEY_BLOCKED),
+        ALLEY_FOUND(ChapterTwo.ALLEY_FOUND),
+        ALLEY_WHICH(ChapterTwo.ALLEY_WHICH),
+        ALLEY_IDENTIFY(ChapterTwo.ALLEY_IDENTIFY),
+        ALLEY_REACH(ChapterTwo.ALLEY_REACH),
+        ALLEY_UNTIE(ChapterTwo.ALLEY_UNTIE),
+        ALLEY_INTERRUPT(ChapterTwo.ALLEY_INTERRUPT),
+        ALLEY_HALT(ChapterTwo.ALLEY_HALT),
+        ALLEY_ALARM(ChapterTwo.ALLEY_ALARM),
+        ALLEY_QUESTION(ChapterTwo.ALLEY_QUESTION),
+        ALLEY_EXCUSE(ChapterTwo.ALLEY_EXCUSE),
+        ALLEY_CHECK(ChapterTwo.ALLEY_CHECK),
+        ALLEY_LOOSE(ChapterTwo.ALLEY_LOOSE),
+        ALLEY_DISARM(ChapterTwo.ALLEY_DISARM),
+        ALLEY_DISTRACT(ChapterTwo.ALLEY_DISTRACT),
+        SEARCH_CHOICE(ChapterTwo.SEARCH_CHOICE),
+        ALLEY_HIDE(ChapterTwo.ALLEY_HIDE),
+        ALLEY_TURN(ChapterTwo.ALLEY_TURN),
+        ALLEY_COMPLAIN(ChapterTwo.ALLEY_COMPLAIN),
+        ALLEY_MOVE_CART(ChapterTwo.ALLEY_MOVE_CART),
+        ALLEY_WAIT(ChapterTwo.ALLEY_WAIT),
+        ALLEY_NOISE(ChapterTwo.ALLEY_NOISE),
+        ALLEY_WHISPER(ChapterTwo.ALLEY_WHISPER),
+        ALLEY_ESCAPE(ChapterTwo.ALLEY_ESCAPE),
+        ALLEY_LEAVE(ChapterTwo.ALLEY_LEAVE),
+        ALLEY_WHAT(ChapterTwo.ALLEY_WHAT),
+        ALLEY_INSIDE(ChapterTwo.ALLEY_INSIDE),
+        ALLEY_STILL(ChapterTwo.ALLEY_STILL),
+        ALLEY_SEND(ChapterTwo.ALLEY_SEND),
+        ALLEY_SHOCK(ChapterTwo.ALLEY_SHOCK),
+        ALLEY_GOAL(ChapterTwo.ALLEY_GOAL),
+        ALLEY_DRAWER(ChapterTwo.ALLEY_DRAWER),
+        ALLEY_MEMORY(ChapterTwo.ALLEY_MEMORY),
+        ALLEY_KEY(ChapterTwo.ALLEY_KEY),
+        ALLEY_MANBOK(ChapterTwo.ALLEY_MANBOK),
+        ALLEY_READY(ChapterTwo.ALLEY_READY),
+        SHADOW_CHOICE(ChapterTwo.SHADOW_CHOICE),
+        ALLEY_REASSURE(ChapterTwo.ALLEY_REASSURE),
+        ALLEY_EMPTY(ChapterTwo.ALLEY_EMPTY),
+        ALLEY_TOO_LATE(ChapterTwo.ALLEY_TOO_LATE),
+        ALLEY_HURRY(ChapterTwo.ALLEY_HURRY),
+        ALLEY_RETURN(ChapterTwo.ALLEY_RETURN),
+        ALLEY_CAPTAIN(ChapterTwo.ALLEY_CAPTAIN),
+        ALLEY_ALONE(ChapterTwo.ALLEY_ALONE),
+        ALLEY_RELAY(ChapterTwo.ALLEY_RELAY),
+        ALLEY_SCOLD(ChapterTwo.ALLEY_SCOLD),
+        ALLEY_SORRY(ChapterTwo.ALLEY_SORRY),
+        ALLEY_NOW(ChapterTwo.ALLEY_NOW),
+        ALLEY_TWO(ChapterTwo.ALLEY_TWO),
+        ALLEY_RUSH(ChapterTwo.ALLEY_RUSH),
+        APPROACH_CHOICE(ChapterTwo.APPROACH_CHOICE),
+        SEARCH_POUCH(ChapterTwo.SEARCH_POUCH),
+        SEARCH_WRISTS(ChapterTwo.SEARCH_WRISTS),
+        SHADOW_WARN(ChapterTwo.SHADOW_WARN),
+        SHADOW_FOLLOW(ChapterTwo.SHADOW_FOLLOW),
+        APPROACH_DOOR(ChapterTwo.APPROACH_DOOR),
+        APPROACH_WINDOW(ChapterTwo.APPROACH_WINDOW),
+        RECORD_COINS(ChapterTwo.RECORD_COINS),
+        RECORD_SHOW(ChapterTwo.RECORD_SHOW),
+        RECORD_KEY(ChapterTwo.RECORD_KEY),
+        RECORD_FILED(ChapterTwo.RECORD_FILED),
+        RECORD_COMPARE(ChapterTwo.RECORD_COMPARE),
+        RECORD_SIMILAR(ChapterTwo.RECORD_SIMILAR),
+        RECORD_LOST(ChapterTwo.RECORD_LOST),
+        RECORD_DEMAND(ChapterTwo.RECORD_DEMAND),
+        RECORD_HESITATE(ChapterTwo.RECORD_HESITATE),
+        RECORD_DROP(ChapterTwo.RECORD_DROP),
+        RECORD_FREE(ChapterTwo.RECORD_FREE),
+        RECORD_WARN(ChapterTwo.RECORD_WARN),
+        RECORD_CATCH(ChapterTwo.RECORD_CATCH),
+        RECORD_WRIST(ChapterTwo.RECORD_WRIST),
+        RECORD_STOP(ChapterTwo.RECORD_STOP),
+        RECORD_HELP(ChapterTwo.RECORD_HELP),
+        RECORD_ORDER(ChapterTwo.RECORD_ORDER),
+        RECORD_YES(ChapterTwo.RECORD_YES),
+        RECORD_PAPER(ChapterTwo.RECORD_PAPER),
+        RECORD_WHAT(ChapterTwo.RECORD_WHAT),
+        RECORD_UNFOLD(ChapterTwo.RECORD_UNFOLD),
+        RECORD_NOTE(ChapterTwo.RECORD_NOTE),
+        RECORD_NAMES(ChapterTwo.RECORD_NAMES),
+        RECORD_BOOK(ChapterTwo.RECORD_BOOK),
+        RECORD_ASK(ChapterTwo.RECORD_ASK),
+        RECORD_EXPLAIN(ChapterTwo.RECORD_EXPLAIN),
+        RECORD_BACK(ChapterTwo.RECORD_BACK),
+        RECORD_TEAR(ChapterTwo.RECORD_TEAR),
+        RECORD_DRAIN(ChapterTwo.RECORD_DRAIN),
+        RECORD_ESCAPE(ChapterTwo.RECORD_ESCAPE),
+        RECORD_CHASE(ChapterTwo.RECORD_CHASE),
+        RECORD_POUCH(ChapterTwo.RECORD_POUCH),
+        RECORD_CALL(ChapterTwo.RECORD_CALL),
+        RECORD_PURSUE(ChapterTwo.RECORD_PURSUE),
+        CART_SHOCK(ChapterTwo.CART_SHOCK),
+        CART_REPORT(ChapterTwo.CART_REPORT),
+        CART_ASK(ChapterTwo.CART_ASK),
+        CART_TURN(ChapterTwo.CART_TURN),
+        CART_DOUBT(ChapterTwo.CART_DOUBT),
+        CART_CHALLENGE(ChapterTwo.CART_CHALLENGE),
+        CART_SILENCE(ChapterTwo.CART_SILENCE),
+        CART_RUN(ChapterTwo.CART_RUN),
+        CART_TIP(ChapterTwo.CART_TIP),
+        CART_DODGE(ChapterTwo.CART_DODGE),
+        CART_BLOCK(ChapterTwo.CART_BLOCK),
+        CART_DESTROY(ChapterTwo.CART_DESTROY),
+        CART_LEDGER(ChapterTwo.CART_LEDGER),
+        WATCH_ARRIVE(ChapterTwo.WATCH_ARRIVE),
+        WATCH_EXIT(ChapterTwo.WATCH_EXIT),
+        WATCH_RETURN(ChapterTwo.WATCH_RETURN),
+        WATCH_REPLY(ChapterTwo.WATCH_REPLY),
+        WATCH_SHUT(ChapterTwo.WATCH_SHUT),
+        WATCH_LOOSE(ChapterTwo.WATCH_LOOSE),
+        WATCH_PROMISE(ChapterTwo.WATCH_PROMISE),
+        WATCH_FIND(ChapterTwo.WATCH_FIND),
+        WATCH_YESTERDAY(ChapterTwo.WATCH_YESTERDAY),
+        WATCH_PAGE(ChapterTwo.WATCH_PAGE),
+        WATCH_BURN(ChapterTwo.WATCH_BURN),
+        WATCH_FIRE(ChapterTwo.WATCH_FIRE),
+        WATCH_FEAR(ChapterTwo.WATCH_FEAR),
+        LAMP_ENTRY(ChapterTwo.LAMP_ENTRY),
+        LAMP_STOP(ChapterTwo.LAMP_STOP),
+        LAMP_CAPTAIN(ChapterTwo.LAMP_CAPTAIN),
+        LAMP_DROP(ChapterTwo.LAMP_DROP),
+        LAMP_TILT(ChapterTwo.LAMP_TILT),
+        LAMP_ALERT(ChapterTwo.LAMP_ALERT),
+        LAMP_DOWN(ChapterTwo.LAMP_DOWN),
+        LAMP_LATE(ChapterTwo.LAMP_LATE),
+        PAGE_PEEK(ChapterTwo.PAGE_PEEK),
+        PAGE_POINT(ChapterTwo.PAGE_POINT),
+        PAGE_FOUND(ChapterTwo.PAGE_FOUND),
+        PAGE_SURE(ChapterTwo.PAGE_SURE),
+        PAGE_TIME(ChapterTwo.PAGE_TIME),
+        PAGE_NAME(ChapterTwo.PAGE_NAME),
+        PAGE_ORIGIN(ChapterTwo.PAGE_ORIGIN),
+        PAGE_CORNER(ChapterTwo.PAGE_CORNER),
+        PAGE_WHO(ChapterTwo.PAGE_WHO),
+        PAGE_OPEN(ChapterTwo.PAGE_OPEN),
+        PAGE_SHOUT(ChapterTwo.PAGE_SHOUT),
+        PAGE_HIDE(ChapterTwo.PAGE_HIDE),
+        PAGE_WITNESS(ChapterTwo.PAGE_WITNESS),
+        KEY_POINT(ChapterTwo.KEY_POINT),
+        KEY_GUARD(ChapterTwo.KEY_GUARD),
+        KEY_ANSWER(ChapterTwo.KEY_ANSWER),
+        KEY_RUN(ChapterTwo.KEY_RUN),
+        KEY_STUCK(ChapterTwo.KEY_STUCK),
+        KEY_CURSE(ChapterTwo.KEY_CURSE),
+        KEY_PRY(ChapterTwo.KEY_PRY),
+        KEY_HALT(ChapterTwo.KEY_HALT),
+        KEY_FLINCH(ChapterTwo.KEY_FLINCH),
+        KEY_OFFER(ChapterTwo.KEY_OFFER),
+        KEY_LOOKING(ChapterTwo.KEY_LOOKING),
+        KEY_DEMAND(ChapterTwo.KEY_DEMAND),
+        KEY_GLANCE(ChapterTwo.KEY_GLANCE),
+        DESK_CHASE(ChapterTwo.DESK_CHASE),
+        DESK_KEY_TURN(ChapterTwo.DESK_KEY_TURN),
+        DESK_CLICK(ChapterTwo.DESK_CLICK),
+        DESK_FIND(ChapterTwo.DESK_FIND),
+        DESK_DATE(ChapterTwo.DESK_DATE),
+        DESK_VOICE(ChapterTwo.DESK_VOICE),
+        DESK_TEAR(ChapterTwo.DESK_TEAR),
+        DESK_TIP(ChapterTwo.DESK_TIP),
+        DESK_FIRE(ChapterTwo.DESK_FIRE),
+        DESK_ESCAPE(ChapterTwo.DESK_ESCAPE),
+        DESK_OUT(ChapterTwo.DESK_OUT),
+        DESK_REQUEST(ChapterTwo.DESK_REQUEST),
+        DESK_YES(ChapterTwo.DESK_YES),
+        DESK_TEST(ChapterTwo.DESK_TEST),
+        DESK_SAVED(ChapterTwo.DESK_SAVED),
+        DESK_BURNT(ChapterTwo.DESK_BURNT),
+        FORK_RISE(ChapterTwo.FORK_RISE),
+        FORK_ASK(ChapterTwo.FORK_ASK),
+        FORK_LOG(ChapterTwo.FORK_LOG),
+        FORK_WHAT(ChapterTwo.FORK_WHAT),
+        FORK_NAMES(ChapterTwo.FORK_NAMES),
+        FORK_ALARM(ChapterTwo.FORK_ALARM),
+        FORK_LOOK(ChapterTwo.FORK_LOOK),
+        FORK_HELP(ChapterTwo.FORK_HELP),
+        FORK_PATH(ChapterTwo.FORK_PATH),
+        FORK_WORRY(ChapterTwo.FORK_WORRY),
+        FORK_CHOICE(ChapterTwo.FORK_CHOICE),
+        FORK_REPORT(ChapterTwo.FORK_REPORT),
+        FORK_SCOUT(ChapterTwo.FORK_SCOUT),
+        FORK_MISSED(ChapterTwo.FORK_MISSED),
+        PEEK_UNLOCK(ChapterTwo.PEEK_UNLOCK),
+        PEEK_FOUND(ChapterTwo.PEEK_FOUND),
+        PEEK_GIVE(ChapterTwo.PEEK_GIVE),
+        PEEK_WAIT(ChapterTwo.PEEK_WAIT),
+        PEEK_HURRY(ChapterTwo.PEEK_HURRY),
+        PEEK_CHECK(ChapterTwo.PEEK_CHECK),
+        PEEK_TURN(ChapterTwo.PEEK_TURN),
+        PEEK_HERE(ChapterTwo.PEEK_HERE),
+        PEEK_SURE(ChapterTwo.PEEK_SURE),
+        PEEK_TIME(ChapterTwo.PEEK_TIME),
+        PEEK_WHO(ChapterTwo.PEEK_WHO),
+        PEEK_CLOSE(ChapterTwo.PEEK_CLOSE),
+        PEEK_CHOICE(ChapterTwo.PEEK_CHOICE),
+        PEEK_LEAVE(ChapterTwo.PEEK_LEAVE),
+        PEEK_TEST(ChapterTwo.PEEK_TEST),
+        PEEK_SEEN(ChapterTwo.PEEK_SEEN),
+        PEEK_NOISE(ChapterTwo.PEEK_NOISE),
+        PEEK_CAUGHT(ChapterTwo.PEEK_CAUGHT),
+        FLOOR_BLOCK(ChapterTwo.FLOOR_BLOCK),
+        FLOOR_CALL(ChapterTwo.FLOOR_CALL),
+        FLOOR_OIL(ChapterTwo.FLOOR_OIL),
+        FLOOR_TEST(ChapterTwo.FLOOR_TEST),
+        FLOOR_SAVE(ChapterTwo.FLOOR_SAVE),
+        FLOOR_YES(ChapterTwo.FLOOR_YES),
+        FLOOR_RAGE(ChapterTwo.FLOOR_RAGE),
+        FLOOR_EXIT(ChapterTwo.FLOOR_EXIT),
+        FLOOR_BURN(ChapterTwo.FLOOR_BURN),
+        FLOOR_NO(ChapterTwo.FLOOR_NO),
+        FLOOR_LOSS(ChapterTwo.FLOOR_LOSS),
+        FLOOR_HURT(ChapterTwo.FLOOR_HURT),
+        FLOOR_REPLY(ChapterTwo.FLOOR_REPLY),
+        FLOOR_OUT(ChapterTwo.FLOOR_OUT),
+        BLADE_STOP(ChapterTwo.BLADE_STOP),
+        BLADE_RAISE(ChapterTwo.BLADE_RAISE),
+        BLADE_CALM(ChapterTwo.BLADE_CALM),
+        BLADE_ROPE(ChapterTwo.BLADE_ROPE),
+        BLADE_STALL(ChapterTwo.BLADE_STALL),
+        BLADE_STEP(ChapterTwo.BLADE_STEP),
+        BLADE_THINK(ChapterTwo.BLADE_THINK),
+        BLADE_GRIP(ChapterTwo.BLADE_GRIP),
+        BLADE_ALERT(ChapterTwo.BLADE_ALERT),
+        BLADE_CHOICE(ChapterTwo.BLADE_CHOICE),
+        BLADE_SHOUT(ChapterTwo.BLADE_SHOUT),
+        BLADE_TURN(ChapterTwo.BLADE_TURN),
+        BLADE_OPEN(ChapterTwo.BLADE_OPEN),
+        BLADE_TARGET(ChapterTwo.BLADE_TARGET),
+        BLADE_LATE(ChapterTwo.BLADE_LATE),
+        WRIST_WARN(ChapterTwo.WRIST_WARN),
+        WRIST_PIN(ChapterTwo.WRIST_PIN),
+        WRIST_GRUNT(ChapterTwo.WRIST_GRUNT),
+        WRIST_ORDER(ChapterTwo.WRIST_ORDER),
+        WRIST_DROP(ChapterTwo.WRIST_DROP),
+        WRIST_ROPE(ChapterTwo.WRIST_ROPE),
+        WRIST_REPLY(ChapterTwo.WRIST_REPLY),
+        WRIST_TIED(ChapterTwo.WRIST_TIED),
+        WRIST_DRAWER(ChapterTwo.WRIST_DRAWER),
+        WRIST_ASK(ChapterTwo.WRIST_ASK),
+        WRIST_SEAL(ChapterTwo.WRIST_SEAL),
+        WRIST_LIFT(ChapterTwo.WRIST_LIFT),
+        WRIST_LOOK(ChapterTwo.WRIST_LOOK),
+        WRIST_CALL(ChapterTwo.WRIST_CALL),
+        WRIST_WHY(ChapterTwo.WRIST_WHY),
+        WRIST_THREAT(ChapterTwo.WRIST_THREAT),
+        WRIST_REBUKE(ChapterTwo.WRIST_REBUKE),
+        WRIST_OPEN(ChapterTwo.WRIST_OPEN),
+        STUB_COVER(ChapterTwo.STUB_COVER),
+        STUB_SMOKE(ChapterTwo.STUB_SMOKE),
+        STUB_COUGH(ChapterTwo.STUB_COUGH),
+        STUB_OPEN(ChapterTwo.STUB_OPEN),
+        STUB_EDGE(ChapterTwo.STUB_EDGE),
+        STUB_DAY(ChapterTwo.STUB_DAY),
+        STUB_LOOK(ChapterTwo.STUB_LOOK),
+        STUB_INK(ChapterTwo.STUB_INK),
+        STUB_NAME(ChapterTwo.STUB_NAME),
+        STUB_DOUBT(ChapterTwo.STUB_DOUBT),
+        STUB_ASH(ChapterTwo.STUB_ASH),
+        STUB_GONE(ChapterTwo.STUB_GONE),
+        STUB_TEAR(ChapterTwo.STUB_TEAR),
+        STUB_WHO(ChapterTwo.STUB_WHO),
+        STUB_RETURN(ChapterTwo.STUB_RETURN),
+        STUB_CHASE(ChapterTwo.STUB_CHASE),
+        STUB_MISS(ChapterTwo.STUB_MISS),
+        STUB_CHECK(ChapterTwo.STUB_CHECK),
+        STUB_REPLY(ChapterTwo.STUB_REPLY),
+        STUB_TARGET(ChapterTwo.STUB_TARGET),
+        STUB_KNOCK(ChapterTwo.STUB_KNOCK),
+        STUB_ECHO(ChapterTwo.STUB_ECHO),
+        STUB_SIGNAL(ChapterTwo.STUB_SIGNAL),
+        BACK_BOOK(ChapterTwo.BACK_BOOK),
+        BACK_HEARD(ChapterTwo.BACK_HEARD),
+        BACK_WHERE(ChapterTwo.BACK_WHERE),
+        BACK_GUARD(ChapterTwo.BACK_GUARD),
+        BACK_ASSIGN(ChapterTwo.BACK_ASSIGN),
+        BACK_ACCEPT(ChapterTwo.BACK_ACCEPT),
+        BACK_STEPS(ChapterTwo.BACK_STEPS),
+        BACK_DOOR(ChapterTwo.BACK_DOOR),
+        BACK_STAY(ChapterTwo.BACK_STAY),
+        BACK_ENTER(ChapterTwo.BACK_ENTER),
+        BACK_SHOCK(ChapterTwo.BACK_SHOCK),
+        BACK_EMPTY(ChapterTwo.BACK_EMPTY),
+        SLICE_BROWSE(ChapterTwo.SLICE_BROWSE),
+        SLICE_FIND(ChapterTwo.SLICE_FIND),
+        SLICE_STOP(ChapterTwo.SLICE_STOP),
+        SLICE_FOUND(ChapterTwo.SLICE_FOUND),
+        SLICE_KNIFE(ChapterTwo.SLICE_KNIFE),
+        SLICE_THINK(ChapterTwo.SLICE_THINK),
+        SLICE_CHOICE(ChapterTwo.SLICE_CHOICE),
+        SLICE_KNOCK(ChapterTwo.SLICE_KNOCK),
+        SLICE_SPOTTED(ChapterTwo.SLICE_SPOTTED),
+        SLICE_HIDE(ChapterTwo.SLICE_HIDE),
+        SLICE_TRAIL(ChapterTwo.SLICE_TRAIL),
+        SLICE_LATE(ChapterTwo.SLICE_LATE),
+        SLICE_LOST(ChapterTwo.SLICE_LOST),
+        SMOKE_RUN(ChapterTwo.SMOKE_RUN),
+        SMOKE_CRY(ChapterTwo.SMOKE_CRY),
+        SMOKE_OPEN(ChapterTwo.SMOKE_OPEN),
+        SMOKE_NO(ChapterTwo.SMOKE_NO),
+        SMOKE_COVER(ChapterTwo.SMOKE_COVER),
+        SMOKE_LOSS(ChapterTwo.SMOKE_LOSS),
+        SILL_LINE(ChapterTwo.SILL_LINE),
+        SILL_NAME(ChapterTwo.SILL_NAME),
+        SILL_AGAIN(ChapterTwo.SILL_AGAIN),
+        SILL_JOB(ChapterTwo.SILL_JOB),
+        SILL_BURN(ChapterTwo.SILL_BURN),
+        SILL_WITNESS(ChapterTwo.SILL_WITNESS),
+        SILL_SMITH(ChapterTwo.SILL_SMITH),
+        SILL_HAND(ChapterTwo.SILL_HAND),
+        SILL_FEAR(ChapterTwo.SILL_FEAR),
+        HIDE_GUARD(ChapterTwo.HIDE_GUARD),
+        HIDE_CHAIR(ChapterTwo.HIDE_CHAIR),
+        HIDE_THINK(ChapterTwo.HIDE_THINK),
+        HIDE_CHOICE(ChapterTwo.HIDE_CHOICE),
+        HIDE_ALLEY(ChapterTwo.HIDE_ALLEY),
+        HIDE_INSIDE(ChapterTwo.HIDE_INSIDE),
+        HIDE_SURPRISE(ChapterTwo.HIDE_SURPRISE),
+        HIDE_LATE(ChapterTwo.HIDE_LATE),
+        HIDE_HALT(ChapterTwo.HIDE_HALT),
+        RELAY_TELL(ChapterTwo.RELAY_TELL),
+        RELAY_PAIR(ChapterTwo.RELAY_PAIR),
+        RELAY_PLAN(ChapterTwo.RELAY_PLAN),
+        RELAY_ASK(ChapterTwo.RELAY_ASK),
+        RELAY_TIME(ChapterTwo.RELAY_TIME),
+        RELAY_ENTRY(ChapterTwo.RELAY_ENTRY),
+        RELAY_HURRY(ChapterTwo.RELAY_HURRY),
+        AID_DOOR(ChapterTwo.AID_DOOR),
+        AID_CAPTAIN(ChapterTwo.AID_CAPTAIN),
+        AID_SWORD(ChapterTwo.AID_SWORD),
+        AID_GO(ChapterTwo.AID_GO),
+        AID_WORRY(ChapterTwo.AID_WORRY),
+        AID_HELP(ChapterTwo.AID_HELP),
+        AID_YES(ChapterTwo.AID_YES),
+        AID_RUN(ChapterTwo.AID_RUN),
+        AID_GUARDS(ChapterTwo.AID_GUARDS),
+        AID_ASK(ChapterTwo.AID_ASK),
+        AID_UNKNOWN(ChapterTwo.AID_UNKNOWN),
+        AID_OPEN(ChapterTwo.AID_OPEN),
+        AID_BURNT(ChapterTwo.AID_BURNT),
+        AID_DAMAGE(ChapterTwo.AID_DAMAGE),
+        AID_SORRY(ChapterTwo.AID_SORRY),
+        AID_COMFORT(ChapterTwo.AID_COMFORT),
+        AID_INK(ChapterTwo.AID_INK),
+        AID_JOB(ChapterTwo.AID_JOB),
+        AID_WHAT(ChapterTwo.AID_WHAT),
+        AID_CROSS(ChapterTwo.AID_CROSS),
+        AID_LOST(ChapterTwo.AID_LOST),
+        REACH_FACE(ChapterTwo.REACH_FACE),
+        REACH_CLOSE(ChapterTwo.REACH_CLOSE),
+        REACH_NAME(ChapterTwo.REACH_NAME),
+        REACH_HOW(ChapterTwo.REACH_HOW),
+        REACH_INVITE(ChapterTwo.REACH_INVITE),
+        REACH_ARM(ChapterTwo.REACH_ARM),
+        TWIST_WRIST(ChapterTwo.TWIST_WRIST),
+        TWIST_CRY(ChapterTwo.TWIST_CRY),
+        TWIST_DROP(ChapterTwo.TWIST_DROP),
+        TWIST_STOP(ChapterTwo.TWIST_STOP),
+        TWIST_WARN(ChapterTwo.TWIST_WARN),
+        TWIST_LOOK(ChapterTwo.TWIST_LOOK),
+        TWIST_SAFE(ChapterTwo.TWIST_SAFE),
+        TWIST_LEAF(ChapterTwo.TWIST_LEAF),
+        TWIST_WHAT(ChapterTwo.TWIST_WHAT),
+        TWIST_DOWN(ChapterTwo.TWIST_DOWN),
+        TWIST_DEMAND(ChapterTwo.TWIST_DEMAND),
+        FIGHT_OUT(ChapterTwo.FIGHT_OUT),
+        FIGHT_PAPER(ChapterTwo.FIGHT_PAPER),
+        FIGHT_CRASH(ChapterTwo.FIGHT_CRASH),
+        FIGHT_CALL(ChapterTwo.FIGHT_CALL),
+        FIGHT_CHOICE(ChapterTwo.FIGHT_CHOICE),
+        FIGHT_FOLLOW(ChapterTwo.FIGHT_FOLLOW),
+        FIGHT_HELP(ChapterTwo.FIGHT_HELP),
+        FIGHT_SHOUT(ChapterTwo.FIGHT_SHOUT),
+        FIGHT_LATE(ChapterTwo.FIGHT_LATE),
+        ENTRY_DATE(ChapterTwo.ENTRY_DATE),
+        ENTRY_WHO(ChapterTwo.ENTRY_WHO),
+        ENTRY_PAUSE(ChapterTwo.ENTRY_PAUSE),
+        ENTRY_REPLY(ChapterTwo.ENTRY_REPLY),
+        ENTRY_YOURS(ChapterTwo.ENTRY_YOURS),
+        ENTRY_START(ChapterTwo.ENTRY_START),
+        ENTRY_COMPARE(ChapterTwo.ENTRY_COMPARE),
+        ENTRY_WHY(ChapterTwo.ENTRY_WHY),
+        ENTRY_TRIP(ChapterTwo.ENTRY_TRIP),
+        ENTRY_DENY(ChapterTwo.ENTRY_DENY),
+        ENTRY_HERE(ChapterTwo.ENTRY_HERE),
+        ENTRY_MINE(ChapterTwo.ENTRY_MINE),
+        ENTRY_READ(ChapterTwo.ENTRY_READ),
+        ENTRY_FORGE(ChapterTwo.ENTRY_FORGE),
+        ENTRY_FINGER(ChapterTwo.ENTRY_FINGER),
+        ENTRY_JOB(ChapterTwo.ENTRY_JOB),
+        ENTRY_REALIZE(ChapterTwo.ENTRY_REALIZE),
+        ASK_DENY(ChapterTwo.ASK_DENY),
+        ASK_KNOW(ChapterTwo.ASK_KNOW),
+        ASK_HUH(ChapterTwo.ASK_HUH),
+        ASK_BLADE(ChapterTwo.ASK_BLADE),
+        ASK_YES(ChapterTwo.ASK_YES),
+        ASK_WHY(ChapterTwo.ASK_WHY),
+        ASK_TIED(ChapterTwo.ASK_TIED),
+        ASK_WATCH(ChapterTwo.ASK_WATCH),
+        ASK_SILENT(ChapterTwo.ASK_SILENT),
+        ASK_ANSWER(ChapterTwo.ASK_ANSWER),
+        ASK_GUARD(ChapterTwo.ASK_GUARD),
+        ASK_WRITE(ChapterTwo.ASK_WRITE),
+        ASK_ADMIT(ChapterTwo.ASK_ADMIT),
+        ASK_FACE(ChapterTwo.ASK_FACE),
+        ASK_LIFT(ChapterTwo.ASK_LIFT),
+        ASK_NO(ChapterTwo.ASK_NO),
+        ASK_WHO(ChapterTwo.ASK_WHO),
+        ASK_UNSURE(ChapterTwo.ASK_UNSURE),
+        ASK_DOUBT(ChapterTwo.ASK_DOUBT),
+        ASK_PROXY(ChapterTwo.ASK_PROXY),
+        ASK_COMPANY(ChapterTwo.ASK_COMPANY),
+        ASK_PORTER(ChapterTwo.ASK_PORTER),
+        ASK_HAT(ChapterTwo.ASK_HAT),
+        ASK_FLINCH(ChapterTwo.ASK_FLINCH),
+        ASK_CONFIRM(ChapterTwo.ASK_CONFIRM),
+        CART_NAME(ChapterTwo.CART_NAME),
+        CART_FAKE(ChapterTwo.CART_FAKE),
+        CART_KNOW(ChapterTwo.CART_KNOW),
+        CART_MAYBE(ChapterTwo.CART_MAYBE),
+        CART_JOB(ChapterTwo.CART_JOB),
+        CART_ONLY(ChapterTwo.CART_ONLY),
+        CART_NEW(ChapterTwo.CART_NEW),
+        CART_PAUSE(ChapterTwo.CART_PAUSE),
+        CART_RECALL(ChapterTwo.CART_RECALL),
+        CART_WHAT(ChapterTwo.CART_WHAT),
+        CART_DUSK(ChapterTwo.CART_DUSK),
+        CART_PAIR(ChapterTwo.CART_PAIR),
+        CART_PORTER(ChapterTwo.CART_PORTER),
+        CART_PIN(ChapterTwo.CART_PIN),
+        CART_HAT(ChapterTwo.CART_HAT),
+        CART_RIGHT(ChapterTwo.CART_RIGHT),
+        CART_CHILD(ChapterTwo.CART_CHILD),
+        CART_SHADOW(ChapterTwo.CART_SHADOW),
+        CART_HEIGHT(ChapterTwo.CART_HEIGHT),
+        CART_MATCH(ChapterTwo.CART_MATCH),
+        HUSH_LAMP(ChapterTwo.HUSH_LAMP),
+        HUSH_SAME(ChapterTwo.HUSH_SAME),
+        HUSH_REPLY(ChapterTwo.HUSH_REPLY),
+        HUSH_TWO(ChapterTwo.HUSH_TWO),
+        HUSH_STEPS(ChapterTwo.HUSH_STEPS),
+        HUSH_ASK(ChapterTwo.HUSH_ASK),
+        HUSH_GIVE(ChapterTwo.HUSH_GIVE),
+        HUSH_OPEN(ChapterTwo.HUSH_OPEN),
+        HUSH_ONLY(ChapterTwo.HUSH_ONLY),
+        HUSH_CAPTAIN(ChapterTwo.HUSH_CAPTAIN),
+        HUSH_REST(ChapterTwo.HUSH_REST),
+        HUSH_BURN(ChapterTwo.HUSH_BURN),
+        HUSH_FAIL(ChapterTwo.HUSH_FAIL),
+        HUSH_SCORCH(ChapterTwo.HUSH_SCORCH),
+        HUSH_GOOD(ChapterTwo.HUSH_GOOD),
+        HUSH_HAT(ChapterTwo.HUSH_HAT),
+        HUSH_GASP(ChapterTwo.HUSH_GASP),
+        HUSH_KNOW(ChapterTwo.HUSH_KNOW),
+        HUSH_LIE(ChapterTwo.HUSH_LIE),
+        HUSH_RETURN(ChapterTwo.HUSH_RETURN),
+        HUSH_SPLIT(ChapterTwo.HUSH_SPLIT),
+        HUSH_CHOICE(ChapterTwo.HUSH_CHOICE),
+        HUSH_CHASE(ChapterTwo.HUSH_CHASE),
+        HUSH_MOVE(ChapterTwo.HUSH_MOVE),
+        HUSH_SLIP(ChapterTwo.HUSH_SLIP),
+        HUSH_CATCH(ChapterTwo.HUSH_CATCH),
+        HUSH_ENTER(ChapterTwo.HUSH_ENTER),
+        HUSH_POINT(ChapterTwo.HUSH_POINT),
+        HUSH_HOLD(ChapterTwo.HUSH_HOLD),
+        HUSH_TIMEOUT(ChapterTwo.HUSH_TIMEOUT),
+        HUSH_CRY(ChapterTwo.HUSH_CRY),
+        HUSH_GONE(ChapterTwo.HUSH_GONE),
+        SHOW_ASK(ChapterTwo.SHOW_ASK),
+        SHOW_WARN(ChapterTwo.SHOW_WARN),
+        SHOW_TELL(ChapterTwo.SHOW_TELL),
+        SHOW_STOP(ChapterTwo.SHOW_STOP),
+        SHOW_SURE(ChapterTwo.SHOW_SURE),
+        SHOW_WHAT(ChapterTwo.SHOW_WHAT),
+        SHOW_NAME(ChapterTwo.SHOW_NAME),
+        SHOW_LINE(ChapterTwo.SHOW_LINE),
+        SHOW_MINE(ChapterTwo.SHOW_MINE),
+        TAIL_STEPS(ChapterTwo.TAIL_STEPS),
+        TAIL_SORRY(ChapterTwo.TAIL_SORRY),
+        TAIL_ASK(ChapterTwo.TAIL_ASK),
+        TAIL_NO(ChapterTwo.TAIL_NO),
+        TAIL_GET(ChapterTwo.TAIL_GET),
+        TAIL_AGAIN(ChapterTwo.TAIL_AGAIN),
+        RUN_DODGE(ChapterTwo.RUN_DODGE),
+        RUN_WAIT(ChapterTwo.RUN_WAIT),
+        RUN_FORGE(ChapterTwo.RUN_FORGE),
+        RUN_SWIFT(ChapterTwo.RUN_SWIFT),
+        RUN_BREATH(ChapterTwo.RUN_BREATH),
+        RUN_SAFE(ChapterTwo.RUN_SAFE),
+        RUN_CALL(ChapterTwo.RUN_CALL),
+        RUN_JAEI(ChapterTwo.RUN_JAEI),
+        RUN_SEARCH(ChapterTwo.RUN_SEARCH),
+        RUN_WHY(ChapterTwo.RUN_WHY),
+        RUN_NEWS(ChapterTwo.RUN_NEWS),
+        RUN_PAUSE(ChapterTwo.RUN_PAUSE),
+        RUN_MISSING(ChapterTwo.RUN_MISSING),
+        LURE_ORDER(ChapterTwo.LURE_ORDER),
+        LURE_LAUGH(ChapterTwo.LURE_LAUGH),
+        LURE_SMITH(ChapterTwo.LURE_SMITH),
+        LURE_WHY(ChapterTwo.LURE_WHY),
+        LURE_ME(ChapterTwo.LURE_ME),
+        LURE_BOOK(ChapterTwo.LURE_BOOK),
+        LURE_READ(ChapterTwo.LURE_READ),
+        LURE_NAME(ChapterTwo.LURE_NAME),
+        LURE_CATCH(ChapterTwo.LURE_CATCH),
+        GRIP_CATCH(ChapterTwo.GRIP_CATCH),
+        GRIP_NO(ChapterTwo.GRIP_NO),
+        GRIP_STILL(ChapterTwo.GRIP_STILL),
+        GRIP_CRY(ChapterTwo.GRIP_CRY),
+        GRIP_TEST(ChapterTwo.GRIP_TEST),
+        GRIP_FREE(ChapterTwo.GRIP_FREE),
+        GRIP_GASP(ChapterTwo.GRIP_GASP),
+        GRIP_BACK(ChapterTwo.GRIP_BACK),
+        GRIP_WHY(ChapterTwo.GRIP_WHY),
+        GRIP_REPLY(ChapterTwo.GRIP_REPLY),
+        GRIP_FAIL(ChapterTwo.GRIP_FAIL),
+        GRIP_WHERE(ChapterTwo.GRIP_WHERE),
+        GRIP_KNOW(ChapterTwo.GRIP_KNOW),
+        GRIP_WHO(ChapterTwo.GRIP_WHO),
+        GRIP_SMITH(ChapterTwo.GRIP_SMITH),
+        LOST_BOOK(ChapterTwo.LOST_BOOK),
+        LOST_WATCH(ChapterTwo.LOST_WATCH),
+        LOST_CALL(ChapterTwo.LOST_CALL),
+        LOST_FIRE(ChapterTwo.LOST_FIRE),
+        LOST_SILENCE(ChapterTwo.LOST_SILENCE),
+        LOST_HELP(ChapterTwo.LOST_HELP),
+        LOST_PIN(ChapterTwo.LOST_PIN),
+        LOST_SAFE(ChapterTwo.LOST_SAFE),
+        LOST_WOUND(ChapterTwo.LOST_WOUND),
+        LOST_WRIST(ChapterTwo.LOST_WRIST),
+        LOST_ARM(ChapterTwo.LOST_ARM),
+        LOST_LATER(ChapterTwo.LOST_LATER),
+        LOST_BIND(ChapterTwo.LOST_BIND),
+        LOST_TRAIL(ChapterTwo.LOST_TRAIL),
+        LOST_PASS(ChapterTwo.LOST_PASS),
+        LOST_PAIR(ChapterTwo.LOST_PAIR),
+        LOST_GUARD(ChapterTwo.LOST_GUARD),
+        LOST_CAPTAIN(ChapterTwo.LOST_CAPTAIN),
+        LOST_ASK(ChapterTwo.LOST_ASK),
+        LOST_GLANCE(ChapterTwo.LOST_GLANCE),
+        LOST_MISSING(ChapterTwo.LOST_MISSING),
+        LOST_SHOCK(ChapterTwo.LOST_SHOCK),
+        LOST_ORDER(ChapterTwo.LOST_ORDER),
+        LOST_STAY(ChapterTwo.LOST_STAY),
+        LOST_HOW(ChapterTwo.LOST_HOW),
+        LOST_NOISE(ChapterTwo.LOST_NOISE),
+        LOST_BREAK(ChapterTwo.LOST_BREAK),
+        LOST_FALL(ChapterTwo.LOST_FALL),
+        LOST_HIDDEN(ChapterTwo.LOST_HIDDEN),
+        LOST_DOOR(ChapterTwo.LOST_DOOR),
+        LOST_OPEN(ChapterTwo.LOST_OPEN),
+        LOST_WHERE(ChapterTwo.LOST_WHERE),
+        LOST_PAUSE(ChapterTwo.LOST_PAUSE),
+        LOST_AGAIN(ChapterTwo.LOST_AGAIN),
+        LOST_FIRST(ChapterTwo.LOST_FIRST),
+        HOMECOMING_CHILD(ChapterTwo.HOMECOMING_CHILD),
+        HOMECOMING_UNKNOWN(ChapterTwo.HOMECOMING_UNKNOWN),
+        HOMECOMING_BURN(ChapterTwo.HOMECOMING_BURN),
+        HOMECOMING_MUTE(ChapterTwo.HOMECOMING_MUTE),
+        HOMECOMING_KNOCK(ChapterTwo.HOMECOMING_KNOCK),
+        HOMECOMING_REPORT(ChapterTwo.HOMECOMING_REPORT),
+        HOMECOMING_GONE(ChapterTwo.HOMECOMING_GONE),
+        HOMECOMING_DEPART(ChapterTwo.HOMECOMING_DEPART),
+        HOMECOMING_BOTH(ChapterTwo.HOMECOMING_BOTH),
+        HOMECOMING_LIKE(ChapterTwo.HOMECOMING_LIKE),
+        HOMECOMING_SAME(ChapterTwo.HOMECOMING_SAME),
+        HOMECOMING_JAEI(ChapterTwo.HOMECOMING_JAEI),
+        HOMECOMING_WHY(ChapterTwo.HOMECOMING_WHY),
+        HOMECOMING_HURRY(ChapterTwo.HOMECOMING_HURRY),
+        HOMECOMING_WHERE(ChapterTwo.HOMECOMING_WHERE),
+        HOMECOMING_JNEWS(ChapterTwo.HOMECOMING_JNEWS),
+        HOMECOMING_STAY(ChapterTwo.HOMECOMING_STAY),
+        HOMECOMING_EAVESDROP(ChapterTwo.HOMECOMING_EAVESDROP),
+        HOMECOMING_TAKEN(ChapterTwo.HOMECOMING_TAKEN),
+        HOMECOMING_FIND(ChapterTwo.HOMECOMING_FIND),
+        HOMECOMING_ESCAPE(ChapterTwo.HOMECOMING_ESCAPE),
+        HOMECOMING_SEARCH(ChapterTwo.HOMECOMING_SEARCH),
+        CLOAK_REPLY_EAVESDROP(ChapterTwo.CLOAK_REPLY_EAVESDROP),
+        CLOAK_REPLY_TAKEN(ChapterTwo.CLOAK_REPLY_TAKEN),
+        CLOAK_REPLY_FIND(ChapterTwo.CLOAK_REPLY_FIND),
+        CLOAK_REPLY_ESCAPE(ChapterTwo.CLOAK_REPLY_ESCAPE),
+        CLOAK_REPLY_SEARCH(ChapterTwo.CLOAK_REPLY_SEARCH),
+        HOMECOMING_DASH(ChapterTwo.HOMECOMING_DASH),
+        HOMECOMING_LURE(ChapterTwo.HOMECOMING_LURE),
+        HOMECOMING_RAGE(ChapterTwo.HOMECOMING_RAGE),
+        HOMECOMING_THREAT(ChapterTwo.HOMECOMING_THREAT),
+        HOMECOMING_SOUND(ChapterTwo.HOMECOMING_SOUND),
+        HOMECOMING_LUCK(ChapterTwo.HOMECOMING_LUCK),
+        HOMECOMING_VANISH(ChapterTwo.HOMECOMING_VANISH),
+        HOMECOMING_SORE(ChapterTwo.HOMECOMING_SORE),
+        HOMECOMING_INSIDE(ChapterTwo.HOMECOMING_INSIDE),
+        HOMECOMING_OUTSIDE(ChapterTwo.HOMECOMING_OUTSIDE),
+        HOMECOMING_TOGETHER(ChapterTwo.HOMECOMING_TOGETHER),
+        HOMECOMING_CLOSE(ChapterTwo.HOMECOMING_CLOSE),
+        HOMECOMING_ALONE(ChapterTwo.HOMECOMING_ALONE),
+        HOMECOMING_RELAY(ChapterTwo.HOMECOMING_RELAY),
+        HOMECOMING_LEAVE(ChapterTwo.HOMECOMING_LEAVE),
+        HOMECOMING_BANDAGE(ChapterTwo.HOMECOMING_BANDAGE),
+        HOMECOMING_ARRIVE(ChapterTwo.HOMECOMING_ARRIVE),
+        HOMECOMING_MEET(ChapterTwo.HOMECOMING_MEET),
+        HOMECOMING_ASK(ChapterTwo.HOMECOMING_ASK),
+        HOMECOMING_NOT_YET(ChapterTwo.HOMECOMING_NOT_YET),
+        HOMECOMING_POST(ChapterTwo.HOMECOMING_POST),
+        HOMECOMING_ODD(ChapterTwo.HOMECOMING_ODD),
+        HOMECOMING_LOOK(ChapterTwo.HOMECOMING_LOOK),
+        HOMECOMING_DIRECT(ChapterTwo.HOMECOMING_DIRECT),
+        HOMECOMING_KNOWN(ChapterTwo.HOMECOMING_KNOWN),
+        CELLAR_ROOM(ChapterTwo.CELLAR_ROOM),
+        CELLAR_DOOR(ChapterTwo.CELLAR_DOOR),
+        CELLAR_SURPRISE(ChapterTwo.CELLAR_SURPRISE),
+        CELLAR_SHELF(ChapterTwo.CELLAR_SHELF),
+        CELLAR_HIDDEN(ChapterTwo.CELLAR_HIDDEN),
+        CELLAR_ASH(ChapterTwo.CELLAR_ASH),
+        CELLAR_LOOK(ChapterTwo.CELLAR_LOOK),
+        CELLAR_PRINT(ChapterTwo.CELLAR_PRINT),
+        CELLAR_HEEL(ChapterTwo.CELLAR_HEEL),
+        CELLAR_NEXT(ChapterTwo.CELLAR_NEXT),
+        CELLAR_NEW(ChapterTwo.CELLAR_NEW),
+        CELLAR_ENTER(ChapterTwo.CELLAR_ENTER),
+        CELLAR_NOISE(ChapterTwo.CELLAR_NOISE),
+        CELLAR_LISTEN(ChapterTwo.CELLAR_LISTEN),
+        CELLAR_SOUND(ChapterTwo.CELLAR_SOUND),
+        CELLAR_STAY(ChapterTwo.CELLAR_STAY),
+        CELLAR_RED(ChapterTwo.CELLAR_RED),
+        CELLAR_CHOICE(ChapterTwo.CELLAR_CHOICE),
+        CELLAR_FOLLOW(ChapterTwo.CELLAR_FOLLOW),
+        CELLAR_STOP(ChapterTwo.CELLAR_STOP),
+        CELLAR_CHASE(ChapterTwo.CELLAR_CHASE),
+        CELLAR_FAMILIAR(ChapterTwo.CELLAR_FAMILIAR),
+        CELLAR_SMALL(ChapterTwo.CELLAR_SMALL),
+        CELLAR_CLOTH(ChapterTwo.CELLAR_CLOTH),
+        CELLAR_FLOWER(ChapterTwo.CELLAR_FLOWER),
+        CELLAR_METAL(ChapterTwo.CELLAR_METAL),
+        CELLAR_UNFINISHED(ChapterTwo.CELLAR_UNFINISHED),
+        CELLAR_CALL(ChapterTwo.CELLAR_CALL),
+        CELLAR_POCKET(ChapterTwo.CELLAR_POCKET),
+        CELLAR_LATE(ChapterTwo.CELLAR_LATE),
+        LIFT_CLOSE(ChapterTwo.LIFT_CLOSE),
+        LIFT_SHUT(ChapterTwo.LIFT_SHUT),
+        LIFT_HANDLES(ChapterTwo.LIFT_HANDLES),
+        LIFT_STUCK(ChapterTwo.LIFT_STUCK),
+        LIFT_PAIR(ChapterTwo.LIFT_PAIR),
+        LIFT_WRIST(ChapterTwo.LIFT_WRIST),
+        LIFT_TEST(ChapterTwo.LIFT_TEST),
+        LIFT_SORE(ChapterTwo.LIFT_SORE),
+        LIFT_BLOCK(ChapterTwo.LIFT_BLOCK),
+        LIFT_CLEAR(ChapterTwo.LIFT_CLEAR),
+        LIFT_DROP(ChapterTwo.LIFT_DROP),
+        LIFT_SORRY(ChapterTwo.LIFT_SORRY),
+        LIFT_HURT(ChapterTwo.LIFT_HURT),
+        LIFT_BOARD(ChapterTwo.LIFT_BOARD),
+        LIFT_CRAWL(ChapterTwo.LIFT_CRAWL),
+        HIDDEN_ROOM(ChapterTwo.HIDDEN_ROOM),
+        HIDDEN_FORGE(ChapterTwo.HIDDEN_FORGE),
+        HIDDEN_VILLAGE(ChapterTwo.HIDDEN_VILLAGE),
+        HIDDEN_ODD(ChapterTwo.HIDDEN_ODD),
+        HIDDEN_WHAT(ChapterTwo.HIDDEN_WHAT),
+        HIDDEN_CLEAN(ChapterTwo.HIDDEN_CLEAN),
+        HIDDEN_WORK(ChapterTwo.HIDDEN_WORK),
+        HIDDEN_CLINK(ChapterTwo.HIDDEN_CLINK),
+        HIDDEN_WHO(ChapterTwo.HIDDEN_WHO),
+        HIDDEN_QUIET(ChapterTwo.HIDDEN_QUIET),
+        HIDDEN_SEARCH(ChapterTwo.HIDDEN_SEARCH),
+        HIDDEN_SHOE(ChapterTwo.HIDDEN_SHOE),
+        HIDDEN_SHOW(ChapterTwo.HIDDEN_SHOW),
+        HIDDEN_BOY(ChapterTwo.HIDDEN_BOY),
+        HIDDEN_PLEA(ChapterTwo.HIDDEN_PLEA),
+        HIDDEN_APRON(ChapterTwo.HIDDEN_APRON),
+        HIDDEN_GIFT(ChapterTwo.HIDDEN_GIFT),
+        HIDDEN_PERSON(ChapterTwo.HIDDEN_PERSON),
+        HIDDEN_STRAW(ChapterTwo.HIDDEN_STRAW),
+        HIDDEN_NAME(ChapterTwo.HIDDEN_NAME),
+        HIDDEN_MINU(ChapterTwo.HIDDEN_MINU),
+        HIDDEN_SHOCK(ChapterTwo.HIDDEN_SHOCK),
+        HIDDEN_KNEEL(ChapterTwo.HIDDEN_KNEEL),
+        HIDDEN_TOO(ChapterTwo.HIDDEN_TOO),
+        HIDDEN_HIM(ChapterTwo.HIDDEN_HIM),
+        HIDDEN_ME(ChapterTwo.HIDDEN_ME),
+        HIDDEN_LIE(ChapterTwo.HIDDEN_LIE),
+        HIDDEN_LEDGER(ChapterTwo.HIDDEN_LEDGER),
+        HIDDEN_PORTER(ChapterTwo.HIDDEN_PORTER),
+        HIDDEN_TRUTH(ChapterTwo.HIDDEN_TRUTH),
+        HIDDEN_REAL(ChapterTwo.HIDDEN_REAL),
+        HIDDEN_HOW(ChapterTwo.HIDDEN_HOW),
+        HIDDEN_JOB(ChapterTwo.HIDDEN_JOB),
+        HIDDEN_SMITH(ChapterTwo.HIDDEN_SMITH),
+        HIDDEN_START(ChapterTwo.HIDDEN_START),
+        HIDDEN_EVENING(ChapterTwo.HIDDEN_EVENING),
+        HIDDEN_CHEST(ChapterTwo.HIDDEN_CHEST),
+        HIDDEN_LEARN(ChapterTwo.HIDDEN_LEARN),
+        HIDDEN_DAD(ChapterTwo.HIDDEN_DAD),
+        HIDDEN_TRY(ChapterTwo.HIDDEN_TRY),
+        HIDDEN_EXPERT(ChapterTwo.HIDDEN_EXPERT),
+        HIDDEN_MANBOK(ChapterTwo.HIDDEN_MANBOK),
+        HIDDEN_BEARD(ChapterTwo.HIDDEN_BEARD),
+        HIDDEN_NOW(ChapterTwo.HIDDEN_NOW),
+        HIDDEN_POINT(ChapterTwo.HIDDEN_POINT),
+        HIDDEN_ESCAPE(ChapterTwo.HIDDEN_ESCAPE),
+        HIDDEN_HIDE(ChapterTwo.HIDDEN_HIDE),
+        HIDDEN_CRATE(ChapterTwo.HIDDEN_CRATE),
+        HIDDEN_RETURN(ChapterTwo.HIDDEN_RETURN),
+        HIDDEN_KEY(ChapterTwo.HIDDEN_KEY),
+        HIDDEN_DRAWER(ChapterTwo.HIDDEN_DRAWER),
+        HIDDEN_WHERE(ChapterTwo.HIDDEN_WHERE),
+        HIDDEN_USE(ChapterTwo.HIDDEN_USE),
+        HIDDEN_ARMORY(ChapterTwo.HIDDEN_ARMORY),
+        EXIT_ARMORY(ChapterTwo.EXIT_ARMORY),
+        EXIT_DUTY(ChapterTwo.EXIT_DUTY),
+        EXIT_USE(ChapterTwo.EXIT_USE),
+        EXIT_MAYBE(ChapterTwo.EXIT_MAYBE),
+        EXIT_ORIGINAL(ChapterTwo.EXIT_ORIGINAL),
+        EXIT_COPY(ChapterTwo.EXIT_COPY),
+        EXIT_CLOTH(ChapterTwo.EXIT_CLOTH),
+        EXIT_SIMILAR(ChapterTwo.EXIT_SIMILAR),
+        EXIT_WHERE(ChapterTwo.EXIT_WHERE),
+        EXIT_TABLE(ChapterTwo.EXIT_TABLE),
+        EXIT_LEFT(ChapterTwo.EXIT_LEFT),
+        EXIT_MAYBE_LEFT(ChapterTwo.EXIT_MAYBE_LEFT),
+        EXIT_KEEP(ChapterTwo.EXIT_KEEP),
+        EXIT_CLATTER(ChapterTwo.EXIT_CLATTER),
+        EXIT_NOISE(ChapterTwo.EXIT_NOISE),
+        EXIT_CART(ChapterTwo.EXIT_CART),
+        EXIT_WAGON(ChapterTwo.EXIT_WAGON),
+        EXIT_RIDE(ChapterTwo.EXIT_RIDE),
+        EXIT_RUTS(ChapterTwo.EXIT_RUTS),
+        EXIT_MANBOK(ChapterTwo.EXIT_MANBOK),
+        EXIT_KNOCK(ChapterTwo.EXIT_KNOCK),
+        EXIT_CALL(ChapterTwo.EXIT_CALL),
+        EXIT_GRAB(ChapterTwo.EXIT_GRAB),
+        EXIT_WAIT(ChapterTwo.EXIT_WAIT),
+        EXIT_WHY(ChapterTwo.EXIT_WHY),
+        EXIT_ME(ChapterTwo.EXIT_ME),
+        EXIT_YOU(ChapterTwo.EXIT_YOU),
+        EXIT_NAME(ChapterTwo.EXIT_NAME),
+        EXIT_ORDER(ChapterTwo.EXIT_ORDER),
+        EXIT_BOSS(ChapterTwo.EXIT_BOSS),
+        EXIT_LEAD(ChapterTwo.EXIT_LEAD),
+        EXIT_FACE(ChapterTwo.EXIT_FACE),
+        EXIT_OFFER(ChapterTwo.EXIT_OFFER),
+        EXIT_GUESS(ChapterTwo.EXIT_GUESS),
+        EXIT_PLAN(ChapterTwo.EXIT_PLAN),
+        EXIT_REFUSE(ChapterTwo.EXIT_REFUSE),
+        EXIT_BOY(ChapterTwo.EXIT_BOY),
+        EXIT_SAFE(ChapterTwo.EXIT_SAFE),
+        EXIT_FADING(ChapterTwo.EXIT_FADING),
+        EXIT_SHOUT(ChapterTwo.EXIT_SHOUT),
+        EXIT_CHOICE(ChapterTwo.EXIT_CHOICE),
+        ROAD_RUN(ChapterTwo.ROAD_RUN),
+        ROAD_ROPE(ChapterTwo.ROAD_ROPE),
+        ROAD_CALL(ChapterTwo.ROAD_CALL),
+        ROAD_TURN(ChapterTwo.ROAD_TURN),
+        ROAD_WARN(ChapterTwo.ROAD_WARN),
+        ROAD_TITLE(ChapterTwo.ROAD_TITLE),
+        ROAD_END(ChapterTwo.ROAD_END),
+        MASK_OPEN(ChapterTwo.MASK_OPEN),
+        MASK_LATE(ChapterTwo.MASK_LATE),
+        MASK_FILE(ChapterTwo.MASK_FILE),
+        MASK_GIVE(ChapterTwo.MASK_GIVE),
+        MASK_KEY(ChapterTwo.MASK_KEY),
+        MASK_GO(ChapterTwo.MASK_GO),
+        MASK_DOOR(ChapterTwo.MASK_DOOR),
+        MASK_VOICE(ChapterTwo.MASK_VOICE),
+        MASK_KNOW(ChapterTwo.MASK_KNOW),
+        MASK_TITLE(ChapterTwo.MASK_TITLE),
+        MASK_END(ChapterTwo.MASK_END),
+        SEEN_OPEN(ChapterTwo.SEEN_OPEN),
+        SEEN_TWO(ChapterTwo.SEEN_TWO),
+        SEEN_BLADE(ChapterTwo.SEEN_BLADE),
+        SEEN_SHOUT(ChapterTwo.SEEN_SHOUT),
+        SEEN_STEPS(ChapterTwo.SEEN_STEPS),
+        SEEN_TITLE(ChapterTwo.SEEN_TITLE),
+        SEEN_END(ChapterTwo.SEEN_END),
+        PURSUIT_CALL(ChapterTwo.PURSUIT_CALL),
+        PURSUIT_DASH(ChapterTwo.PURSUIT_DASH),
+        PURSUIT_KNOW(ChapterTwo.PURSUIT_KNOW),
+        PURSUIT_CORNER(ChapterTwo.PURSUIT_CORNER),
+        PURSUIT_LOST(ChapterTwo.PURSUIT_LOST),
+        PURSUIT_HAT(ChapterTwo.PURSUIT_HAT),
+        PURSUIT_RECOGNIZE(ChapterTwo.PURSUIT_RECOGNIZE),
+        PURSUIT_VOICE(ChapterTwo.PURSUIT_VOICE),
+        PURSUIT_DOWN(ChapterTwo.PURSUIT_DOWN),
+        PURSUIT_PAIR(ChapterTwo.PURSUIT_PAIR),
+        PURSUIT_LATE(ChapterTwo.PURSUIT_LATE),
+        PURSUIT_SMITH(ChapterTwo.PURSUIT_SMITH),
+        PURSUIT_ALONE(ChapterTwo.PURSUIT_ALONE),
+        PURSUIT_FAILED(ChapterTwo.PURSUIT_FAILED),
+        PURSUIT_DEADLINE(ChapterTwo.PURSUIT_DEADLINE),
+        PURSUIT_MANBOK(ChapterTwo.PURSUIT_MANBOK),
+        BANK_RAISE(ChapterTwo.BANK_RAISE),
+        BANK_COVER(ChapterTwo.BANK_COVER),
+        BANK_REPLY(ChapterTwo.BANK_REPLY),
+        BANK_BOAT(ChapterTwo.BANK_BOAT),
+        BANK_ORDER(ChapterTwo.BANK_ORDER),
+        BANK_AGAIN(ChapterTwo.BANK_AGAIN),
+        BANK_BLAME(ChapterTwo.BANK_BLAME),
+        BANK_RECALL(ChapterTwo.BANK_RECALL),
+        BANK_TREE(ChapterTwo.BANK_TREE),
+        BANK_FOREST(ChapterTwo.BANK_FOREST),
+        BANK_SAVED(ChapterTwo.BANK_SAVED),
+        BANK_ADRIFT(ChapterTwo.BANK_ADRIFT),
+        BANK_WHEEL(ChapterTwo.BANK_WHEEL),
+        MAT_WHISPER(ChapterTwo.MAT_WHISPER),
+        MAT_PAUSE(ChapterTwo.MAT_PAUSE),
+        MAT_HELP(ChapterTwo.MAT_HELP),
+        MAT_HAND(ChapterTwo.MAT_HAND),
+        MAT_LIFT(ChapterTwo.MAT_LIFT),
+        MAT_BROTHER(ChapterTwo.MAT_BROTHER),
+        MAT_HUSH(ChapterTwo.MAT_HUSH),
+        MAT_BOUND(ChapterTwo.MAT_BOUND),
+        MAT_WHY(ChapterTwo.MAT_WHY),
+        MAT_TAKEN(ChapterTwo.MAT_TAKEN),
+        MAT_FROM(ChapterTwo.MAT_FROM),
+        MAT_HOME(ChapterTwo.MAT_HOME),
+        MAT_SIBLING(ChapterTwo.MAT_SIBLING),
+        MAT_GONE(ChapterTwo.MAT_GONE),
+        MAT_LAND(ChapterTwo.MAT_LAND),
+        MAT_ORDER(ChapterTwo.MAT_ORDER),
+        MAT_FEET(ChapterTwo.MAT_FEET),
+        MAT_FEAR(ChapterTwo.MAT_FEAR),
+        MAT_UNSURE(ChapterTwo.MAT_UNSURE),
+        RIVER_CHOICE(ChapterTwo.RIVER_CHOICE),
+        RIVER_FREE(ChapterTwo.RIVER_FREE),
+        RIVER_RUN(ChapterTwo.RIVER_RUN),
+        RIVER_SAFE(ChapterTwo.RIVER_SAFE),
+        RIVER_HIDE(ChapterTwo.RIVER_HIDE),
+        RIVER_LISTEN(ChapterTwo.RIVER_LISTEN),
+        RIVER_TRACK(ChapterTwo.RIVER_TRACK),
+        RIVER_LATE(ChapterTwo.RIVER_LATE),
+        RIVER_FOUND(ChapterTwo.RIVER_FOUND),
+        RIVER_BLOCK(ChapterTwo.RIVER_BLOCK);
+
+        final Cut cut;
+        final Speaker speaker;
+        final Expression expression;
+        final String dialogue;
+
+        Beat(ChapterTwo line) {
+            this(line.cut, line.speaker, line.expression, line.dialogue);
+        }
+
+        Beat(Cut cut, String dialogue) {
+            this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue);
+        }
+
+        Beat(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+            this.cut = cut;
+            this.speaker = speaker;
+            this.expression = expression;
+            this.dialogue = dialogue;
+        }
+
+        static Beat restore(String saved) {
+            return switch (saved) {
+                case "TEST_SWORD" -> DAWN;
+                case "TEST_FIT" -> LEATHER;
+                case "ZOOM" -> CHOICE;
+                case "RETURN_TO_WIDE" -> REPAIRING;
+                default -> Beat.valueOf(saved);
+            };
+        }
+
+        Beat next(OpeningStory story) {
+            return switch (this) {
+                case WAIT_GUIDE, STAIRS_RETURN -> DIKE_APPROACH;
+                case WINDOW_LEAVE, DOOR_PACK, VILLAGE_TAKE_BLANKET -> RESCUE_RETURN;
+                // The village route already brought the family news to the ferryman.
+                case RESCUE_RISE -> story.dikeChoice == DikeChoice.VILLAGE ? RESCUE_LOWER : RESCUE_TURN;
+                case THROW_LIGHT -> story.jaeiHurt() ? HURT_WINCE : LIGHT_RAISE;
+                case HURT_HANDOFF -> THROW_CALL;
+                case THROW_REPORT -> story.jaeiHurt() ? THROW_LIGHT_BACK : THROW_HELP;
+                case THROW_HELP, UPSTREAM_CAUGHT, LATE_ANSWER -> HAUL_TOGETHER;
+                case HAUL_GRIP -> HAUL_LIFT;
+                case HAUL_RELIEF -> story.hasBlanket() ? BLANKET_OFFER : CLOAK_COLD;
+                case BLANKET_THANKS -> GATE_ASK;
+                case OFFICE_EXPLAIN -> story.rescueChoice == RescueChoice.UPSTREAM
+                        ? MEMORY_RECALL : OFFICE_UNLIT;
+                case MEMORY_STILL -> story.postChoice == PostChoice.STAIRS ? MEMORY_STAIRS : RIVER_RISE;
+                case MEMORY_SINCE -> RIVER_RISE;
+                case ESCORT_RISE -> story.rescueChoice == RescueChoice.TIMEOUT ? ESCORT_HURT : ESCORT_LIMP;
+                case ESCORT_LEAN -> GO_FIRST;
+                case FREE_CHECK -> CHAIN_STUDY;
+                case CHAIN_SHELTER -> story.lentCloak() ? CHAIN_CLOAK : CHAIN_CAPTAIN;
+                case CHASE_KEEP -> story.hasGuardBadge() ? CHASE_ITEM : CHASE_REMEMBER;
+                case MARKS_RECOGNIZE -> story.hasGuardBadge() ? PIN_WORRY : TESTIMONY_GREETING;
+                case TESTIMONY_VERIFY -> FIX_FIRST;
+                case CRATE_REMOVE -> story.keeperInjured() ? HELP_SORRY : HELP_KEEPER;
+                case HELP_OFFER -> story.jaeiHurt() ? HELP_PALM : HELP_JAEI;
+                case HELP_FAST, HELP_JAEI -> FIX_TEST;
+                case FIX_HIT -> FIX_SOUND;
+                case WIND_PUSH -> story.gateDropped() ? WIND_FAIL : WIND_RAISED;
+                case WIND_DRAIN -> DRAIN_ROAR;
+                case WIND_SPILL -> SPILL_RIVER;
+                case WIND_DROP -> DROP_SHOCK;
+                case DRAIN_FORGE, SPILL_WAIT -> OFFICE_DEPART;
+                case DROP_EVACUATE -> story.keeperInjured() ? DROP_HELP : OFFICE_DEPART;
+                case CAPTAIN_RESULT -> {
+                    if (story.gateDropped()) yield REPORT_DROP;
+                    yield story.gateChoice == GateChoice.LOCK ? REPORT_SPILL : REPORT_DRAIN;
+                }
+                case REPORT_RELIEF, REPORT_HURRY, REPORT_FIRST -> PATROL_PATH;
+                case TIE_THANKS -> MOORED_WATCH;
+                case RING_LOSS -> LOST_SORRY;
+                case LATE_LOSS -> EMPTY_PIER;
+                case MOORED_JOIN, LOST_CLIMB -> PIER_ASCENT;
+                case ORDER_LOCKED -> story.postChoice == PostChoice.WAIT ? RECALL_BENCH : RECALL_DOOR;
+                case RECALL_ASSUMED -> JUNCTION_ARRIVE;
+                case JUNCTION_POST -> TRACK_STOP;
+                case JUNCTION_VILLAGE -> ELDER_CALL;
+                case TRACK_FOUND -> TRACK_SOLE;
+                case TRACK_INSIDE -> story.postChoice == PostChoice.WAIT ? DESK_WAIT : DESK_STAIRS;
+                case DESK_CONFIRM -> DESK_UNLOCK;
+                case ELDER_JOIN -> story.lowerStreetFlooded() ? ALLEY_WATER : ALLEY_CLEAR;
+                case ALLEY_SLIP -> PORCH_ARRIVE;
+                case CARRY_DONE -> FAMILY_MEET;
+                case WITNESS_BELL -> story.hasGuardBadge() ? WITNESS_SHOW : WITNESS_KEEPER;
+                case WITNESS_RETURN -> CROWD_LIGHTS;
+                case DRAFT_WARNING -> POST_RELOCK;
+                case CROWD_GO -> VILLAGE_RELOCK;
+                case POST_HURRY -> STORE_ARRIVE;
+                case STORE_MAKE_ROOM -> story.storehouseChoice == StorehouseChoice.WINDOW
+                        ? STORE_RECALL_WINDOW : STORE_RECALL_DOOR;
+                case STORE_ODD -> STORE_LISTEN;
+                case STORE_REFUSE -> story.junctionChoice == JunctionChoice.POST ? STORE_CAPTAIN : STORE_GUARD;
+                case STORE_CAPTAIN -> STORE_STIR;
+                case STORE_WARNING -> story.junctionChoice == JunctionChoice.POST ? STORE_DRAFT : STORE_WITNESS;
+                case STORE_BARRED -> STORE_CRY;
+                case SIGNAL_NEAR -> story.junctionChoice == JunctionChoice.POST ? SIGNAL_HEEL : SIGNAL_COAT;
+                case SIGNAL_POST -> SIGNAL_HAT;
+                case SIGNAL_GUARD -> story.junctionChoice == JunctionChoice.POST ? SIGNAL_CAPTAIN : SIGNAL_ALONE;
+                case SIGNAL_NAME -> SIGNAL_EARLY;
+                case TAKE_OPEN -> LETTER_WIPE;
+                case FOLLOW_TRAIL -> SMITH_STEPS;
+                case LATE_BUNDLE -> CASE_PICK;
+                case LETTER_LURE -> story.knowsForestTrail() ? LETTER_TREE : LETTER_RIVER;
+                case LETTER_SUSPECT -> LETTER_GATHER;
+                case LETTER_GATHER -> story.junctionChoice == JunctionChoice.POST ? REPORT_CALL : REPORT_GUARD;
+                case CASE_MATCH -> story.junctionChoice == JunctionChoice.POST ? CASE_DRAWER : CASE_POST;
+                case CASE_COPY -> TICKET_SEARCH;
+                case REPORT_RUSH_CAPTAIN -> SEND_TOGETHER;
+                case REPORT_RUSH_GUARD -> SEND_GO;
+                case SMITH_NOD -> FEIGN_HIDE;
+                case SMITH_CONFUSED -> CHASE_FINE;
+                case TICKET_ASK -> SEAL_RETURN;
+                case SEND_CAUTION -> FORGE_RETURN;
+                case FORGE_PAUSE -> BUNDLE_OPEN;
+                case FEIGN_ENTER, BUNDLE_WOOD -> TOKEN_TABLE;
+                case SEAL_RETURN -> story.junctionChoice == JunctionChoice.POST ? SEAL_CHECK : SEAL_GUARD;
+                case SEAL_KEEP -> SEAL_RUN;
+                case TOKEN_OWNER -> story.paperChoice == PaperChoice.TIMEOUT ? TOKEN_SOURCE : BOOK_OPEN;
+                case BOOK_LOST -> story.hasGuardBadge() ? BOOK_SHOW : BOOK_SAMPLE;
+                case BOOK_POCKET -> BOOK_REMEMBER;
+                case LEDGER_ASK -> TWO_NAME;
+                case LEDGER_REASON -> TWO_SAFE;
+                case TWO_WHAT -> story.hasGuardBadge() ? TWO_HAND : RECALL_SEAT;
+                case TWO_CHECK -> story.junctionChoice == JunctionChoice.VILLAGE ? TWO_AGAIN : TWO_FOUND;
+                case TWO_PICKUP -> TWO_CONFIRM;
+                case TWO_BACK -> RECALL_SEAT;
+                case TWO_GLANCE -> switch (story.paperChoice) {
+                    case FOLLOW -> TWO_ARRIVED;
+                    case TIMEOUT -> TWO_ONLY;
+                    default -> TWO_ALONE;
+                };
+                case TWO_ALREADY -> story.crossedUnseen ? TWO_SLIPPED : TWO_RAN;
+                case TWO_ALONE, TWO_RAN, TWO_SLIPPED -> TWO_HOW;
+                case RECALL_SEAT -> story.ledgerChoice == LedgerChoice.SHOW ? RECALL_REASON
+                        : story.junctionChoice == JunctionChoice.POST ? RECALL_CAPTAIN : RECALL_BRIEF;
+                case RECALL_REASON -> story.junctionChoice == JunctionChoice.POST ? RECALL_CAPTAIN : RECALL_BRIEF;
+                case RECALL_JOIN -> RECALL_CALL;
+                case IMPOSTOR_RUSH -> story.paperChoice == PaperChoice.TAKE ? IMPOSTOR_DESTINATION : IMPOSTOR_JAEI;
+                case KEY_DRAWER -> story.junctionChoice == JunctionChoice.POST ? KEY_REMEMBER : KEY_SEAL;
+                case KEY_ONLY -> KEY_ORIGINAL;
+                case ALARM_RESCUE, ALARM_LATE -> FIRE_TITLE;
+                case ALARM_PURSUIT -> PURSUIT_CALL;
+                case BANK_BLAME -> story.knowsForestTrail() ? BANK_RECALL : BANK_WHEEL;
+                case BANK_FOREST -> story.canCrossByBoat() ? BANK_SAVED : BANK_ADRIFT;
+                case BANK_SAVED, BANK_ADRIFT -> MAT_WHISPER;
+                case FIRE_TITLE -> story.alarmChoice == AlarmChoice.TIMEOUT ? FIRE_LATE : FIRE_ARRIVE;
+                case FIRE_GREET -> FIRE_ASK;
+                case FIRE_PROMISE -> story.jaeiHurt() ? FIRE_OFFER : FIRE_LOWER;
+                case FIRE_SECRET, FIRE_NARROW, FIRE_TRUST, FIRE_QUEUE -> ESCORT_FAMILY;
+                case ESCORT_REMIND -> switch (story.fireOutcome) {
+                    case KEY_CLUE -> ESCORT_SPOT;
+                    case TRUST -> ESCORT_INTERCEPT;
+                    case NARROW_ESCAPE, DELAY, PENDING -> ESCORT_RUN;
+                };
+                case ESCORT_CALL, ESCORT_ACCUSE -> ESCORT_GRAB;
+                case ESCORT_SILENCE -> story.fireOutcome == FireOutcome.KEY_CLUE ? ESCORT_KEY : ESCORT_CRASH;
+                case ESCORT_REPORT_END -> ALLEY_HANDOFF;
+                case ESCORT_TRAIL_END -> ALLEY_HIDE;
+                case ESCORT_LATE_END -> ALLEY_REASSURE;
+                case ALLEY_GOAL, ALLEY_DRAWER -> {
+                    if (this == ALLEY_GOAL && story.junctionChoice == JunctionChoice.POST) yield ALLEY_DRAWER;
+                    yield story.fireOutcome == FireOutcome.KEY_CLUE ? ALLEY_MEMORY : ALLEY_READY;
+                }
+                case SEARCH_POUCH -> RECORD_COINS;
+                case SEARCH_WRISTS -> RECORD_CATCH;
+                case RECORD_WARN -> RECORD_TEAR;
+                case RECORD_BACK -> RECORD_POUCH;
+                case SHADOW_WARN -> CART_SHOCK;
+                case SHADOW_FOLLOW -> WATCH_ARRIVE;
+                case APPROACH_DOOR -> LAMP_ENTRY;
+                case APPROACH_WINDOW -> PAGE_PEEK;
+                case RECORD_CHASE -> KEY_POINT;
+                case RECORD_PURSUE -> DESK_CHASE;
+                case CART_LEDGER -> FORK_RISE;
+                case WATCH_FEAR -> PEEK_UNLOCK;
+                case LAMP_LATE -> FLOOR_BLOCK;
+                case PAGE_WITNESS -> BLADE_STOP;
+                case KEY_GLANCE -> WRIST_WARN;
+                case DESK_SAVED, DESK_BURNT -> STUB_COVER;
+                case FORK_REPORT -> BACK_BOOK;
+                case FORK_SCOUT -> SLICE_BROWSE;
+                case FORK_MISSED -> SMOKE_RUN;
+                case PEEK_SEEN -> SILL_LINE;
+                case PEEK_CAUGHT -> HIDE_GUARD;
+                case PEEK_LEAVE -> RELAY_TELL;
+                case FLOOR_EXIT, FLOOR_OUT -> AID_DOOR;
+                case BLADE_TURN -> REACH_FACE;
+                case BLADE_TARGET -> TWIST_WRIST;
+                case BLADE_LATE -> FIGHT_OUT;
+                case WRIST_OPEN -> ENTRY_DATE;
+                case STUB_OPEN -> story.emberOutcome == EmberOutcome.BOOK_SAVED ? STUB_EDGE : STUB_ASH;
+                case STUB_DOUBT -> STUB_RETURN;
+                case AID_GUARDS -> story.emberOutcome == EmberOutcome.BOOK_SAVED ? AID_ASK : AID_BURNT;
+                case AID_OPEN -> ENTRY_START;
+                case ENTRY_YOURS -> ENTRY_MINE;
+                case ENTRY_REALIZE -> story.alleyChoice == AlleyChoice.POUCH ? ASK_DENY : CART_NAME;
+                case AID_LOST -> CART_JOB;
+                case CART_MAYBE -> CART_RECALL;
+                case STUB_SIGNAL -> HUSH_LAMP;
+                case HUSH_REST -> story.emberOutcome == EmberOutcome.BOOK_SAVED ? HUSH_BURN : HUSH_SCORCH;
+                case HUSH_FAIL -> HUSH_HAT;
+                case SLICE_SPOTTED -> SHOW_ASK;
+                case SLICE_TRAIL -> TAIL_STEPS;
+                case HIDE_HALT -> RUN_DODGE;
+                case HIDE_ALLEY -> RUN_SWIFT;
+                case SILL_FEAR -> RUN_FORGE;
+                case RUN_WAIT, RUN_FORGE -> RUN_BREATH;
+                case RUN_BREATH -> story.emberOutcome == EmberOutcome.NAME_SEEN ? RUN_CALL : RUN_SAFE;
+                case HIDE_SURPRISE -> LURE_ORDER;
+                case LURE_CATCH -> GRIP_NO;
+                case REACH_ARM -> GRIP_CATCH;
+                case BACK_EMPTY -> LOST_BOOK;
+                case SLICE_LOST -> LOST_WATCH;
+                case SMOKE_LOSS -> LOST_FIRE;
+                case TWIST_DEMAND -> LOST_SILENCE;
+                case FIGHT_SHOUT -> LOST_HELP;
+                case FIGHT_LATE -> LOST_WOUND;
+                case LOST_SAFE -> LOST_BIND;
+                case FIGHT_FOLLOW -> LOST_TRAIL;
+                case RELAY_HURRY, LOST_BOOK, LOST_CALL, LOST_FIRE, LOST_SILENCE, LOST_BIND -> LOST_GUARD;
+                // 22. 초소, 창고, 골목에서 확인한 사실과 동행자가 다르다.
+                case ASK_CONFIRM -> HOMECOMING_CHILD;
+                case CART_MATCH -> HOMECOMING_LIKE;
+                case HUSH_HOLD -> HOMECOMING_BURN;
+                case HUSH_GONE -> HOMECOMING_REPORT;
+                case HUSH_SLIP -> HOMECOMING_ALONE;
+                case SHOW_MINE -> HOMECOMING_CLOSE;
+                case TAIL_AGAIN -> HOMECOMING_EAVESDROP;
+                case LOST_PAIR -> CLOAK_REPLY_EAVESDROP;
+                case HOMECOMING_SEARCH -> HOMECOMING_DASH;
+                case RUN_MISSING -> HOMECOMING_LEAVE;
+                case GRIP_REPLY -> HOMECOMING_LURE;
+                case GRIP_SMITH -> HOMECOMING_RAGE;
+                case LOST_FIRST -> story.entryChoice == EntryChoice.DELAY ? HOMECOMING_BANDAGE : HOMECOMING_DIRECT;
+                case HOMECOMING_BANDAGE -> HOMECOMING_DIRECT;
+                case HOMECOMING_KNOWN -> CELLAR_SHELF;
+                case HOMECOMING_STAY, HOMECOMING_DASH, HOMECOMING_INSIDE,
+                        HOMECOMING_LEAVE -> HOMECOMING_ARRIVE;
+                case HOMECOMING_TOGETHER -> HOMECOMING_BOTH;
+                case HOMECOMING_BOTH, HOMECOMING_LOOK -> CELLAR_ROOM;
+                case HOMECOMING_VANISH -> story.struggleOutcome == StruggleOutcome.HELD
+                        ? HOMECOMING_SORE : story.returnFromGuardPost();
+                case HOMECOMING_SORE -> story.returnFromGuardPost();
+                case CELLAR_SMALL, CELLAR_POCKET -> LIFT_CLOSE;
+                case LIFT_PAIR -> story.struggleOutcome == StruggleOutcome.HELD ? LIFT_WRIST : LIFT_TEST;
+                case LIFT_WRIST -> LIFT_SORE;
+                case LIFT_CLEAR -> HIDDEN_ROOM;
+                case HIDDEN_WORK -> story.liftOutcome == LiftOutcome.BROKEN ? HIDDEN_QUIET : HIDDEN_CLINK;
+                case HIDDEN_WHO -> HIDDEN_SHOW;
+                case HIDDEN_LIE -> switch (story.entryClue()) {
+                    case FULL, NAME_ONLY -> HIDDEN_LEDGER;
+                    default -> HIDDEN_TRUTH;
+                };
+                case EXIT_COPY -> story.cellarChoice == CellarChoice.CLOTH ? EXIT_CLOTH : EXIT_CLATTER;
+                default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
+            };
+        }
+
+        SceneAction.Kind action() {
+            return switch (this) {
+                case LIFT_TEST -> SceneAction.Kind.LEVERS;
+                case LIFT_SORE -> SceneAction.Kind.SORE_LEVERS;
+                case HIDDEN_SEARCH -> SceneAction.Kind.SEARCH;
+                case GRIP_TEST -> SceneAction.Kind.ESCAPE;
+                case DESK_TEST, FLOOR_TEST -> SceneAction.Kind.LEDGER;
+                case PEEK_TEST -> SceneAction.Kind.SHUTTER;
+                case FIRE_LURE_TEST -> SceneAction.Kind.DISTRACT;
+                case FIRE_PUSH_TEST -> SceneAction.Kind.PUSH;
+                case HAUL_TEST -> SceneAction.Kind.PULL;
+                case FIX_TEST -> SceneAction.Kind.STRIKE;
+                case TRACK_TEST -> SceneAction.Kind.TRACK;
+                case CARRY_TEST -> SceneAction.Kind.SUPPORT;
+                case SMITH_TEST -> SceneAction.Kind.CROSS;
+                case CASE_TEST -> SceneAction.Kind.STAMP;
+                default -> null;
+            };
+        }
+
+        boolean isAlleyChoice() {
+            return this == SEARCH_CHOICE || this == SHADOW_CHOICE || this == APPROACH_CHOICE;
+        }
+
+        boolean isEmberChoice() {
+            return this == FORK_CHOICE || this == PEEK_CHOICE || this == BLADE_CHOICE;
+        }
+
+        boolean isEntryChoice() {
+            return this == SLICE_CHOICE || this == HIDE_CHOICE || this == FIGHT_CHOICE;
+        }
+
+        boolean hasChoices() {
+            return this == CHOICE || this == POST_CHOICE || this == DIKE_CHOICE
+                    || this == STOREHOUSE_CHOICE || this == RESCUE_CHOICE || this == OFFICE_CHOICE
+                    || this == DUTY_CHOICE || this == WIND_CHOICE || this == BOAT_CHOICE
+                    || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
+                    || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
+                    || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == RIVER_CHOICE;
+        }
+
+        int timeLimitMs() {
+            return switch (this) {
+                case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
+                        FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
+                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, RIVER_CHOICE -> 5_000;
+                default -> 0;
+            };
+        }
+
+        boolean isEnding() {
+            return switch (this) {
+                case ROAD_END, MASK_END, SEEN_END, RIVER_SAFE, RIVER_TRACK, RIVER_BLOCK -> true;
+                default -> false;
+            };
+        }
+
+        boolean isTitle() {
+            return this == CHAPTER_ONE || this == RIVER_TITLE || this == FIRE_TITLE
+                    || this == ROAD_TITLE || this == MASK_TITLE || this == SEEN_TITLE;
+        }
+
+        boolean isRiverChapter() {
+            return this == RIVER_TITLE || this == ALARM_PURSUIT || isBetween(PURSUIT_CALL, RIVER_BLOCK);
+        }
+
+        boolean isWarehouseChapter() {
+            return isBetween(FIRE_TITLE, SEEN_END);
+        }
+
+        private boolean isBetween(Beat first, Beat last) {
+            return ordinal() >= first.ordinal() && ordinal() <= last.ordinal();
+        }
+
+        boolean isPrologue() {
+            return ordinal() < ARRIVAL.ordinal();
+        }
+
+        boolean isBeforeDawn() {
+            return ordinal() < DAWN.ordinal();
+        }
+    }
+
+    // Keep dialogue construction out of the large Beat initializer (64 KiB per JVM method).
+    // Beat remains the single ordered timeline and the persisted identifier.
+    private enum ChapterTwo {
         FIRE_TITLE(Cut.FIRE_FRONT, "불길 속의 창고"),
         FIRE_ARRIVE(Cut.FIRE_ARRIVE, "민우와 철용이 나루 창고에 도착했을 때는 이미 불길이 지붕을 타고 번지고 있었다."),
         FIRE_CALL(Cut.FIRE_ARRIVE, Speaker.CHEOLYONG, Expression.TENSE, "대장님!"),
@@ -4523,335 +5927,85 @@ final class OpeningStory {
         SEEN_SHOUT(Cut.CELLAR_CAUGHT, Speaker.MESSENGER, Expression.ANGRY, "들켰다! 전부 이쪽으로 와!"),
         SEEN_STEPS(Cut.CELLAR_CAUGHT, "쪽문 너머와 수레가 사라진 통로 양쪽에서 발소리가 몰려왔다."),
         SEEN_TITLE(Cut.CELLAR_SIDE, "경비대의 또 다른 얼굴"),
-        SEEN_END(Cut.CELLAR_CAUGHT, Speaker.HYEONGSEO, Expression.TENSE, "둘 다 내 뒤로 와. 절대 떨어지지 마!");
+        SEEN_END(Cut.CELLAR_CAUGHT, Speaker.HYEONGSEO, Expression.TENSE, "둘 다 내 뒤로 와. 절대 떨어지지 마!"),
+
+        // 2장 B · 15. 사라진 밀짚모자
+        PURSUIT_CALL(Cut.ALARM_PURSUIT, Speaker.MINU, Expression.TENSE, "거기 잠깐만요!"),
+        PURSUIT_DASH(Cut.ALARM_PURSUIT, "대답은 없었다. 남자는 모자를 눌러쓰고 골목 안으로 더 깊이 뛰어들었다."),
+        PURSUIT_KNOW(Cut.ALARM_PURSUIT, Speaker.MINU, Expression.TENSE, "저렇게 도망가는 걸 보면 분명 뭔가 알고 있어."),
+        PURSUIT_CORNER(Cut.RIVER_ALLEY, "골목을 빠져나오자 강바람이 얼굴을 때렸다. 나루로 내려가는 돌계단 앞에서 민우가 걸음을 멈췄다."),
+        PURSUIT_LOST(Cut.RIVER_ALLEY, Speaker.MINU, Expression.SURPRISED, "어? 어디 갔지?"),
+        PURSUIT_HAT(Cut.RIVER_HAT, "발밑에서 무언가가 바람에 들썩였다. 젖은 밀짚모자였다."),
+        PURSUIT_RECOGNIZE(Cut.RIVER_HAT, Speaker.MINU, Expression.TENSE, "이건 그 사람이 쓰고 있던 건데…."),
+        PURSUIT_VOICE(Cut.RIVER_HAT, Speaker.UNKNOWN_VOICE, Expression.NEUTRAL, "왜 이렇게 늦었어?"),
+        PURSUIT_DOWN(Cut.RIVER_HIDE, "계단 아래에서 목소리가 들렸다. 민우는 발소리를 죽여 계단을 내려간 뒤, 돌벽 옆에 쌓인 상자 뒤로 몸을 숨겼다."),
+        PURSUIT_PAIR(Cut.RIVER_MEETING, "등불을 든 남자 앞에 초록색 옷을 입은 짐꾼이 서 있었다. 방금까지 민우가 뒤쫓던 남자였다."),
+        PURSUIT_LATE(Cut.RIVER_MEETING, Speaker.PORTER, Expression.TENSE, "일이 좀 꼬였어."),
+        PURSUIT_SMITH(Cut.RIVER_MEETING, Speaker.PORTER, Expression.TENSE, "대장장이가 눈치를 챈 것 같아. 경비대까지 와 있더라고."),
+        PURSUIT_ALONE(Cut.RIVER_MEETING, Speaker.RIVER_MAN, Expression.SURPRISED, "그럼 못 데려왔어?"),
+        PURSUIT_FAILED(Cut.RIVER_MEETING, Speaker.PORTER, Expression.NEUTRAL, "그래. 이대로는 어렵겠어."),
+        PURSUIT_DEADLINE(Cut.RIVER_MEETING, Speaker.RIVER_MAN, Expression.ANGRY, "날 밝기 전까지 데려오라고 했잖아."),
+        PURSUIT_MANBOK(Cut.RIVER_SHOCK, Speaker.MINU, Expression.TENSE, "역시 만복 아저씨를 데려가려던 거였어."),
+        // 강 건너편에서 돌아온 신호
+        BANK_RAISE(Cut.RIVER_LAMP, "낯선 남자가 강 쪽으로 돌아서더니 등불을 높이 들었다."),
+        BANK_COVER(Cut.RIVER_COVER, "남자는 옷자락으로 불빛을 가렸다가 다시 드러냈다. 잠시 뜸을 들이고 한 번 더."),
+        BANK_REPLY(Cut.RIVER_ANSWER, "얼마 뒤, 강 건너 큰 나무 아래에서도 불빛이 두 번 깜빡였다."),
+        BANK_BOAT(Cut.RIVER_LAMP, Speaker.RIVER_MAN, Expression.NEUTRAL, "배가 오는 모양이군."),
+        BANK_ORDER(Cut.RIVER_ORDER, Speaker.RIVER_MAN, Expression.NEUTRAL, "자네는 돌아가서 대장장이를 계속 지켜봐."),
+        BANK_AGAIN(Cut.RIVER_ORDER, Speaker.PORTER, Expression.TENSE, "또 대장간으로 가라고?"),
+        BANK_BLAME(Cut.RIVER_ORDER, Speaker.RIVER_MAN, Expression.ANGRY, "놓치면 자네가 책임질 건가?"),
+        BANK_RECALL(Cut.FAR_LIGHT, "민우는 아까 뱃사공과 함께 바라봤던 강 건너편을 떠올렸다."),
+        BANK_TREE(Cut.FAR_LIGHT, Speaker.MINU, Expression.TENSE, "저긴 아까 뱃사공 아저씨랑 배를 봤던 곳이잖아."),
+        BANK_FOREST(Cut.RIVER_ANSWER, Speaker.MINU, Expression.TENSE, "그때 숲으로 들어간 사람이 신호를 보낸 건가?"),
+        BANK_SAVED(Cut.RIVER_SHOCK, Speaker.MINU, Expression.TENSE, "아까 묶어 둔 배가 아직 있다면 나도 건너갈 수 있을 텐데…."),
+        BANK_ADRIFT(Cut.RIVER_SHOCK, Speaker.MINU, Expression.TENSE, "아까 마지막 배까지 떠내려갔는데…. 저 배를 놓치면 어떻게 건너지?"),
+        BANK_WHEEL(Cut.RIVER_ANSWER, Speaker.MINU, Expression.TENSE, "저쪽에서도 똑같이 두 번…. 서로 신호를 주고받는 거구나."),
+        // 짚자리 아래
+        MAT_WHISPER(Cut.RIVER_HIDE, Speaker.UNKNOWN_VOICE, Expression.TENSE, "저기요…."),
+        MAT_PAUSE(Cut.RIVER_SHOCK, "민우가 숨을 죽였다. 이번엔 바로 등 뒤에서 소리가 났다."),
+        MAT_HELP(Cut.RIVER_HAND, Speaker.UNKNOWN_VOICE, Expression.TENSE, "누구 없어요?"),
+        MAT_HAND(Cut.RIVER_HAND, "상자 뒤에 덮여 있던 짚자리 아래로 작은 손이 비죽 나왔다."),
+        MAT_LIFT(Cut.RIVER_GIRL, "민우가 짚자리를 조심스럽게 들췄다. 상자와 돌벽 사이에 열 살쯤 되어 보이는 여자아이가 웅크리고 있었다."),
+        MAT_BROTHER(Cut.RIVER_GIRL, Speaker.RIVER_GIRL, Expression.SURPRISED, "오빠…."),
+        MAT_HUSH(Cut.RIVER_QUIET, Speaker.MINU, Expression.TENSE, "쉿. 작은 소리로 얘기해."),
+        MAT_BOUND(Cut.RIVER_KNOT, "아이가 팔을 들자 두 손목을 묶은 밧줄이 보였다."),
+        MAT_WHY(Cut.RIVER_QUIET, Speaker.MINU, Expression.TENSE, "왜 여기 묶여 있어?"),
+        MAT_TAKEN(Cut.RIVER_SISTER, Speaker.RIVER_GIRL, Expression.TENSE, "저 사람들이 나를 데려왔어요."),
+        MAT_FROM(Cut.RIVER_QUIET, Speaker.MINU, Expression.NEUTRAL, "어디서?"),
+        MAT_HOME(Cut.RIVER_SISTER, Speaker.RIVER_GIRL, Expression.SAD, "우리 집에서요. 동생도 같이 있었는데…."),
+        MAT_SIBLING(Cut.RIVER_QUIET, Speaker.MINU, Expression.SURPRISED, "동생은 지금 어디 있어?"),
+        MAT_GONE(Cut.RIVER_SISTER, Speaker.RIVER_GIRL, Expression.SAD, "먼저 배에 태워서 데려갔어요."),
+        // 5초 안에 구조와 잠복 중 하나를 택한다.
+        MAT_LAND(Cut.RIVER_BOAT, "물을 가르던 노가 멈췄다. 배 한 척이 천천히 선착장에 다가붙었다."),
+        MAT_ORDER(Cut.RIVER_BOAT, Speaker.RIVER_MAN, Expression.NEUTRAL, "배가 왔어. 애 데리고 나와."),
+        MAT_FEET(Cut.RIVER_STEPS, "상자 쪽으로 발소리가 다가왔다. 민우가 밧줄의 매듭에 손을 댔다."),
+        MAT_FEAR(Cut.RIVER_LIGHT, Speaker.RIVER_GIRL, Expression.TENSE, "오빠, 또 저를 데려가려고 해요."),
+        MAT_UNSURE(Cut.RIVER_LIGHT, Speaker.MINU, Expression.TENSE, "어떡하지…."),
+        RIVER_CHOICE(Cut.RIVER_CHOICE, "지금 도망치면 배가 어디로 가는지 놓친다. 숨어서 지켜보려면 아이를 남겨 둬야 한다."),
+        RIVER_FREE(Cut.RIVER_LOOSE, "민우가 매듭 사이로 손가락을 밀어 넣고 잡아당겼다. 밧줄이 바닥으로 툭 떨어졌다."),
+        RIVER_RUN(Cut.RIVER_ESCAPE, Speaker.MINU, Expression.TENSE, "내 손 꼭 잡아!"),
+        RIVER_SAFE(Cut.RIVER_ESCAPE, "민우는 아이의 손을 잡고 돌계단을 뛰어올랐다. 등 뒤에서 다급한 발소리가 따라붙었다."),
+        RIVER_HIDE(Cut.RIVER_WATCH, "민우는 매듭에서 손을 뗐다. 짐꾼이 상자 뒤를 들여다보기 직전, 옆에 쌓인 짐 사이로 몸을 숨겼다."),
+        RIVER_LISTEN(Cut.RIVER_WATCH, "민우는 배가 어디로 가는지 끝까지 지켜보기로 했다. 아이의 동생도 그곳에 있을지 몰랐다."),
+        RIVER_TRACK(Cut.RIVER_BOARD, "짐꾼이 아이를 배에 태웠다. 민우는 상자 틈으로 뱃머리가 향하는 쪽을 살폈다."),
+        RIVER_LATE(Cut.RIVER_CAUGHT, "매듭을 붙잡은 채 망설이는 사이, 두 사람 위로 등불이 비쳤다."),
+        RIVER_FOUND(Cut.RIVER_CAUGHT, Speaker.RIVER_MAN, Expression.SURPRISED, "넌 누구야?"),
+        RIVER_BLOCK(Cut.RIVER_SHIELD, "민우는 아이를 등 뒤로 숨겼다. 돌계단으로 올라가는 길은 이미 짐꾼이 막고 있었다.");
 
         final Cut cut;
         final Speaker speaker;
         final Expression expression;
         final String dialogue;
 
-        Beat(Cut cut, String dialogue) {
+        ChapterTwo(Cut cut, String dialogue) {
             this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue);
         }
 
-        Beat(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+        ChapterTwo(Cut cut, Speaker speaker, Expression expression, String dialogue) {
             this.cut = cut;
             this.speaker = speaker;
             this.expression = expression;
             this.dialogue = dialogue;
-        }
-
-        static Beat restore(String saved) {
-            return switch (saved) {
-                case "TEST_SWORD" -> DAWN;
-                case "TEST_FIT" -> LEATHER;
-                case "ZOOM" -> CHOICE;
-                case "RETURN_TO_WIDE" -> REPAIRING;
-                default -> Beat.valueOf(saved);
-            };
-        }
-
-        Beat next(OpeningStory story) {
-            return switch (this) {
-                case WAIT_GUIDE, STAIRS_RETURN -> DIKE_APPROACH;
-                case WINDOW_LEAVE, DOOR_PACK, VILLAGE_TAKE_BLANKET -> RESCUE_RETURN;
-                // The village route already brought the family news to the ferryman.
-                case RESCUE_RISE -> story.dikeChoice == DikeChoice.VILLAGE ? RESCUE_LOWER : RESCUE_TURN;
-                case THROW_LIGHT -> story.jaeiHurt() ? HURT_WINCE : LIGHT_RAISE;
-                case HURT_HANDOFF -> THROW_CALL;
-                case THROW_REPORT -> story.jaeiHurt() ? THROW_LIGHT_BACK : THROW_HELP;
-                case THROW_HELP, UPSTREAM_CAUGHT, LATE_ANSWER -> HAUL_TOGETHER;
-                case HAUL_GRIP -> HAUL_LIFT;
-                case HAUL_RELIEF -> story.hasBlanket() ? BLANKET_OFFER : CLOAK_COLD;
-                case BLANKET_THANKS -> GATE_ASK;
-                case OFFICE_EXPLAIN -> story.rescueChoice == RescueChoice.UPSTREAM
-                        ? MEMORY_RECALL : OFFICE_UNLIT;
-                case MEMORY_STILL -> story.postChoice == PostChoice.STAIRS ? MEMORY_STAIRS : RIVER_RISE;
-                case MEMORY_SINCE -> RIVER_RISE;
-                case ESCORT_RISE -> story.rescueChoice == RescueChoice.TIMEOUT ? ESCORT_HURT : ESCORT_LIMP;
-                case ESCORT_LEAN -> GO_FIRST;
-                case FREE_CHECK -> CHAIN_STUDY;
-                case CHAIN_SHELTER -> story.lentCloak() ? CHAIN_CLOAK : CHAIN_CAPTAIN;
-                case CHASE_KEEP -> story.hasGuardBadge() ? CHASE_ITEM : CHASE_REMEMBER;
-                case MARKS_RECOGNIZE -> story.hasGuardBadge() ? PIN_WORRY : TESTIMONY_GREETING;
-                case TESTIMONY_VERIFY -> FIX_FIRST;
-                case CRATE_REMOVE -> story.keeperInjured() ? HELP_SORRY : HELP_KEEPER;
-                case HELP_OFFER -> story.jaeiHurt() ? HELP_PALM : HELP_JAEI;
-                case HELP_FAST, HELP_JAEI -> FIX_TEST;
-                case FIX_HIT -> FIX_SOUND;
-                case WIND_PUSH -> story.gateDropped() ? WIND_FAIL : WIND_RAISED;
-                case WIND_DRAIN -> DRAIN_ROAR;
-                case WIND_SPILL -> SPILL_RIVER;
-                case WIND_DROP -> DROP_SHOCK;
-                case DRAIN_FORGE, SPILL_WAIT -> OFFICE_DEPART;
-                case DROP_EVACUATE -> story.keeperInjured() ? DROP_HELP : OFFICE_DEPART;
-                case CAPTAIN_RESULT -> {
-                    if (story.gateDropped()) yield REPORT_DROP;
-                    yield story.gateChoice == GateChoice.LOCK ? REPORT_SPILL : REPORT_DRAIN;
-                }
-                case REPORT_RELIEF, REPORT_HURRY, REPORT_FIRST -> PATROL_PATH;
-                case TIE_THANKS -> MOORED_WATCH;
-                case RING_LOSS -> LOST_SORRY;
-                case LATE_LOSS -> EMPTY_PIER;
-                case MOORED_JOIN, LOST_CLIMB -> PIER_ASCENT;
-                case ORDER_LOCKED -> story.postChoice == PostChoice.WAIT ? RECALL_BENCH : RECALL_DOOR;
-                case RECALL_ASSUMED -> JUNCTION_ARRIVE;
-                case JUNCTION_POST -> TRACK_STOP;
-                case JUNCTION_VILLAGE -> ELDER_CALL;
-                case TRACK_FOUND -> TRACK_SOLE;
-                case TRACK_INSIDE -> story.postChoice == PostChoice.WAIT ? DESK_WAIT : DESK_STAIRS;
-                case DESK_CONFIRM -> DESK_UNLOCK;
-                case ELDER_JOIN -> story.lowerStreetFlooded() ? ALLEY_WATER : ALLEY_CLEAR;
-                case ALLEY_SLIP -> PORCH_ARRIVE;
-                case CARRY_DONE -> FAMILY_MEET;
-                case WITNESS_BELL -> story.hasGuardBadge() ? WITNESS_SHOW : WITNESS_KEEPER;
-                case WITNESS_RETURN -> CROWD_LIGHTS;
-                case DRAFT_WARNING -> POST_RELOCK;
-                case CROWD_GO -> VILLAGE_RELOCK;
-                case POST_HURRY -> STORE_ARRIVE;
-                case STORE_MAKE_ROOM -> story.storehouseChoice == StorehouseChoice.WINDOW
-                        ? STORE_RECALL_WINDOW : STORE_RECALL_DOOR;
-                case STORE_ODD -> STORE_LISTEN;
-                case STORE_REFUSE -> story.junctionChoice == JunctionChoice.POST ? STORE_CAPTAIN : STORE_GUARD;
-                case STORE_CAPTAIN -> STORE_STIR;
-                case STORE_WARNING -> story.junctionChoice == JunctionChoice.POST ? STORE_DRAFT : STORE_WITNESS;
-                case STORE_BARRED -> STORE_CRY;
-                case SIGNAL_NEAR -> story.junctionChoice == JunctionChoice.POST ? SIGNAL_HEEL : SIGNAL_COAT;
-                case SIGNAL_POST -> SIGNAL_HAT;
-                case SIGNAL_GUARD -> story.junctionChoice == JunctionChoice.POST ? SIGNAL_CAPTAIN : SIGNAL_ALONE;
-                case SIGNAL_NAME -> SIGNAL_EARLY;
-                case TAKE_OPEN -> LETTER_WIPE;
-                case FOLLOW_TRAIL -> SMITH_STEPS;
-                case LATE_BUNDLE -> CASE_PICK;
-                case LETTER_LURE -> story.knowsForestTrail() ? LETTER_TREE : LETTER_RIVER;
-                case LETTER_SUSPECT -> LETTER_GATHER;
-                case LETTER_GATHER -> story.junctionChoice == JunctionChoice.POST ? REPORT_CALL : REPORT_GUARD;
-                case CASE_MATCH -> story.junctionChoice == JunctionChoice.POST ? CASE_DRAWER : CASE_POST;
-                case CASE_COPY -> TICKET_SEARCH;
-                case REPORT_RUSH_CAPTAIN -> SEND_TOGETHER;
-                case REPORT_RUSH_GUARD -> SEND_GO;
-                case SMITH_NOD -> FEIGN_HIDE;
-                case SMITH_CONFUSED -> CHASE_FINE;
-                case TICKET_ASK -> SEAL_RETURN;
-                case SEND_CAUTION -> FORGE_RETURN;
-                case FORGE_PAUSE -> BUNDLE_OPEN;
-                case FEIGN_ENTER, BUNDLE_WOOD -> TOKEN_TABLE;
-                case SEAL_RETURN -> story.junctionChoice == JunctionChoice.POST ? SEAL_CHECK : SEAL_GUARD;
-                case SEAL_KEEP -> SEAL_RUN;
-                case TOKEN_OWNER -> story.paperChoice == PaperChoice.TIMEOUT ? TOKEN_SOURCE : BOOK_OPEN;
-                case BOOK_LOST -> story.hasGuardBadge() ? BOOK_SHOW : BOOK_SAMPLE;
-                case BOOK_POCKET -> BOOK_REMEMBER;
-                case LEDGER_ASK -> TWO_NAME;
-                case LEDGER_REASON -> TWO_SAFE;
-                case TWO_WHAT -> story.hasGuardBadge() ? TWO_HAND : RECALL_SEAT;
-                case TWO_CHECK -> story.junctionChoice == JunctionChoice.VILLAGE ? TWO_AGAIN : TWO_FOUND;
-                case TWO_PICKUP -> TWO_CONFIRM;
-                case TWO_BACK -> RECALL_SEAT;
-                case TWO_GLANCE -> switch (story.paperChoice) {
-                    case FOLLOW -> TWO_ARRIVED;
-                    case TIMEOUT -> TWO_ONLY;
-                    default -> TWO_ALONE;
-                };
-                case TWO_ALREADY -> story.crossedUnseen ? TWO_SLIPPED : TWO_RAN;
-                case TWO_ALONE, TWO_RAN, TWO_SLIPPED -> TWO_HOW;
-                case RECALL_SEAT -> story.ledgerChoice == LedgerChoice.SHOW ? RECALL_REASON
-                        : story.junctionChoice == JunctionChoice.POST ? RECALL_CAPTAIN : RECALL_BRIEF;
-                case RECALL_REASON -> story.junctionChoice == JunctionChoice.POST ? RECALL_CAPTAIN : RECALL_BRIEF;
-                case RECALL_JOIN -> RECALL_CALL;
-                case IMPOSTOR_RUSH -> story.paperChoice == PaperChoice.TAKE ? IMPOSTOR_DESTINATION : IMPOSTOR_JAEI;
-                case KEY_DRAWER -> story.junctionChoice == JunctionChoice.POST ? KEY_REMEMBER : KEY_SEAL;
-                case KEY_ONLY -> KEY_ORIGINAL;
-                case ALARM_RESCUE, ALARM_LATE -> FIRE_TITLE;
-                case FIRE_TITLE -> story.alarmChoice == AlarmChoice.TIMEOUT ? FIRE_LATE : FIRE_ARRIVE;
-                case FIRE_GREET -> FIRE_ASK;
-                case FIRE_PROMISE -> story.jaeiHurt() ? FIRE_OFFER : FIRE_LOWER;
-                case FIRE_SECRET, FIRE_NARROW, FIRE_TRUST, FIRE_QUEUE -> ESCORT_FAMILY;
-                case ESCORT_REMIND -> switch (story.fireOutcome) {
-                    case KEY_CLUE -> ESCORT_SPOT;
-                    case TRUST -> ESCORT_INTERCEPT;
-                    case NARROW_ESCAPE, DELAY, PENDING -> ESCORT_RUN;
-                };
-                case ESCORT_CALL, ESCORT_ACCUSE -> ESCORT_GRAB;
-                case ESCORT_SILENCE -> story.fireOutcome == FireOutcome.KEY_CLUE ? ESCORT_KEY : ESCORT_CRASH;
-                case ESCORT_REPORT_END -> ALLEY_HANDOFF;
-                case ESCORT_TRAIL_END -> ALLEY_HIDE;
-                case ESCORT_LATE_END -> ALLEY_REASSURE;
-                case ALLEY_GOAL, ALLEY_DRAWER -> {
-                    if (this == ALLEY_GOAL && story.junctionChoice == JunctionChoice.POST) yield ALLEY_DRAWER;
-                    yield story.fireOutcome == FireOutcome.KEY_CLUE ? ALLEY_MEMORY : ALLEY_READY;
-                }
-                case SEARCH_POUCH -> RECORD_COINS;
-                case SEARCH_WRISTS -> RECORD_CATCH;
-                case RECORD_WARN -> RECORD_TEAR;
-                case RECORD_BACK -> RECORD_POUCH;
-                case SHADOW_WARN -> CART_SHOCK;
-                case SHADOW_FOLLOW -> WATCH_ARRIVE;
-                case APPROACH_DOOR -> LAMP_ENTRY;
-                case APPROACH_WINDOW -> PAGE_PEEK;
-                case RECORD_CHASE -> KEY_POINT;
-                case RECORD_PURSUE -> DESK_CHASE;
-                case CART_LEDGER -> FORK_RISE;
-                case WATCH_FEAR -> PEEK_UNLOCK;
-                case LAMP_LATE -> FLOOR_BLOCK;
-                case PAGE_WITNESS -> BLADE_STOP;
-                case KEY_GLANCE -> WRIST_WARN;
-                case DESK_SAVED, DESK_BURNT -> STUB_COVER;
-                case FORK_REPORT -> BACK_BOOK;
-                case FORK_SCOUT -> SLICE_BROWSE;
-                case FORK_MISSED -> SMOKE_RUN;
-                case PEEK_SEEN -> SILL_LINE;
-                case PEEK_CAUGHT -> HIDE_GUARD;
-                case PEEK_LEAVE -> RELAY_TELL;
-                case FLOOR_EXIT, FLOOR_OUT -> AID_DOOR;
-                case BLADE_TURN -> REACH_FACE;
-                case BLADE_TARGET -> TWIST_WRIST;
-                case BLADE_LATE -> FIGHT_OUT;
-                case WRIST_OPEN -> ENTRY_DATE;
-                case STUB_OPEN -> story.emberOutcome == EmberOutcome.BOOK_SAVED ? STUB_EDGE : STUB_ASH;
-                case STUB_DOUBT -> STUB_RETURN;
-                case AID_GUARDS -> story.emberOutcome == EmberOutcome.BOOK_SAVED ? AID_ASK : AID_BURNT;
-                case AID_OPEN -> ENTRY_START;
-                case ENTRY_YOURS -> ENTRY_MINE;
-                case ENTRY_REALIZE -> story.alleyChoice == AlleyChoice.POUCH ? ASK_DENY : CART_NAME;
-                case AID_LOST -> CART_JOB;
-                case CART_MAYBE -> CART_RECALL;
-                case STUB_SIGNAL -> HUSH_LAMP;
-                case HUSH_REST -> story.emberOutcome == EmberOutcome.BOOK_SAVED ? HUSH_BURN : HUSH_SCORCH;
-                case HUSH_FAIL -> HUSH_HAT;
-                case SLICE_SPOTTED -> SHOW_ASK;
-                case SLICE_TRAIL -> TAIL_STEPS;
-                case HIDE_HALT -> RUN_DODGE;
-                case HIDE_ALLEY -> RUN_SWIFT;
-                case SILL_FEAR -> RUN_FORGE;
-                case RUN_WAIT, RUN_FORGE -> RUN_BREATH;
-                case RUN_BREATH -> story.emberOutcome == EmberOutcome.NAME_SEEN ? RUN_CALL : RUN_SAFE;
-                case HIDE_SURPRISE -> LURE_ORDER;
-                case LURE_CATCH -> GRIP_NO;
-                case REACH_ARM -> GRIP_CATCH;
-                case BACK_EMPTY -> LOST_BOOK;
-                case SLICE_LOST -> LOST_WATCH;
-                case SMOKE_LOSS -> LOST_FIRE;
-                case TWIST_DEMAND -> LOST_SILENCE;
-                case FIGHT_SHOUT -> LOST_HELP;
-                case FIGHT_LATE -> LOST_WOUND;
-                case LOST_SAFE -> LOST_BIND;
-                case FIGHT_FOLLOW -> LOST_TRAIL;
-                case RELAY_HURRY, LOST_BOOK, LOST_CALL, LOST_FIRE, LOST_SILENCE, LOST_BIND -> LOST_GUARD;
-                // 22. 초소, 창고, 골목에서 확인한 사실과 동행자가 다르다.
-                case ASK_CONFIRM -> HOMECOMING_CHILD;
-                case CART_MATCH -> HOMECOMING_LIKE;
-                case HUSH_HOLD -> HOMECOMING_BURN;
-                case HUSH_GONE -> HOMECOMING_REPORT;
-                case HUSH_SLIP -> HOMECOMING_ALONE;
-                case SHOW_MINE -> HOMECOMING_CLOSE;
-                case TAIL_AGAIN -> HOMECOMING_EAVESDROP;
-                case LOST_PAIR -> CLOAK_REPLY_EAVESDROP;
-                case HOMECOMING_SEARCH -> HOMECOMING_DASH;
-                case RUN_MISSING -> HOMECOMING_LEAVE;
-                case GRIP_REPLY -> HOMECOMING_LURE;
-                case GRIP_SMITH -> HOMECOMING_RAGE;
-                case LOST_FIRST -> story.entryChoice == EntryChoice.DELAY ? HOMECOMING_BANDAGE : HOMECOMING_DIRECT;
-                case HOMECOMING_BANDAGE -> HOMECOMING_DIRECT;
-                case HOMECOMING_KNOWN -> CELLAR_SHELF;
-                case HOMECOMING_STAY, HOMECOMING_DASH, HOMECOMING_INSIDE,
-                        HOMECOMING_LEAVE -> HOMECOMING_ARRIVE;
-                case HOMECOMING_TOGETHER -> HOMECOMING_BOTH;
-                case HOMECOMING_BOTH, HOMECOMING_LOOK -> CELLAR_ROOM;
-                case HOMECOMING_VANISH -> story.struggleOutcome == StruggleOutcome.HELD
-                        ? HOMECOMING_SORE : story.returnFromGuardPost();
-                case HOMECOMING_SORE -> story.returnFromGuardPost();
-                case CELLAR_SMALL, CELLAR_POCKET -> LIFT_CLOSE;
-                case LIFT_PAIR -> story.struggleOutcome == StruggleOutcome.HELD ? LIFT_WRIST : LIFT_TEST;
-                case LIFT_WRIST -> LIFT_SORE;
-                case LIFT_CLEAR -> HIDDEN_ROOM;
-                case HIDDEN_WORK -> story.liftOutcome == LiftOutcome.BROKEN ? HIDDEN_QUIET : HIDDEN_CLINK;
-                case HIDDEN_WHO -> HIDDEN_SHOW;
-                case HIDDEN_LIE -> switch (story.entryClue()) {
-                    case FULL, NAME_ONLY -> HIDDEN_LEDGER;
-                    default -> HIDDEN_TRUTH;
-                };
-                case EXIT_COPY -> story.cellarChoice == CellarChoice.CLOTH ? EXIT_CLOTH : EXIT_CLATTER;
-                default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
-            };
-        }
-
-        SceneAction.Kind action() {
-            return switch (this) {
-                case LIFT_TEST -> SceneAction.Kind.LEVERS;
-                case LIFT_SORE -> SceneAction.Kind.SORE_LEVERS;
-                case HIDDEN_SEARCH -> SceneAction.Kind.SEARCH;
-                case GRIP_TEST -> SceneAction.Kind.ESCAPE;
-                case DESK_TEST, FLOOR_TEST -> SceneAction.Kind.LEDGER;
-                case PEEK_TEST -> SceneAction.Kind.SHUTTER;
-                case FIRE_LURE_TEST -> SceneAction.Kind.DISTRACT;
-                case FIRE_PUSH_TEST -> SceneAction.Kind.PUSH;
-                case HAUL_TEST -> SceneAction.Kind.PULL;
-                case FIX_TEST -> SceneAction.Kind.STRIKE;
-                case TRACK_TEST -> SceneAction.Kind.TRACK;
-                case CARRY_TEST -> SceneAction.Kind.SUPPORT;
-                case SMITH_TEST -> SceneAction.Kind.CROSS;
-                case CASE_TEST -> SceneAction.Kind.STAMP;
-                default -> null;
-            };
-        }
-
-        boolean isAlleyChoice() {
-            return this == SEARCH_CHOICE || this == SHADOW_CHOICE || this == APPROACH_CHOICE;
-        }
-
-        boolean isEmberChoice() {
-            return this == FORK_CHOICE || this == PEEK_CHOICE || this == BLADE_CHOICE;
-        }
-
-        boolean isEntryChoice() {
-            return this == SLICE_CHOICE || this == HIDE_CHOICE || this == FIGHT_CHOICE;
-        }
-
-        boolean hasChoices() {
-            return this == CHOICE || this == POST_CHOICE || this == DIKE_CHOICE
-                    || this == STOREHOUSE_CHOICE || this == RESCUE_CHOICE || this == OFFICE_CHOICE
-                    || this == DUTY_CHOICE || this == WIND_CHOICE || this == BOAT_CHOICE
-                    || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
-                    || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
-                    || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE;
-        }
-
-        int timeLimitMs() {
-            return switch (this) {
-                case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
-                        FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
-                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE -> 5_000;
-                default -> 0;
-            };
-        }
-
-        boolean isEnding() {
-            return switch (this) {
-                case ALARM_PURSUIT, ROAD_END, MASK_END, SEEN_END -> true;
-                default -> false;
-            };
-        }
-
-        boolean isTitle() {
-            return this == CHAPTER_ONE || this == RIVER_TITLE || this == FIRE_TITLE
-                    || this == ROAD_TITLE || this == MASK_TITLE || this == SEEN_TITLE;
-        }
-
-        boolean isWarehouseChapter() {
-            return isBetween(FIRE_TITLE, SEEN_END);
-        }
-
-        private boolean isBetween(Beat first, Beat last) {
-            return ordinal() >= first.ordinal() && ordinal() <= last.ordinal();
-        }
-
-        boolean isPrologue() {
-            return ordinal() < ARRIVAL.ordinal();
-        }
-
-        boolean isBeforeDawn() {
-            return ordinal() < DAWN.ordinal();
         }
     }
 
@@ -4869,6 +6023,7 @@ final class OpeningStory {
     PaperChoice paperChoice = PaperChoice.UNRECORDED;
     LedgerChoice ledgerChoice = LedgerChoice.UNRECORDED;
     AlarmChoice alarmChoice = AlarmChoice.UNRECORDED;
+    RiverChoice riverChoice = RiverChoice.UNRECORDED;
     CellarChoice cellarChoice = CellarChoice.UNRECORDED;
     LiftOutcome liftOutcome = LiftOutcome.PENDING;
     ExitChoice exitChoice = ExitChoice.UNRECORDED;
@@ -5015,6 +6170,12 @@ final class OpeningStory {
 
     private Beat returnFromGuardPost() {
         return entryChoice == EntryChoice.CLIMB ? Beat.HOMECOMING_INSIDE : Beat.HOMECOMING_OUTSIDE;
+    }
+
+    void chooseRiver(RiverChoice choice) {
+        if (beat != Beat.RIVER_CHOICE || choice == RiverChoice.UNRECORDED) return;
+        riverChoice = choice;
+        beat = choice.result;
     }
 
     void chooseCellar(CellarChoice choice) {
@@ -5275,6 +6436,9 @@ final class OpeningStory {
                     ? "네가 안 보여서 재이랑 창문 쪽으로 가 봤어." : beat.dialogue;
             case VISITOR_WHY -> toldCheolyongAboutOrder()
                     ? "창고에 남는다더니… 무슨 일이 생겼나?" : beat.dialogue;
+            case PURSUIT_PAIR -> porterKeptBundle()
+                    ? "짐꾼이 보따리를 발치에 내려놓았다. 등불을 든 남자가 그 앞에 서 있었다."
+                    : beat.dialogue;
             case ALARM_BAG -> porterKeptBundle()
                     ? "밀짚모자에 초록색 옷. 아까 대장간 앞에서 챙겨 간 보따리를 그대로 들고 있었다."
                     : beat.dialogue;
@@ -5361,6 +6525,7 @@ final class OpeningStory {
     // Each choice occurs at most once, in order. The recorded answers also work
     // as a history for existing saves and omit choices on paths we never took.
     Beat previousChoice() {
+        if (riverChoice != RiverChoice.UNRECORDED) return Beat.RIVER_CHOICE;
         if (exitChoice != ExitChoice.UNRECORDED) return Beat.EXIT_CHOICE;
         if (cellarChoice != CellarChoice.UNRECORDED) return Beat.CELLAR_CHOICE;
         if (signalChoice != SignalChoice.UNRECORDED) return Beat.HUSH_CHOICE;
@@ -5391,6 +6556,7 @@ final class OpeningStory {
             struggleOutcome = StruggleOutcome.PENDING;
         }
         switch (target) {
+            case RIVER_CHOICE -> riverChoice = RiverChoice.UNRECORDED;
             case EXIT_CHOICE -> exitChoice = ExitChoice.UNRECORDED;
             case CELLAR_CHOICE -> {
                 cellarChoice = CellarChoice.UNRECORDED;
@@ -5448,6 +6614,7 @@ final class OpeningStory {
         paperChoice = PaperChoice.UNRECORDED;
         ledgerChoice = LedgerChoice.UNRECORDED;
         alarmChoice = AlarmChoice.UNRECORDED;
+        riverChoice = RiverChoice.UNRECORDED;
         fireChoice = FireChoice.UNRECORDED;
         fireOutcome = FireOutcome.PENDING;
         escortChoice = EscortChoice.UNRECORDED;
