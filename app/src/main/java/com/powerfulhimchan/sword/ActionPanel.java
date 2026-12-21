@@ -40,11 +40,12 @@ final class ActionPanel extends LinearLayout {
         art = new ActionArtwork(font);
         setOrientation(VERTICAL);
         boolean footprints = action.kind == Kind.TRACK;
-        if (action.kind == Kind.STAMP || action.kind.isDrag()) {
+        boolean inScene = action.kind == Kind.STAMP || action.kind == Kind.SEARCH || action.kind.isDrag();
+        if (inScene) {
             android.widget.TextView instructions = new android.widget.TextView(context);
             instructions.setText(switch (action.kind) {
                 case LEDGER -> title + "\n\n3초 안에 아래로 끌어당기세요.";
-                case SHUTTER -> title;
+                case SHUTTER, SEARCH -> title;
                 case ESCAPE -> title;
                 default -> "도장 찍기\n\n" + title;
             });
@@ -73,7 +74,7 @@ final class ActionPanel extends LinearLayout {
         LayoutParams rowParams = new LayoutParams(-1, 0, footprints ? 288 : 212);
         rowParams.topMargin = dp(11);
         rowParams.bottomMargin = dp(4);
-        if (action.kind != Kind.STAMP && !action.kind.isDrag()) addView(row, rowParams);
+        if (!inScene) addView(row, rowParams);
         if (action.kind.isDrag()) {
             forge.enableDrag(action, () -> { if (active) refresh(); });
         } else if (action.kind == Kind.STAMP) {
@@ -82,6 +83,19 @@ final class ActionPanel extends LinearLayout {
                 action.stamp();
                 refresh();
             });
+        } else if (action.kind == Kind.SEARCH) {
+            forge.enableSearch(() -> {
+                if (!active) return;
+                action.findShoe();
+                refresh();
+            });
+        } else if (action.kind.isLever()) {
+            row.setLayoutDirection(LAYOUT_DIRECTION_LTR);
+            for (int side : new int[]{-1, 1}) {
+                LayoutParams slot = new LayoutParams(0, -1, 1);
+                if (side == 1) slot.leftMargin = dp(8);
+                row.addView(new Control(context, null, side), slot);
+            }
         } else if (footprints) {
             for (Print print : Print.values()) {
                 LayoutParams slot = new LayoutParams(0, -1, 1);
@@ -114,7 +128,7 @@ final class ActionPanel extends LinearLayout {
 
     private float displayPosition() {
         float position = action.position();
-        if (!action.kind.isRepeatedTap()) return position;
+        if (!action.kind.isRepeatedTap() && !action.kind.isLever()) return position;
         float f = Math.min(1f, (SystemClock.elapsedRealtime() - lastPull) / 80f);
         return pullStart + (position - pullStart) * f;
     }
@@ -171,9 +185,16 @@ final class ActionPanel extends LinearLayout {
         private int finger = -1;
         private long pressedAt = -1000;
 
+        private final int side;
+
         Control(Context context, Print print) {
+            this(context, print, 0);
+        }
+
+        Control(Context context, Print print, int side) {
             super(context);
             this.print = print;
+            this.side = side;
             setBackground(null);
             setStateListAnimator(null);
             setPadding(0, 0, 0, 0);
@@ -183,7 +204,8 @@ final class ActionPanel extends LinearLayout {
                 case DISTRACT -> "부르기";
                 case STRIKE -> "망치질";
                 case CROSS -> "이동하기";
-                case STAMP, LEDGER, SHUTTER, ESCAPE -> throw new IllegalStateException("Use the illustration");
+                case LEVERS, SORE_LEVERS -> side < 0 ? "왼쪽 손잡이" : "오른쪽 손잡이";
+                case SEARCH, STAMP, LEDGER, SHUTTER, ESCAPE -> throw new IllegalStateException("Use the illustration");
                 case SUPPORT -> "부축하기, 길게 누르기";
                 case TRACK -> switch (print) {
                     case INTACT -> "온전한 발자국";
@@ -196,6 +218,17 @@ final class ActionPanel extends LinearLayout {
                 long now = SystemClock.elapsedRealtime();
                 pressedAt = now;
                 switch (action.kind) {
+                    case LEVERS, SORE_LEVERS -> {
+                        float start = displayPosition();
+                        if (action.lever(side, now)) {
+                            pullStart = start;
+                            lastPull = now;
+                            if (action.result() == Result.ACTIVE) {
+                                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                            }
+                            for (int i = 0; i < row.getChildCount(); i++) row.getChildAt(i).invalidate();
+                        }
+                    }
                     case PULL, PUSH -> {
                         pullStart = displayPosition();
                         lastPull = now;
@@ -255,7 +288,8 @@ final class ActionPanel extends LinearLayout {
             }
             long age = SystemClock.elapsedRealtime() - pressedAt;
             boolean down = action.kind == Kind.SUPPORT ? action.holding() : age < 125;
-            art.button(canvas, getWidth(), getHeight(), action, down);
+            if (side == 0) art.button(canvas, getWidth(), getHeight(), action, down);
+            else art.lever(canvas, getWidth(), getHeight(), side, action, down);
             if (down && active && action.kind != Kind.SUPPORT) postInvalidateOnAnimation();
         }
     }

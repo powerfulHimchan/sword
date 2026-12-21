@@ -3,7 +3,10 @@ package com.powerfulhimchan.sword;
 /** One playable beat. The caller advances time only while the scene is visible. */
 final class SceneAction {
     enum Kind {
-        PULL, STRIKE, TRACK, SUPPORT, CROSS, STAMP, DISTRACT, PUSH, LEDGER, SHUTTER, ESCAPE;
+        PULL, STRIKE, TRACK, SUPPORT, CROSS, STAMP, DISTRACT, PUSH, LEDGER, SHUTTER, ESCAPE,
+        LEVERS, SORE_LEVERS, SEARCH;
+
+        boolean isLever() { return this == LEVERS || this == SORE_LEVERS; }
 
         boolean isDrag() { return this == LEDGER || this == SHUTTER || this == ESCAPE; }
 
@@ -21,7 +24,7 @@ final class SceneAction {
     static final int STEP = FULL / 8;
     static final int ESCAPE_MS = 5000;
     static final int ESCAPE_STROKES = 4;
-    // Magnitude counts strokes, sign records the last direction across lifts and pauses.
+    // Escape uses the magnitude for its count. Both gestures save the last direction as the sign.
     private int strokes;
     static final int LEDGER_MS = 3000;
     private static final int SHUTTER_MS = 900;
@@ -49,13 +52,15 @@ final class SceneAction {
 
     SceneAction(Kind kind, int savedProgress, int savedGrace, int savedStrokes) {
         this.kind = kind;
-        if (kind == Kind.ESCAPE) {
+        if (kind.isLever()) {
+            strokes = Integer.signum(savedStrokes);
+        } else if (kind == Kind.ESCAPE) {
             strokes = Math.max(-ESCAPE_STROKES, Math.min(ESCAPE_STROKES, savedStrokes));
         }
         progress = switch (kind) {
             case STRIKE, DISTRACT -> Math.max(0, savedProgress) % (2 * SWEEP_MS);
             case CROSS -> Math.max(0, savedProgress) % LOOK_CYCLE;
-            case TRACK, STAMP, SHUTTER -> 0;
+            case TRACK, STAMP, SHUTTER, SEARCH -> 0;
             case ESCAPE -> Math.max(0, Math.min(ESCAPE_MS, savedProgress));
             case LEDGER -> Math.max(0, Math.min(LEDGER_MS, savedProgress));
             default -> Math.min(FULL, Math.max(0, savedProgress));
@@ -72,7 +77,7 @@ final class SceneAction {
             case PULL, PUSH -> Math.min(7, Math.max(0, taps)) * STEP;
             case SUPPORT -> Math.min(HOLD_MS, Math.max(0, millis)) * (FULL / HOLD_MS);
             case STRIKE, DISTRACT -> millis;
-            case TRACK, CROSS, STAMP, LEDGER, SHUTTER, ESCAPE -> 0;
+            case TRACK, CROSS, STAMP, LEDGER, SHUTTER, ESCAPE, SEARCH, LEVERS, SORE_LEVERS -> 0;
         };
         return new SceneAction(kind, value, GRACE_MS);
     }
@@ -163,6 +168,21 @@ final class SceneAction {
     private void fill(long amount) {
         progress = (int) Math.min(FULL, progress + amount);
         if (progress == FULL) result = Result.SUCCESS;
+    }
+
+    // A repeated side never resets the decay timer. Persist the last side with the gauge.
+    boolean lever(int side, long now) {
+        if (!kind.isLever() || (side != -1 && side != 1)) return false;
+        tick(now);
+        if (result != Result.ACTIVE || side == strokes) return false;
+        strokes = side;
+        fill(kind == Kind.SORE_LEVERS ? FULL / 10 : STEP);
+        grace = GRACE_MS;
+        return true;
+    }
+
+    void findShoe() {
+        if (kind == Kind.SEARCH) result = Result.SUCCESS;
     }
 
     void pull(long now) {

@@ -138,6 +138,27 @@ final class ActionArtwork {
         line(c, x-size*.28f, y+size*.68f, x+size, y-size*.69f, 0xffffe1a0, size*.29f);
     }
 
+    void lever(Canvas c, int w, int h, int side, SceneAction action, boolean down) {
+        c.save();
+        c.scale(w / 356f, h / 212f);
+        boolean ready = action.strokes() != side && action.result() == Result.ACTIVE;
+        int edge = ready ? 0xffffcd83 : 0xff866955;
+        box(c, 3, 3, 350, 206, 20, 0xff221821, 0);
+        box(c, 3, 3, 350, 206, 20, edge, ready ? 4 : 2);
+        for (int x : new int[]{110, 246}) {
+            line(c, x, 25, x, 114, 0xff080911, 24);
+            line(c, x, 25, x, 114, 0xff5d5357, 9);
+        }
+        float y = down ? 94 : ready ? 45 : 74;
+        box(c, 74, y-2, 208, 42, 10, 0xff100e16, 0);
+        box(c, 74, y-8, 208, 40, 10, ready ? 0xff9d5228 : 0xff573727, 0);
+        box(c, 74, y-8, 208, 40, 10, edge, 3);
+        for (int x : new int[]{110, 246}) box(c, x-9, y-10, 18, 44, 4, edge, 0);
+        ink.setTextSize(34);
+        centered(c, side < 0 ? "왼쪽 손잡이" : "오른쪽 손잡이", 178, 163, ready ? 0xffffedcd : 0xffcbb8ab);
+        c.restore();
+    }
+
     void button(Canvas c, int w, int h, SceneAction action, boolean down) {
         c.save();
         c.scale(w / 734f, h / 212f);

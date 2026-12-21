@@ -29,7 +29,8 @@ public final class WitnessTest {
             assert s.currentCut() != null && !s.dialogue().isBlank() && Beat.restore(b.name()) == b;
             if (b == SHOW_MINE || path.contains(LURE_NAME)) clue = EntryClue.NAME_ONLY;
             assert s.entryClue() == clue : b;
-            if (b.isEnding()) break;
+            assert !b.isEnding();
+            if (b == end) break;
             if (b == HUSH_CHOICE) {
                 assert b.hasChoices() && b.timeLimitMs() == 5000;
                 s.chooseSignal(end == HUSH_HOLD ? SignalChoice.CATCH
@@ -53,7 +54,8 @@ public final class WitnessTest {
         assert path.contains(LOST_ARM) == (start == FIGHT_LATE);
         assert path.contains(GRIP_CATCH) == (start == REACH_ARM);
         assert path.contains(LURE_CATCH) == (start == HIDE_SURPRISE);
-        assert s.beat.next(s) == end;
+        assert s.beat.next(s).ordinal() > LOST_FIRST.ordinal();
+        CellarTest.from(s);
         assert s.rewindChoice();
         assert s.struggleOutcome == StruggleOutcome.PENDING && s.signalChoice == SignalChoice.UNRECORDED;
         if (start == STUB_SIGNAL) assert s.beat == HUSH_CHOICE && s.emberOutcome == outcome;
@@ -124,6 +126,7 @@ public final class WitnessTest {
         route(FIGHT_FOLLOW, AlleyChoice.WINDOW, EmberChoice.LATE, pending, EntryChoice.FOLLOW, EntryClue.PAGE_MISSING, LOST_PAIR);
         route(FIGHT_SHOUT, AlleyChoice.WINDOW, EmberChoice.LATE, pending, EntryChoice.HELP, EntryClue.PAGE_MISSING, LOST_FIRST);
         route(FIGHT_LATE, AlleyChoice.WINDOW, EmberChoice.LATE, pending, EntryChoice.DELAY, EntryClue.PAGE_MISSING, LOST_FIRST);
+        CellarTest.verify();
         assert paths == 26 && visited.equals(EnumSet.range(ASK_DENY, LOST_FIRST));
         System.out.println("PASS 20 saved starts, 26 paths, " + visited.size() + " beats, clues, swipe and rewind");
     }

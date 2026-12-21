@@ -41,6 +41,9 @@ import static com.powerfulhimchan.sword.OpeningStory.AlarmChoice;
 import static com.powerfulhimchan.sword.OpeningStory.AlleyChoice;
 import static com.powerfulhimchan.sword.OpeningStory.EmberChoice;
 import static com.powerfulhimchan.sword.OpeningStory.EntryChoice;
+import static com.powerfulhimchan.sword.OpeningStory.CellarChoice;
+import static com.powerfulhimchan.sword.OpeningStory.LiftOutcome;
+import static com.powerfulhimchan.sword.OpeningStory.ExitChoice;
 import static com.powerfulhimchan.sword.OpeningStory.SignalChoice;
 import static com.powerfulhimchan.sword.OpeningStory.StruggleOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.EmberOutcome;
@@ -69,6 +72,9 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_GATE_CHOICE = "chapter_1_gate_choice";
     private static final String CHAPTER_1_JUNCTION_CHOICE = "chapter_1_junction_choice";
     private static final String CHAPTER_1_ALARM_CHOICE = "chapter_1_alarm_choice";
+    private static final String CELLAR_CHOICE = "chapter_2_cellar_choice";
+    private static final String LIFT_OUTCOME = "chapter_2_lift_outcome";
+    private static final String EXIT_CHOICE = "chapter_2_exit_choice";
     private static final String SIGNAL_CHOICE = "chapter_2_signal_choice";
     private static final String STRUGGLE_OUTCOME = "chapter_2_struggle_outcome";
     private static final String ENTRY_CHOICE = "chapter_2_entry_choice";
@@ -162,6 +168,9 @@ public final class MainActivity extends Activity {
                 LedgerChoice.UNRECORDED.name()));
         story.alarmChoice = AlarmChoice.valueOf(save.getString(CHAPTER_1_ALARM_CHOICE,
                 AlarmChoice.UNRECORDED.name()));
+        story.cellarChoice = CellarChoice.valueOf(save.getString(CELLAR_CHOICE, CellarChoice.UNRECORDED.name()));
+        story.liftOutcome = LiftOutcome.valueOf(save.getString(LIFT_OUTCOME, LiftOutcome.PENDING.name()));
+        story.exitChoice = ExitChoice.valueOf(save.getString(EXIT_CHOICE, ExitChoice.UNRECORDED.name()));
         story.signalChoice = SignalChoice.valueOf(save.getString(SIGNAL_CHOICE, SignalChoice.UNRECORDED.name()));
         story.struggleOutcome = StruggleOutcome.valueOf(save.getString(STRUGGLE_OUTCOME, StruggleOutcome.PENDING.name()));
         story.entryChoice = EntryChoice.valueOf(save.getString(ENTRY_CHOICE, EntryChoice.UNRECORDED.name()));
@@ -382,7 +391,11 @@ public final class MainActivity extends Activity {
         timer.start(now);
         int left = timer.remainingAt(now);
         if (left == 0) {
-            if (story.beat == Beat.HUSH_CHOICE) {
+            if (story.beat == Beat.CELLAR_CHOICE) {
+                chooseCellar(CellarChoice.TIMEOUT);
+            } else if (story.beat == Beat.EXIT_CHOICE) {
+                chooseExit(ExitChoice.TIMEOUT);
+            } else if (story.beat == Beat.HUSH_CHOICE) {
                 chooseSignal(SignalChoice.TIMEOUT);
             } else if (story.beat.isEntryChoice()) {
                 chooseEntry(EntryChoice.timeout(story.beat));
@@ -441,6 +454,18 @@ public final class MainActivity extends Activity {
             story.choosePaper(timer.expired(SystemClock.elapsedRealtime()) ? PaperChoice.TIMEOUT : requested);
             commitBeat();
         }
+    }
+
+    private void chooseCellar(CellarChoice choice) {
+        if (!resumed || story.beat != Beat.CELLAR_CHOICE) return;
+        story.chooseCellar(timer.expired(SystemClock.elapsedRealtime()) ? CellarChoice.TIMEOUT : choice);
+        commitBeat();
+    }
+
+    private void chooseExit(ExitChoice choice) {
+        if (!resumed || story.beat != Beat.EXIT_CHOICE) return;
+        story.chooseExit(timer.expired(SystemClock.elapsedRealtime()) ? ExitChoice.TIMEOUT : choice);
+        commitBeat();
     }
 
     private void chooseSignal(SignalChoice choice) {
@@ -524,6 +549,9 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_2_FIRE_CHOICE, story.fireChoice.name())
                 .putString(CHAPTER_2_FIRE_OUTCOME, story.fireOutcome.name())
                 .putString(CHAPTER_2_ESCORT_CHOICE, story.escortChoice.name())
+                .putString(CELLAR_CHOICE, story.cellarChoice.name())
+                .putString(LIFT_OUTCOME, story.liftOutcome.name())
+                .putString(EXIT_CHOICE, story.exitChoice.name())
                 .putString(SIGNAL_CHOICE, story.signalChoice.name())
                 .putString(STRUGGLE_OUTCOME, story.struggleOutcome.name())
                 .putString(ENTRY_CHOICE, story.entryChoice.name())
@@ -542,12 +570,12 @@ public final class MainActivity extends Activity {
         if (!resumed) return;
         switch (story.beat) {
             case SIGNAL_ONE, SIGNAL_TWO, SIGNAL_THREE -> sounds.play(bell, .65f, .65f, 1, 0, 1f);
-            case ESCORT_THREE, STUB_KNOCK -> sounds.play(railKnocks, .8f, .8f, 1, 0, 1f);
+            case ESCORT_THREE, STUB_KNOCK, EXIT_KNOCK -> sounds.play(railKnocks, .8f, .8f, 1, 0, 1f);
             case ESCORT_ECHO -> sounds.play(sheathKnocks, .42f, .42f, 1, 0, .9f);
             case ESCORT_TWO_TAPS, STUB_ECHO -> sounds.play(sheathKnocks, .8f, .8f, 1, 0, 1f);
             case ALARM_SOUND, FIRE_TITLE -> sounds.play(fireBell, .7f, .7f, 1, 0, 1f);
             case TIE_SIGNAL, RING_SAFE, LATE_BELL -> sounds.play(signal, .65f, .65f, 1, 0, 1f);
-            case REQUEST, FIX_HIT -> playClink();
+            case REQUEST, FIX_HIT, CELLAR_METAL, HIDDEN_CLINK -> playClink();
             case REPAIRING -> {
                 if (story.repair == Repair.GRIP) playClink();
             }
@@ -611,9 +639,12 @@ public final class MainActivity extends Activity {
             rainStream = 0;
         }
         int time = beat.isBeforeDawn() ? R.string.time_night : R.string.time_dawn;
-        chapter.setText(beat.isWarehouseChapter() ? "2장 · 불길 속의 창고" : switch (beat) {
+        chapter.setText(switch (beat) {
+            case ROAD_END -> "3장 A · 땅속에 숨겨진 길";
+            case MASK_END, SEEN_END -> "3장 B · 경비대의 또 다른 얼굴";
             case ALARM_PURSUIT -> "2장 · 강 건너편의 불빛";
-            default -> beat.isPrologue() ? getString(R.string.prologue_title)
+            default -> beat.isWarehouseChapter() ? "2장 · 불길 속의 창고"
+                    : beat.isPrologue() ? getString(R.string.prologue_title)
                     : getString(R.string.chapter_opening, getString(time));
         });
         forge.show(story);
@@ -711,7 +742,7 @@ public final class MainActivity extends Activity {
     private void finishAction(Beat beat) {
         if (story.beat != beat || action == null || action.result() == SceneAction.Result.ACTIVE) return;
         story.finishAction(beat, action.result() == SceneAction.Result.SUCCESS);
-        if (beat == Beat.HAUL_TEST) nextTapAt = SystemClock.elapsedRealtime() + 450;
+        if (beat == Beat.HAUL_TEST || beat == Beat.LIFT_TEST || beat == Beat.LIFT_SORE) nextTapAt = SystemClock.elapsedRealtime() + 450;
         commitBeat();
     }
 
@@ -756,6 +787,14 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.PAPER_CHOICE) {
             addButton("종이를 먼저 낚아챈다.", true, () -> choosePaper(PaperChoice.TAKE));
             addButton("숨어서 주민의 뒤를 밟는다.", true, () -> choosePaper(PaperChoice.FOLLOW));
+        } else if (beat == Beat.CELLAR_CHOICE) {
+            for (CellarChoice choice : CellarChoice.values()) {
+                if (choice.label != null) addButton(choice.label, true, () -> chooseCellar(choice));
+            }
+        } else if (beat == Beat.EXIT_CHOICE) {
+            for (ExitChoice choice : ExitChoice.values()) {
+                if (choice.label != null) addButton(choice.label, true, () -> chooseExit(choice));
+            }
         } else if (beat == Beat.HUSH_CHOICE) {
             for (SignalChoice choice : SignalChoice.values()) {
                 if (choice.label != null) addButton(choice.label, true, () -> chooseSignal(choice));

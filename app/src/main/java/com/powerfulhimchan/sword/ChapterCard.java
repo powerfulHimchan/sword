@@ -29,7 +29,12 @@ final class ChapterCard extends View {
     }
 
     void show(OpeningStory.Beat beat, Bitmap image) {
-        number = beat == OpeningStory.Beat.CHAPTER_ONE ? "제1장" : "제2장";
+        number = switch (beat) {
+            case CHAPTER_ONE -> "제1장";
+            case ROAD_TITLE -> "제3장 A";
+            case MASK_TITLE, SEEN_TITLE -> "제3장 B";
+            default -> "제2장";
+        };
         title = beat.dialogue;
         background = image;
         setContentDescription(number + " · " + title + ". " + HINT);
@@ -68,11 +73,13 @@ final class ChapterCard extends View {
         c.drawText(number, x, y - 26 * unit, ink);
         ink.setStrokeWidth(unit);
         for (int side : new int[]{-1, 1}) {
-            c.drawLine(x + side * 38 * unit, y - 32 * unit,
+            c.drawLine(x + side * 49 * unit, y - 32 * unit,
                     x + side * 93 * unit, y - 32 * unit, ink);
         }
         ink.setLetterSpacing(.025f);
         ink.setTextSize(31 * unit);
+        float maxWidth = getWidth() * .90f;
+        if (ink.measureText(title) > maxWidth) ink.setTextSize(31 * unit * maxWidth / ink.measureText(title));
         ink.setColor(0xffffdda1);
         c.drawText(title, x, y + 25 * unit, ink);
         ink.setTextSize(14 * unit);

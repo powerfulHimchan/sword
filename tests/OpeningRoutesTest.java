@@ -9,7 +9,7 @@ import static com.powerfulhimchan.sword.OpeningStory.Beat.*;
 public final class OpeningRoutesTest {
     private static final EnumSet<Beat> visited = EnumSet.noneOf(Beat.class);
 
-    private static OpeningStory resume(OpeningStory s) {
+    static OpeningStory resume(OpeningStory s) {
         OpeningStory copy = new OpeningStory(Beat.restore(s.beat.name()), s.repair, s.postChoice,
                 s.dikeChoice, s.storehouseChoice);
         copy.rescueChoice = s.rescueChoice;
@@ -26,6 +26,9 @@ public final class OpeningRoutesTest {
         copy.escortChoice = s.escortChoice;
         copy.alleyChoice = s.alleyChoice;
         copy.emberChoice = s.emberChoice;
+        copy.cellarChoice = CellarChoice.valueOf(s.cellarChoice.name());
+        copy.liftOutcome = LiftOutcome.valueOf(s.liftOutcome.name());
+        copy.exitChoice = ExitChoice.valueOf(s.exitChoice.name());
         copy.signalChoice = s.signalChoice;
         copy.struggleOutcome = s.struggleOutcome;
         copy.entryChoice = s.entryChoice;
@@ -132,7 +135,9 @@ public final class OpeningRoutesTest {
                     ? Cut.CARRY_FLOODED : Cut.CARRY_ELDER);
             if (b == FIX_ASSIST) assert s.currentCut() == (!s.keeperInjured()
                     ? Cut.HOLD_KEEPER : s.jaeiHurt() ? Cut.HOLD_LAMP : Cut.HOLD_JAEI);
-            if (b.isEnding()) {
+            // Enumerate the prefix once. WitnessTest and CellarTest cover every continuation
+            // from these saves without multiplying millions of equivalent chapter 1 paths.
+            if (b.isEnding() || (b.ordinal() >= ASK_DENY.ordinal() && b.next(s).ordinal() > LOST_FIRST.ordinal())) {
                 boolean post = s.junctionChoice == JunctionChoice.POST;
                 boolean take = s.paperChoice == PaperChoice.TAKE;
                 boolean follow = s.paperChoice == PaperChoice.FOLLOW;
@@ -352,7 +357,7 @@ public final class OpeningRoutesTest {
         OpeningStory opening = new OpeningStory(PROLOGUE_RIVER, Repair.NONE, PostChoice.UNRECORDED,
                 DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
         int count = walk(opening, EnumSet.noneOf(Beat.class), 0);
-        assert visited.size() == Beat.values().length : EnumSet.complementOf(visited);
+        assert visited.equals(EnumSet.range(PROLOGUE_RIVER, LOST_FIRST)) : visited.size();
         assert count == 9_630_720 : count;
         assert TWO_EVENING.dialogue.equals("어제 저녁에 이미 찾아갔네.");
         assert TWO_DOUBT.dialogue.equals("민우야. 혹시 나한테 무슨 하려는 말이 있는거야?");

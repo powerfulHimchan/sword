@@ -35,6 +35,9 @@ final class ForgeView extends View {
     private SceneDrag drag;
     private boolean compareSeals;
     private float minimumAspect;
+    private Runnable search;
+    private boolean searchHint;
+    private boolean clothInset;
 
     ForgeView(Context context) {
         super(context);
@@ -47,12 +50,15 @@ final class ForgeView extends View {
         Cut cut = story.currentCut();
         gaze = drawnGaze = null;
         stamp = null;
+        search = null;
+        searchHint = false;
+        clothInset = beat == Beat.CELLAR_RED || beat == Beat.CELLAR_CHOICE;
         drag = null;
         setClickable(false);
         setFocusable(false);
         minimumAspect = switch (cut) {
             // The falling tag is just inside the left edge. Keep it in frame on tall phones.
-            case FORGE_DROP, RECORD_NOTE, ENTRY_PAGE -> 1f;
+            case FORGE_DROP, RECORD_NOTE, ENTRY_PAGE, CELLAR_CRATES, CELLAR_CHOICE -> 1f;
             case DIKE_BRIDGE, DOOR_OPEN, CARRY_ROPE, CARRY_BLANKET, ROPE_HOOK, BLANKET,
                     BOAT_MEMORY, BOAT_BELL, BOAT_MOORED, PIER, PIER_HIGH, BELL, BELL_HIGH,
                     SIGNAL_RETURN, SIGNAL_RETURN_HIGH, SIGNAL_BELL, SIGNAL_BELL_HIGH,
@@ -75,6 +81,18 @@ final class ForgeView extends View {
                     WITNESS_REST, WITNESS_MEET, WITNESS_NEWS, WITNESS_CHASE,
                     WITNESS_OUTSIDE, WITNESS_WAREHOUSE, WITNESS_POUND, WITNESS_SHELF,
                     WITNESS_SECRET, WITNESS_STUN,
+                    CELLAR_ARRIVE, CELLAR_GREET, CELLAR_ROOM, CELLAR_ASH,
+                    CELLAR_CLOTH, CELLAR_BLANK, CELLAR_DESCENT, CELLAR_TURN,
+                    CELLAR_GATE, CELLAR_PULL, CELLAR_PROP, CELLAR_BREAK,
+                    CELLAR_FORGE, CELLAR_TOOLS, CELLAR_BOY, CELLAR_TWINS,
+                    CELLAR_CALM, CELLAR_APRON, CELLAR_REGISTER, CELLAR_LOCKS,
+                    CELLAR_FILE, CELLAR_RAID, CELLAR_HIDE, CELLAR_KEY,
+                    CELLAR_HOLDER, CELLAR_ARMORY, CELLAR_RACK, CELLAR_MATCH,
+                    CELLAR_RUTS, CELLAR_HANDS, CELLAR_POINT, CELLAR_SIDE,
+                    CELLAR_SLEEVE, CELLAR_THREE, CELLAR_CAUGHT, CELLAR_RUN,
+                    CELLAR_BOUND, CELLAR_WARN, CELLAR_OPEN, CELLAR_GIVE,
+                    CELLAR_BANNER, CELLAR_ALERT, CELLAR_BRUISE, CELLAR_FLEE,
+                    CELLAR_BANDAGE, CELLAR_THINK, CELLAR_TUNNEL, CELLAR_SHADOW,
                     ENTRY_PIN, ENTRY_ROPE, ENTRY_TIED, ENTRY_DRAWER,
                     ENTRY_LIFT, ENTRY_CAPTAIN, ENTRY_COVER, ENTRY_COUGH,
                     ENTRY_STUB, ENTRY_BURNT, ENTRY_RETURN, ENTRY_EMPTY,
@@ -151,6 +169,9 @@ final class ForgeView extends View {
         } else if (beat == Beat.WINDOW_SCRATCH && story.jaeiHurt()) {
             detail = image("palm-scratch.webp");
             description += ". 확대 컷에 재이의 손바닥에 난 가느다란 상처가 보인다.";
+        } else if (clothInset) {
+            detail = image(Cut.CELLAR_CLOTH.asset);
+            description += ". 작업대 아래로 붉은 꽃무늬가 있는 천이 삐져나와 있다.";
         } else if (ropeInset) {
             detail = image(story.ledgeFlooded() ? Cut.ROPE_FLOOD.asset : Cut.ROPE_DRIFT.asset);
             description += ". 확대 컷에 나루지기의 손끝에서 멀어진 밧줄이 보인다.";
@@ -186,6 +207,13 @@ final class ForgeView extends View {
 
     SceneAction.Gaze displayedGaze() {
         return drawnGaze;
+    }
+
+    void enableSearch(Runnable finish) {
+        search = finish;
+        setClickable(true);
+        setFocusable(true);
+        setContentDescription("상자 틈에 신발이 보인다. 두 번 눌러 확인하세요.");
     }
 
     void enableStamp(Runnable finish) {
@@ -228,6 +256,20 @@ final class ForgeView extends View {
             invalidate();
             return true;
         }
+        if (search != null) {
+            if (event.getActionMasked() == MotionEvent.ACTION_UP && frame.contains(event.getX(), event.getY())) {
+                float size = Math.max(frame.width(), frame.height());
+                float x = (event.getX() - frame.centerX()) / size + .5f;
+                float y = (event.getY() - frame.centerY()) / size + .5f;
+                if (x >= .30f && x <= .66f && y >= .35f && y <= .84f) performClick();
+                else {
+                    searchHint = true;
+                    announceForAccessibility("상자 사이의 옷자락 아래를 살펴보세요.");
+                    invalidate();
+                }
+            }
+            return true;
+        }
         if (stamp == null) return super.onTouchEvent(event);
         if (stamp.touch(event)) performClick();
         invalidate();
@@ -235,6 +277,11 @@ final class ForgeView extends View {
     }
 
     @Override public boolean performClick() {
+        if (search != null) {
+            super.performClick();
+            search.run();
+            return true;
+        }
         if (stamp == null) return super.performClick();
         super.performClick();
         stamp.press();
@@ -260,6 +307,15 @@ final class ForgeView extends View {
             frame.inset(0, margin);
         }
         drawCrop(canvas, illustration, frame, focusRight);
+        if (searchHint && search != null) {
+            float size = Math.max(frame.width(), frame.height());
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(size * .006f);
+            paint.setColor(0xffffd595);
+            canvas.drawCircle(frame.centerX() - size * .04f, frame.centerY() + size * .19f, size * .135f, paint);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xffffffff);
+        }
         if (entryInk != null) {
             // The hand-lettered insert is only shown on routes with the full entry.
             float w = frame.width() * .90f;
@@ -299,7 +355,11 @@ final class ForgeView extends View {
             canvas.drawRect(inset.left - 6, inset.top - 6, inset.right + 6, inset.bottom + 6, paint);
             paint.setColor(0xffd7b185);
             canvas.drawRect(inset.left - 3, inset.top - 3, inset.right + 3, inset.bottom + 3, paint);
-            if (ropeInset) {
+            if (clothInset) {
+                source.set(0, 338, 216, 469);
+                paint.setColor(0xffffffff);
+                canvas.drawBitmap(detail, source, inset, paint);
+            } else if (ropeInset) {
                 int widthPx = detail.getWidth();
                 int heightPx = detail.getHeight();
                 source.set(widthPx / 2, heightPx / 8, widthPx, heightPx * 43 / 100);
