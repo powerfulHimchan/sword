@@ -5,6 +5,10 @@
 민우가 메고 가는 검과 형서가 건네받은 검에 손잡이 감개 또는 칼집 입구 매듭이 보인다.
 대사와 선택지 영역은 장면 영역과 높이를 따로 사용한다.
 
+설명은 고딕 보통 굵기, 대화는 조금 더 굵은 고딕, 독백은 연한 푸른색 명조로 표시한다.
+독백은 화자 이름 옆에 ‘속마음’을 함께 표시한다. 대본을 추가할 때 독백은 `OpeningStory.textKind()`에 등록한다.
+설명과 대화는 화자에 따라 자동으로 구분된다.
+
 ## 챕터 전환과 나루 창고
 
 프롤로그를 마치거나 2장에 들어갈 때 제목 화면을 터치하면 이야기가 이어진다.
@@ -135,5 +139,6 @@ java -ea -cp build/tests com.powerfulhimchan.sword.WitnessTest
 java -ea -cp build/tests com.powerfulhimchan.sword.RiverTest
 java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
 java -ea -cp build/tests com.powerfulhimchan.sword.SwordLeatherTest
+java -ea -cp build/tests com.powerfulhimchan.sword.StoryTextTest
 java -ea -cp build/tests com.powerfulhimchan.sword.OpeningRoutesTest
 ```

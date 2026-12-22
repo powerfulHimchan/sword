@@ -125,6 +125,8 @@ public final class MainActivity extends Activity {
     private TextView speaker;
     private Typeface regularFont;
     private Typeface boldFont;
+    private Typeface dialogueFont;
+    private Typeface thoughtFont;
     private TextView message;
     private ScrollView choicePrompt;
     private TextView choiceMessage;
@@ -192,6 +194,8 @@ public final class MainActivity extends Activity {
 
         regularFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_regular.ttf");
         boldFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_bold.ttf");
+        dialogueFont = Typeface.createFromAsset(getAssets(), "fonts/noto_sans_kr_medium.ttf");
+        thoughtFont = Typeface.createFromAsset(getAssets(), "fonts/noto_serif_kr_regular.otf");
 
         sounds = new SoundPool.Builder()
                 .setMaxStreams(2)
@@ -298,6 +302,8 @@ public final class MainActivity extends Activity {
         speaker = text(13, ACCENT, true);
         speaker.setIncludeFontPadding(false);
         speaker.setSingleLine();
+        // Keep both the name and the remaining seconds visible with large system fonts.
+        speaker.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         words.addView(speaker, new LinearLayout.LayoutParams(-1, -2));
 
         message = dialogueText();
@@ -433,7 +439,7 @@ public final class MainActivity extends Activity {
         if (seconds != displayedSeconds) {
             displayedSeconds = seconds;
             String prefix = story.beat.speaker == OpeningStory.Speaker.NARRATOR
-                    ? "남은 시간  " : story.beat.speaker.name + "  ·  ";
+                    ? "남은 시간  " : story.speakerLabel() + "  ·  ";
             speaker.setText(prefix + seconds + "초");
             speaker.setVisibility(View.VISIBLE);
         }
@@ -661,7 +667,8 @@ public final class MainActivity extends Activity {
         });
         forge.show(story);
         portrait.show(beat.speaker, beat.expression);
-        speaker.setText(beat.speaker.name);
+        speaker.setText(story.speakerLabel());
+        speaker.setTextColor(story.textKind() == OpeningStory.TextKind.THOUGHT ? 0xffb8cff1 : ACCENT);
         speaker.setVisibility(beat.speaker == OpeningStory.Speaker.NARRATOR ? View.GONE : View.VISIBLE);
         dialogue = story.dialogue();
         pageStarts.clear();
@@ -678,6 +685,8 @@ public final class MainActivity extends Activity {
         boolean choosing = beat.hasChoices();
         message.setVisibility(choosing ? View.GONE : View.VISIBLE);
         choicePrompt.setVisibility(choosing ? View.VISIBLE : View.GONE);
+        // The paginator must measure the same typeface that the visible view uses.
+        applyStoryStyle(choosing ? choiceMessage : message, story.textKind());
         if (choosing) {
             choiceMessage.setText(dialogue);
             choicePrompt.scrollTo(0, 0);
@@ -942,6 +951,23 @@ public final class MainActivity extends Activity {
         view.setTextColor(color);
         view.setTypeface(bold ? boldFont : regularFont);
         return view;
+    }
+
+    private void applyStoryStyle(TextView view, OpeningStory.TextKind kind) {
+        switch (kind) {
+            case NARRATION -> {
+                view.setTypeface(regularFont);
+                view.setTextColor(0xffe7dcd1);
+            }
+            case THOUGHT -> {
+                view.setTypeface(thoughtFont);
+                view.setTextColor(0xffd3e3fa);
+            }
+            case DIALOGUE -> {
+                view.setTypeface(dialogueFont);
+                view.setTextColor(TEXT);
+            }
+        }
     }
 
     private TextView dialogueText() {

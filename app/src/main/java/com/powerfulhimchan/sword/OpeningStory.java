@@ -224,6 +224,8 @@ final class OpeningStory {
     enum LiftOutcome { PENDING, OPEN, BROKEN }
     enum StruggleOutcome { PENDING, FREE, HELD }
 
+    enum TextKind { NARRATION, THOUGHT, DIALOGUE }
+
     enum Speaker {
         RIVER_MAN("낯선 남자", "river-man.webp"),
         RIVER_GIRL("여자아이", "river-girl.webp"),
@@ -6398,6 +6400,39 @@ final class OpeningStory {
 
     private boolean toldCheolyongAboutOrder() {
         return junctionChoice == JunctionChoice.VILLAGE && paperChoice == PaperChoice.TAKE;
+    }
+
+    // Mark thoughts by scene, not by punctuation. A whispered question can still be spoken.
+    TextKind textKind() {
+        if (beat.speaker == Speaker.NARRATOR) return TextKind.NARRATION;
+        return switch (beat) {
+            case POST_REACTION -> repair == Repair.SCABBARD ? TextKind.THOUGHT : TextKind.DIALOGUE;
+            case CHOICE, LANE, POST_WONDER, POST_CHOICE, DIKE_CHOICE, UPSTREAM_REACT,
+                    OFFICE_LISTEN, OFFICE_LOCKED, OFFICE_CHOICE, CHASE_REACT, CHASE_MISS,
+                    CHASE_PIN, CHASE_GUARD, CHASE_REMEMBER, BOAT_THINK, STORE_ODD, STORE_SOUND,
+                    CLOAK_SEEN, SIGNAL_SOUND, SIGNAL_DOUBT, SIGNAL_NEAR, SIGNAL_PRINT,
+                    SIGNAL_POST, SIGNAL_COAT, SIGNAL_VILLAGE, SIGNAL_PAIR, PAPER_THINK,
+                    FOLLOW_WHERE, LETTER_WHAT, LETTER_NAME, LETTER_HURT, LETTER_LURE,
+                    LETTER_TREE, LETTER_BOAT, LETTER_SUSPECT, LETTER_RIVER, SMITH_LANE,
+                    SMITH_HOME, SMITH_WHY, SMITH_LIE, SMITH_RISK, SMITH_PLAN, CASE_WHAT,
+                    CASE_SEAL, CASE_REVERSE, CASE_TRY, CASE_MATCH, CASE_DRAWER, CASE_COPY,
+                    CASE_POST, CASE_THEFT, TICKET_NOTICE, TICKET_WHY, TICKET_SHOP, TICKET_READ,
+                    TICKET_ASK, FEIGN_WHERE, VISITOR_WHY, ALARM_RECOGNIZE -> TextKind.THOUGHT;
+            case FIRE_WANT, FIRE_THINK, ESCORT_RECALL, ESCORT_MEMORY, ESCORT_DOUBT,
+                    ESCORT_ALLY, ESCORT_WORRY, ALLEY_SHOCK, ALLEY_GOAL, ALLEY_DRAWER,
+                    ALLEY_MANBOK, CART_LEDGER, WATCH_FEAR, PAGE_WHO, PAGE_WITNESS, FORK_WORRY,
+                    PEEK_WHO, BLADE_THINK, STUB_DAY, STUB_INK, STUB_DOUBT, STUB_GONE, STUB_WHO,
+                    SLICE_THINK, SLICE_TRAIL, SLICE_LOST, SILL_NAME, SILL_JOB, SILL_FEAR,
+                    HIDE_THINK, FIGHT_PAPER, TAIL_AGAIN, RUN_SAFE, LOST_PAIR, CELLAR_FLOWER,
+                    CELLAR_UNFINISHED, MASK_KNOW, PURSUIT_KNOW, PURSUIT_LOST, PURSUIT_RECOGNIZE,
+                    PURSUIT_MANBOK, BANK_TREE, BANK_FOREST, BANK_SAVED, BANK_ADRIFT, BANK_WHEEL,
+                    MAT_UNSURE -> TextKind.THOUGHT;
+            default -> TextKind.DIALOGUE;
+        };
+    }
+
+    String speakerLabel() {
+        return textKind() == TextKind.THOUGHT ? beat.speaker.name + " · 속마음" : beat.speaker.name;
     }
 
     String dialogue() {
