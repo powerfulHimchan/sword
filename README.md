@@ -1,8 +1,9 @@
 # 새벽까지 검을 돌려줘
 
 세로형 안드로이드 선택형 스토리 게임. 첫 장면에서 견습 대장장이 민우는
-경비대장 형서의 검을 수리한다. 정지 만화 컷으로 진행하고, 가죽끈을 묶은 위치에 따라 확대 컷의
-검 모습이 달라진다. 대사와 선택지 영역은 장면 영역과 높이를 따로 사용한다.
+경비대장 형서의 검을 수리한다. 정지 만화 컷으로 진행하고, 남은 가죽끈을 어디에 썼는지에 따라
+민우가 메고 가는 검과 형서가 건네받은 검에 손잡이 감개 또는 칼집 입구 매듭이 보인다.
+대사와 선택지 영역은 장면 영역과 높이를 따로 사용한다.
 
 ## 챕터 전환과 나루 창고
 
@@ -124,7 +125,7 @@ JDK 17 이상에서 다음 명령으로 조작 판정과 스토리 분기를 확
 
 ```bash
 mkdir -p build/tests
-javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction}.java tests/*.java
+javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction,SwordLeather}.java tests/*.java
 java -ea -cp build/tests com.powerfulhimchan.sword.EscortTest
 java -ea -cp build/tests com.powerfulhimchan.sword.AlleyTest
 java -ea -cp build/tests com.powerfulhimchan.sword.RecordsTest
@@ -133,5 +134,6 @@ java -ea -cp build/tests com.powerfulhimchan.sword.NamesTest
 java -ea -cp build/tests com.powerfulhimchan.sword.WitnessTest
 java -ea -cp build/tests com.powerfulhimchan.sword.RiverTest
 java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
+java -ea -cp build/tests com.powerfulhimchan.sword.SwordLeatherTest
 java -ea -cp build/tests com.powerfulhimchan.sword.OpeningRoutesTest
 ```

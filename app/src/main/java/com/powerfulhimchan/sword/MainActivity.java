@@ -641,7 +641,7 @@ public final class MainActivity extends Activity {
         if (beat.isTitle()) {
             pageStarts.clear();
             page = 0;
-            chapterCard.show(beat, forge.image(beat.cut.asset));
+            chapterCard.show(beat, forge.sceneImage(beat.cut, story.repair));
             if (resumed) startRain();
             return;
         }

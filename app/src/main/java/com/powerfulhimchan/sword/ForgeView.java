@@ -129,6 +129,9 @@ final class ForgeView extends View {
                     FIRE_SAFE, FIRE_WHISPER, FIRE_BAR, FIRE_CRASH, FIRE_DISTRACT, FIRE_RALLY,
                     FIRE_HANDOFF, FIRE_LOOK, FIRE_GAP, FIRE_OPEN -> .96f;
             case FORGERY, LEDGER_PAGE -> .78f;
+            // Keep the sword near the edge in frame on tall screens.
+            case MINU_LEAVES -> .93f;
+            case MINU_THROW, MINU_THROW_HIGH, HURT_THROW, DIKE_VILLAGE -> .88f;
             case VILLAGE_REUNION, VILLAGE_FAMILY_JAEI, VILLAGE_ASK, VILLAGE_HANDOFF,
                     RETURN_TO_FAMILY, DOOR_ADVICE, WIND, WIND_HURT, PIER_ASCENT,
                     DIKE_PARTY, DIKE_SUPPORT, GROUP_STANDING, GROUP_SEATED, REUNION,
@@ -139,18 +142,7 @@ final class ForgeView extends View {
             default -> 0f;
         };
         compareSeals = beat == Beat.CASE_COMPARE || beat == Beat.CASE_MATCH;
-        // These wide views share the same 480px bridge background. Composite the
-        // closed doors once when decoding, before any phone-specific crop.
-        boolean bridgeView = switch (cut) {
-            case BRIDGE_HANDOFF, BRIDGE_LISTEN, BRIDGE_LANTERN_SEARCH, BRIDGE_MINU_ARRIVES,
-                    BRIDGE_RETURN, BRIDGE_SECOND_LIGHT, BRIDGE_SWORD_TRANSFER, BRIDGE_BOTH_LIGHTS,
-                    BRIDGE_SHOUT, TWO_LANTERNS, BRIDGE_ROPE, BRIDGE_BLANKET, CALL_RAILING,
-                    CALL_BLANKET, LOWER_ROPE, LAMP_SWITCH, UPSTREAM, UPSTREAM_DROP, CAPTAIN_THROW,
-                    HAUL, OVER_RAIL, SAFE_DECK, WRAP_BLANKET, WRAP_CLOAK, POINT_BLANKET,
-                    POINT_CLOAK -> true;
-            default -> false;
-        };
-        illustration = image(cut.asset, bridgeView);
+        illustration = sceneImage(cut, story.repair);
         entryInk = cut == Cut.ENTRY_PAGE ? image("entry-ink.webp") : null;
         focusRight = cut == Cut.ROPE_DRIFT || cut == Cut.ROPE_FLOOD
                 || cut == Cut.ROPE_LIFT || cut == Cut.ROPE_LIFT_HIGH
@@ -393,16 +385,33 @@ final class ForgeView extends View {
         canvas.drawBitmap(bitmap, source, box, paint);
     }
 
-    Bitmap image(String name) {
-        return image(name, false);
+    Bitmap sceneImage(Cut cut, OpeningStory.Repair repair) {
+        // These wide views share the same 480px bridge background. Composite the
+        // closed doors once when decoding, before any phone-specific crop.
+        boolean bridgeView = switch (cut) {
+            case BRIDGE_HANDOFF, BRIDGE_LISTEN, BRIDGE_LANTERN_SEARCH, BRIDGE_MINU_ARRIVES,
+                    BRIDGE_RETURN, BRIDGE_SECOND_LIGHT, BRIDGE_SWORD_TRANSFER, BRIDGE_BOTH_LIGHTS,
+                    BRIDGE_SHOUT, TWO_LANTERNS, BRIDGE_ROPE, BRIDGE_BLANKET, CALL_RAILING,
+                    CALL_BLANKET, LOWER_ROPE, LAMP_SWITCH, UPSTREAM, UPSTREAM_DROP, CAPTAIN_THROW,
+                    HAUL, OVER_RAIL, SAFE_DECK, WRAP_BLANKET, WRAP_CLOAK, POINT_BLANKET,
+                    POINT_CLOAK -> true;
+            default -> false;
+        };
+        return image(cut.asset, bridgeView, SwordLeather.forCut(cut, repair));
     }
 
-    private Bitmap image(String name, boolean bridgeView) {
-        Bitmap bitmap = art.get(name);
+    private Bitmap image(String name) {
+        return image(name, false, null);
+    }
+
+    private Bitmap image(String name, boolean bridgeView, SwordLeather leather) {
+        // Rewinding can revisit this same illustration with the other repair.
+        String key = leather == null ? name : name + ":" + leather.asset;
+        Bitmap bitmap = art.get(key);
         if (bitmap == null) {
             try (InputStream stream = getContext().getAssets().open(name)) {
                 BitmapFactory.Options options = new BitmapFactory.Options();
-                options.inMutable = bridgeView;
+                options.inMutable = bridgeView || leather != null;
                 bitmap = BitmapFactory.decodeStream(stream, null, options);
                 if (bitmap == null) {
                     throw new IOException("Invalid artwork: " + name);
@@ -410,7 +419,15 @@ final class ForgeView extends View {
                 if (bridgeView) {
                     new Canvas(bitmap).drawBitmap(image("bridge-gate.webp"), 368, 88, null);
                 }
-                art.put(name, bitmap);
+                if (leather != null) {
+                    Canvas canvas = new Canvas(bitmap);
+                    canvas.translate(leather.x, leather.y);
+                    canvas.rotate(leather.degrees);
+                    RectF target = new RectF(-leather.width / 2, -leather.height / 2,
+                            leather.width / 2, leather.height / 2);
+                    canvas.drawBitmap(image(leather.asset), null, target, new Paint(Paint.FILTER_BITMAP_FLAG));
+                }
+                art.put(key, bitmap);
             } catch (IOException exception) {
                 throw new IllegalStateException("Missing scene artwork: " + name, exception);
             }
