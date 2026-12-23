@@ -10,11 +10,15 @@ android {
         applicationId 'com.powerfulhimchan.sword'
         minSdk 23
         targetSdk 35
-        versionCode 17
-        versionName '0.6.7'
+        versionCode 18
+        versionName '0.6.8'
     }
 
     buildTypes {
+        playtest {
+            initWith debug
+            applicationIdSuffix '.playtest'
+        }
         preview {
             initWith debug
             applicationIdSuffix '.preview'

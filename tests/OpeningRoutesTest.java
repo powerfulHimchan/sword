@@ -26,6 +26,8 @@ public final class OpeningRoutesTest {
         copy.bankOutcome = BankOutcome.valueOf(s.bankOutcome.name());
         copy.whistleOutcome = WhistleOutcome.valueOf(s.whistleOutcome.name());
         copy.whistleChoice = WhistleChoice.valueOf(s.whistleChoice.name());
+        copy.landingChoice = LandingChoice.valueOf(s.landingChoice.name());
+        copy.landingOutcome = LandingOutcome.valueOf(s.landingOutcome.name());
         copy.fireChoice = s.fireChoice;
         copy.fireOutcome = s.fireOutcome;
         copy.escortChoice = s.escortChoice;

@@ -1,0 +1,369 @@
+package com.powerfulhimchan.sword;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+
+import static com.powerfulhimchan.sword.SceneAction.Kind;
+import static com.powerfulhimchan.sword.SceneAction.Result;
+
+/** The picture and its touch regions use the very same centered 1000-unit square. */
+final class LandingView {
+    private static final int[] LEAF_X = {245, 684, 382};
+    private static final int[] LEAF_Y = {360, 568, 784};
+    private static final int[] LAMP_X = {735, 785, 795, 746, 605, 536};
+    private static final int[] LAMP_Y = {737, 725, 724, 636, 474, 516};
+    private static final int[] COLORS = {0xffb16537, 0xffb08b43, 0xff914737};
+    private final SceneAction a;
+    private final Bitmap[] frames;
+    private final Runnable changed, scrape;
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Path path = new Path();
+    private final RectF rect = new RectF();
+    private final Shader glow = new RadialGradient(0, 0, 1,
+            new int[]{0xfffff5a0, 0xafffa832, 0x00ffb439}, null, Shader.TileMode.CLAMP);
+    private int finger = -1, selected = -1;
+    private float left, top, size, start, startY, last, x, panStart, remainder;
+    private long lastSound = -1000;
+    private boolean moved;
+    private int tip;
+
+    LandingView(SceneAction action, Bitmap[] frames, Runnable changed, Runnable scrape) {
+        a = action;
+        this.frames = frames;
+        this.changed = changed;
+        this.scrape = scrape;
+    }
+
+    private void fill(int color) {
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(color);
+    }
+
+    private void stroke(int color, float width) {
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setColor(color);
+        p.setStrokeWidth(width);
+    }
+
+    private void block(Canvas c, float l, float t, float r, float b, float radius, int color) {
+        fill(color);
+        c.drawRoundRect(l,t,r,b,radius,radius,p);
+    }
+
+    private void caption(Canvas c, String text, float y, float font, int color) {
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextSize(font);
+        fill(color);
+        c.drawText(text, 500, y, p);
+    }
+
+    private void shine(Canvas c, float x, float y, float r) {
+        c.save();
+        c.translate(x, y);
+        c.scale(r, r);
+        fill(0xffffffff);
+        p.setShader(glow);
+        c.drawCircle(0, 0, 1, p);
+        p.setShader(null);
+        c.restore();
+    }
+
+    private void picture(Canvas c, Bitmap image, float l, float t, float r, float b) {
+        rect.set(l,t,r,b);
+        fill(0xffffffff);
+        c.drawBitmap(image, null, rect, p);
+    }
+
+    void draw(Canvas c, RectF area, Bitmap background) {
+        size = Math.min(area.width(), area.height());
+        left = area.centerX() - size/2;
+        top = area.centerY() - size/2;
+        c.save();
+        c.translate(left,top);
+        c.scale(size/1000, size/1000);
+        c.clipRect(0,0,1000,1000);
+        switch (a.kind) {
+            case LEAVES -> leaves(c, background);
+            case LIGHTS -> lights(c);
+            case DIVE -> dive(c);
+            case KNOT -> knot(c);
+            case FILING -> filing(c, background);
+            default -> throw new IllegalStateException();
+        }
+        c.restore();
+    }
+
+    private void leaves(Canvas c, Bitmap bg) {
+        picture(c,bg,0,0,1000,1000);
+        for (int i=0; i<3; i++) {
+            c.save();
+            c.translate(LEAF_X[i], LEAF_Y[i]);
+            boolean open = (a.progress() & (1<<i)) != 0;
+            c.rotate(i == 0 ? -17 : 14);
+            block(c,-100,-58,100,58,5,0xffddb880);
+            stroke(0xff724230, 6);
+            if (i == 1) {
+                p.setTextAlign(Paint.Align.LEFT);
+                p.setTextSize(48);
+                fill(0xff45271d);
+                c.drawText("재이", -75, 16, p);
+                stroke(0xff62321c, 5);
+                c.drawCircle(53,0,23,p);
+            } else {
+                c.drawLine(-75, -17, 75, -17, p);
+                c.drawLine(-75, 10, 40, 10, p);
+            }
+            if ((a.strokes() & (1<<i)) != 0) {
+                stroke(0xffb12a26,10);
+                c.drawLine(-50,-47,50,47,p);
+                c.drawLine(50,-47,-50,47,p);
+            }
+            if (!open) {
+                c.translate(selected == i ? x-start : -21, 0);
+                path.reset();
+                path.moveTo(-164,0);
+                path.quadTo(-30,-193,139,-12);
+                path.quadTo(3,165,-164,0);
+                fill(COLORS[i]);
+                c.drawPath(path,p);
+                stroke(0xff542d27,6);
+                c.drawPath(path,p);
+                c.drawLine(-180,5,116,-9,p);
+                stroke(0xb8ffd084,4);
+                for (int k=-90; k<90; k+=40) {
+                    c.drawLine(k,0,k+32,-45,p);
+                    c.drawLine(k,0,k+32,37,p);
+                }
+            }
+            c.restore();
+        }
+        block(c,163,33,837,123,26,0xdd211a25);
+        caption(c, "먹으로 쓴 이름을 찾으세요", 94, 45, 0xffffe0af);
+    }
+
+    private void lights(Canvas c) {
+        float offset = a.progress()*2f;
+        c.save();
+        c.translate(-offset,0);
+        picture(c,frames[0],0,0,3000,1000);
+        float seconds = a.elapsedMs()*.001f;
+        for (int i=0; i<12; i++) {
+            float u = 355+i*171+(float)Math.sin(seconds+i)*66;
+            float v = 432+(float)Math.sin(seconds*1.8+i*2)*89;
+            shine(c,u,v,15);
+        }
+        for (int i=0; i<10; i++) {
+            float u = 650+(float)Math.sin(3*seconds+i)*39;
+            float v = 672+i*18;
+            stroke(0xbaffce65,5);
+            c.drawLine(u-23,v,u+24,v,p);
+        }
+        boolean lit = a.elapsedMs()%1000 < 520;
+        shine(c,2540,526,lit ? 135 : 20);
+        if (lit) {
+            fill(0xffffee9f);
+            c.drawCircle(2540,526,19,p);
+        }
+        c.restore();
+        block(c,85,880,915,956,30,0xde171525);
+        block(c,119,912,881,923,5,0xff675657);
+        block(c,119+a.progress()*.51f,905,371+a.progress()*.51f,930,10,0xffffc46c);
+    }
+
+    private void dive(Canvas c) {
+        int i = a.beamPose();
+        float sink = a.submerged() ? 1 : 0;
+        picture(c,frames[i],0,0,1000,1000);
+        shine(c,LAMP_X[i],LAMP_Y[i],i>=4 ? 520 : 175);
+        if (i >= 4) c.drawColor(0x38ffbc44);
+        float water = 890 - sink * 840;
+        fill(0xcd092745);
+        c.drawRect(0,water,1000,1000,p);
+        stroke(0xd0a7e3ff,6);
+        for (int k=0; k<13; k++) {
+            float y = water + 10*(float)Math.sin(k+a.elapsedMs()*.006);
+            c.drawLine(k*82,y,k*82+67,y,p);
+        }
+        if (a.submerged()) {
+            stroke(0x9995dfff,4);
+            for (int k=0;k<9;k++) c.drawCircle(140+91*k,920-((a.elapsedMs()/4+k*139)%750),9+k,p);
+        }
+        block(c,142,767,858,927,38,0xe41c1821);
+        caption(c, a.submerged() ? "숨 참는 중" : "길게 눌러 몸 낮추기", 837, 52, 0xffffe9c6);
+        block(c,196,864,804,886,10,0xff524753);
+        block(c,196,864,196+608*a.position(),886,10,a.position() < .25f ? 0xffff9673 : 0xff8ccede);
+    }
+
+    private void filing(Canvas c, Bitmap bg) {
+        picture(c,bg,0,0,1000,1000);
+        block(c,32,396,968,977,36,0xf01e1921);
+        caption(c, a.canFile() ? "홈  " + (a.strokes()+1) + " / 3" : "세 홈의 깊이를 기억하세요", 471, 44, 0xfffada9d);
+        block(c,211,554,895,770,13,0xff847770);
+        block(c,211,557,895,568,3,0xffffdc98);
+        stroke(0xffad9983,45);
+        c.drawCircle(166,660,85,p);
+        stroke(0xffe9c895,8);
+        c.drawCircle(166,660,99,p);
+        for (int i=0; i<3; i++) {
+            float px = 375+i*192;
+            int depth = i < a.strokes() ? a.depth(i) : i == a.strokes() ? a.progress() : 0;
+            if (depth > 0) block(c,px-51,541,px+51,554+depth*2,3,0xff241f28);
+            if (a.showingKey()) {
+                float mark = 554+a.depth(i)*2;
+                stroke(0xff93f5d0,6);
+                for (int d=-47; d<47; d+=25) c.drawLine(px+d,mark,px+d+14,mark,p);
+            }
+            if (i == a.strokes() && a.canFile()) {
+                float y = 554+depth*2;
+                float shift = finger == -1 ? 0 : Math.max(-94,Math.min(94,x-500));
+                c.save();
+                c.translate(px+shift, y);
+                block(c,-260,-38,130,0,6,0xffa79d9c);
+                stroke(0xff493f44,4);
+                for (int k=-247;k<110;k+=12) c.drawLine(k,-4,k+16,-34,p);
+                block(c,-330,-49,-186,9,15,0xffa56234);
+                block(c,-217,-46,-199,5,3,0xffffca78);
+                // Sleeve, thumb and curled fingers follow the file.
+                block(c,-590,-73,-342,17,26,0xffc3987d);
+                block(c,-379,-68,-272,10,25,0xffb87452);
+                for (int k=0;k<4;k++) block(c,-325+k*25,-54,-303+k*25,7,10,0xffedab77);
+                block(c,-324,-79,-215,-43,17,0xffffc290);
+                c.restore();
+                if (finger != -1) {
+                    for (int k=0;k<9;k++) {
+                        fill(0xfff2daa4);
+                        c.drawCircle(px+(k*93+depth*3)%150-75,y+(k*41+depth*5)%75,3,p);
+                    }
+                }
+            }
+        }
+        block(c,136,816,864,944,22,a.inTolerance() ? 0xff366d60 : 0xff784126);
+        caption(c,!a.canFile() ? "원본 확인 중" : tip == 1 ? "조금 더 깎으세요" :
+                a.strokes() == 2 ? "다듬기 완료" : "다음 홈으로",899,48,0xffffe9be);
+    }
+
+    private void knot(Canvas c) {
+        picture(c,frames[a.pose()],0,-65,1000,935);
+        block(c,0,487,1000,1000,0,0xf4221d29);
+        caption(c, a.warning() ? "손을 떼세요" : a.canMove() ? "풀린 끝을 바깥으로 당기세요" : "남자가 돌아설 때까지 기다리세요",
+                563,43,a.canMove() ? 0xff9bedbf : 0xffffc28c);
+        for (int side=-1;side<=1;side+=2) {
+            c.save();
+            c.translate(500,764);
+            c.scale(side,1);
+            boolean loose = side == a.looseEnd();
+            float end = loose ? 256+Math.max(0,a.progress())*1.1f : 260;
+            path.reset();
+            path.moveTo(-25,0);
+            if (loose) path.cubicTo(97,-165,118,129,end,0);
+            else path.lineTo(end,0);
+            for (int i=0;i<3;i++) {
+                stroke(i==0?0xff362021:i==1?0xffac7041:0xffffcc81,54-19*i);
+                c.drawPath(path,p);
+            }
+            if (loose) {
+                stroke(0xffffd294,9);
+                for (int k=-2;k<=2;k++) c.drawLine(end,0,end+40,k*15,p);
+            }
+            c.restore();
+        }
+        for (int i=0;i<3-a.strokes();i++) {
+            stroke(0xff472a1c,53);
+            c.drawOval(391+i*41,686,534+i*41,836,p);
+            stroke(0xffd49b60,32);
+            c.drawOval(391+i*41,686,534+i*41,836,p);
+        }
+        caption(c, a.progress()<0 ? "매듭이 조여졌다" : "풀어낸 고리  " + a.strokes() + " / 3",933,44,0xffecd4b8);
+    }
+    void cancel() {
+        finger = selected = -1;
+        a.releaseEnd();
+        if (a.submerged()) a.dive(false, SystemClock.elapsedRealtime());
+    }
+
+    void touch(MotionEvent event) {
+        if (size <= 0 || a.result() != Result.ACTIVE) return;
+        int type = event.getActionMasked();
+        long now = SystemClock.elapsedRealtime();
+        a.tick(now);
+        if (a.result() != Result.ACTIVE) { changed.run(); return; }
+        if (type == MotionEvent.ACTION_CANCEL) { cancel(); changed.run(); return; }
+        boolean down = type == MotionEvent.ACTION_DOWN;
+        if (down) finger = event.getPointerId(0);
+        int index = event.findPointerIndex(finger);
+        if (index < 0) return;
+        boolean up = type == MotionEvent.ACTION_UP ||
+                (type == MotionEvent.ACTION_POINTER_UP && event.getActionIndex() == index);
+        float y = (event.getY(index) - top) * 1000 / size;
+        x = (event.getX(index) - left) * 1000 / size;
+        if (down) {
+            if (x<0 || x>1000 || y<0 || y>1000) { finger = -1; return; }
+            start = last = x;
+            startY = y;
+            panStart = a.progress();
+            moved = false;
+            remainder = 0;
+            selected = -1;
+            tip = 0;
+        }
+        moved |= Math.abs(x-start)>30 || Math.abs(y-startY)>30;
+        switch (a.kind) {
+            case LEAVES -> {
+                if (down) for (int i=0;i<3;i++) {
+                    if (Math.abs(start-LEAF_X[i])<177 && Math.abs(startY-LEAF_Y[i])<135) selected = i;
+                }
+                if (selected>=0 && Math.abs(x-start)>122) a.uncover(selected);
+                if (up && !moved) a.inspectLeaf(selected);
+            }
+            case LIGHTS -> {
+                if (moved) a.pan(Math.round(panStart + (start-x)*.5f));
+                if (up && !moved) a.inspectLight(Math.abs(x+2*a.progress()-2540)<123 && Math.abs(y-526)<124);
+            }
+            case DIVE -> {
+                if (down || up) a.dive(down,now);
+            }
+            case FILING -> {
+                if (a.canFile() && startY>=380 && startY<807) {
+                    remainder += Math.abs(x-last);
+                    int amount = (int)(remainder / 19);
+                    remainder -= amount*19;
+                    if (amount>0) {
+                        tip = 0;
+                        a.fileMetal(amount);
+                        if (now-lastSound>118) { scrape.run(); lastSound = now; }
+                    }
+                } else if (up && !moved && startY>=816 && startY<=944 && x>=136 && x<=864) {
+                    tip = a.inTolerance() ? 0 : 1;
+                    a.finishGroove();
+                }
+            }
+            case KNOT -> {
+                if (down && Math.abs(y-760)<140 && Math.abs(x-500)>117) {
+                    selected = x<500 ? -1 : 1;
+                    a.gripEnd(selected);
+                }
+                if (a.pullingStrand()) {
+                    remainder += (x-last)*selected;
+                    if (remainder>=2) {
+                        int pull = (int)(remainder/2);
+                        a.pullEnd(pull);
+                        remainder -= 2*pull;
+                    }
+                }
+            }
+            default -> throw new IllegalStateException();
+        }
+        last = x;
+        if (up) cancel();
+        changed.run();
+    }
+}

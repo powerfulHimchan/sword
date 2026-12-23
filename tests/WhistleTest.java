@@ -74,12 +74,13 @@ final class WhistleTest {
             game.chooseWhistle(pick, option);
             game.chooseWhistle(pick, WhistleChoice.timeout(pick));
             game = resume(game);
-            assert game.whistleChoice == option && game.beat.isEnding();
-            assert game.beat.next(game) == game.beat && game.beat.isRiverChapter();
+            assert game.whistleChoice == option && !game.beat.isEnding();
+            assert game.beat.next(game) != game.beat && game.beat.isRiverChapter();
             assert (game.beat == FERRY_BORROW) == (option == WhistleChoice.FERRY_CROSS && !story.canCrossByBoat());
             assert outcomes.add(game.beat);
             visited.add(game.beat);
             endings.add(game.beat);
+            LandingTest.continueSave(game);
             assert game.rewindChoice() && game.beat == pick && game.whistleChoice == WhistleChoice.NONE;
             assert game.whistleOutcome == story.whistleOutcome;
             assert game.rewindChoice() && game.beat == start.previousChoice();
@@ -102,6 +103,7 @@ final class WhistleTest {
     }
 
     static void verify() {
+        LandingTest.verify();
         EnumSet<Beat> missing = EnumSet.range(LIST_ARRIVE, OTHER_LATE);
         missing.removeAll(visited);
         assert missing.isEmpty() && endings.size() == 28 : missing;

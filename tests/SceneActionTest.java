@@ -15,7 +15,8 @@ public final class SceneActionTest {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE, FORK_CHOICE, BLADE_CHOICE,
                         SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE, HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, RIVER_CHOICE,
                         SODAM_CHOICE, REED_CHOICE, PIER_CHOICE, LIST_PICK, FERRY_PICK, TRAIL_PICK, WHISTLE_PICK,
-                        TIE_PICK, COPY_PICK, FREE_PICK, BOUND_PICK, OTHER_PICK -> {
+                        TIE_PICK, COPY_PICK, FREE_PICK, BOUND_PICK, OTHER_PICK,
+                        SCRAP_PICK, BEACON_PICK, DIVE_PICK, SHED_PICK, SKIFF_PICK, WORK_PICK, LANE_PICK -> {
                     assert limit == 5000 && beat.hasChoices();
                     RescueTimer timer = new RescueTimer(limit, 10000);
                     assert timer.remainingAt(0) == 5000;

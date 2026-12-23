@@ -38,6 +38,7 @@ final class ForgeView extends View {
     private SceneAction.Gaze drawnGaze;
     private StampScene stamp;
     private SceneDrag drag;
+    private LandingView landing;
     private boolean compareSeals;
     private float minimumAspect;
     private Runnable search;
@@ -64,10 +65,19 @@ final class ForgeView extends View {
         searchHint = false;
         clothInset = beat == Beat.CELLAR_RED || beat == Beat.CELLAR_CHOICE;
         drag = null;
+        landing = null;
         setClickable(false);
         setFocusable(false);
         minimumAspect = switch (cut) {
             // The falling tag is just inside the left edge. Keep it in frame on tall phones.
+            case PAPER_DESK, PAPER_MUD, PAPER_SCRAP, PAPER_NEWS, THREAD_TALK,
+                    THREAD_RED, THREAD_BRIDGE, LANE_PAIR, LANE_WALL, LAMP_SKIFF,
+                    LAMP_HUT, LAMP_SHADOW, DIVE_SHEET, DIVE_FIRE, DIVE_WATER,
+                    SHED_OUT, SHED_WINDOW, SKIFF_SHOE, WORK_PIER, WORK_ROOM,
+                    WORK_KEYS, WORK_TALK, WORK_FILE, WORK_COPY, WORK_REPORT,
+                    LOOP_BOAT, LOOP_DOCK, BEAM_ZERO, BEAM_ONE, BEAM_TWO,
+                    BEAM_THREE, BEAM_FOUR, BEAM_FIVE, GUARD_MEET, GUARD_ASK,
+                    GUARD_GO -> .96f;
             case FORGE_DROP, RECORD_NOTE, ENTRY_PAGE, CELLAR_CRATES, CELLAR_CHOICE -> 1f;
             case CART_CHASE, CART_PUSH, CART_BARRIER, CART_WHEEL, SODAM_COVER,
                     SODAM_WRIST, SODAM_NAME, SODAM_SHOCK, SODAM_TREE, LOG_OPEN,
@@ -302,7 +312,23 @@ final class ForgeView extends View {
         invalidate();
     }
 
+    void enableLanding(SceneAction action, Runnable changed, Runnable scrape) {
+        Bitmap[] frames = switch (action.kind) {
+            case DIVE -> new Bitmap[]{image(Cut.BEAM_ZERO.asset), image(Cut.BEAM_ONE.asset),
+                    image(Cut.BEAM_TWO.asset), image(Cut.BEAM_THREE.asset),
+                    image(Cut.BEAM_FOUR.asset), image(Cut.BEAM_FIVE.asset)};
+            case KNOT -> new Bitmap[]{image("watch-boat-0.webp"), image("watch-boat-1.webp"),
+                    image("watch-boat-2.webp"), image("watch-boat-3.webp"), image("watch-boat-4.webp")};
+            case LIGHTS -> new Bitmap[]{image("lamp-pan.webp")};
+            default -> null;
+        };
+        landing = new LandingView(action, frames, changed, scrape);
+        setClickable(true);
+        invalidate();
+    }
+
     void cancelDrag() {
+        if (landing != null) landing.cancel();
         if (drag != null) {
             drag.cancel();
             invalidate();
@@ -314,6 +340,11 @@ final class ForgeView extends View {
     }
 
     @Override public boolean onTouchEvent(MotionEvent event) {
+        if (landing != null) {
+            landing.touch(event);
+            invalidate();
+            return true;
+        }
         if (drag != null) {
             drag.touch(event);
             invalidate();
@@ -368,6 +399,10 @@ final class ForgeView extends View {
         if (width < getHeight() * minimumAspect) {
             float margin = (getHeight() - width / minimumAspect) / 2;
             frame.inset(0, margin);
+        }
+        if (landing != null) {
+            landing.draw(canvas, frame, illustration);
+            return;
         }
         drawCrop(canvas, illustration, frame, focusRight);
         if (searchHint && search != null) {

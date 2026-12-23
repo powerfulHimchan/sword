@@ -44,13 +44,13 @@ final class ActionPanel extends LinearLayout {
         setOrientation(VERTICAL);
         forge.prepareMotion(action);
         boolean footprints = action.kind == Kind.TRACK;
-        boolean inScene = action.kind.isRecall() || action.kind == Kind.MANIFEST || action.kind == Kind.STAMP || action.kind == Kind.SEARCH || action.kind.isDrag();
+        boolean inScene = action.kind.isLanding() || action.kind.isRecall() || action.kind == Kind.MANIFEST || action.kind == Kind.STAMP || action.kind == Kind.SEARCH || action.kind.isDrag();
         if (inScene) {
             android.widget.TextView instructions = new android.widget.TextView(context);
             instructions.setText(switch (action.kind) {
                 case LEDGER -> title + "\n\n3초 안에 아래로 끌어당기세요.";
                 case SHUTTER -> title + "\n\n소음 표시가 차오르면 천천히 미세요.";
-                case SEARCH, MANIFEST, KEY, TRAIL -> title;
+                case LEAVES, LIGHTS, DIVE, FILING, KNOT, SEARCH, MANIFEST, KEY, TRAIL -> title;
                 case ESCAPE -> title;
                 default -> "도장 찍기\n\n" + title;
             });
@@ -58,7 +58,7 @@ final class ActionPanel extends LinearLayout {
             instructions.setTypeface(font);
             instructions.setTextSize(18);
             instructions.setGravity(android.view.Gravity.CENTER);
-            if (action.kind.isDrag() || action.kind.isRecall() || action.kind == Kind.MANIFEST) {
+            if (action.kind.isLanding() || action.kind.isDrag() || action.kind.isRecall() || action.kind == Kind.MANIFEST) {
                 meter = new android.widget.ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
                 meter.setMax(1000);
                 meter.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffedbd83));
@@ -119,6 +119,48 @@ final class ActionPanel extends LinearLayout {
 
     private int dp(int value) {
         return Math.round(getResources().getDisplayMetrics().density * value);
+    }
+
+    void bindLanding(Runnable scrape) {
+        forge.enableLanding(action, () -> { if (active) refresh(); }, scrape);
+    }
+
+    private void updateLanding() {
+        forge.invalidate();
+        boolean dive = action.kind == Kind.DIVE;
+        boolean warning = dive ? action.returning() : action.kind == Kind.KNOT && action.warning();
+        if (warning && !wasWarning) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+        wasWarning = warning;
+        int left = (action.limitMs() - action.elapsedMs() + 999)/1000;
+        String detail = switch (action.kind) {
+            case LEAVES -> (action.strokes() == 0 ? "두 번까지 선택" : "한 번 남음") + "  ·  " + left + "초";
+            case LIGHTS -> "강 건너편을 살펴보세요  ·  " + left + "초";
+            case FILING -> !action.canFile() ? "원본의 눈금을 기억하세요"
+                    : action.inTolerance() ? "손을 떼고 초록색 버튼을 누르세요"
+                    : "줄을 좌우로 미세요  ·  깊이 " + action.progress();
+            case DIVE -> warning ? "지금 몸을 낮추세요!" : action.beamPose() >= 4 ? "숨을 참으세요" : "손을 떼고 숨을 고르세요";
+            case KNOT -> warning ? "손을 떼세요!" : action.canMove() ? "헐거운 줄을 바깥으로" : "등을 돌릴 때까지 기다리세요";
+            default -> throw new IllegalStateException();
+        };
+        if (action.result() != Result.ACTIVE) {
+            detail = action.result() == Result.SUCCESS ? "성공" : switch (action.kind) {
+                case LEAVES -> "조각이 떠내려갔다.";
+                case LIGHTS -> "배가 불빛 쪽으로 밀려갔다.";
+                case FILING -> "너무 깊이 깎였다.";
+                default -> "들켰다!";
+            };
+        }
+        android.widget.TextView text = (android.widget.TextView) prompt;
+        String next = titleText + "\n\n" + detail;
+        if (!next.contentEquals(text.getText())) text.setText(next);
+        int tint = warning || action.result() == Result.FAILURE ||
+                (dive || action.kind == Kind.LIGHTS || action.kind == Kind.LEAVES) && action.position()<.25f
+                ? 0xffff8b73 : 0xff9dd9cb;
+        if (meterColor != tint) {
+            meterColor = tint;
+            meter.setProgressTintList(android.content.res.ColorStateList.valueOf(tint));
+        }
+        meter.setProgress(Math.round(1000*action.position()));
     }
 
     void bindRecall(RecallBoard board) {
@@ -203,7 +245,8 @@ final class ActionPanel extends LinearLayout {
         }
         if (action.kind == Kind.MANIFEST && action.result() == Result.ACTIVE) updateManifest();
         if (recall != null) updateRecall();
-        if (meter != null) {
+        if (action.kind.isLanding()) updateLanding();
+        else if (meter != null) {
             boolean draining = action.kind.isRecall() || action.kind == Kind.LEDGER || action.kind == Kind.MANIFEST;
             int tint = action.result() == Result.SUCCESS ? 0xff8ad4ad :
                     action.result() == Result.FAILURE || draining && action.position() < .25f
@@ -279,7 +322,7 @@ final class ActionPanel extends LinearLayout {
                 case ROW -> side < 0 ? "왼쪽 노" : "오른쪽 노";
                 case UNTIE -> "등을 보일 때 길게 눌러 밧줄 풀기";
                 case LEVERS, SORE_LEVERS -> side < 0 ? "왼쪽 손잡이" : "오른쪽 손잡이";
-                case TRAIL, KEY, MANIFEST, SEARCH, STAMP, LEDGER, SHUTTER, ESCAPE -> throw new IllegalStateException("Use the illustration");
+                case LEAVES, LIGHTS, DIVE, FILING, KNOT, TRAIL, KEY, MANIFEST, SEARCH, STAMP, LEDGER, SHUTTER, ESCAPE -> throw new IllegalStateException("Use the illustration");
                 case SUPPORT -> "부축하기, 길게 누르기";
                 case TRACK -> switch (print) {
                     case INTACT -> "온전한 발자국";
