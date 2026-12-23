@@ -15,7 +15,7 @@ final class SceneDrag {
     private final boolean book;
     private final RectF target = new RectF();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    private float startX, startY, travel;
+    private float startX, startY, travel, swipe;
     private int finger = -1;
     private long lastMove;
 
@@ -37,6 +37,10 @@ final class SceneDrag {
             canvas.drawRoundRect(x - 4 * d, y - 1.4f * d, x + 4 * d, y + 1.4f * d, d, d, paint);
             paint.setStrokeWidth(.009f * w);
             paint.setStrokeCap(Paint.Cap.ROUND);
+            // Track the finger up to the actual threshold. The dot returns to
+            // center after a counted swipe, ready for the opposite direction.
+            paint.setColor(0xffa6e7d1);
+            canvas.drawCircle(x + swipe * 2.8f * d, y + .92f * d, d * .22f, paint);
             for (int sign = -1; sign <= 1; sign += 2) {
                 paint.setColor(sign * action.strokes() > 0 ? 0xff67564c : 0xffffdda4);
                 float tip = x + sign * 3 * d;
@@ -59,6 +63,16 @@ final class SceneDrag {
         canvas.save();
         canvas.clipRect(frame);
         canvas.drawBitmap(object, null, target, paint);
+        if (!book && finger >= 0) {
+            float heat = action.noiseLevel();
+            float left = frame.left + w * .22f, top = frame.top + h * .09f;
+            float length = w * .56f, r = w * .014f;
+            paint.setColor(0xe31b1621);
+            canvas.drawRoundRect(left-r, top-r, left+length+r, top+3*r, r, r, paint);
+            paint.setColor(heat > .65f ? 0xffff7866 : 0xff8edeb4);
+            canvas.drawRoundRect(left, top, left + length * heat, top+2*r, r, r, paint);
+            paint.setColor(0xffffffff);
+        }
         if (finger == -1 && action.result() == SceneAction.Result.ACTIVE) {
             float x = frame.centerX(), y = frame.top + (book ? .57f : .70f) * h;
             float d = book ? .035f * w : -.035f * w;
@@ -84,10 +98,12 @@ final class SceneDrag {
         } else if (action.strokes() * shift > 0) {
             startX = x;
         }
+        swipe = (x - startX) / travel;
     }
 
     void cancel() {
         finger = -1;
+        swipe = 0;
         action.releaseDrag();
     }
 

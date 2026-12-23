@@ -176,6 +176,59 @@ final class OpeningStory {
         }
     }
 
+    enum WhistleOutcome { PENDING, FOUND, LOST, QUIET, ALERT, MEMORIZED, PARTIAL, FREED, TIGHT }
+
+    enum WhistleChoice {
+        NONE(null, null, null),
+        LIST_PAPER(Beat.LIST_PICK, "사라진 대피 명단을 찾는다.", Beat.LIST_PAPER),
+        LIST_RESCUE(Beat.LIST_PICK, "철용에게 동생 구조를 부탁한다.", Beat.LIST_RESCUE),
+        LIST_LATE(Beat.LIST_PICK, null, Beat.LIST_LATE),
+        FERRY_CROSS(Beat.FERRY_PICK, "뱃사공과 함께 강을 건넌다.", Beat.FERRY_CROSS),
+        FERRY_REPORT(Beat.FERRY_PICK, "형서에게 먼저 알린다.", Beat.FERRY_REPORT),
+        FERRY_LATE(Beat.FERRY_PICK, null, Beat.FERRY_LATE),
+        TRAIL_RUN(Beat.TRAIL_PICK, "짐꾼을 계속 쫓는다.", Beat.TRAIL_RUN),
+        TRAIL_HELP(Beat.TRAIL_PICK, "주변 주민에게 도움을 청한다.", Beat.TRAIL_HELP),
+        TRAIL_LATE(Beat.TRAIL_PICK, null, Beat.TRAIL_LATE),
+        WHISTLE_LISTEN(Beat.WHISTLE_PICK, "대화를 더 엿듣는다.", Beat.WHISTLE_LISTEN),
+        WHISTLE_FOLLOW(Beat.WHISTLE_PICK, "아이가 어디로 가는지 지켜본다.", Beat.WHISTLE_FOLLOW),
+        WHISTLE_LATE(Beat.WHISTLE_PICK, null, Beat.WHISTLE_LATE),
+        TIE_SEARCH(Beat.TIE_PICK, "갈대밭을 더 살핀다.", Beat.TIE_SEARCH),
+        TIE_RETURN(Beat.TIE_PICK, "마을로 돌아가 지원을 요청한다.", Beat.TIE_RETURN),
+        TIE_LATE(Beat.TIE_PICK, null, Beat.TIE_LATE),
+        COPY_YES(Beat.COPY_PICK, "혼자서 만들 수 있다고 한다.", Beat.COPY_YES),
+        COPY_LIE(Beat.COPY_PICK, "대장장이가 더 필요하다고 속인다.", Beat.COPY_LIE),
+        COPY_LATE(Beat.COPY_PICK, null, Beat.COPY_LATE),
+        FREE_BOTH(Beat.FREE_PICK, "소담의 밧줄도 풀어 준다.", Beat.FREE_BOTH),
+        FREE_STILL(Beat.FREE_PICK, "들키지 않게 도착할 때까지 기다린다.", Beat.FREE_STILL),
+        FREE_LATE(Beat.FREE_PICK, null, Beat.FREE_LATE),
+        BOUND_HELP(Beat.BOUND_PICK, "소담에게 탈출을 도와 달라고 한다.", Beat.BOUND_HELP),
+        BOUND_DEAL(Beat.BOUND_PICK, "남자들에게 협조하겠다고 한다.", Beat.BOUND_DEAL),
+        BOUND_LATE(Beat.BOUND_PICK, null, Beat.BOUND_LATE),
+        OTHER_MORE(Beat.OTHER_PICK, "다른 견습생에 대해 더 묻는다.", Beat.OTHER_MORE),
+        OTHER_LEAVE(Beat.OTHER_PICK, "쫓아오기 전에 자리를 뜬다.", Beat.OTHER_LEAVE),
+        OTHER_LATE(Beat.OTHER_PICK, null, Beat.OTHER_LATE);
+
+        final Beat prompt, result;
+        final String label;
+
+        WhistleChoice(Beat prompt, String label, Beat result) {
+            this.prompt = prompt;
+            this.label = label;
+            this.result = result;
+        }
+
+        String labelFor(OpeningStory story) {
+            return this == FERRY_CROSS && !story.canCrossByBoat() ? "뱃사공과 어부의 배를 구하러 간다." : label;
+        }
+
+        static WhistleChoice timeout(Beat prompt) {
+            for (WhistleChoice option : values()) {
+                if (option.prompt == prompt && option.label == null) return option;
+            }
+            throw new IllegalArgumentException(prompt.name());
+        }
+    }
+
     enum BankChoice {
         UNRECORDED(null, null), TIMEOUT(null, null),
         WAREHOUSE(Beat.SODAM_CHOICE, "소담과 나루 창고로 향한다."),
@@ -960,7 +1013,34 @@ final class OpeningStory {
         REED_EMPTY("reed-empty.webp", "빈 선착장을 살펴보는 민우"),
         PIER_TOPPLE("pier-topple.webp", "짐꾼 쪽으로 나무 상자를 넘어뜨리는 민우"),
         PIER_UNTIE("pier-untie.webp", "아이의 손목에 묶인 밧줄을 푸는 민우"),
-        REED_LOST("reed-lost.webp", "불빛이 사라진 갈대밭을 바라보는 민우");
+        REED_LOST("reed-lost.webp", "불빛이 사라진 갈대밭을 바라보는 민우"),
+        LIST_FIRE("list-fire.webp", "창고 앞에서 철용을 만난 민우와 소담"),
+        LIST_PORTER("list-porter.webp", "처마 그늘로 물러서는 짐꾼"),
+        LIST_JAEI("list-jaei.webp", "창고 뒤에서 마른 담요를 나눠 주는 재이"),
+        FERRY_SHELTER("ferry-shelter.webp", "윗길 기와집에서 만난 뱃사공"),
+        FERRY_MAP("ferry-map.webp", "흙바닥에 옛 나루와 갈대밭을 그리는 뱃사공"),
+        FERRY_TAIL("ferry-tail.webp", "윗길 계단에서 두 사람을 지켜보는 짐꾼"),
+        TRAIL_FORK("trail-fork.webp", "갈림길에 남은 민우"),
+        TRAIL_CART("trail-cart.webp", "수레 아래에 숨은 소담을 찾아낸 민우"),
+        TRAIL_TAKEN("trail-taken.webp", "나루로 향하는 밀짚모자의 짐꾼"),
+        WHISTLE_RUN("whistle-run.webp", "둑길에서 강 건너의 뱃불을 좇는 민우"),
+        WHISTLE_OAR("whistle-oar.webp", "거센 물살 속에서 두 노를 붙잡은 민우"),
+        WHISTLE_POST("whistle-post.webp", "말뚝에 부딪혀 물보라가 이는 배"),
+        WHISTLE_DOCK("whistle-dock.webp", "갈대밭 안쪽에 숨은 작은 선착장"),
+        WHISTLE_TIE("whistle-tie.webp", "물가에서 젖은 붉은 댕기를 주운 민우"),
+        WHISTLE_HIDE("whistle-hide.webp", "갈대 사이에 몸을 숨긴 민우"),
+        WHISTLE_MEN("whistle-men.webp", "선착장에서 마주 선 회색 두건과 검은 옷의 남자"),
+        WHISTLE_HEAR("whistle-hear.webp", "숨죽여 듣던 민우의 놀란 얼굴"),
+        WHISTLE_GIRL("whistle-girl.webp", "등불이 켜진 집으로 이어진 선착장 위의 사람들"),
+        COPY_PROMISE("copy-promise.webp", "배 안에서 남자에게 항의하는 민우"),
+        COPY_IRON("copy-iron.webp", "낯선 남자의 손바닥에 놓인 쇠 열쇠"),
+        COPY_EYE("copy-eye.webp", "열쇠의 모양을 눈에 담는 민우"),
+        KNOT_TALK("knot-talk.webp", "배 안에서 민우에게 속삭이는 여자아이"),
+        KNOT_PLANK("knot-plank.webp", "밧줄과 거칠게 쪼개진 널빤지"),
+        KNOT_GUARD("knot-guard.webp", "등불을 들고 내려다보는 남자"),
+        KNOT_HIDE("knot-hide.webp", "풀린 밧줄을 소매 아래 감춘 민우"),
+        OTHER_CRATE("other-crate.webp", "나루의 나무 상자 뒤에 숨은 두 사람"),
+        OTHER_MEMORY("other-memory.webp", "짐꾼을 따라가는 또 다른 견습생에 대한 소담의 기억");
 
         final String asset;
         final String description;
@@ -3120,7 +3200,7 @@ final class OpeningStory {
         SMITH_RISK(Cut.LOOK_STREET, Speaker.MINU, Expression.TENSE, "지금 뛰어나가면 저 사람은 날 보자마자 도망치겠지."),
         SMITH_WINDOW(Cut.LOOK_STREET, "민우는 대장간 문 옆에 있는 작은 창문을 바라봤다. 창문까지 가려면 골목을 가로질러야 했다."),
         SMITH_PLAN(Cut.LOOK_STREET, Speaker.MINU, Expression.NEUTRAL, "저쪽으로 가면 아저씨한테 몰래 알릴 수 있겠어."),
-        SMITH_TEST(Cut.LOOK_STREET, "주민이 대장간 안을 볼 때 이동하세요"),
+        SMITH_TEST(Cut.LOOK_STREET, "주민이 등을 돌리면 이동하세요"),
         SMITH_CROSS(Cut.SMITH_CROSS, "민우는 주민이 고개를 돌린 틈을 타 골목을 가로질렀다."),
         SMITH_TAP(Cut.SMITH_TAP, "대장간 옆 창문에 다가간 민우가 손가락으로 창틀을 가볍게 두드렸다."),
         SMITH_WHISPER(Cut.SMITH_TAP, Speaker.MINU, Expression.TENSE, "아저씨. 저예요, 민우."),
@@ -4736,12 +4816,188 @@ final class OpeningStory {
         PIER_LOOSE(ChapterTwo.PIER_LOOSE),
         PIER_FAIL(ChapterTwo.PIER_FAIL),
         PIER_LATE(ChapterTwo.PIER_LATE),
-        PIER_BOUND(ChapterTwo.PIER_BOUND);
+        PIER_BOUND(ChapterTwo.PIER_BOUND),
+        LIST_ARRIVE(Whistle.LIST_ARRIVE),
+        LIST_CALL(Whistle.LIST_CALL),
+        LIST_WHERE(Whistle.LIST_WHERE),
+        LIST_HELP(Whistle.LIST_HELP),
+        LIST_HAT(Whistle.LIST_HAT),
+        LIST_SHOUT(Whistle.LIST_SHOUT),
+        LIST_SLIP(Whistle.LIST_SLIP),
+        LIST_MISS(Whistle.LIST_MISS),
+        LIST_SAFE(Whistle.LIST_SAFE),
+        LIST_TOWEL(Whistle.LIST_TOWEL),
+        LIST_BACK(Whistle.LIST_BACK),
+        LIST_WORRY(Whistle.LIST_WORRY),
+        LIST_NAME(Whistle.LIST_NAME),
+        LIST_KNOW(Whistle.LIST_KNOW),
+        LIST_ALSO(Whistle.LIST_ALSO),
+        LIST_ME(Whistle.LIST_ME),
+        LIST_ORDER(Whistle.LIST_ORDER),
+        LIST_ONLY(Whistle.LIST_ONLY),
+        LIST_WHAT(Whistle.LIST_WHAT),
+        LIST_STILL(Whistle.LIST_STILL),
+        LIST_WHY(Whistle.LIST_WHY),
+        LIST_SHEET(Whistle.LIST_SHEET),
+        LIST_COUNT(Whistle.LIST_COUNT),
+        LIST_GONE(Whistle.LIST_GONE),
+        LIST_THINK(Whistle.LIST_THINK),
+        LIST_SIBLING(Whistle.LIST_SIBLING),
+        LIST_ONE(Whistle.LIST_ONE),
+        LIST_PICK(Whistle.LIST_PICK),
+        FERRY_STEPS(Whistle.FERRY_STEPS),
+        TAIL_WATCH(Whistle.TAIL_WATCH),
+        TAIL_SAFE(Whistle.TAIL_SAFE),
+        TRAIL_CALL(Whistle.TRAIL_CALL),
+        TRAIL_SPLIT(Whistle.TRAIL_SPLIT),
+        TRAIL_SOLE(Whistle.TRAIL_SOLE),
+        TRAIL_TEST(Whistle.TRAIL_TEST),
+        TRAIL_UNDER(Whistle.TRAIL_UNDER),
+        TRAIL_CRY(Whistle.TRAIL_CRY),
+        TRAIL_SORRY(Whistle.TRAIL_SORRY),
+        TRAIL_LOST(Whistle.TRAIL_LOST),
+        TRAIL_SCREAM(Whistle.TRAIL_SCREAM),
+        TRAIL_PICK(Whistle.TRAIL_PICK),
+        FERRY_MEET(Whistle.FERRY_MEET),
+        FERRY_FRIEND(Whistle.FERRY_FRIEND),
+        FERRY_REUNION(Whistle.FERRY_REUNION),
+        FERRY_ASK(Whistle.FERRY_ASK),
+        FERRY_FIRST(Whistle.FERRY_FIRST),
+        FERRY_RIVER(Whistle.FERRY_RIVER),
+        FERRY_CURRENT(Whistle.FERRY_CURRENT),
+        FERRY_CHILD(Whistle.FERRY_CHILD),
+        FERRY_WRIST(Whistle.FERRY_WRIST),
+        FERRY_TREE(Whistle.FERRY_TREE),
+        FERRY_SHALLOW(Whistle.FERRY_SHALLOW),
+        FERRY_RISE(Whistle.FERRY_RISE),
+        FERRY_DRAW(Whistle.FERRY_DRAW),
+        FERRY_REEDS(Whistle.FERRY_REEDS),
+        FERRY_HIDDEN(Whistle.FERRY_HIDDEN),
+        FERRY_HIDE(Whistle.FERRY_HIDE),
+        FERRY_SECURE(Whistle.FERRY_SECURE),
+        FERRY_ROW(Whistle.FERRY_ROW),
+        FERRY_EMPTY(Whistle.FERRY_EMPTY),
+        FERRY_ELSE(Whistle.FERRY_ELSE),
+        FERRY_FISH(Whistle.FERRY_FISH),
+        FERRY_SEEN(Whistle.FERRY_SEEN),
+        FERRY_WATCH(Whistle.FERRY_WATCH),
+        FERRY_PICK(Whistle.FERRY_PICK),
+        WHISTLE_ANSWER(Whistle.WHISTLE_ANSWER),
+        WHISTLE_SIGNAL(Whistle.WHISTLE_SIGNAL),
+        WHISTLE_ROCK(Whistle.WHISTLE_ROCK),
+        OAR_CAST(Whistle.OAR_CAST),
+        OAR_START(Whistle.OAR_START),
+        OAR_GUIDE(Whistle.OAR_GUIDE),
+        OAR_TEST(Whistle.OAR_TEST),
+        OAR_SAFE(Whistle.OAR_SAFE),
+        OAR_CRASH(Whistle.OAR_CRASH),
+        OAR_SOUND(Whistle.OAR_SOUND),
+        OAR_DUCK(Whistle.OAR_DUCK),
+        WHISTLE_OPEN(Whistle.WHISTLE_OPEN),
+        WHISTLE_WIND(Whistle.WHISTLE_WIND),
+        WHISTLE_COUNT(Whistle.WHISTLE_COUNT),
+        WHISTLE_ONE(Whistle.WHISTLE_ONE),
+        WHISTLE_SMITH(Whistle.WHISTLE_SMITH),
+        WHISTLE_GUARD(Whistle.WHISTLE_GUARD),
+        WHISTLE_EXCUSE(Whistle.WHISTLE_EXCUSE),
+        WHISTLE_MORE(Whistle.WHISTLE_MORE),
+        WHISTLE_MANBOK(Whistle.WHISTLE_MANBOK),
+        WHISTLE_BOY(Whistle.WHISTLE_BOY),
+        WHISTLE_EAST(Whistle.WHISTLE_EAST),
+        WHISTLE_NAME(Whistle.WHISTLE_NAME),
+        WHISTLE_MINU(Whistle.WHISTLE_MINU),
+        WHISTLE_WHY(Whistle.WHISTLE_WHY),
+        WHISTLE_MISS(Whistle.WHISTLE_MISS),
+        WHISTLE_WATCH(Whistle.WHISTLE_WATCH),
+        WHISTLE_PICK(Whistle.WHISTLE_PICK),
+        TIE_GLINT(Whistle.TIE_GLINT),
+        TIE_FIND(Whistle.TIE_FIND),
+        TIE_THINK(Whistle.TIE_THINK),
+        TIE_PICK(Whistle.TIE_PICK),
+        COPY_DEMAND(Whistle.COPY_DEMAND),
+        COPY_AFTER(Whistle.COPY_AFTER),
+        COPY_GIVE(Whistle.COPY_GIVE),
+        COPY_SAME(Whistle.COPY_SAME),
+        COPY_CAN(Whistle.COPY_CAN),
+        COPY_SIZE(Whistle.COPY_SIZE),
+        COPY_LOCK(Whistle.COPY_LOCK),
+        COPY_STOP(Whistle.COPY_STOP),
+        COPY_TURN(Whistle.COPY_TURN),
+        COPY_TEST(Whistle.COPY_TEST),
+        COPY_FULL(Whistle.COPY_FULL),
+        COPY_PART(Whistle.COPY_PART),
+        COPY_PRESS(Whistle.COPY_PRESS),
+        COPY_PICK(Whistle.COPY_PICK),
+        KNOT_SORRY(Whistle.KNOT_SORRY),
+        KNOT_ASK(Whistle.KNOT_ASK),
+        KNOT_FALSE(Whistle.KNOT_FALSE),
+        KNOT_WHAT(Whistle.KNOT_WHAT),
+        KNOT_REAL(Whistle.KNOT_REAL),
+        KNOT_WHY(Whistle.KNOT_WHY),
+        KNOT_REASON(Whistle.KNOT_REASON),
+        KNOT_EDGE(Whistle.KNOT_EDGE),
+        KNOT_IDEA(Whistle.KNOT_IDEA),
+        KNOT_EYES(Whistle.KNOT_EYES),
+        KNOT_WAIT(Whistle.KNOT_WAIT),
+        KNOT_TEST(Whistle.KNOT_TEST),
+        KNOT_FREE(Whistle.KNOT_FREE),
+        KNOT_SIGN(Whistle.KNOT_SIGN),
+        FREE_PICK(Whistle.FREE_PICK),
+        KNOT_CAUGHT(Whistle.KNOT_CAUGHT),
+        KNOT_AGAIN(Whistle.KNOT_AGAIN),
+        BOUND_PICK(Whistle.BOUND_PICK),
+        OTHER_SAFE(Whistle.OTHER_SAFE),
+        OTHER_YES(Whistle.OTHER_YES),
+        OTHER_GO(Whistle.OTHER_GO),
+        OTHER_KEY(Whistle.OTHER_KEY),
+        OTHER_WHY(Whistle.OTHER_WHY),
+        OTHER_BEFORE(Whistle.OTHER_BEFORE),
+        OTHER_BOY(Whistle.OTHER_BOY),
+        OTHER_FORGE(Whistle.OTHER_FORGE),
+        OTHER_WHERE(Whistle.OTHER_WHERE),
+        OTHER_HAT(Whistle.OTHER_HAT),
+        OTHER_THINK(Whistle.OTHER_THINK),
+        OTHER_ASK(Whistle.OTHER_ASK),
+        OTHER_NAME(Whistle.OTHER_NAME),
+        OTHER_UP(Whistle.OTHER_UP),
+        OTHER_PICK(Whistle.OTHER_PICK),
+        LIST_PAPER(Whistle.LIST_PAPER),
+        LIST_RESCUE(Whistle.LIST_RESCUE),
+        LIST_LATE(Whistle.LIST_LATE),
+        FERRY_CROSS(Whistle.FERRY_CROSS),
+        FERRY_BORROW(Whistle.FERRY_BORROW),
+        FERRY_REPORT(Whistle.FERRY_REPORT),
+        FERRY_LATE(Whistle.FERRY_LATE),
+        TRAIL_RUN(Whistle.TRAIL_RUN),
+        TRAIL_HELP(Whistle.TRAIL_HELP),
+        TRAIL_LATE(Whistle.TRAIL_LATE),
+        WHISTLE_LISTEN(Whistle.WHISTLE_LISTEN),
+        WHISTLE_FOLLOW(Whistle.WHISTLE_FOLLOW),
+        WHISTLE_LATE(Whistle.WHISTLE_LATE),
+        TIE_SEARCH(Whistle.TIE_SEARCH),
+        TIE_RETURN(Whistle.TIE_RETURN),
+        TIE_LATE(Whistle.TIE_LATE),
+        COPY_YES(Whistle.COPY_YES),
+        COPY_LIE(Whistle.COPY_LIE),
+        COPY_LATE(Whistle.COPY_LATE),
+        FREE_BOTH(Whistle.FREE_BOTH),
+        FREE_STILL(Whistle.FREE_STILL),
+        FREE_LATE(Whistle.FREE_LATE),
+        BOUND_HELP(Whistle.BOUND_HELP),
+        BOUND_DEAL(Whistle.BOUND_DEAL),
+        BOUND_LATE(Whistle.BOUND_LATE),
+        OTHER_MORE(Whistle.OTHER_MORE),
+        OTHER_LEAVE(Whistle.OTHER_LEAVE),
+        OTHER_LATE(Whistle.OTHER_LATE);
 
         final Cut cut;
         final Speaker speaker;
         final Expression expression;
         final String dialogue;
+
+        Beat(Whistle line) {
+            this(line.cut, line.speaker, line.expression, line.dialogue);
+        }
 
         Beat(ChapterTwo line) {
             this(line.cut, line.speaker, line.expression, line.dialogue);
@@ -4767,6 +5023,9 @@ final class OpeningStory {
                 default -> Beat.valueOf(saved);
             };
         }
+
+        // Avoid cloning the entire story for each ordinary step.
+        private static final Beat[] ORDER = values();
 
         Beat next(OpeningStory story) {
             return switch (this) {
@@ -4892,6 +5151,26 @@ final class OpeningStory {
                         : story.canCrossByBoat() ? REED_TIED : REED_ADRIFT;
                 case REED_TIED, REED_ADRIFT -> REED_PATH;
                 case PIER_FAIL -> PIER_BOUND;
+                case SODAM_TRAIL -> LIST_ARRIVE;
+                case SODAM_TO_ROAD, TAIL_SAFE, TRAIL_SORRY -> FERRY_MEET;
+                case SODAM_TOGETHER -> FERRY_STEPS;
+                case SODAM_SEPARATED -> TRAIL_CALL;
+                case FERRY_MEET -> story.knowsForestTrail() ? FERRY_FRIEND : FERRY_ASK;
+                case FERRY_REUNION -> FERRY_RIVER;
+                case FERRY_HIDE -> story.canCrossByBoat() ? FERRY_SECURE : FERRY_EMPTY;
+                case FERRY_ROW, FERRY_FISH -> story.bankChoice == BankChoice.TIMEOUT
+                        && story.bankOutcome == BankOutcome.BLOCKED ? FERRY_SEEN : FERRY_WATCH;
+                case REED_CHASE -> WHISTLE_ANSWER;
+                case REED_FOUND -> OAR_CAST;
+                case REED_GONE, REED_TIMEOUT -> TIE_GLINT;
+                case WHISTLE_ROCK, OAR_SAFE -> WHISTLE_OPEN;
+                case WHISTLE_MANBOK -> story.bankOutcome == BankOutcome.READ ? WHISTLE_BOY : WHISTLE_MISS;
+                case WHISTLE_WHY, WHISTLE_MISS -> story.whistleOutcome == WhistleOutcome.ALERT
+                        ? WHISTLE_WATCH : WHISTLE_PICK;
+                case PIER_BOARD -> COPY_DEMAND;
+                case COPY_FULL -> COPY_PRESS;
+                case PIER_BOUND -> KNOT_SORRY;
+                case PIER_LOOSE -> OTHER_SAFE;
                 case BANK_BLAME -> story.knowsForestTrail() ? BANK_RECALL : BANK_WHEEL;
                 case BANK_FOREST -> story.canCrossByBoat() ? BANK_SAVED : BANK_ADRIFT;
                 case BANK_SAVED, BANK_ADRIFT -> MAT_WHISPER;
@@ -5004,12 +5283,16 @@ final class OpeningStory {
                     default -> HIDDEN_TRUTH;
                 };
                 case EXIT_COPY -> story.cellarChoice == CellarChoice.CLOTH ? EXIT_CLOTH : EXIT_CLATTER;
-                default -> isEnding() || hasChoices() || action() != null ? this : values()[ordinal() + 1];
+                default -> isEnding() || hasChoices() || action() != null ? this : ORDER[ordinal() + 1];
             };
         }
 
         SceneAction.Kind action() {
             return switch (this) {
+                case TRAIL_TEST -> SceneAction.Kind.TRAIL;
+                case COPY_TEST -> SceneAction.Kind.KEY;
+                case OAR_TEST -> SceneAction.Kind.ROW;
+                case KNOT_TEST -> SceneAction.Kind.UNTIE;
                 case CART_TEST -> SceneAction.Kind.CART;
                 case LOG_TEST -> SceneAction.Kind.MANIFEST;
                 case PIER_TEST -> SceneAction.Kind.PUSH;
@@ -5043,6 +5326,14 @@ final class OpeningStory {
             return this == SLICE_CHOICE || this == HIDE_CHOICE || this == FIGHT_CHOICE;
         }
 
+        boolean isWhistleChoice() {
+            return switch (this) {
+                case LIST_PICK, FERRY_PICK, TRAIL_PICK, WHISTLE_PICK, TIE_PICK,
+                        COPY_PICK, FREE_PICK, BOUND_PICK, OTHER_PICK -> true;
+                default -> false;
+            };
+        }
+
         boolean isBankChoice() {
             return this == SODAM_CHOICE || this == REED_CHOICE || this == PIER_CHOICE;
         }
@@ -5054,10 +5345,11 @@ final class OpeningStory {
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
                     || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == RIVER_CHOICE || isBankChoice();
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice();
         }
 
         int timeLimitMs() {
+            if (isWhistleChoice()) return 5_000;
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
                         FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
@@ -5069,10 +5361,12 @@ final class OpeningStory {
 
         boolean isEnding() {
             return switch (this) {
-                case ROAD_END, MASK_END, SEEN_END,
-                        SODAM_TRAIL, SODAM_TO_ROAD, SODAM_TOGETHER, SODAM_SEPARATED,
-                        REED_CHASE, REED_FOUND, REED_GONE, REED_TIMEOUT,
-                        PIER_BOARD, PIER_LOOSE, PIER_BOUND -> true;
+                case ROAD_END, MASK_END, SEEN_END -> true;
+                case LIST_PAPER, LIST_RESCUE, LIST_LATE, FERRY_CROSS, FERRY_BORROW, FERRY_REPORT, FERRY_LATE,
+                        TRAIL_RUN, TRAIL_HELP, TRAIL_LATE, WHISTLE_LISTEN, WHISTLE_FOLLOW, WHISTLE_LATE,
+                        TIE_SEARCH, TIE_RETURN, TIE_LATE, COPY_YES, COPY_LIE, COPY_LATE,
+                        FREE_BOTH, FREE_STILL, FREE_LATE, BOUND_HELP, BOUND_DEAL, BOUND_LATE,
+                        OTHER_MORE, OTHER_LEAVE, OTHER_LATE -> true;
                 default -> false;
             };
         }
@@ -5083,7 +5377,7 @@ final class OpeningStory {
         }
 
         boolean isRiverChapter() {
-            return this == RIVER_TITLE || this == ALARM_PURSUIT || isBetween(PURSUIT_CALL, PIER_BOUND);
+            return this == RIVER_TITLE || this == ALARM_PURSUIT || isBetween(PURSUIT_CALL, OTHER_LATE);
         }
 
         boolean isWarehouseChapter() {
@@ -6377,6 +6671,205 @@ final class OpeningStory {
         }
     }
 
+    private enum Whistle {
+
+        // 17-A · 갈대밭에서 들려온 소리
+        LIST_ARRIVE(Cut.LIST_FIRE, "나루 창고 지붕에서 아직 연기가 피어올랐다. 철용이 경비대원들과 함께 사람들을 뒷마당으로 이끌고 있었다."),
+        LIST_CALL(Cut.LIST_FIRE, Speaker.MINU, Expression.TENSE, "철용 아저씨!"),
+        LIST_WHERE(Cut.LIST_FIRE, Speaker.CHEOLYONG, Expression.TENSE, "민우야! 어디 갔다 오는 거야? 그런데 이 아이는 누구냐?"),
+        LIST_HELP(Cut.LIST_FIRE, Speaker.MINU, Expression.TENSE, "설명은 이따가 할게요. 저희를 쫓아오는 사람이 있어요!"),
+        LIST_HAT(Cut.LIST_PORTER, "경비대원들을 본 짐꾼이 처마 그늘로 한 걸음 물러섰다."),
+        LIST_SHOUT(Cut.LIST_PORTER, Speaker.CHEOLYONG, Expression.TENSE, "거기 누구야!"),
+        LIST_SLIP(Cut.LIST_PORTER, "철용이 골목으로 뛰어들었다. 잠시 뒤, 빈손으로 돌아온 철용이 가쁜 숨을 몰아쉬었다."),
+        LIST_MISS(Cut.LIST_FIRE, Speaker.CHEOLYONG, Expression.TENSE, "놓쳤네…. 너희 둘은 괜찮아?"),
+        LIST_SAFE(Cut.LIST_FIRE, Speaker.MINU, Expression.TENSE, "네. 재이 씨는요? 다친 데는 없어요?"),
+        LIST_TOWEL(Cut.LIST_FIRE, Speaker.CHEOLYONG, Expression.TENSE, "응. 다행히 다친 곳은 없어. 지금은 창고 뒤쪽에서 주민들을 돌보고 있을 거야."),
+        LIST_BACK(Cut.LIST_JAEI, "뒷마당 처마 밑에서 재이가 마른 담요를 나눠 주고 있었다."),
+        LIST_WORRY(Cut.LIST_JAEI, Speaker.JAEI, Expression.TENSE, "민우 씨! 어디 계셨어요? 다들 걱정했잖아요."),
+        LIST_NAME(Cut.LIST_JAEI, Speaker.SODAM, Expression.TENSE, "언니 이름이…… 재이예요?"),
+        LIST_KNOW(Cut.LIST_JAEI, Speaker.JAEI, Expression.SURPRISED, "응? 그런데 내 이름을 어떻게 알아?"),
+        LIST_ALSO(Cut.LIST_JAEI, Speaker.SODAM, Expression.SAD, "저한테도 그 이름을 쓰라고 했어요."),
+        LIST_ME(Cut.LIST_JAEI, Speaker.JAEI, Expression.TENSE, "내 이름을?"),
+        LIST_ORDER(Cut.LIST_JAEI, Speaker.MINU, Expression.TENSE, "나루에서 이 아이를 배에 태우려던 사람들이 시켰대요."),
+        LIST_ONLY(Cut.LIST_JAEI, Speaker.JAEI, Expression.TENSE, "잠깐만요. 혹시 그 사람들이 제 이름만 알고 있었나요?"),
+        LIST_WHAT(Cut.LIST_JAEI, Speaker.MINU, Expression.TENSE, "나루 창고에 있었다고 말하라고도 했대요."),
+        LIST_STILL(Cut.LIST_JAEI, Speaker.JAEI, Expression.TENSE, "그럼 설마…."),
+        LIST_WHY(Cut.LIST_JAEI, Speaker.MINU, Expression.NEUTRAL, "왜요?"),
+        LIST_SHEET(Cut.LIST_JAEI, Speaker.JAEI, Expression.TENSE, "주민들이 이곳으로 대피할 때 제가 이름을 적어 뒀거든요."),
+        LIST_COUNT(Cut.LIST_JAEI, Speaker.CHEOLYONG, Expression.TENSE, "누가 들어왔는지 확인하려고?"),
+        LIST_GONE(Cut.LIST_JAEI, Speaker.JAEI, Expression.TENSE, "네. 미처 대피하지 못한 분들이 있는지 확인하려고요. 그런데 불이 나기 직전에 그 명단이 없어졌어요."),
+        LIST_THINK(Cut.LIST_JAEI, Speaker.MINU, Expression.TENSE, "대피한 사람들의 이름을 알아내려고 명단을 가져간 건가?"),
+        LIST_SIBLING(Cut.LIST_JAEI, Speaker.SODAM, Expression.SAD, "오빠, 제 동생은요? 지금쯤 강 건너에 있을 텐데…."),
+        LIST_ONE(Cut.LIST_JAEI, Speaker.CHEOLYONG, Expression.TENSE, "대원들은 아직 불을 끄고 있어. 내가 같이 가 줄 테니 어디부터 갈지 정해 봐."),
+        LIST_PICK(Cut.LIST_JAEI, "비가 더 오면 창고 뒤에 남은 흔적이 지워진다. 명단을 찾는 사이엔 소담의 동생을 태운 배가 더 멀어질 수 있다."),
+        FERRY_STEPS(Cut.FERRY_TAIL, "둘은 피란 행렬에 섞여 윗길 돌계단을 올랐다. 사람들 너머로 밀짚모자가 보였다."),
+        TAIL_WATCH(Cut.FERRY_TAIL, Speaker.SODAM, Expression.TENSE, "오빠…. 저기, 저 아저씨가 계속 보고 있어요."),
+        TAIL_SAFE(Cut.FERRY_TAIL, Speaker.MINU, Expression.TENSE, "괜찮아. 여기서는 우리한테 함부로 못 할 거야. 내 손 꼭 잡아."),
+        TRAIL_CALL(Cut.TRAIL_FORK, Speaker.MINU, Expression.TENSE, "소담아! 어디 있어!"),
+        TRAIL_SPLIT(Cut.TRAIL_FORK, "골목이 세 갈래로 갈라졌다. 빗물이 고인 흙길 위에 작은 발자국들이 어지럽게 찍혀 있었다."),
+        TRAIL_SOLE(Cut.TRAIL_FORK, Speaker.MINU, Expression.TENSE, "아까 골목에서 소담이 신발 밑창을 봤어. 무늬가 어땠더라…."),
+        TRAIL_TEST(Cut.TRAIL_FORK, "소담의 발자국을 찾으세요"),
+        TRAIL_UNDER(Cut.TRAIL_CART, "발자국은 윗길 어귀의 수레 밑에서 끊겼다. 민우가 무릎을 굽히자 소담이 기어 나와 울다 웃었다."),
+        TRAIL_CRY(Cut.TRAIL_CART, Speaker.SODAM, Expression.SAD, "오빠가 저를 두고 간 줄 알았어요…."),
+        TRAIL_SORRY(Cut.TRAIL_CART, Speaker.MINU, Expression.NEUTRAL, "미안해. 많이 무서웠지? 이젠 같이 가자."),
+        TRAIL_LOST(Cut.TRAIL_FORK, "빗물에 발자국이 뭉개졌다. 달려온 골목 뒤편에서 소담의 비명이 들렸다."),
+        TRAIL_SCREAM(Cut.TRAIL_TAKEN, Speaker.SODAM, Expression.TENSE, "놔주세요!"),
+        TRAIL_PICK(Cut.TRAIL_TAKEN, "짐꾼이 소담을 안고 나루로 내달렸다. 혼자 쫓아가면 맞서기 어렵고, 주민들을 부르러 가면 짐꾼이 시야에서 사라진다."),
+        FERRY_MEET(Cut.FERRY_SHELTER, "윗길 끝 큰 기와집에 주민들이 모여 있었다. 처마 밑에서 한 남자가 젖은 옷자락을 짜고 있었다."),
+        FERRY_FRIEND(Cut.FERRY_SHELTER, Speaker.MINU, Expression.TENSE, "뱃사공 아저씨!"),
+        FERRY_REUNION(Cut.FERRY_SHELTER, Speaker.BOATMAN, Expression.NEUTRAL, "자네잖아! 여긴 어쩐 일인가?"),
+        FERRY_ASK(Cut.FERRY_SHELTER, Speaker.MINU, Expression.NEUTRAL, "혹시 나루에서 배를 모시는 분이세요?"),
+        FERRY_FIRST(Cut.FERRY_SHELTER, Speaker.BOATMAN, Expression.NEUTRAL, "그렇네. 아까 수문 관리소 앞에서 봤던 젊은이로군. 대장님 덕분에 여기까지 왔지."),
+        FERRY_RIVER(Cut.FERRY_SHELTER, Speaker.MINU, Expression.TENSE, "지금 강을 건널 방법이 있을까요?"),
+        FERRY_CURRENT(Cut.FERRY_SHELTER, Speaker.BOATMAN, Expression.NEUTRAL, "이 물살에? 대체 무슨 일인데 그러나?"),
+        FERRY_CHILD(Cut.FERRY_SHELTER, Speaker.SODAM, Expression.SAD, "제 동생이 저쪽에 있어요…."),
+        FERRY_WRIST(Cut.FERRY_SHELTER, "소담이 강 건너를 가리키자 소매 아래로 밧줄 자국이 드러났다. 민우는 나루에서 있었던 일을 털어놨다."),
+        FERRY_TREE(Cut.FERRY_SHELTER, Speaker.BOATMAN, Expression.NEUTRAL, "강 건너 큰 나무라고 했나? 거긴 예전에 나루로 쓰던 곳이야. 지금은 물이 얕아져서 배를 대기가 어려워."),
+        FERRY_SHALLOW(Cut.FERRY_SHELTER, Speaker.MINU, Expression.NEUTRAL, "그런데도 거기로 갔다고요?"),
+        FERRY_RISE(Cut.FERRY_SHELTER, Speaker.BOATMAN, Expression.NEUTRAL, "오늘처럼 강물이 불었다면 가능하겠지."),
+        FERRY_DRAW(Cut.FERRY_MAP, "뱃사공이 나뭇가지로 젖은 흙바닥에 강줄기를 그렸다. 큰 나무 아래로 짧은 금이 여럿 그어졌다."),
+        FERRY_REEDS(Cut.FERRY_MAP, Speaker.BOATMAN, Expression.NEUTRAL, "여기가 큰 나무고 그 아래가 갈대밭일세. 갈대밭 안쪽에 예전에 쓰던 작은 선착장이 하나 더 있어."),
+        FERRY_HIDDEN(Cut.FERRY_MAP, Speaker.MINU, Expression.NEUTRAL, "밖에서는 잘 안 보이는 곳인가요?"),
+        FERRY_HIDE(Cut.FERRY_MAP, Speaker.BOATMAN, Expression.NEUTRAL, "그래. 배를 숨기기에는 그만한 곳이 없지."),
+        FERRY_SECURE(Cut.FERRY_MAP, Speaker.MINU, Expression.TENSE, "아까 저희가 묶어 둔 배가 있잖아요!"),
+        FERRY_ROW(Cut.FERRY_MAP, Speaker.BOATMAN, Expression.NEUTRAL, "그래. 그 배라면 건너갈 수 있겠어. 다만 자네 혼자 노를 젓기는 어려울 걸세."),
+        FERRY_EMPTY(Cut.FERRY_MAP, Speaker.BOATMAN, Expression.NEUTRAL, "아쉽지만 내 배는 한 척도 남지 않았네."),
+        FERRY_ELSE(Cut.FERRY_MAP, Speaker.MINU, Expression.TENSE, "그럼 다른 방법은 없을까요?"),
+        FERRY_FISH(Cut.FERRY_MAP, Speaker.BOATMAN, Expression.NEUTRAL, "하류에 어부들이 배를 보관하는 곳이 있긴 한데…. 거기까지 가려면 시간이 좀 걸릴 거야."),
+        FERRY_SEEN(Cut.FERRY_TAIL, "민우가 대문 너머를 살폈다. 밀짚모자가 아직도 돌계단 곁을 서성이고 있었다."),
+        FERRY_WATCH(Cut.FERRY_SHELTER, Speaker.MINU, Expression.TENSE, "소담아, 넌 여기 아주머니들 곁에 있어. 저 아저씨가 다시 보이면 바로 소리쳐."),
+        FERRY_PICK(Cut.FERRY_SHELTER, "지금 떠나면 경비대의 도움 없이 움직여야 한다. 형서를 찾으러 가면 그사이 물이 더 불어 배를 띄우기 어려워진다."),
+
+        // 17-B · 강 건너 신호
+        WHISTLE_ANSWER(Cut.WHISTLE_RUN, "삐익, 삑. 이번엔 아이를 태운 배에서 두 번, 짧게 답이 돌아왔다."),
+        WHISTLE_SIGNAL(Cut.WHISTLE_RUN, Speaker.MINU, Expression.TENSE, "이번에는 휘파람으로 신호를 주고받는 건가?"),
+        WHISTLE_ROCK(Cut.WHISTLE_RUN, "둑길 끝에서 강폭이 좁아졌다. 민우가 물가의 바위 위로 오르자 건너편 갈대가 양옆으로 벌어졌다."),
+        OAR_CAST(Cut.WHISTLE_OAR, "민우가 마지막 매듭을 풀고 배에 올랐다. 노를 물에 담그기도 전에 뱃머리가 하류로 휙 돌아갔다."),
+        OAR_START(Cut.WHISTLE_OAR, Speaker.MINU, Expression.SURPRISED, "어? 잠깐만!"),
+        OAR_GUIDE(Cut.WHISTLE_OAR, "6초 동안 표시가 양 끝에 닿지 않게 버티세요. 왼쪽으로 쏠리면 왼쪽 노를, 오른쪽으로 쏠리면 오른쪽 노를 누르세요."),
+        OAR_TEST(Cut.WHISTLE_OAR, "기운 쪽 노를 눌러 중심을 잡으세요"),
+        OAR_SAFE(Cut.WHISTLE_DOCK, "물살을 가로지른 배가 갈대 사이로 미끄러졌다. 민우는 노를 거두고 갈대 줄기를 움켜잡았다."),
+        OAR_CRASH(Cut.WHISTLE_POST, "쿵! 뱃머리가 갈대 뒤에 숨은 말뚝에 부딪혔다."),
+        OAR_SOUND(Cut.WHISTLE_POST, Speaker.UNKNOWN_VOICE, Expression.TENSE, "방금 무슨 소리야?"),
+        OAR_DUCK(Cut.WHISTLE_HIDE, "민우가 납작 엎드렸다. 등불 하나가 물가를 훑고 지나갔다. 남자 하나가 말뚝 옆에 남았다."),
+        WHISTLE_OPEN(Cut.WHISTLE_DOCK, "갈대 사이로 난 좁은 물길 끝에 작은 선착장이 있었다. 남자들이 배에서 짐을 내리고 있었다."),
+        WHISTLE_WIND(Cut.WHISTLE_HIDE, "회색 두건을 쓴 남자가 등불 아래로 다가섰다. 강바람이 두 사람의 목소리를 실어 왔다."),
+        WHISTLE_COUNT(Cut.WHISTLE_MEN, Speaker.UNKNOWN_VOICE, Expression.TENSE, "이번엔 몇 명이지?"),
+        WHISTLE_ONE(Cut.WHISTLE_MEN, Speaker.SCRIBE, Expression.NEUTRAL, "한 명입니다."),
+        WHISTLE_SMITH(Cut.WHISTLE_MEN, Speaker.UNKNOWN_VOICE, Expression.TENSE, "대장장이는?"),
+        WHISTLE_GUARD(Cut.WHISTLE_MEN, Speaker.SCRIBE, Expression.TENSE, "아직입니다. 경비대가 움직이는 바람에…."),
+        WHISTLE_EXCUSE(Cut.WHISTLE_MEN, Speaker.UNKNOWN_VOICE, Expression.TENSE, "이제 와서 그런 소리를 하면 어쩌자는 거야."),
+        WHISTLE_MORE(Cut.WHISTLE_MEN, Speaker.SCRIBE, Expression.TENSE, "다른 쪽에서도 사람을 보냈으니 곧 소식이 올 겁니다."),
+        WHISTLE_MANBOK(Cut.WHISTLE_HEAR, Speaker.MINU, Expression.TENSE, "다른 쪽에서도 사람을 보냈다고? 그럼 만복 아저씨가 위험한 거잖아!"),
+        WHISTLE_BOY(Cut.WHISTLE_MEN, Speaker.UNKNOWN_VOICE, Expression.TENSE, "그 견습생은 어떻게 됐어?"),
+        WHISTLE_EAST(Cut.WHISTLE_MEN, Speaker.SCRIBE, Expression.NEUTRAL, "어제 동문을 통과했다는 연락을 받았습니다."),
+        WHISTLE_NAME(Cut.WHISTLE_MEN, Speaker.UNKNOWN_VOICE, Expression.TENSE, "이름은 제대로 댔겠지?"),
+        WHISTLE_MINU(Cut.WHISTLE_MEN, Speaker.SCRIBE, Expression.NEUTRAL, "네. 말씀하신 대로 민우라는 이름으로 들어갔습니다."),
+        WHISTLE_WHY(Cut.WHISTLE_HEAR, Speaker.MINU, Expression.TENSE, "누군가 내 이름으로 동문을 통과했다고? 그래서 장부에 내 이름이 있었던 거야?"),
+        WHISTLE_MISS(Cut.WHISTLE_HIDE, "더 잘 들리는 곳을 찾으려 몸을 옮기는 사이, 거센 빗소리에 뒷말이 묻혔다."),
+        WHISTLE_WATCH(Cut.WHISTLE_HIDE, "말뚝을 지키던 남자가 다시 등불을 들어 올렸다. 불빛이 민우의 배에 한층 가까워졌다."),
+        WHISTLE_PICK(Cut.WHISTLE_GIRL, "아이가 모퉁이 너머로 끌려간다. 계속 지켜보려면 자리를 옮겨야 한다. 그러면 두 사람의 대화는 들리지 않는다."),
+        TIE_GLINT(Cut.WHISTLE_TIE, Speaker.MINU, Expression.TENSE, "저건 뭐지?"),
+        TIE_FIND(Cut.WHISTLE_TIE, "갈대 뿌리에 붉은 댕기가 걸려 있었다. 민우가 손을 뻗어 건져 올렸다."),
+        TIE_THINK(Cut.WHISTLE_TIE, Speaker.MINU, Expression.TENSE, "아까 그 아이가 하고 있던 거랑 똑같아. 이쪽으로 지나간 건 맞는 것 같은데…."),
+        TIE_PICK(Cut.WHISTLE_TIE, "갈대 사이 물길은 금세 어두워진다. 혼자 더 들어가면 길을 잃을 수 있고, 지원을 청하러 돌아가면 흔적이 떠내려간다."),
+
+        // 17-C · 열쇠와 밧줄
+        COPY_DEMAND(Cut.COPY_PROMISE, Speaker.MINU, Expression.TENSE, "제가 따라오면 이 아이는 보내 준다고 했잖아요!"),
+        COPY_AFTER(Cut.COPY_PROMISE, Speaker.RIVER_MAN, Expression.TENSE, "일을 마치면 보내 준다고 했지. 네가 할 일만 잘해 주면 둘 다 무사히 돌아갈 수 있으니까."),
+        COPY_GIVE(Cut.COPY_IRON, "남자가 품에서 묵직한 쇠 열쇠를 꺼냈다. 오래 써서 닳은 자리에 비해 손잡이의 깨진 면은 유난히 밝았다."),
+        COPY_SAME(Cut.COPY_IRON, Speaker.MINU, Expression.NEUTRAL, "이걸 똑같이 만들면 되는 건가요?"),
+        COPY_CAN(Cut.COPY_IRON, Speaker.RIVER_MAN, Expression.TENSE, "그래. 할 수 있겠어?"),
+        COPY_SIZE(Cut.COPY_EYE, Speaker.MINU, Expression.TENSE, "손잡이가 깨져 있네…. 이 정도 크기면 작은 서랍에 쓰는 열쇠는 아닌 것 같은데."),
+        COPY_LOCK(Cut.COPY_EYE, Speaker.MINU, Expression.TENSE, "어디에 쓰는 열쇠예요?"),
+        COPY_STOP(Cut.COPY_PROMISE, Speaker.RIVER_MAN, Expression.TENSE, "그건 네가 알 필요 없어."),
+        COPY_TURN(Cut.COPY_EYE, "뱃머리 쪽에서 휘파람이 울렸다. 남자가 고개를 돌린 틈에 민우는 열쇠를 등불 가까이 들었다."),
+        COPY_TEST(Cut.COPY_EYE, "열쇠의 손잡이와 이를 기억하세요"),
+        COPY_FULL(Cut.COPY_EYE, Speaker.MINU, Expression.TENSE, "손잡이가 깨진 자리도, 이가 파인 깊이도 기억해 뒀어. 다시 보면 알아볼 수 있겠어."),
+        COPY_PART(Cut.COPY_EYE, Speaker.MINU, Expression.TENSE, "손잡이가 깨진 건 기억나는데…. 끝에 달린 이가 어떻게 생겼더라?"),
+        COPY_PRESS(Cut.COPY_PROMISE, Speaker.RIVER_MAN, Expression.TENSE, "자, 이제 대답해 봐. 혼자서 만들 수 있나?"),
+        COPY_PICK(Cut.COPY_PROMISE, "할 수 있다고 하면 직접 솜씨를 보여 줘야 한다. 스승이 필요하다고 둘러대면 만복에게 사람을 보낼지도 모른다."),
+        KNOT_SORRY(Cut.KNOT_TALK, Speaker.RIVER_GIRL, Expression.SAD, "오빠도 저 때문에 잡혔어요…."),
+        KNOT_ASK(Cut.KNOT_TALK, Speaker.MINU, Expression.NEUTRAL, "네 잘못 아니야. 너 이름이 뭐야?"),
+        KNOT_FALSE(Cut.KNOT_TALK, Speaker.RIVER_GIRL, Expression.SAD, "……재이요."),
+        KNOT_WHAT(Cut.KNOT_TALK, Speaker.MINU, Expression.SURPRISED, "재이?"),
+        KNOT_REAL(Cut.KNOT_TALK, Speaker.RIVER_GIRL, Expression.SAD, "아니요…. 소담이요."),
+        KNOT_WHY(Cut.KNOT_TALK, Speaker.MINU, Expression.NEUTRAL, "그런데 왜 처음에는 재이라고 했어?"),
+        KNOT_REASON(Cut.KNOT_TALK, Speaker.SODAM, Expression.SAD, "그렇게 대답하지 않으면 동생을 못 만나게 하겠다고 했어요…."),
+        KNOT_EDGE(Cut.KNOT_PLANK, "배가 흔들릴 때마다 손등에 까슬한 게 닿았다. 널빤지 한쪽이 쪼개져 날카롭게 들떠 있었다."),
+        KNOT_IDEA(Cut.KNOT_PLANK, Speaker.MINU, Expression.TENSE, "저기에 밧줄을 문지르면 풀 수 있을지도 몰라."),
+        KNOT_EYES(Cut.KNOT_TALK, Speaker.SODAM, Expression.TENSE, "오빠, 저 아저씨가 이쪽을 보고 있어요."),
+        KNOT_WAIT(Cut.KNOT_GUARD, "남자는 번갈아 뱃머리와 두 사람을 살폈다. 이쪽을 돌아보기 직전에는 꼭 한쪽 어깨가 먼저 움직였다."),
+        KNOT_TEST(Cut.KNOT_GUARD, "등을 보일 때 누르고 돌아보면 떼세요"),
+        KNOT_FREE(Cut.KNOT_HIDE, "마지막 한 올이 끊겼다. 민우는 두 손을 붙인 채 소매로 밧줄 끝을 가렸다."),
+        KNOT_SIGN(Cut.KNOT_HIDE, Speaker.MINU, Expression.TENSE, "소담아. 놀라지 말고, 내 손 좀 봐."),
+        FREE_PICK(Cut.KNOT_HIDE, "소담에게 다가가면 풀린 밧줄을 들킬 수 있다. 배가 닿을 때까지 기다리면 둘이 따로 끌려갈지도 모른다."),
+        KNOT_CAUGHT(Cut.KNOT_GUARD, Speaker.RIVER_MAN, Expression.TENSE, "얌전히 있으라고 했을 텐데."),
+        KNOT_AGAIN(Cut.KNOT_PLANK, "남자가 해진 밧줄을 걷어 내고 더 짧은 줄로 두 손을 단단히 묶었다."),
+        BOUND_PICK(Cut.KNOT_TALK, "매듭은 소담 쪽에 있다. 도움을 청하면 소담까지 위험해지고, 남자에게 협조하면 탈출할 기회를 놓친다."),
+        OTHER_SAFE(Cut.OTHER_CRATE, Speaker.MINU, Expression.TENSE, "괜찮아? 걸을 수 있겠어?"),
+        OTHER_YES(Cut.OTHER_CRATE, Speaker.RIVER_GIRL, Expression.SAD, "네…."),
+        OTHER_GO(Cut.OTHER_CRATE, Speaker.MINU, Expression.TENSE, "우선 여기서 벗어나자."),
+        OTHER_KEY(Cut.OTHER_CRATE, Speaker.RIVER_GIRL, Expression.TENSE, "잠깐만요. 저 사람들한테 열쇠를 만들어 주면 안 돼요."),
+        OTHER_WHY(Cut.OTHER_CRATE, Speaker.MINU, Expression.NEUTRAL, "왜?"),
+        OTHER_BEFORE(Cut.OTHER_CRATE, Speaker.RIVER_GIRL, Expression.TENSE, "저번에도 다른 오빠한테 똑같은 말을 했거든요."),
+        OTHER_BOY(Cut.OTHER_CRATE, Speaker.MINU, Expression.SURPRISED, "다른 오빠?"),
+        OTHER_FORGE(Cut.OTHER_MEMORY, Speaker.RIVER_GIRL, Expression.TENSE, "저랑 동생이 잡혀 있던 곳에 있던 오빠요. 대장간에서 일할 거라고 했어요."),
+        OTHER_WHERE(Cut.OTHER_CRATE, Speaker.MINU, Expression.TENSE, "그 사람이 지금 어디 있는지 알아?"),
+        OTHER_HAT(Cut.OTHER_MEMORY, Speaker.RIVER_GIRL, Expression.TENSE, "어제 저녁에 밀짚모자를 쓴 아저씨가 데려갔어요."),
+        OTHER_THINK(Cut.OTHER_CRATE, Speaker.MINU, Expression.TENSE, "그 짐꾼이 다른 대장장이 견습생도 데려갔다고?"),
+        OTHER_ASK(Cut.OTHER_CRATE, Speaker.MINU, Expression.NEUTRAL, "난 민우야. 넌 이름이 뭐야?"),
+        OTHER_NAME(Cut.OTHER_CRATE, Speaker.RIVER_GIRL, Expression.SAD, "소담이요. 누가 물어보면 재이라고 하랬는데…. 오빠한테는 진짜 이름을 알려 드릴래요."),
+        OTHER_UP(Cut.SODAM_ROAD, "둘은 상자 뒤를 빠져나와 윗길로 향했다. 돌계단 아래에서 여러 사람의 발소리가 들렸다."),
+        OTHER_PICK(Cut.SODAM_ROAD, "계단 위를 지나면 몸을 숨길 곳이 없다. 지금 멈춰 더 물어보면 뒤따라오는 사람들에게 들킬 수 있다."),
+
+        // 17 · 선택과 시간 초과
+        LIST_PAPER(Cut.LIST_JAEI, Speaker.MINU, Expression.TENSE, "재이 씨, 명단을 마지막으로 본 곳이 어디예요? 거기부터 찾아봐요."),
+        LIST_RESCUE(Cut.LIST_FIRE, Speaker.MINU, Expression.TENSE, "철용 아저씨, 소담이 동생을 구하러 가야 해요. 저랑 같이 가 주세요."),
+        LIST_LATE(Cut.LIST_JAEI, "대답하기도 전에 지붕 일부가 내려앉았다. 철용이 사람들을 마당 밖으로 내보내기 시작했다."),
+        FERRY_CROSS(Cut.FERRY_SHELTER, Speaker.BOATMAN, Expression.NEUTRAL, "노는 내가 젓지. 자네는 뱃머리에서 물길을 살펴 주게."),
+        FERRY_BORROW(Cut.FERRY_SHELTER, "뱃사공과 민우는 소담을 주민들에게 맡기고 어부들의 배를 구하러 하류로 서둘렀다."),
+        FERRY_REPORT(Cut.FERRY_SHELTER, Speaker.MINU, Expression.TENSE, "제가 대장님을 모셔 올게요. 그동안 소담이를 부탁드려요."),
+        FERRY_LATE(Cut.FERRY_MAP, "처마에서 쏟아진 물이 흙바닥의 그림을 지웠다. 하류에서 길이 잠겼다는 외침이 들렸다."),
+        TRAIL_RUN(Cut.TRAIL_TAKEN, "민우는 멀어지는 밀짚모자에서 눈을 떼지 않고 돌계단을 두 칸씩 뛰어 내려갔다."),
+        TRAIL_HELP(Cut.TRAIL_FORK, Speaker.MINU, Expression.TENSE, "도와주세요! 저 사람이 아이를 데려가고 있어요! 나루로 가는 길을 막아 주세요!"),
+        TRAIL_LATE(Cut.TRAIL_FORK, "빗소리에 소담의 목소리가 묻혔다. 민우가 나루에 닿았을 땐 배 한 척이 이미 떠나고 있었다."),
+        WHISTLE_LISTEN(Cut.WHISTLE_MEN, Speaker.UNKNOWN_VOICE, Expression.TENSE, "대장간에 보낸 놈이 돌아오면 곧장 내게 데려와."),
+        WHISTLE_FOLLOW(Cut.WHISTLE_GIRL, "민우는 아이의 분홍 저고리를 눈으로 좇았다. 아이를 데려가던 남자들이 작은 문 앞에 멈췄다."),
+        WHISTLE_LATE(Cut.WHISTLE_DOCK, "문이 닫히고 선착장의 등불이 꺼졌다. 갈대 너머에서 휘파람이 한 번 더 울렸다."),
+        TIE_SEARCH(Cut.WHISTLE_TIE, "민우는 댕기가 걸려 있던 갈대 줄기를 들췄다. 줄기 여러 개가 물살과 반대쪽으로 꺾여 있었다."),
+        TIE_RETURN(Cut.WHISTLE_RUN, "민우는 젖은 댕기를 품에 넣고 경비대가 있는 마을 쪽으로 되달렸다."),
+        TIE_LATE(Cut.REED_LOST, "물이 둑 위로 넘쳤다. 민우는 무너지는 흙을 피해 높은 곳까지 물러났다."),
+        COPY_YES(Cut.COPY_PROMISE, Speaker.MINU, Expression.TENSE, "할 수 있어요. 그 대신 제가 일하는 동안 이 아이를 제 곁에 있게 해 주세요."),
+        COPY_LIE(Cut.COPY_PROMISE, Speaker.MINU, Expression.TENSE, "이건 혼자서는 무리예요. 대장장이 한 분이 더 있어야 해요."),
+        COPY_LATE(Cut.COPY_PROMISE, Speaker.RIVER_MAN, Expression.TENSE, "대답이 늦군. 네 스승에게 직접 묻는 편이 빠르겠어."),
+        FREE_BOTH(Cut.KNOT_HIDE, "민우는 배가 기우는 순간 소담에게 몸을 기댔다. 소매 아래로 손을 뻗어 소담의 매듭을 더듬었다."),
+        FREE_STILL(Cut.KNOT_HIDE, Speaker.MINU, Expression.TENSE, "눈 감고 자는 척해. 배가 멈추면 내가 알려 줄게."),
+        FREE_LATE(Cut.KNOT_GUARD, "남자가 두 사람 사이로 다가와 앉았다. 민우는 풀린 밧줄을 다시 손에 감았다."),
+        BOUND_HELP(Cut.KNOT_TALK, Speaker.MINU, Expression.TENSE, "소담아. 내 손 뒤쪽에 매듭이 보이니? 줄 끝이 어디 있는지만 알려 줘."),
+        BOUND_DEAL(Cut.KNOT_GUARD, Speaker.MINU, Expression.TENSE, "저기요. 그 열쇠, 제가 한번 볼게요. 이대로는 손가락이 굳어서 일을 못 해요."),
+        BOUND_LATE(Cut.KNOT_GUARD, "배 밑에 자갈이 긁혔다. 남자가 먼저 민우의 팔을 붙잡아 일으켰다."),
+        OTHER_MORE(Cut.SODAM_ROAD, Speaker.SODAM, Expression.TENSE, "그 오빠가 마지막으로 저한테 물어봤어요. 혹시 민우라는 사람을 아느냐고요."),
+        OTHER_LEAVE(Cut.SODAM_ROAD, "민우는 소담의 손을 꼭 잡았다. 발소리가 계단 끝에 닿기 전에 둘은 윗길을 가로질렀다."),
+        OTHER_LATE(Cut.SODAM_ROAD, "돌계단 위로 등불이 솟았다. 두 사람의 긴 그림자가 맞은편 담에 드리웠다.");
+
+        final Cut cut;
+        final Speaker speaker;
+        final Expression expression;
+        final String dialogue;
+
+        Whistle(Cut cut, String dialogue) {
+            this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue);
+        }
+
+        Whistle(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+            this.cut = cut;
+            this.speaker = speaker;
+            this.expression = expression;
+            this.dialogue = dialogue;
+        }
+    }
+
     Beat beat;
     Repair repair;
     PostChoice postChoice;
@@ -6392,6 +6885,8 @@ final class OpeningStory {
     LedgerChoice ledgerChoice = LedgerChoice.UNRECORDED;
     AlarmChoice alarmChoice = AlarmChoice.UNRECORDED;
     RiverChoice riverChoice = RiverChoice.UNRECORDED;
+    WhistleOutcome whistleOutcome = WhistleOutcome.PENDING;
+    WhistleChoice whistleChoice = WhistleChoice.NONE;
     BankChoice bankChoice = BankChoice.UNRECORDED;
     BankOutcome bankOutcome = BankOutcome.PENDING;
     CellarChoice cellarChoice = CellarChoice.UNRECORDED;
@@ -6542,6 +7037,12 @@ final class OpeningStory {
         return entryChoice == EntryChoice.CLIMB ? Beat.HOMECOMING_INSIDE : Beat.HOMECOMING_OUTSIDE;
     }
 
+    void chooseWhistle(Beat expected, WhistleChoice choice) {
+        if (beat != expected || !beat.isWhistleChoice() || choice.prompt != expected) return;
+        whistleChoice = choice;
+        beat = choice == WhistleChoice.FERRY_CROSS && !canCrossByBoat() ? Beat.FERRY_BORROW : choice.result;
+    }
+
     void chooseBank(Beat expected, BankChoice choice) {
         if (beat != expected || !beat.isBankChoice()) return;
         if (choice != BankChoice.TIMEOUT && choice.prompt != beat) return;
@@ -6674,6 +7175,22 @@ final class OpeningStory {
     void finishAction(Beat expected, boolean success) {
         if (beat != expected) return;
         beat = switch (beat) {
+            case TRAIL_TEST -> {
+                whistleOutcome = success ? WhistleOutcome.FOUND : WhistleOutcome.LOST;
+                yield success ? Beat.TRAIL_UNDER : Beat.TRAIL_LOST;
+            }
+            case COPY_TEST -> {
+                whistleOutcome = success ? WhistleOutcome.MEMORIZED : WhistleOutcome.PARTIAL;
+                yield success ? Beat.COPY_FULL : Beat.COPY_PART;
+            }
+            case OAR_TEST -> {
+                whistleOutcome = success ? WhistleOutcome.QUIET : WhistleOutcome.ALERT;
+                yield success ? Beat.OAR_SAFE : Beat.OAR_CRASH;
+            }
+            case KNOT_TEST -> {
+                whistleOutcome = success ? WhistleOutcome.FREED : WhistleOutcome.TIGHT;
+                yield success ? Beat.KNOT_FREE : Beat.KNOT_CAUGHT;
+            }
             case CART_TEST -> {
                 bankOutcome = success ? BankOutcome.BLOCKED : BankOutcome.JAMMED;
                 yield success ? Beat.CART_CLEAR : Beat.CART_JAM;
@@ -6809,6 +7326,9 @@ final class OpeningStory {
             case SODAM_LATE, SODAM_PLANNED, LOG_SORRY, LOG_JAEI, LOG_REASON,
                     LOG_MOTIVE, LOG_OTHER, LOG_MINE, LOG_NEVER, LOG_MISS,
                     LOG_FOLLOW, REED_TIED, REED_ADRIFT, REED_UNKNOWN, PIER_RISK -> TextKind.THOUGHT;
+            case LIST_THINK, TRAIL_SOLE, WHISTLE_SIGNAL, WHISTLE_MANBOK, WHISTLE_WHY,
+                    TIE_THINK, COPY_SIZE, COPY_FULL, COPY_PART, KNOT_IDEA,
+                    OTHER_THINK -> TextKind.THOUGHT;
             case POST_REACTION -> repair == Repair.SCABBARD ? TextKind.THOUGHT : TextKind.DIALOGUE;
             case CHOICE, LANE, POST_WONDER, POST_CHOICE, DIKE_CHOICE, UPSTREAM_REACT,
                     OFFICE_LISTEN, OFFICE_LOCKED, OFFICE_CHOICE, CHASE_REACT, CHASE_MISS,
@@ -6963,6 +7483,7 @@ final class OpeningStory {
     // Each choice occurs at most once, in order. The recorded answers also work
     // as a history for existing saves and omit choices on paths we never took.
     Beat previousChoice() {
+        if (whistleChoice != WhistleChoice.NONE) return whistleChoice.prompt;
         if (bankChoice != BankChoice.UNRECORDED) {
             return switch (riverChoice) {
                 case FREE -> Beat.SODAM_CHOICE;
@@ -7001,7 +7522,10 @@ final class OpeningStory {
         if (target != Beat.EXIT_CHOICE && target != Beat.CELLAR_CHOICE) {
             struggleOutcome = StruggleOutcome.PENDING;
         }
+        if (!target.isWhistleChoice()) whistleOutcome = WhistleOutcome.PENDING;
         switch (target) {
+            case LIST_PICK, FERRY_PICK, TRAIL_PICK, WHISTLE_PICK, TIE_PICK,
+                        COPY_PICK, FREE_PICK, BOUND_PICK, OTHER_PICK -> whistleChoice = WhistleChoice.NONE;
             case SODAM_CHOICE, REED_CHOICE -> bankChoice = BankChoice.UNRECORDED;
             case PIER_CHOICE -> {
                 bankChoice = BankChoice.UNRECORDED;
@@ -7069,6 +7593,8 @@ final class OpeningStory {
         ledgerChoice = LedgerChoice.UNRECORDED;
         alarmChoice = AlarmChoice.UNRECORDED;
         riverChoice = RiverChoice.UNRECORDED;
+        whistleChoice = WhistleChoice.NONE;
+        whistleOutcome = WhistleOutcome.PENDING;
         bankChoice = BankChoice.UNRECORDED;
         bankOutcome = BankOutcome.PENDING;
         fireChoice = FireChoice.UNRECORDED;

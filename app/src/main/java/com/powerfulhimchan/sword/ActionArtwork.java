@@ -59,7 +59,7 @@ final class ActionArtwork {
     }
 
     void prompt(Canvas c, int w, int h, String title, SceneAction action, float position) {
-        boolean simple = action.kind == Kind.TRACK || action.kind == Kind.CROSS;
+        boolean simple = action.kind == Kind.TRACK;
         int height = simple ? 152 : 232;
         c.save();
         c.scale(w / 734f, h / (float) height);
@@ -75,7 +75,18 @@ final class ActionArtwork {
             line(c, 382+offset, 78, 674, 78, 0xff684936, 2);
         }
         centered(c, title, 367, 76, 0xfffff0d7);
-        if (!simple) {
+        if (action.kind == Kind.CROSS) {
+            boolean safe = action.canMove();
+            String message = safe ? "등을 돌렸다  ·  지금 이동" : action.warning() ? "돌아보는 중" : "시선을 살피는 중";
+            int color = safe ? 0xff9bdebc : action.warning() ? 0xffffb677 : 0xffdbc6b8;
+            ink.setTextSize(35);
+            centered(c, message, 367, 162, color);
+            for (int i = 0; i < 5; i++) {
+                float r = i == action.pose() ? 7 : 4;
+                paint(i == action.pose() ? color : 0xff695450, 0);
+                c.drawCircle(305 + 31*i, 203, r, ink);
+            }
+        } else if (!simple) {
             c.translate(40, 133);
             gauge(c, action.kind, position);
         }
@@ -90,6 +101,18 @@ final class ActionArtwork {
         path.addRoundRect(0, 14, 654, 58, 9, 9, Path.Direction.CW);
         paint(0xff3a303b, 0);
         c.drawPath(path, ink);
+        if (kind == Kind.ROW) {
+            box(c, 0, 14, 65, 44, 8, 0xffa0443e, 0);
+            box(c, 589, 14, 65, 44, 8, 0xffa0443e, 0);
+            box(c, 228, 14, 198, 44, 6, 0xff396a61, 0);
+            for (int i = 1; i < 20; i++) {
+                float mark = i * 32.7f;
+                line(c, mark, 26, mark, 46, 0x99ffe0b2, i == 10 ? 6 : 2);
+            }
+            box(c, x-12, 1, 24, 70, 8, 0xffffdc94, 0);
+            box(c, x-12, 1, 24, 70, 8, 0xff221621, 4);
+            return;
+        }
         if (kind.isTiming()) {
             float left = 654 * SceneAction.LEFT, right = 654 * SceneAction.RIGHT;
             ink.setShader(target);
@@ -98,6 +121,9 @@ final class ActionArtwork {
             for (int i = 1; i < 20; i++) {
                 float mark = i * 32.7f;
                 if (mark < left || mark > right) line(c, mark, 27, mark, 45, 0xff72616b, 2);
+            }
+            if (value >= SceneAction.LEFT && value <= SceneAction.RIGHT) {
+                box(c, left, 8, right-left, 56, 8, 0xffffeabc, 4);
             }
             box(c, x-8, 1, 16, 70, 7, 0xfffff5dc, 0);
             box(c, x-8, 1, 16, 70, 7, 0xff1c1518, 4);
@@ -123,8 +149,9 @@ final class ActionArtwork {
             box(c, x-5, 14, 5, 44, 0, 0xfffff4bd, 0);
             c.restore();
         }
-        if (kind == Kind.SUPPORT) {
-            for (int i = 1; i < 8; i++) box(c, i*81.75f-3, 14, 6, 44, 0, 0xff201b24, 0);
+        if (kind.isHold() || kind.isRepeatedTap() || kind.isLever()) {
+            int steps = kind == Kind.SORE_LEVERS ? 10 : 8;
+            for (int i = 1; i < steps; i++) box(c, i*654f/steps-2, 14, 4, 44, 0, 0x99201b24, 0);
         }
         c.restore();
     }
@@ -138,6 +165,26 @@ final class ActionArtwork {
         line(c, x-size*.28f, y+size*.68f, x+size, y-size*.69f, 0xffffe1a0, size*.29f);
     }
 
+    void oar(Canvas c, int w, int h, int side, SceneAction action, boolean down) {
+        c.save();
+        c.scale(w / 356f, h / 212f);
+        boolean needed = action.progress() * side > 18000;
+        int color = needed ? 0xffffcf83 : 0xffbf9d85;
+        box(c, 3, 3, 350, 206, 20, down ? 0xff573725 : 0xff211c28, 0);
+        box(c, 3, 3, 350, 206, 20, color, needed ? 5 : 2);
+        c.save();
+        c.translate(178, down ? 85 : 71);
+        c.scale(side, 1);
+        c.rotate(down ? 12 : 24);
+        line(c, -86, 0, 80, 0, color, 10);
+        box(c, 22, -18, 74, 36, 10, color, 0);
+        line(c, 39, 0, 84, 0, 0xff693f2b, 5);
+        c.restore();
+        ink.setTextSize(36);
+        centered(c, side < 0 ? "왼쪽 노" : "오른쪽 노", 178, 162, color);
+        c.restore();
+    }
+
     void lever(Canvas c, int w, int h, int side, SceneAction action, boolean down) {
         c.save();
         c.scale(w / 356f, h / 212f);
@@ -149,7 +196,7 @@ final class ActionArtwork {
             line(c, x, 25, x, 114, 0xff080911, 24);
             line(c, x, 25, x, 114, 0xff5d5357, 9);
         }
-        float y = down ? 94 : ready ? 45 : 74;
+        float y = action.motionFrame(3) == side + 1 ? 94 : 45;
         box(c, 74, y-2, 208, 42, 10, 0xff100e16, 0);
         box(c, 74, y-8, 208, 40, 10, ready ? 0xff9d5228 : 0xff573727, 0);
         box(c, 74, y-8, 208, 40, 10, edge, 3);
@@ -174,6 +221,29 @@ final class ActionArtwork {
         box(c, 12, 12, 710, 177, 14, 0x66b77948, 2);
         if (success) {
             check(c, 367, 100, 38);
+        } else if (action.result() == Result.FAILURE) {
+            ink.setTextSize(46);
+            centered(c, action.kind.isWatch() ? "눈이 마주쳤다" : "놓쳤다", 367, 98, 0xffffb59e);
+        } else if (action.kind.isWatch()) {
+            boolean tie = action.kind == Kind.UNTIE;
+            boolean go = action.canMove();
+            int color = go ? 0xffa4f1c0 : action.warning() ? 0xffffcb7c : 0xffffac93;
+            String label = tie ? action.warning() ? "손 떼기" : go ? down ? "푸는 중" : "길게 누르기" : "움직이면 발각"
+                    : "이동하기";
+            ink.setTextSize(49);
+            centered(c, label, 408, 98, color);
+            float eye = go ? 4 : action.warning() ? 13 : 23;
+            float x = 211;
+            path.rewind();
+            path.moveTo(x-40, 100);
+            path.quadTo(x, 100-eye*2, x+40, 100);
+            path.quadTo(x, 100+eye*2, x-40, 100);
+            paint(color, 6);
+            c.drawPath(path, ink);
+            if (!go) {
+                paint(color, 0);
+                c.drawCircle(x + (action.pose() == 0 ? 0 : 10), 100, 10, ink);
+            }
         } else if (action.kind == Kind.SUPPORT) {
             hand(c, down);
         } else {
@@ -189,10 +259,13 @@ final class ActionArtwork {
             centered(c, label, 367, 98, 0xfffff0d7);
             for (int x = 183; x <= 551; x += 368) {
                 if (pulling) {
+                    c.save();
+                    if (action.kind == Kind.PULL) c.rotate(180, x, 100);
                     for (int y = 83; y <= 106; y += 23) {
                         line(c, x-18, y+15, x, y, 0xfff8bf78, 7);
                         line(c, x, y, x+18, y+15, 0xfff8bf78, 7);
                     }
+                    c.restore();
                 } else diamond(c, x, 100, 9);
             }
         }

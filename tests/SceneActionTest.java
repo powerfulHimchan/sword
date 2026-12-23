@@ -14,7 +14,8 @@ public final class SceneActionTest {
             switch (beat) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE, FORK_CHOICE, BLADE_CHOICE,
                         SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE, HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, RIVER_CHOICE,
-                        SODAM_CHOICE, REED_CHOICE, PIER_CHOICE -> {
+                        SODAM_CHOICE, REED_CHOICE, PIER_CHOICE, LIST_PICK, FERRY_PICK, TRAIL_PICK, WHISTLE_PICK,
+                        TIE_PICK, COPY_PICK, FREE_PICK, BOUND_PICK, OTHER_PICK -> {
                     assert limit == 5000 && beat.hasChoices();
                     RescueTimer timer = new RescueTimer(limit, 10000);
                     assert timer.remainingAt(0) == 5000;
@@ -125,19 +126,40 @@ public final class SceneActionTest {
             assert track.selected() == print;
             assert track.result() == (print == SceneAction.Print.TORN_HEEL ? SUCCESS : FAILURE);
         }
+        for (SceneAction.Kind kind : new SceneAction.Kind[]{PUSH, CART, PULL, SUPPORT}) {
+            assert new SceneAction(kind, 0, 0).motionFrame(3) == 0;
+            assert new SceneAction(kind, 50000, 0).motionFrame(3) == 1;
+            assert new SceneAction(kind, 90000, 0).motionFrame(3) == 2;
+        }
+        assert new SceneAction(SUPPORT, 90000, 0).motionFrame(2) == 1;
+        SceneAction handles = new SceneAction(LEVERS, 0, 0);
+        assert handles.motionFrame(3) == 1;
+        assert handles.lever(-1, 0) && handles.motionFrame(3) == 0;
+        handles.tick(120);
+        assert handles.motionFrame(3) == 1;
+        assert handles.lever(1, 200) && handles.motionFrame(3) == 2;
+        SceneAction guarded = new SceneAction(UNTIE, 0, 0);
+        guarded.tick(0);
+        guarded.tick(3390);
+        guarded.holdInView(true, 3410, SceneAction.Gaze.SHOP);
+        assert guarded.result() == ACTIVE && !guarded.holding();
+        SceneAction manifest = new SceneAction(MANIFEST, 0, 0);
+        manifest.inspectPassenger(SceneAction.Passenger.JAEI, 0);
+        manifest.inspectPassenger(SceneAction.Passenger.JAEI, 100);
+        assert manifest.result() == ACTIVE;
         SceneAction watch = new SceneAction(CROSS, 0, 0);
         watch.tick(0);
         watch.tick(1199);
         assert watch.gaze() == SceneAction.Gaze.STREET;
         watch.tick(1200);
         assert watch.gaze() == SceneAction.Gaze.PLAYER;
-        watch.pause(2300);
+        watch.pause(1700);
         watch = new SceneAction(CROSS, watch.progress(), 0);
         watch.tick(10000);
         assert watch.gaze() == SceneAction.Gaze.PLAYER;
-        watch.tick(10100);
+        watch.tick(10700);
         assert watch.gaze() == SceneAction.Gaze.SHOP;
-        watch.tick(11300);
+        watch.tick(11900);
         assert watch.gaze() == SceneAction.Gaze.STREET;
         for (SceneAction.Gaze shown : SceneAction.Gaze.values()) {
             SceneAction move = new SceneAction(CROSS, 0, 0);

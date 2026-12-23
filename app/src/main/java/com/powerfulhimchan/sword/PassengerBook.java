@@ -86,10 +86,10 @@ final class PassengerBook extends LinearLayout {
                     new int[]{0xffdbb77e, 0xffffe9bd, 0xfff6deae, 0xffdbb77e}));
             if (action.wrongRow() == passenger) line.setBackgroundColor(0xffe39980);
             line.setOnClickListener(view -> {
-                if (action.result() != SceneAction.Result.ACTIVE) return;
+                if (action.result() != SceneAction.Result.ACTIVE || action.wrongRow() == passenger) return;
                 panel.inspectPassenger(passenger);
                 if (action.result() == SceneAction.Result.SUCCESS) line.setBackgroundColor(0xffb7d4a8);
-                else if (action.wrongRow() == passenger) line.setBackgroundColor(0xffe39980);
+                else line.setBackgroundColor(0xffe39980);
             });
         }
     }

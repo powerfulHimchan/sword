@@ -4,7 +4,12 @@ package com.powerfulhimchan.sword;
 final class SceneAction {
     enum Kind {
         PULL, STRIKE, TRACK, SUPPORT, CROSS, STAMP, DISTRACT, PUSH, LEDGER, SHUTTER, ESCAPE,
-        LEVERS, SORE_LEVERS, SEARCH, CART, MANIFEST;
+        LEVERS, SORE_LEVERS, SEARCH, CART, MANIFEST, TRAIL, KEY, ROW, UNTIE;
+
+        boolean isRecall() { return this == KEY || this == TRAIL; }
+        boolean isWatch() { return this == CROSS || this == UNTIE; }
+        boolean isHold() { return this == SUPPORT || this == UNTIE; }
+        boolean timed() { return isRecall() || this == ROW || this == CART || this == MANIFEST; }
 
         boolean isLever() { return this == LEVERS || this == SORE_LEVERS; }
 
@@ -15,8 +20,12 @@ final class SceneAction {
     }
     enum Result { ACTIVE, SUCCESS, FAILURE }
     enum Gaze { STREET, PLAYER, SHOP }
-    static final int LOOK_MS = 1200;
-    private static final int LOOK_CYCLE = LOOK_MS * Gaze.values().length;
+    private static final int LOOK_CYCLE = 4200;
+    static final int PREVIEW_MS = 3000;
+    static final int ROW_MS = 6000;
+    private static final int STROKE_MS = 390;
+    private static final int[] CURRENT = {78, -91, 96, -85};
+    private int lastGuess = -1;
     enum Passenger {
         GILSU("길수", "아랫마을", "침수"),
         SUNDEOK("순덕", "강변 마을", "침수"),
@@ -77,11 +86,26 @@ final class SceneAction {
     SceneAction(Kind kind, int savedProgress, int savedGrace, int savedStrokes,
                 int savedElapsed, Passenger savedWrongRow) {
         this.kind = kind;
-        if (kind == Kind.MANIFEST || kind == Kind.CART) {
+        if (kind.timed()) {
             elapsedMs = Math.min(Math.max(0, savedElapsed), limitMs());
             if (elapsedMs == limitMs()) result = Result.FAILURE;
             if (kind == Kind.MANIFEST) wrongRow = savedWrongRow;
         }
+        if (kind.isRecall()) {
+            // Keep the same shuffle and first miss after leaving the app.
+            strokes = savedStrokes > 0 && savedStrokes <= options() ? savedStrokes
+                    : java.util.concurrent.ThreadLocalRandom.current().nextInt(options()) + 1;
+            progress = kind == Kind.TRAIL && savedProgress > 0 && savedProgress <= options() ? savedProgress : 0;
+            return;
+        }
+        if (kind == Kind.ROW) {
+            progress = Math.max(-FULL, Math.min(FULL, savedProgress));
+            strokes = Math.abs((long) savedStrokes) <= elapsedMs + 1 ? savedStrokes : 0;
+            if (Math.abs(progress) == FULL) result = Result.FAILURE;
+            else if (elapsedMs == ROW_MS) result = Result.SUCCESS;
+            return;
+        }
+        if (kind == Kind.UNTIE) elapsedMs = Math.max(0, savedElapsed) % LOOK_CYCLE;
         if (kind.isLever()) {
             strokes = Integer.signum(savedStrokes);
         } else if (kind == Kind.ESCAPE) {
@@ -107,17 +131,89 @@ final class SceneAction {
             case PULL, PUSH -> Math.min(7, Math.max(0, taps)) * STEP;
             case SUPPORT -> Math.min(HOLD_MS, Math.max(0, millis)) * (FULL / HOLD_MS);
             case STRIKE, DISTRACT -> millis;
-            case CART, MANIFEST, TRACK, CROSS, STAMP, LEDGER, SHUTTER, ESCAPE, SEARCH, LEVERS, SORE_LEVERS -> 0;
+            case ROW, TRAIL, KEY, UNTIE, CART, MANIFEST, TRACK, CROSS, STAMP, LEDGER, SHUTTER, ESCAPE, SEARCH, LEVERS, SORE_LEVERS -> 0;
         };
         return new SceneAction(kind, value, GRACE_MS);
     }
 
     int elapsedMs() { return elapsedMs; }
-    int limitMs() { return kind == Kind.CART ? CART_MS : MANIFEST_MS; }
+    int limitMs() {
+        return switch (kind) {
+            case ROW -> ROW_MS;
+            case KEY, TRAIL -> PREVIEW_MS + 5000;
+            case CART -> CART_MS;
+            default -> MANIFEST_MS;
+        };
+    }
+
+    int options() { return kind == Kind.KEY ? 4 : 3; }
+    boolean preview() { return elapsedMs < PREVIEW_MS; }
+    int pattern(int slot) { return (slot - strokes + 1 + options()) % options(); }
+    boolean missed(int slot) { return progress == slot + 1 || lastGuess == slot; }
+
+    void guess(int slot, long now) {
+        if (!kind.isRecall() || slot < 0 || slot >= options() || preview()) return;
+        tick(now);
+        if (result != Result.ACTIVE || missed(slot)) return;
+        if (pattern(slot) == 0) result = Result.SUCCESS;
+        else if (kind == Kind.KEY || progress > 0) {
+            lastGuess = slot;
+            result = Result.FAILURE;
+        } else progress = slot + 1;
+    }
+
+    // Integrate each current separately, even if a long frame spans a reversal.
+    private void drift(long delta) {
+        int end = (int) Math.min(ROW_MS, elapsedMs + delta);
+        while (elapsedMs < end) {
+            int phase = elapsedMs / 1500;
+            int stop = Math.min(end, (phase + 1) * 1500);
+            progress += (stop - elapsedMs) * CURRENT[phase];
+            elapsedMs = stop;
+            if (Math.abs(progress) >= FULL) {
+                progress = Integer.signum(progress) * FULL;
+                result = Result.FAILURE;
+                return;
+            }
+        }
+        if (elapsedMs == ROW_MS) result = Result.SUCCESS;
+    }
+
+    int strokeAge() { return strokes == 0 ? STROKE_MS : elapsedMs + 1 - Math.abs(strokes); }
+
+    boolean row(int side, long now) {
+        if (kind != Kind.ROW || Math.abs(side) != 1) return false;
+        tick(now);
+        if (result != Result.ACTIVE || strokeAge() < STROKE_MS) return false;
+        strokes = side * (elapsedMs + 1);
+        progress -= side * 42000;
+        if (Math.abs(progress) >= FULL) {
+            progress = Integer.signum(progress) * FULL;
+            result = Result.FAILURE;
+        }
+        return true;
+    }
+
+    int motionFrame(int count) {
+        if (kind.isWatch()) return pose();
+        if (kind == Kind.ROW) return rowingFrame();
+        if (kind.isLever()) {
+            // A released lever springs back before the next pull.
+            return grace > 0 || result == Result.SUCCESS ? 1 + strokes : 1;
+        }
+        if (count == 2) return progress >= 65000 ? 1 : 0;
+        return progress < 23000 ? 0 : progress < 73000 ? 1 : 2;
+    }
+
+    int rowingFrame() {
+        int age = strokeAge();
+        if (age >= STROKE_MS) return 3;
+        return (strokes < 0 ? 0 : 6) + Math.min(2, age / 130);
+    }
     Passenger wrongRow() { return wrongRow; }
 
     void inspectPassenger(Passenger row, long now) {
-        if (kind != Kind.MANIFEST || row == null) return;
+        if (kind != Kind.MANIFEST || row == null || row == wrongRow) return;
         tick(now);
         if (result != Result.ACTIVE) return;
         if (row == Passenger.MINU) result = Result.SUCCESS;
@@ -133,7 +229,7 @@ final class SceneAction {
 
     boolean running() {
         return result == Result.ACTIVE && (kind.isTiming() || kind == Kind.CROSS || kind == Kind.LEDGER
-                || kind == Kind.ESCAPE || kind == Kind.CART || kind == Kind.MANIFEST
+                || kind == Kind.ESCAPE || kind.timed() || kind == Kind.UNTIE
                 || holding || progress > 0);
     }
 
@@ -141,10 +237,24 @@ final class SceneAction {
         long delta = lastTime < 0 ? 0 : Math.max(0, now - lastTime);
         lastTime = now;
         if (!running() || delta == 0) return;
-        if (kind == Kind.CART || kind == Kind.MANIFEST) {
+        if (kind == Kind.ROW) {
+            drift(delta);
+            return;
+        }
+        if (kind == Kind.UNTIE) {
+            // A held finger cannot skip the guard by stalling until the next safe window.
+            if (holding) {
+                long safe = Math.max(0, 3400 - elapsedMs);
+                fill(Math.min(delta, safe) * (FULL / HOLD_MS));
+                if (result == Result.ACTIVE && elapsedMs + delta >= 3900) result = Result.FAILURE;
+            }
+            elapsedMs = (int) ((elapsedMs + delta) % LOOK_CYCLE);
+            return;
+        }
+        if (kind.timed()) {
             elapsedMs = (int) Math.min(limitMs(), elapsedMs + delta);
             if (elapsedMs == limitMs()) result = Result.FAILURE;
-            if (kind == Kind.MANIFEST || result != Result.ACTIVE) return;
+            if (kind != Kind.CART || result != Result.ACTIVE) return;
         }
         if (kind.isTiming()) {
             progress = (int) ((progress + delta) % (2 * SWEEP_MS));
@@ -184,6 +294,7 @@ final class SceneAction {
     }
 
     float dragPosition() { return dragPosition; }
+    float noiseLevel() { return Math.min(1f, noise / .22f); }
 
     // Only motion builds noise. Waiting before a fast flick cannot buy a quiet opening.
     void drag(float fraction, long elapsedSinceMove, long now) {
@@ -205,6 +316,9 @@ final class SceneAction {
     }
 
     float position() {
+        if (kind == Kind.ROW) return .5f + progress / (2f * FULL);
+        if (kind.isRecall()) return preview() ? 1f - elapsedMs / (float) PREVIEW_MS
+                : (limitMs() - elapsedMs) / 5000f;
         if (kind == Kind.MANIFEST) return 1f - elapsedMs / (float) MANIFEST_MS;
         if (kind == Kind.ESCAPE) return Math.abs(strokes) / (float) ESCAPE_STROKES;
         if (kind == Kind.LEDGER) return 1f - progress / (float) LEDGER_MS;
@@ -243,10 +357,27 @@ final class SceneAction {
         grace = GRACE_MS;
     }
 
+    void holdInView(boolean down, long now, Gaze shown) {
+        if (kind == Kind.UNTIE && down) {
+            // Do not punish a press made on the last displayed safe frame,
+            // or award time for a safe frame the player has not yet seen.
+            if (shown == null || (shown == Gaze.SHOP) != canMove()) return;
+            if (shown == Gaze.SHOP) {
+                tick(now);
+                if (!canMove()) return;
+            }
+        }
+        hold(down, now);
+    }
+
     void hold(boolean down, long now) {
-        if (kind != Kind.SUPPORT) return;
+        if (!kind.isHold()) return;
         tick(now);
         if (result != Result.ACTIVE || down == holding) return;
+        if (kind == Kind.UNTIE && down && !canMove()) {
+            if (!warning()) result = Result.FAILURE;
+            return;
+        }
         holding = down;
         if (!down) grace = GRACE_MS;
     }
@@ -258,8 +389,31 @@ final class SceneAction {
         }
     }
 
+    // Front, three-quarter, profile, shoulder, back. Pause to scan the street
+    // on the outward turn. The shoulder leads the return before danger resumes.
+    int pose() {
+        int t = kind == Kind.CROSS ? progress : elapsedMs;
+        if (kind == Kind.CROSS && t < 1200) return t < 1030 ? 2 : 1;
+        if (t < 1770) return 0;
+        if (t < 1910) return 1;
+        if (t < 2050) return 2;
+        if (t < 2220) return 3;
+        if (t < 3400) return 4;
+        if (t < 3740) return 3;
+        if (kind == Kind.CROSS || t < 3900) return 2;
+        return t < 4050 ? 1 : 0;
+    }
+
+    boolean warning() {
+        int t = kind == Kind.CROSS ? progress : elapsedMs;
+        return t >= 3400 && t < 3900;
+    }
+
+    boolean canMove() { return pose() == 4; }
+
     Gaze gaze() {
-        return Gaze.values()[progress / LOOK_MS];
+        if (canMove()) return Gaze.SHOP;
+        return pose() == 0 ? Gaze.PLAYER : Gaze.STREET;
     }
 
     // The frame actually drawn can lag behind the timer on slower devices.

@@ -44,7 +44,7 @@ final class BankTest {
             assert copy.beat == b && copy.bankOutcome == story.bankOutcome && copy.bankChoice == story.bankChoice;
             assert copy.dialogue().equals(story.dialogue()) && b.next(copy) == b.next(story);
             story = copy;
-            if (b.isEnding()) break;
+            if (b.next(story).ordinal() > PIER_BOUND.ordinal()) break;
             if (b.action() != null) {
                 assert b.next(story) == b;
                 story.finishAction(b, win);
@@ -89,7 +89,8 @@ final class BankTest {
             assert story.bankOutcome == (pick != BankChoice.ESCAPE ? BankOutcome.PENDING
                     : win ? BankOutcome.ESCAPED : BankOutcome.CAUGHT);
         }
-        assert story.beat.next(story) == story.beat;
+        assert !story.beat.isEnding() && story.beat.next(story) != story.beat;
+        WhistleTest.continueSave(story);
         OpeningStory undo = OpeningRoutesTest.resume(story);
         assert undo.rewindChoice() && undo.beat == prompt && undo.bankChoice == BankChoice.UNRECORDED;
         assert undo.bankOutcome == (prompt == PIER_CHOICE ? BankOutcome.PENDING : story.bankOutcome);
@@ -110,6 +111,7 @@ final class BankTest {
     }
 
     static void verify() {
+        WhistleTest.verify();
         EnumSet<Beat> missing = EnumSet.range(CART_ALLEY, PIER_BOUND);
         missing.removeAll(visited);
         assert missing.isEmpty() && routes == 320 : missing;

@@ -29,7 +29,12 @@ final class ForgeView extends View {
     private boolean focusRight;
     private boolean ropeInset;
     private boolean lowering;
+    private Beat scene;
+    private Cut sceneCut;
+    private Bitmap[] poses;
     private SceneAction.Gaze gaze;
+    private int currentPose;
+    private boolean warning;
     private SceneAction.Gaze drawnGaze;
     private StampScene stamp;
     private SceneDrag drag;
@@ -48,7 +53,12 @@ final class ForgeView extends View {
     void show(OpeningStory story) {
         Beat beat = story.beat;
         Cut cut = story.currentCut();
+        scene = beat;
+        sceneCut = cut;
         gaze = drawnGaze = null;
+        poses = null;
+        currentPose = -1;
+        warning = false;
         stamp = null;
         search = null;
         searchHint = false;
@@ -66,7 +76,13 @@ final class ForgeView extends View {
                     PIER_KEY, PIER_DEAL, PIER_WHISPER, PIER_WIND, PIER_CRATE,
                     PIER_WILLING, PIER_CAPTIVE, SODAM_FIRE, SODAM_ROAD, SODAM_APART,
                     REED_RUN, REED_BOAT, REED_EMPTY, PIER_TOPPLE, PIER_UNTIE,
-                    REED_LOST -> .96f;
+                    REED_LOST,
+                    LIST_FIRE, LIST_PORTER, LIST_JAEI, FERRY_SHELTER, FERRY_MAP,
+                    FERRY_TAIL, TRAIL_FORK, TRAIL_CART, TRAIL_TAKEN, WHISTLE_RUN,
+                    WHISTLE_OAR, WHISTLE_POST, WHISTLE_DOCK, WHISTLE_TIE, WHISTLE_HIDE,
+                    WHISTLE_MEN, WHISTLE_HEAR, WHISTLE_GIRL, COPY_PROMISE, COPY_IRON,
+                    COPY_EYE, KNOT_TALK, KNOT_PLANK, KNOT_GUARD, KNOT_HIDE,
+                    OTHER_CRATE, OTHER_MEMORY -> .96f;
             case RIVER_TITLE, RIVER_ALLEY, RIVER_HAT, RIVER_HIDE, RIVER_MEETING,
                     RIVER_SHOCK, RIVER_LAMP, RIVER_COVER, RIVER_ANSWER, RIVER_ORDER,
                     RIVER_BOAT, RIVER_STEPS, RIVER_HAND, RIVER_GIRL, RIVER_QUIET,
@@ -197,16 +213,58 @@ final class ForgeView extends View {
         invalidate();
     }
 
-    void showGaze(SceneAction.Gaze next) {
-        if (next == gaze) return;
-        gaze = next;
-        Cut cut = switch (next) {
-            case STREET -> Cut.LOOK_STREET;
-            case PLAYER -> Cut.LOOK_PLAYER;
-            case SHOP -> Cut.LOOK_SHOP;
-        };
-        illustration = image(cut.asset);
-        setContentDescription(cut.description);
+    // Decode before the clock starts. Never read a bitmap on an input frame.
+    void prepareMotion(SceneAction action) {
+        if (action.kind.isWatch()) {
+            minimumAspect = .88f;
+            poses = new Bitmap[5];
+            String actor = action.kind == SceneAction.Kind.CROSS ? "shop" : "boat";
+            for (int i = 0; i < poses.length; i++) poses[i] = image("watch-" + actor + "-" + i + ".webp");
+        } else if (action.kind == SceneAction.Kind.ROW) {
+            poses = new Bitmap[9];
+            for (int i = 0; i < poses.length; i++) {
+                if (i != 4 && i != 5) poses[i] = image("rowing-" + i + ".webp");
+            }
+        } else if (sceneCut == Cut.CARRY_START_HIGH) {
+            // Never lower the water level mid-action on the flooded route.
+            poses = new Bitmap[]{illustration, image(Cut.CARRY_FLOODED.asset)};
+            minimumAspect = .96f;
+        } else {
+            String name = switch (scene) {
+                case HAUL_TEST -> "haul";
+                case FIRE_PUSH_TEST -> "door";
+                case PIER_TEST -> "crate";
+                case CART_TEST -> "cart";
+                case CARRY_TEST -> "carry";
+                case LIFT_TEST, LIFT_SORE -> "handles";
+                default -> null;
+            };
+            if (name != null) {
+                minimumAspect = .96f;
+                poses = new Bitmap[3];
+                for (int i = 0; i < poses.length; i++) poses[i] = image("effort-" + name + "-" + i + ".webp");
+            }
+        }
+        showMotion(action);
+    }
+
+    void showMotion(SceneAction action) {
+        if (poses == null) return;
+        boolean watch = action.kind.isWatch();
+        int pose = action.motionFrame(poses.length);
+        boolean turning = watch && action.warning();
+        if (currentPose == pose && turning == warning) return;
+        currentPose = pose;
+        warning = turning;
+        illustration = poses[pose];
+        if (watch) {
+            gaze = action.gaze();
+            setContentDescription(warning ? "이쪽으로 돌아보는 중" : switch (gaze) {
+                case STREET -> "옆을 살피는 중";
+                case PLAYER -> "이쪽을 보고 있음";
+                case SHOP -> "등을 돌린 상태";
+            });
+        }
         invalidate();
     }
 

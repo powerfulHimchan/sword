@@ -17,7 +17,7 @@ final class StampScene {
     private final Bitmap order;
     private final Runnable finish;
     private final RectF target = new RectF();
-    private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private float centerX, centerY, side;
     private float x = .5f, y = .83f;
     private int pointer = -1;
@@ -82,15 +82,32 @@ final class StampScene {
             target.set(x - .075f, y - .075f, x + .075f, y + .075f);
             canvas.drawBitmap(order, SEAL, target, paint);
         } else {
+            if (pointer != -1) {
+                // Show the exact drop area and the clamped impression under the finger.
+                boolean valid = PAPER.contains(x, y);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(.006f);
+                paint.setColor(valid ? 0xff327461 : 0xff9b512d);
+                canvas.drawRoundRect(PAPER, .018f, .018f, paint);
+                if (valid) {
+                    float sx = Math.max(PAPER.left + .08f, Math.min(PAPER.right - .08f, x));
+                    float sy = Math.max(PAPER.top + .08f, Math.min(PAPER.bottom - .08f, y));
+                    canvas.drawCircle(sx, sy, .079f, paint);
+                }
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(0xffffffff);
+            }
             float halfHeight = .135f;
             float halfWidth = halfHeight * stamp.getWidth() / stamp.getHeight();
             target.set(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight);
+            paint.setAlpha(pointer == -1 ? 255 : 185);
             canvas.drawBitmap(stamp, null, target, paint);
+            paint.setAlpha(255);
         }
     }
 
     static void compare(Canvas canvas, Bitmap order) {
-        Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         canvas.drawBitmap(order, SEAL, new RectF(.383f, .235f, .617f, .469f), paint);
         paint.setColor(0xff53311e);
         canvas.drawRect(.175f, .705f, .825f, .945f, paint);

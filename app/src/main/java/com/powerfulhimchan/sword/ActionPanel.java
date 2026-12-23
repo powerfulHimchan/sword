@@ -29,6 +29,9 @@ final class ActionPanel extends LinearLayout {
     private int secondsShown = -1;
     private long lastPull = -1000;
     private float pullStart;
+    private RecallBoard recall;
+    private int meterColor;
+    private boolean wasWarning;
 
     ActionPanel(Context context, ForgeView forge, SceneAction action, String title,
                 Typeface font, Runnable finish) {
@@ -39,13 +42,15 @@ final class ActionPanel extends LinearLayout {
         this.finish = finish;
         art = new ActionArtwork(font);
         setOrientation(VERTICAL);
+        forge.prepareMotion(action);
         boolean footprints = action.kind == Kind.TRACK;
-        boolean inScene = action.kind == Kind.MANIFEST || action.kind == Kind.STAMP || action.kind == Kind.SEARCH || action.kind.isDrag();
+        boolean inScene = action.kind.isRecall() || action.kind == Kind.MANIFEST || action.kind == Kind.STAMP || action.kind == Kind.SEARCH || action.kind.isDrag();
         if (inScene) {
             android.widget.TextView instructions = new android.widget.TextView(context);
             instructions.setText(switch (action.kind) {
                 case LEDGER -> title + "\n\n3초 안에 아래로 끌어당기세요.";
-                case SHUTTER, SEARCH, MANIFEST -> title;
+                case SHUTTER -> title + "\n\n소음 표시가 차오르면 천천히 미세요.";
+                case SEARCH, MANIFEST, KEY, TRAIL -> title;
                 case ESCAPE -> title;
                 default -> "도장 찍기\n\n" + title;
             });
@@ -53,7 +58,7 @@ final class ActionPanel extends LinearLayout {
             instructions.setTypeface(font);
             instructions.setTextSize(18);
             instructions.setGravity(android.view.Gravity.CENTER);
-            if (action.kind.isDrag() || action.kind == Kind.MANIFEST) {
+            if (action.kind.isDrag() || action.kind.isRecall() || action.kind == Kind.MANIFEST) {
                 meter = new android.widget.ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
                 meter.setMax(1000);
                 meter.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffedbd83));
@@ -64,8 +69,8 @@ final class ActionPanel extends LinearLayout {
         } else {
             prompt = new View(context) {
                 @Override protected void onDraw(Canvas canvas) {
-                    String label = action.kind == Kind.CART
-                            ? title + "  ·  " + ((SceneAction.CART_MS - action.elapsedMs() + 999) / 1000) + "초"
+                    String label = action.kind.timed()
+                            ? title + "  ·  " + ((action.limitMs() - action.elapsedMs() + 999) / 1000) + "초"
                             : title;
                     art.prompt(canvas, getWidth(), getHeight(), label, action, displayPosition());
                 }
@@ -94,7 +99,7 @@ final class ActionPanel extends LinearLayout {
             });
         } else if (action.kind == Kind.MANIFEST) {
             updateManifest();
-        } else if (action.kind.isLever()) {
+        } else if (action.kind.isLever() || action.kind == Kind.ROW) {
             row.setLayoutDirection(LAYOUT_DIRECTION_LTR);
             for (int side : new int[]{-1, 1}) {
                 LayoutParams slot = new LayoutParams(0, -1, 1);
@@ -107,13 +112,40 @@ final class ActionPanel extends LinearLayout {
                 if (row.getChildCount() > 0) slot.leftMargin = dp(6);
                 row.addView(new Control(context, print), slot);
             }
-        } else {
+        } else if (!inScene) {
             row.addView(new Control(context, null), new LayoutParams(-1, -1));
         }
     }
 
     private int dp(int value) {
         return Math.round(getResources().getDisplayMetrics().density * value);
+    }
+
+    void bindRecall(RecallBoard board) {
+        recall = board;
+        board.bind(action, this);
+    }
+
+    void guess(int slot) {
+        if (!active) return;
+        action.guess(slot, SystemClock.elapsedRealtime());
+        secondsShown = -1;
+        refresh();
+    }
+
+    private void updateRecall() {
+        recall.refresh();
+        boolean preview = action.preview();
+        int end = preview ? SceneAction.PREVIEW_MS : action.limitMs();
+        int seconds = (end - action.elapsedMs() + 999) / 1000;
+        if (seconds == secondsShown && action.result() == Result.ACTIVE) return;
+        secondsShown = seconds;
+        boolean key = action.kind == Kind.KEY;
+        String label = preview ? (key ? titleText : "소담의 신발 밑창을 기억하세요")
+                : (key ? "같은 열쇠를 고르세요" : titleText);
+        String attempts = preview ? "잠시 후 그림이 바뀝니다" :
+                !key && action.progress() == 0 ? "두 번까지 선택" : "한 번 남음";
+        ((android.widget.TextView) prompt).setText(label + "\n\n" + attempts + "  ·  " + seconds + "초");
     }
 
     void inspectPassenger(SceneAction.Passenger row) {
@@ -148,9 +180,10 @@ final class ActionPanel extends LinearLayout {
 
     private float displayPosition() {
         float position = action.position();
-        if (!action.kind.isRepeatedTap() && !action.kind.isLever()) return position;
+        if (action.result() != Result.ACTIVE || (!action.kind.isRepeatedTap() && !action.kind.isLever())) return position;
         float f = Math.min(1f, (SystemClock.elapsedRealtime() - lastPull) / 80f);
-        return pullStart + (position - pullStart) * f;
+        float ease = 1 - (1 - f) * (1 - f);
+        return pullStart + (position - pullStart) * ease;
     }
 
     private void update() {
@@ -169,10 +202,24 @@ final class ActionPanel extends LinearLayout {
             }
         }
         if (action.kind == Kind.MANIFEST && action.result() == Result.ACTIVE) updateManifest();
+        if (recall != null) updateRecall();
         if (meter != null) {
+            boolean draining = action.kind.isRecall() || action.kind == Kind.LEDGER || action.kind == Kind.MANIFEST;
+            int tint = action.result() == Result.SUCCESS ? 0xff8ad4ad :
+                    action.result() == Result.FAILURE || draining && action.position() < .25f
+                            || action.kind == Kind.SHUTTER && action.noiseLevel() > .65f ? 0xffff8574 : 0xffedbd83;
+            if (meterColor != tint) {
+                meterColor = tint;
+                meter.setProgressTintList(android.content.res.ColorStateList.valueOf(tint));
+            }
             meter.setProgress(Math.round(1000 * action.position()));
+            if (action.result() == Result.SUCCESS && action.kind.isRecall()) {
+                ((android.widget.TextView) prompt).setText(action.kind == Kind.KEY ? "이 열쇠야." : "소담이 발자국이야.");
+            }
             if (action.result() == Result.FAILURE) {
                 ((android.widget.TextView) prompt).setText(switch (action.kind) {
+                    case KEY -> "깨진 손잡이만 떠오른다.";
+                    case TRAIL -> "발자국이 빗물에 지워졌다.";
                     case MANIFEST -> "장부가 닫혔다.";
                     case LEDGER -> "불이 장부에 옮겨붙었다.";
                     case ESCAPE -> "손을 뿌리치지 못했다.";
@@ -180,11 +227,18 @@ final class ActionPanel extends LinearLayout {
                 });
             }
         }
-        if (action.kind == Kind.CROSS && action.result() == Result.ACTIVE) {
-            forge.showGaze(action.gaze());
-        } else {
-            prompt.invalidate();
+        forge.showMotion(action);
+        if (action.kind.isWatch() || action.kind == Kind.ROW) {
+            if (action.kind.isWatch()) {
+                if (!wasWarning && action.warning() && action.holding()) {
+                    performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                }
+                wasWarning = action.warning();
+            }
+            row.invalidate();
+            for (int i = 0; i < row.getChildCount(); i++) row.getChildAt(i).invalidate();
         }
+        prompt.invalidate();
         if (action.result() != Result.ACTIVE) {
             active = false;
             // Keep the selection visible before moving to its own story response.
@@ -194,11 +248,7 @@ final class ActionPanel extends LinearLayout {
             }
             postDelayed(finish, action.kind == Kind.TRACK ? 850 : 500);
         } else if (action.running()) {
-            if (action.kind == Kind.CROSS) {
-                postDelayed(frame, SceneAction.LOOK_MS - action.progress() % SceneAction.LOOK_MS);
-            } else {
-                postOnAnimation(frame);
-            }
+            postOnAnimation(frame);
         }
     }
 
@@ -226,8 +276,10 @@ final class ActionPanel extends LinearLayout {
                 case DISTRACT -> "부르기";
                 case STRIKE -> "망치질";
                 case CROSS -> "이동하기";
+                case ROW -> side < 0 ? "왼쪽 노" : "오른쪽 노";
+                case UNTIE -> "등을 보일 때 길게 눌러 밧줄 풀기";
                 case LEVERS, SORE_LEVERS -> side < 0 ? "왼쪽 손잡이" : "오른쪽 손잡이";
-                case MANIFEST, SEARCH, STAMP, LEDGER, SHUTTER, ESCAPE -> throw new IllegalStateException("Use the illustration");
+                case TRAIL, KEY, MANIFEST, SEARCH, STAMP, LEDGER, SHUTTER, ESCAPE -> throw new IllegalStateException("Use the illustration");
                 case SUPPORT -> "부축하기, 길게 누르기";
                 case TRACK -> switch (print) {
                     case INTACT -> "온전한 발자국";
@@ -240,6 +292,10 @@ final class ActionPanel extends LinearLayout {
                 long now = SystemClock.elapsedRealtime();
                 pressedAt = now;
                 switch (action.kind) {
+                    case ROW -> {
+                        if (action.row(side, now)) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                        else pressedAt = -1000;
+                    }
                     case LEVERS, SORE_LEVERS -> {
                         float start = displayPosition();
                         if (action.lever(side, now)) {
@@ -262,7 +318,7 @@ final class ActionPanel extends LinearLayout {
                     case STRIKE, DISTRACT -> action.strike();
                     case CROSS -> action.cross(forge.displayedGaze());
                     // Keyboard and accessibility clicks toggle the hold.
-                    case SUPPORT -> action.hold(!action.holding(), now);
+                    case SUPPORT, UNTIE -> action.holdInView(!action.holding(), now, forge.displayedGaze());
                     case TRACK -> action.inspect(print);
                 }
                 invalidate();
@@ -277,8 +333,8 @@ final class ActionPanel extends LinearLayout {
             if (type == MotionEvent.ACTION_DOWN) {
                 finger = event.getPointerId(0);
                 setPressed(true);
-                if (action.kind == Kind.SUPPORT) {
-                    action.hold(true, SystemClock.elapsedRealtime());
+                if (action.kind.isHold()) {
+                    action.holdInView(true, SystemClock.elapsedRealtime(), forge.displayedGaze());
                     refresh();
                 } else {
                     performClick();
@@ -290,7 +346,7 @@ final class ActionPanel extends LinearLayout {
                         || (type == MotionEvent.ACTION_POINTER_UP && index == event.getActionIndex())) {
                     finger = -1;
                     setPressed(false);
-                    if (action.kind == Kind.SUPPORT) {
+                    if (action.kind.isHold()) {
                         action.hold(false, SystemClock.elapsedRealtime());
                         refresh();
                     }
@@ -309,10 +365,11 @@ final class ActionPanel extends LinearLayout {
                 return;
             }
             long age = SystemClock.elapsedRealtime() - pressedAt;
-            boolean down = action.kind == Kind.SUPPORT ? action.holding() : age < 125;
+            boolean down = action.kind.isHold() ? action.holding() : age < 125;
             if (side == 0) art.button(canvas, getWidth(), getHeight(), action, down);
+            else if (action.kind == Kind.ROW) art.oar(canvas, getWidth(), getHeight(), side, action, down);
             else art.lever(canvas, getWidth(), getHeight(), side, action, down);
-            if (down && active && action.kind != Kind.SUPPORT) postInvalidateOnAnimation();
+            if (down && active && !action.kind.isHold()) postInvalidateOnAnimation();
         }
     }
 }

@@ -43,7 +43,9 @@ import static com.powerfulhimchan.sword.OpeningStory.EmberChoice;
 import static com.powerfulhimchan.sword.OpeningStory.EntryChoice;
 import static com.powerfulhimchan.sword.OpeningStory.RiverChoice;
 import static com.powerfulhimchan.sword.OpeningStory.BankChoice;
+import static com.powerfulhimchan.sword.OpeningStory.WhistleChoice;
 import static com.powerfulhimchan.sword.OpeningStory.BankOutcome;
+import static com.powerfulhimchan.sword.OpeningStory.WhistleOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.CellarChoice;
 import static com.powerfulhimchan.sword.OpeningStory.LiftOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.ExitChoice;
@@ -76,7 +78,9 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_JUNCTION_CHOICE = "chapter_1_junction_choice";
     private static final String CHAPTER_1_ALARM_CHOICE = "chapter_1_alarm_choice";
     private static final String BANK_CHOICE = "chapter_2_bank_choice";
+    private static final String WHISTLE_CHOICE = "chapter_2_whistle_choice";
     private static final String BANK_OUTCOME = "chapter_2_bank_outcome";
+    private static final String WHISTLE_OUTCOME = "chapter_2_whistle_outcome";
     private static final String ACTION_ELAPSED = "action_elapsed_ms_v2";
     private static final String WRONG_ROW = "manifest_wrong_row";
     private static final String RIVER_CHOICE = "chapter_2_river_choice";
@@ -119,6 +123,7 @@ public final class MainActivity extends Activity {
     private SharedPreferences save;
     private ForgeView forge;
     private PassengerBook passengerBook;
+    private RecallBoard recallBoard;
     private LinearLayout footer;
     private LinearLayout card;
     private LinearLayout actions;
@@ -180,7 +185,9 @@ public final class MainActivity extends Activity {
         story.alarmChoice = AlarmChoice.valueOf(save.getString(CHAPTER_1_ALARM_CHOICE,
                 AlarmChoice.UNRECORDED.name()));
         story.bankChoice = BankChoice.valueOf(save.getString(BANK_CHOICE, BankChoice.UNRECORDED.name()));
+        story.whistleChoice = WhistleChoice.valueOf(save.getString(WHISTLE_CHOICE, WhistleChoice.NONE.name()));
         story.bankOutcome = BankOutcome.valueOf(save.getString(BANK_OUTCOME, BankOutcome.PENDING.name()));
+        story.whistleOutcome = WhistleOutcome.valueOf(save.getString(WHISTLE_OUTCOME, WhistleOutcome.PENDING.name()));
         story.riverChoice = RiverChoice.valueOf(save.getString(RIVER_CHOICE, RiverChoice.UNRECORDED.name()));
         story.cellarChoice = CellarChoice.valueOf(save.getString(CELLAR_CHOICE, CellarChoice.UNRECORDED.name()));
         story.liftOutcome = LiftOutcome.valueOf(save.getString(LIFT_OUTCOME, LiftOutcome.PENDING.name()));
@@ -290,6 +297,9 @@ public final class MainActivity extends Activity {
         passengerBook = new PassengerBook(this, thoughtFont, boldFont);
         passengerBook.setVisibility(View.GONE);
         root.addView(passengerBook, new LinearLayout.LayoutParams(-1, 0, 1));
+        recallBoard = new RecallBoard(this);
+        recallBoard.setVisibility(View.GONE);
+        root.addView(recallBoard, new LinearLayout.LayoutParams(-1, 0, 1));
 
         footer = new LinearLayout(this);
         footer.setOrientation(LinearLayout.VERTICAL);
@@ -414,7 +424,9 @@ public final class MainActivity extends Activity {
         timer.start(now);
         int left = timer.remainingAt(now);
         if (left == 0) {
-            if (story.beat.isBankChoice()) {
+            if (story.beat.isWhistleChoice()) {
+                chooseWhistle(story.beat, WhistleChoice.timeout(story.beat));
+            } else if (story.beat.isBankChoice()) {
                 chooseBank(story.beat, BankChoice.TIMEOUT);
             } else if (story.beat == Beat.RIVER_CHOICE) {
                 chooseRiver(RiverChoice.TIMEOUT);
@@ -481,6 +493,12 @@ public final class MainActivity extends Activity {
             story.choosePaper(timer.expired(SystemClock.elapsedRealtime()) ? PaperChoice.TIMEOUT : requested);
             commitBeat();
         }
+    }
+
+    private void chooseWhistle(Beat prompt, WhistleChoice choice) {
+        if (!resumed || story.beat != prompt || timer == null) return;
+        story.chooseWhistle(prompt, timer.expired(SystemClock.elapsedRealtime()) ? WhistleChoice.timeout(prompt) : choice);
+        commitBeat();
     }
 
     private void chooseBank(Beat prompt, BankChoice choice) {
@@ -590,7 +608,9 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_2_ESCORT_CHOICE, story.escortChoice.name())
                 .putString(RIVER_CHOICE, story.riverChoice.name())
                 .putString(BANK_CHOICE, story.bankChoice.name())
+                .putString(WHISTLE_CHOICE, story.whistleChoice.name())
                 .putString(BANK_OUTCOME, story.bankOutcome.name())
+                .putString(WHISTLE_OUTCOME, story.whistleOutcome.name())
                 .remove(ACTION_ELAPSED).remove(WRONG_ROW)
                 .putString(CELLAR_CHOICE, story.cellarChoice.name())
                 .putString(LIFT_OUTCOME, story.liftOutcome.name())
@@ -618,7 +638,7 @@ public final class MainActivity extends Activity {
             case ESCORT_TWO_TAPS, STUB_ECHO -> sounds.play(sheathKnocks, .8f, .8f, 1, 0, 1f);
             case ALARM_SOUND, FIRE_TITLE -> sounds.play(fireBell, .7f, .7f, 1, 0, 1f);
             case TIE_SIGNAL, RING_SAFE, LATE_BELL -> sounds.play(signal, .65f, .65f, 1, 0, 1f);
-            case REQUEST, FIX_HIT, CELLAR_METAL, HIDDEN_CLINK -> playClink();
+            case REQUEST, FIX_HIT, CELLAR_METAL, HIDDEN_CLINK, COPY_GIVE -> playClink();
             case REPAIRING -> {
                 if (story.repair == Repair.GRIP) playClink();
             }
@@ -668,7 +688,9 @@ public final class MainActivity extends Activity {
         }
         heading.setVisibility(beat.isTitle() ? View.GONE : View.VISIBLE);
         boolean reading = beat.action() == SceneAction.Kind.MANIFEST;
-        forge.setVisibility(reading ? View.GONE : heading.getVisibility());
+        boolean recall = beat.action() != null && beat.action().isRecall();
+        recallBoard.setVisibility(recall ? View.VISIBLE : View.GONE);
+        forge.setVisibility(reading || recall ? View.GONE : heading.getVisibility());
         passengerBook.setVisibility(reading ? View.VISIBLE : View.GONE);
         footer.setVisibility(heading.getVisibility());
         if (beat.isTitle()) {
@@ -786,6 +808,7 @@ public final class MainActivity extends Activity {
                 : SceneAction.fromLegacy(beat.action(), save.getInt(ACTION_TIME, 0), save.getInt(ACTION_TAPS, 0));
         actionPanel = new ActionPanel(this, forge, action, dialogue, boldFont, () -> finishAction(beat));
         if (action.kind == SceneAction.Kind.MANIFEST) passengerBook.bind(action, actionPanel);
+        if (action.kind.isRecall()) actionPanel.bindRecall(recallBoard);
         footer.addView(actionPanel, new LinearLayout.LayoutParams(-1, 0, 1));
         if (resumed) actionPanel.resumeAction();
     }
@@ -793,7 +816,9 @@ public final class MainActivity extends Activity {
     private void finishAction(Beat beat) {
         if (story.beat != beat || action == null || action.result() == SceneAction.Result.ACTIVE) return;
         story.finishAction(beat, action.result() == SceneAction.Result.SUCCESS);
-        if (beat == Beat.HAUL_TEST || beat == Beat.LIFT_TEST || beat == Beat.LIFT_SORE) nextTapAt = SystemClock.elapsedRealtime() + 450;
+        // A burst of taps or an oar stroke must not advance the next story card.
+        nextTapAt = SystemClock.elapsedRealtime() + (action.kind.isRepeatedTap() || action.kind.isLever()
+                || action.kind == SceneAction.Kind.ROW ? 450 : 200);
         commitBeat();
     }
 
@@ -838,6 +863,12 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.PAPER_CHOICE) {
             addButton("종이를 먼저 낚아챈다.", true, () -> choosePaper(PaperChoice.TAKE));
             addButton("숨어서 주민의 뒤를 밟는다.", true, () -> choosePaper(PaperChoice.FOLLOW));
+        } else if (beat.isWhistleChoice()) {
+            for (WhistleChoice choice : WhistleChoice.values()) {
+                if (choice.prompt == beat && choice.label != null) {
+                    addButton(choice.labelFor(story), true, () -> chooseWhistle(beat, choice));
+                }
+            }
         } else if (beat.isBankChoice()) {
             for (BankChoice choice : BankChoice.values()) {
                 if (choice.prompt == beat) addButton(choice.label, true, () -> chooseBank(beat, choice));
