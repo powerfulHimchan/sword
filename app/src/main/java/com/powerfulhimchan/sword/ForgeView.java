@@ -59,6 +59,14 @@ final class ForgeView extends View {
         minimumAspect = switch (cut) {
             // The falling tag is just inside the left edge. Keep it in frame on tall phones.
             case FORGE_DROP, RECORD_NOTE, ENTRY_PAGE, CELLAR_CRATES, CELLAR_CHOICE -> 1f;
+            case CART_CHASE, CART_PUSH, CART_BARRIER, CART_WHEEL, SODAM_COVER,
+                    SODAM_WRIST, SODAM_NAME, SODAM_SHOCK, SODAM_TREE, LOG_OPEN,
+                    LOG_ASK, LOG_BACK, LOG_WRITE, LOG_PAGE, LOG_WATCH,
+                    LOG_ROUTE, LOG_SAIL, LOG_REEDS, PIER_PORTER, PIER_HANDS,
+                    PIER_KEY, PIER_DEAL, PIER_WHISPER, PIER_WIND, PIER_CRATE,
+                    PIER_WILLING, PIER_CAPTIVE, SODAM_FIRE, SODAM_ROAD, SODAM_APART,
+                    REED_RUN, REED_BOAT, REED_EMPTY, PIER_TOPPLE, PIER_UNTIE,
+                    REED_LOST -> .96f;
             case RIVER_TITLE, RIVER_ALLEY, RIVER_HAT, RIVER_HIDE, RIVER_MEETING,
                     RIVER_SHOCK, RIVER_LAMP, RIVER_COVER, RIVER_ANSWER, RIVER_ORDER,
                     RIVER_BOAT, RIVER_STEPS, RIVER_HAND, RIVER_GIRL, RIVER_QUIET,

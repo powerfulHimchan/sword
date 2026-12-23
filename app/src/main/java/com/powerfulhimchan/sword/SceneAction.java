@@ -4,19 +4,39 @@ package com.powerfulhimchan.sword;
 final class SceneAction {
     enum Kind {
         PULL, STRIKE, TRACK, SUPPORT, CROSS, STAMP, DISTRACT, PUSH, LEDGER, SHUTTER, ESCAPE,
-        LEVERS, SORE_LEVERS, SEARCH;
+        LEVERS, SORE_LEVERS, SEARCH, CART, MANIFEST;
 
         boolean isLever() { return this == LEVERS || this == SORE_LEVERS; }
 
         boolean isDrag() { return this == LEDGER || this == SHUTTER || this == ESCAPE; }
 
         boolean isTiming() { return this == STRIKE || this == DISTRACT; }
-        boolean isRepeatedTap() { return this == PULL || this == PUSH; }
+        boolean isRepeatedTap() { return this == PULL || this == PUSH || this == CART; }
     }
     enum Result { ACTIVE, SUCCESS, FAILURE }
     enum Gaze { STREET, PLAYER, SHOP }
     static final int LOOK_MS = 1200;
     private static final int LOOK_CYCLE = LOOK_MS * Gaze.values().length;
+    enum Passenger {
+        GILSU("길수", "아랫마을", "침수"),
+        SUNDEOK("순덕", "강변 마을", "침수"),
+        JAEI("재이", "나루 창고", "화재"),
+        MINU("민우", "대장간", "작업 지원"),
+        YEONGBOK("영복", "아랫마을", "침수");
+
+        final String name, origin, reason;
+        Passenger(String name, String origin, String reason) {
+            this.name = name;
+            this.origin = origin;
+            this.reason = reason;
+        }
+    }
+
+    static final int CART_MS = 4000;
+    static final int MANIFEST_MS = 5000;
+    private int elapsedMs;
+    private Passenger wrongRow;
+
     enum Print { INTACT, TORN_HEEL, TORN_LEFT }
 
     // Integer units keep the result independent of the display refresh rate.
@@ -51,7 +71,17 @@ final class SceneAction {
     }
 
     SceneAction(Kind kind, int savedProgress, int savedGrace, int savedStrokes) {
+        this(kind, savedProgress, savedGrace, savedStrokes, 0, null);
+    }
+
+    SceneAction(Kind kind, int savedProgress, int savedGrace, int savedStrokes,
+                int savedElapsed, Passenger savedWrongRow) {
         this.kind = kind;
+        if (kind == Kind.MANIFEST || kind == Kind.CART) {
+            elapsedMs = Math.min(Math.max(0, savedElapsed), limitMs());
+            if (elapsedMs == limitMs()) result = Result.FAILURE;
+            if (kind == Kind.MANIFEST) wrongRow = savedWrongRow;
+        }
         if (kind.isLever()) {
             strokes = Integer.signum(savedStrokes);
         } else if (kind == Kind.ESCAPE) {
@@ -60,7 +90,7 @@ final class SceneAction {
         progress = switch (kind) {
             case STRIKE, DISTRACT -> Math.max(0, savedProgress) % (2 * SWEEP_MS);
             case CROSS -> Math.max(0, savedProgress) % LOOK_CYCLE;
-            case TRACK, STAMP, SHUTTER, SEARCH -> 0;
+            case MANIFEST, TRACK, STAMP, SHUTTER, SEARCH -> 0;
             case ESCAPE -> Math.max(0, Math.min(ESCAPE_MS, savedProgress));
             case LEDGER -> Math.max(0, Math.min(LEDGER_MS, savedProgress));
             default -> Math.min(FULL, Math.max(0, savedProgress));
@@ -77,9 +107,22 @@ final class SceneAction {
             case PULL, PUSH -> Math.min(7, Math.max(0, taps)) * STEP;
             case SUPPORT -> Math.min(HOLD_MS, Math.max(0, millis)) * (FULL / HOLD_MS);
             case STRIKE, DISTRACT -> millis;
-            case TRACK, CROSS, STAMP, LEDGER, SHUTTER, ESCAPE, SEARCH, LEVERS, SORE_LEVERS -> 0;
+            case CART, MANIFEST, TRACK, CROSS, STAMP, LEDGER, SHUTTER, ESCAPE, SEARCH, LEVERS, SORE_LEVERS -> 0;
         };
         return new SceneAction(kind, value, GRACE_MS);
+    }
+
+    int elapsedMs() { return elapsedMs; }
+    int limitMs() { return kind == Kind.CART ? CART_MS : MANIFEST_MS; }
+    Passenger wrongRow() { return wrongRow; }
+
+    void inspectPassenger(Passenger row, long now) {
+        if (kind != Kind.MANIFEST || row == null) return;
+        tick(now);
+        if (result != Result.ACTIVE) return;
+        if (row == Passenger.MINU) result = Result.SUCCESS;
+        else if (wrongRow != null) result = Result.FAILURE;
+        else wrongRow = row;
     }
 
     int progress() { return progress; }
@@ -90,13 +133,19 @@ final class SceneAction {
 
     boolean running() {
         return result == Result.ACTIVE && (kind.isTiming() || kind == Kind.CROSS || kind == Kind.LEDGER
-                || kind == Kind.ESCAPE || holding || progress > 0);
+                || kind == Kind.ESCAPE || kind == Kind.CART || kind == Kind.MANIFEST
+                || holding || progress > 0);
     }
 
     void tick(long now) {
         long delta = lastTime < 0 ? 0 : Math.max(0, now - lastTime);
         lastTime = now;
         if (!running() || delta == 0) return;
+        if (kind == Kind.CART || kind == Kind.MANIFEST) {
+            elapsedMs = (int) Math.min(limitMs(), elapsedMs + delta);
+            if (elapsedMs == limitMs()) result = Result.FAILURE;
+            if (kind == Kind.MANIFEST || result != Result.ACTIVE) return;
+        }
         if (kind.isTiming()) {
             progress = (int) ((progress + delta) % (2 * SWEEP_MS));
         } else if (kind == Kind.CROSS) {
@@ -113,7 +162,7 @@ final class SceneAction {
             long drainTime = Math.max(0, delta - grace);
             grace = (int) Math.max(0, grace - delta);
             progress = (int) Math.max(0, progress - drainTime * LOSS_PER_MS);
-            if (progress == 0) result = Result.FAILURE;
+            if (progress == 0 && kind != Kind.CART) result = Result.FAILURE;
         }
     }
 
@@ -156,6 +205,7 @@ final class SceneAction {
     }
 
     float position() {
+        if (kind == Kind.MANIFEST) return 1f - elapsedMs / (float) MANIFEST_MS;
         if (kind == Kind.ESCAPE) return Math.abs(strokes) / (float) ESCAPE_STROKES;
         if (kind == Kind.LEDGER) return 1f - progress / (float) LEDGER_MS;
         if (kind == Kind.SHUTTER) return dragPosition;

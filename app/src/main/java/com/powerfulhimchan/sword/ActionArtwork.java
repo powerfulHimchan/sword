@@ -181,7 +181,7 @@ final class ActionArtwork {
             ink.setTextSize(58);
             String label = switch (action.kind) {
                 case PULL -> "당기기";
-                case PUSH -> "밀기";
+                case PUSH, CART -> "밀기";
                 case DISTRACT -> "부르기";
                 case CROSS -> "이동하기";
                 default -> "망치질";

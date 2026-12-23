@@ -22,6 +22,8 @@ public final class OpeningRoutesTest {
         copy.ledgerChoice = s.ledgerChoice;
         copy.alarmChoice = s.alarmChoice;
         copy.riverChoice = RiverChoice.valueOf(s.riverChoice.name());
+        copy.bankChoice = BankChoice.valueOf(s.bankChoice.name());
+        copy.bankOutcome = BankOutcome.valueOf(s.bankOutcome.name());
         copy.fireChoice = s.fireChoice;
         copy.fireOutcome = s.fireOutcome;
         copy.escortChoice = s.escortChoice;

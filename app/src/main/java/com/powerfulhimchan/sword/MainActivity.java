@@ -42,6 +42,8 @@ import static com.powerfulhimchan.sword.OpeningStory.AlleyChoice;
 import static com.powerfulhimchan.sword.OpeningStory.EmberChoice;
 import static com.powerfulhimchan.sword.OpeningStory.EntryChoice;
 import static com.powerfulhimchan.sword.OpeningStory.RiverChoice;
+import static com.powerfulhimchan.sword.OpeningStory.BankChoice;
+import static com.powerfulhimchan.sword.OpeningStory.BankOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.CellarChoice;
 import static com.powerfulhimchan.sword.OpeningStory.LiftOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.ExitChoice;
@@ -73,6 +75,10 @@ public final class MainActivity extends Activity {
     private static final String CHAPTER_1_GATE_CHOICE = "chapter_1_gate_choice";
     private static final String CHAPTER_1_JUNCTION_CHOICE = "chapter_1_junction_choice";
     private static final String CHAPTER_1_ALARM_CHOICE = "chapter_1_alarm_choice";
+    private static final String BANK_CHOICE = "chapter_2_bank_choice";
+    private static final String BANK_OUTCOME = "chapter_2_bank_outcome";
+    private static final String ACTION_ELAPSED = "action_elapsed_ms_v2";
+    private static final String WRONG_ROW = "manifest_wrong_row";
     private static final String RIVER_CHOICE = "chapter_2_river_choice";
     private static final String CELLAR_CHOICE = "chapter_2_cellar_choice";
     private static final String LIFT_OUTCOME = "chapter_2_lift_outcome";
@@ -112,6 +118,7 @@ public final class MainActivity extends Activity {
     private final Runnable tick = this::tickChoice;
     private SharedPreferences save;
     private ForgeView forge;
+    private PassengerBook passengerBook;
     private LinearLayout footer;
     private LinearLayout card;
     private LinearLayout actions;
@@ -172,6 +179,8 @@ public final class MainActivity extends Activity {
                 LedgerChoice.UNRECORDED.name()));
         story.alarmChoice = AlarmChoice.valueOf(save.getString(CHAPTER_1_ALARM_CHOICE,
                 AlarmChoice.UNRECORDED.name()));
+        story.bankChoice = BankChoice.valueOf(save.getString(BANK_CHOICE, BankChoice.UNRECORDED.name()));
+        story.bankOutcome = BankOutcome.valueOf(save.getString(BANK_OUTCOME, BankOutcome.PENDING.name()));
         story.riverChoice = RiverChoice.valueOf(save.getString(RIVER_CHOICE, RiverChoice.UNRECORDED.name()));
         story.cellarChoice = CellarChoice.valueOf(save.getString(CELLAR_CHOICE, CellarChoice.UNRECORDED.name()));
         story.liftOutcome = LiftOutcome.valueOf(save.getString(LIFT_OUTCOME, LiftOutcome.PENDING.name()));
@@ -278,6 +287,9 @@ public final class MainActivity extends Activity {
 
         forge = new ForgeView(this);
         root.addView(forge, new LinearLayout.LayoutParams(-1, 0, 1));
+        passengerBook = new PassengerBook(this, thoughtFont, boldFont);
+        passengerBook.setVisibility(View.GONE);
+        root.addView(passengerBook, new LinearLayout.LayoutParams(-1, 0, 1));
 
         footer = new LinearLayout(this);
         footer.setOrientation(LinearLayout.VERTICAL);
@@ -374,6 +386,8 @@ public final class MainActivity extends Activity {
                 finishAction(story.beat);
             } else {
                 save.edit().putInt(ACTION_PROGRESS, action.progress())
+                        .putInt(ACTION_ELAPSED, action.elapsedMs())
+                        .putString(WRONG_ROW, action.wrongRow() == null ? null : action.wrongRow().name())
                         .putInt(ACTION_GRACE, action.grace()).putInt(ACTION_STROKES, action.strokes()).apply();
             }
         }
@@ -400,7 +414,9 @@ public final class MainActivity extends Activity {
         timer.start(now);
         int left = timer.remainingAt(now);
         if (left == 0) {
-            if (story.beat == Beat.RIVER_CHOICE) {
+            if (story.beat.isBankChoice()) {
+                chooseBank(story.beat, BankChoice.TIMEOUT);
+            } else if (story.beat == Beat.RIVER_CHOICE) {
                 chooseRiver(RiverChoice.TIMEOUT);
             } else if (story.beat == Beat.CELLAR_CHOICE) {
                 chooseCellar(CellarChoice.TIMEOUT);
@@ -465,6 +481,12 @@ public final class MainActivity extends Activity {
             story.choosePaper(timer.expired(SystemClock.elapsedRealtime()) ? PaperChoice.TIMEOUT : requested);
             commitBeat();
         }
+    }
+
+    private void chooseBank(Beat prompt, BankChoice choice) {
+        if (!resumed || story.beat != prompt || timer == null) return;
+        story.chooseBank(prompt, timer.expired(SystemClock.elapsedRealtime()) ? BankChoice.TIMEOUT : choice);
+        commitBeat();
     }
 
     private void chooseRiver(RiverChoice choice) {
@@ -567,6 +589,9 @@ public final class MainActivity extends Activity {
                 .putString(CHAPTER_2_FIRE_OUTCOME, story.fireOutcome.name())
                 .putString(CHAPTER_2_ESCORT_CHOICE, story.escortChoice.name())
                 .putString(RIVER_CHOICE, story.riverChoice.name())
+                .putString(BANK_CHOICE, story.bankChoice.name())
+                .putString(BANK_OUTCOME, story.bankOutcome.name())
+                .remove(ACTION_ELAPSED).remove(WRONG_ROW)
                 .putString(CELLAR_CHOICE, story.cellarChoice.name())
                 .putString(LIFT_OUTCOME, story.liftOutcome.name())
                 .putString(EXIT_CHOICE, story.exitChoice.name())
@@ -642,7 +667,9 @@ public final class MainActivity extends Activity {
                     new Fade(Fade.OUT).setDuration(280));
         }
         heading.setVisibility(beat.isTitle() ? View.GONE : View.VISIBLE);
-        forge.setVisibility(heading.getVisibility());
+        boolean reading = beat.action() == SceneAction.Kind.MANIFEST;
+        forge.setVisibility(reading ? View.GONE : heading.getVisibility());
+        passengerBook.setVisibility(reading ? View.VISIBLE : View.GONE);
         footer.setVisibility(heading.getVisibility());
         if (beat.isTitle()) {
             pageStarts.clear();
@@ -751,11 +778,14 @@ public final class MainActivity extends Activity {
 
     private void showAction(Beat beat) {
         actions.removeAllViews();
+        String wrongRow = save.getString(WRONG_ROW, null);
         action = save.contains(ACTION_PROGRESS)
                 ? new SceneAction(beat.action(), save.getInt(ACTION_PROGRESS, 0), save.getInt(ACTION_GRACE, 0),
-                        save.getInt(ACTION_STROKES, 0))
+                        save.getInt(ACTION_STROKES, 0), save.getInt(ACTION_ELAPSED, 0),
+                        wrongRow == null ? null : SceneAction.Passenger.valueOf(wrongRow))
                 : SceneAction.fromLegacy(beat.action(), save.getInt(ACTION_TIME, 0), save.getInt(ACTION_TAPS, 0));
         actionPanel = new ActionPanel(this, forge, action, dialogue, boldFont, () -> finishAction(beat));
+        if (action.kind == SceneAction.Kind.MANIFEST) passengerBook.bind(action, actionPanel);
         footer.addView(actionPanel, new LinearLayout.LayoutParams(-1, 0, 1));
         if (resumed) actionPanel.resumeAction();
     }
@@ -808,6 +838,10 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.PAPER_CHOICE) {
             addButton("종이를 먼저 낚아챈다.", true, () -> choosePaper(PaperChoice.TAKE));
             addButton("숨어서 주민의 뒤를 밟는다.", true, () -> choosePaper(PaperChoice.FOLLOW));
+        } else if (beat.isBankChoice()) {
+            for (BankChoice choice : BankChoice.values()) {
+                if (choice.prompt == beat) addButton(choice.label, true, () -> chooseBank(beat, choice));
+            }
         } else if (beat == Beat.RIVER_CHOICE) {
             for (RiverChoice choice : RiverChoice.values()) {
                 if (choice.label != null) addButton(choice.label, true, () -> chooseRiver(choice));

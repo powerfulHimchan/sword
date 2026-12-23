@@ -40,12 +40,12 @@ final class ActionPanel extends LinearLayout {
         art = new ActionArtwork(font);
         setOrientation(VERTICAL);
         boolean footprints = action.kind == Kind.TRACK;
-        boolean inScene = action.kind == Kind.STAMP || action.kind == Kind.SEARCH || action.kind.isDrag();
+        boolean inScene = action.kind == Kind.MANIFEST || action.kind == Kind.STAMP || action.kind == Kind.SEARCH || action.kind.isDrag();
         if (inScene) {
             android.widget.TextView instructions = new android.widget.TextView(context);
             instructions.setText(switch (action.kind) {
                 case LEDGER -> title + "\n\n3초 안에 아래로 끌어당기세요.";
-                case SHUTTER, SEARCH -> title;
+                case SHUTTER, SEARCH, MANIFEST -> title;
                 case ESCAPE -> title;
                 default -> "도장 찍기\n\n" + title;
             });
@@ -53,7 +53,7 @@ final class ActionPanel extends LinearLayout {
             instructions.setTypeface(font);
             instructions.setTextSize(18);
             instructions.setGravity(android.view.Gravity.CENTER);
-            if (action.kind.isDrag()) {
+            if (action.kind.isDrag() || action.kind == Kind.MANIFEST) {
                 meter = new android.widget.ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
                 meter.setMax(1000);
                 meter.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffedbd83));
@@ -64,7 +64,10 @@ final class ActionPanel extends LinearLayout {
         } else {
             prompt = new View(context) {
                 @Override protected void onDraw(Canvas canvas) {
-                    art.prompt(canvas, getWidth(), getHeight(), title, action, displayPosition());
+                    String label = action.kind == Kind.CART
+                            ? title + "  ·  " + ((SceneAction.CART_MS - action.elapsedMs() + 999) / 1000) + "초"
+                            : title;
+                    art.prompt(canvas, getWidth(), getHeight(), label, action, displayPosition());
                 }
             };
             prompt.setContentDescription(title);
@@ -89,6 +92,8 @@ final class ActionPanel extends LinearLayout {
                 action.findShoe();
                 refresh();
             });
+        } else if (action.kind == Kind.MANIFEST) {
+            updateManifest();
         } else if (action.kind.isLever()) {
             row.setLayoutDirection(LAYOUT_DIRECTION_LTR);
             for (int side : new int[]{-1, 1}) {
@@ -109,6 +114,21 @@ final class ActionPanel extends LinearLayout {
 
     private int dp(int value) {
         return Math.round(getResources().getDisplayMetrics().density * value);
+    }
+
+    void inspectPassenger(SceneAction.Passenger row) {
+        if (!active) return;
+        action.inspectPassenger(row, SystemClock.elapsedRealtime());
+        secondsShown = -1;
+        refresh();
+    }
+
+    private void updateManifest() {
+        int seconds = (SceneAction.MANIFEST_MS - action.elapsedMs() + 999) / 1000;
+        if (seconds == secondsShown) return;
+        secondsShown = seconds;
+        String hint = action.wrongRow() == null ? "두 번까지 선택" : "한 번 남음";
+        ((android.widget.TextView) prompt).setText(titleText + "\n\n" + hint + "  ·  " + seconds + "초");
     }
 
     void resumeAction() {
@@ -148,10 +168,12 @@ final class ActionPanel extends LinearLayout {
                 ((android.widget.TextView) prompt).setText(titleText + "\n\n그림을 좌우로 번갈아 미세요.  " + seconds + "초");
             }
         }
+        if (action.kind == Kind.MANIFEST && action.result() == Result.ACTIVE) updateManifest();
         if (meter != null) {
             meter.setProgress(Math.round(1000 * action.position()));
             if (action.result() == Result.FAILURE) {
                 ((android.widget.TextView) prompt).setText(switch (action.kind) {
+                    case MANIFEST -> "장부가 닫혔다.";
                     case LEDGER -> "불이 장부에 옮겨붙었다.";
                     case ESCAPE -> "손을 뿌리치지 못했다.";
                     default -> "끼익…!";
@@ -200,12 +222,12 @@ final class ActionPanel extends LinearLayout {
             setPadding(0, 0, 0, 0);
             setContentDescription(switch (action.kind) {
                 case PULL -> "당기기";
-                case PUSH -> "밀기";
+                case PUSH, CART -> "밀기";
                 case DISTRACT -> "부르기";
                 case STRIKE -> "망치질";
                 case CROSS -> "이동하기";
                 case LEVERS, SORE_LEVERS -> side < 0 ? "왼쪽 손잡이" : "오른쪽 손잡이";
-                case SEARCH, STAMP, LEDGER, SHUTTER, ESCAPE -> throw new IllegalStateException("Use the illustration");
+                case MANIFEST, SEARCH, STAMP, LEDGER, SHUTTER, ESCAPE -> throw new IllegalStateException("Use the illustration");
                 case SUPPORT -> "부축하기, 길게 누르기";
                 case TRACK -> switch (print) {
                     case INTACT -> "온전한 발자국";
@@ -229,7 +251,7 @@ final class ActionPanel extends LinearLayout {
                             for (int i = 0; i < row.getChildCount(); i++) row.getChildAt(i).invalidate();
                         }
                     }
-                    case PULL, PUSH -> {
+                    case PULL, PUSH, CART -> {
                         pullStart = displayPosition();
                         lastPull = now;
                         action.pull(now);

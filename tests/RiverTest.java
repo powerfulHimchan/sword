@@ -39,7 +39,7 @@ public final class RiverTest {
             assert restored.currentCut() == s.currentCut() && restored.dialogue().equals(s.dialogue());
             assert restored.riverChoice == s.riverChoice && b.next(restored) == b.next(s) : b;
             s = restored;
-            if (b.isEnding()) break;
+            if (b == RIVER_SAFE || b == RIVER_TRACK || b == RIVER_BLOCK) break;
             if (b == RIVER_CHOICE) {
                 assert b.hasChoices() && b.next(s) == b && s.previousChoice() == ALARM_CHOICE;
                 s.chooseRiver(RiverChoice.UNRECORDED);
@@ -62,7 +62,8 @@ public final class RiverTest {
             case TIMEOUT -> RIVER_BLOCK;
             default -> throw new AssertionError();
         };
-        assert s.beat.next(s) == s.beat;
+        assert !s.beat.isEnding() && s.beat.next(s) != s.beat;
+        BankTest.continueSave(s);
         assert s.rewindChoice() && s.beat == RIVER_CHOICE;
         assert s.riverChoice == RiverChoice.UNRECORDED && s.boatChoice == boat && s.crossedUnseen == unseen;
         assert s.rewindChoice() && s.beat == ALARM_CHOICE;
@@ -91,6 +92,7 @@ public final class RiverTest {
             }
         }
         assert routes == 60;
+        BankTest.verify();
         EnumSet<Beat> expected = EnumSet.range(PURSUIT_CALL, RIVER_BLOCK);
         expected.add(ALARM_PURSUIT);
         assert visited.equals(expected);

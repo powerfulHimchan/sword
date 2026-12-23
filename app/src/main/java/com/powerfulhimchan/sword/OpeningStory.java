@@ -176,6 +176,27 @@ final class OpeningStory {
         }
     }
 
+    enum BankChoice {
+        UNRECORDED(null, null), TIMEOUT(null, null),
+        WAREHOUSE(Beat.SODAM_CHOICE, "소담과 나루 창고로 향한다."),
+        BOATMAN(Beat.SODAM_CHOICE, "소담과 뱃사공을 찾으러 간다."),
+        DIKE(Beat.REED_CHOICE, "강을 따라 둑길로 달린다."),
+        BOAT(Beat.REED_CHOICE, "나루에 남은 배를 확인한다."),
+        ACCEPT(Beat.PIER_CHOICE, "열쇠를 만들 수 있다고 말한다."),
+        ESCAPE(Beat.PIER_CHOICE, "상자를 넘어뜨리고 도망친다.");
+
+        final Beat prompt;
+        final String label;
+
+        BankChoice(Beat prompt, String label) {
+            this.prompt = prompt;
+            this.label = label;
+        }
+    }
+
+    // Only one of the three challenges can occur on any one river route.
+    enum BankOutcome { PENDING, BLOCKED, JAMMED, READ, MISSED, ESCAPED, CAUGHT }
+
     enum RiverChoice {
         UNRECORDED(null, null),
         FREE("밧줄을 풀고 아이와 함께 달아난다.", Beat.RIVER_FREE),
@@ -227,6 +248,8 @@ final class OpeningStory {
     enum TextKind { NARRATION, THOUGHT, DIALOGUE }
 
     enum Speaker {
+        SODAM("소담", "river-girl.webp"),
+        SCRIBE("회색 두건의 남자", "river-scribe.webp"),
         RIVER_MAN("낯선 남자", "river-man.webp"),
         RIVER_GIRL("여자아이", "river-girl.webp"),
         APPRENTICE("낯선 아이", "seojin.webp"),
@@ -901,7 +924,43 @@ final class OpeningStory {
         RIVER_BOARD("river-board.webp", "아이를 배로 데려가는 남자"),
         RIVER_CAUGHT("river-caught.webp", "상자 뒤의 두 사람을 발견한 남자"),
         RIVER_SHIELD("river-shield.webp", "아이 앞을 막아서는 민우"),
-        RIVER_CHOICE("river-choice.webp", "아이의 손목에 묶인 밧줄과 선착장에 닿은 배");
+        RIVER_CHOICE("river-choice.webp", "아이의 손목에 묶인 밧줄과 선착장에 닿은 배"),
+        CART_CHASE("cart-chase.webp", "돌계단 위 수레를 향해 달리는 두 아이와 뒤쫓는 짐꾼"),
+        CART_PUSH("cart-push.webp", "수레에 양손을 댄 민우"),
+        CART_BARRIER("cart-barrier.webp", "골목을 가로막은 수레 건너편에 멈춘 짐꾼"),
+        CART_WHEEL("cart-wheel.webp", "돌에 걸린 수레바퀴"),
+        SODAM_COVER("sodam-cover.webp", "가게 처마 아래 나무통 뒤에 숨은 두 아이"),
+        SODAM_WRIST("sodam-wrist.webp", "밧줄에 쓸린 아이의 손목을 살피는 민우"),
+        SODAM_NAME("sodam-name.webp", "나무통 곁에서 눈물을 흘리는 아이"),
+        SODAM_SHOCK("sodam-shock.webp", "아이의 말에 놀라는 민우"),
+        SODAM_TREE("sodam-tree.webp", "강 건너 큰 나무를 가리키는 아이"),
+        LOG_OPEN("log-open.webp", "배에서 장부를 펼친 회색 두건의 남자"),
+        LOG_ASK("log-ask.webp", "아이에게 이름을 묻는 회색 두건의 남자"),
+        LOG_BACK("log-back.webp", "선착장의 상자 쪽을 돌아보는 아이"),
+        LOG_WRITE("log-write.webp", "짐꾼과 이야기하며 붓으로 장부에 기록하는 남자"),
+        LOG_PAGE("log-page.webp", "등불 아래 바람에 들린 나루 승선 장부"),
+        LOG_WATCH("log-watch.webp", "상자 틈에서 멀어지는 배를 지켜보는 민우"),
+        LOG_ROUTE("log-route.webp", "출발 직전 배에 다가와 행선지를 묻는 남자"),
+        LOG_SAIL("log-sail.webp", "큰 나무 쪽으로 출발한 배"),
+        LOG_REEDS("log-reeds.webp", "하류 갈대밭으로 뱃머리를 돌리는 배"),
+        PIER_PORTER("pier-porter.webp", "돌계단을 막고 민우를 가리키는 짐꾼"),
+        PIER_HANDS("pier-hands.webp", "민우의 손을 등불 아래 살펴보는 남자"),
+        PIER_KEY("pier-key.webp", "열쇠 이야기에 눈이 커진 민우"),
+        PIER_DEAL("pier-deal.webp", "두 남자에게서 아이를 감싸는 민우"),
+        PIER_WHISPER("pier-whisper.webp", "민우에게 속삭이는 아이"),
+        PIER_WIND("pier-wind.webp", "바람에 흔들리는 등불을 손으로 가리는 남자"),
+        PIER_CRATE("pier-crate.webp", "돌계단과 짐꾼 앞에 놓인 나무 상자"),
+        PIER_WILLING("pier-willing.webp", "스스로 배에 오르는 민우"),
+        PIER_CAPTIVE("pier-captive.webp", "손이 묶인 채 배에 앉은 두 아이"),
+        SODAM_FIRE("sodam-fire.webp", "소담의 손을 잡고 불길이 보이는 창고 쪽으로 향하는 민우"),
+        SODAM_ROAD("sodam-road.webp", "윗길로 올라가는 민우와 소담"),
+        SODAM_APART("sodam-apart.webp", "민우와 소담 사이를 막아선 짐꾼"),
+        REED_RUN("reed-run.webp", "멀어지는 뱃불을 쫓아 둑길을 달리는 민우"),
+        REED_BOAT("reed-boat.webp", "말뚝에 묶인 나룻배를 발견한 민우"),
+        REED_EMPTY("reed-empty.webp", "빈 선착장을 살펴보는 민우"),
+        PIER_TOPPLE("pier-topple.webp", "짐꾼 쪽으로 나무 상자를 넘어뜨리는 민우"),
+        PIER_UNTIE("pier-untie.webp", "아이의 손목에 묶인 밧줄을 푸는 민우"),
+        REED_LOST("reed-lost.webp", "불빛이 사라진 갈대밭을 바라보는 민우");
 
         final String asset;
         final String description;
@@ -4538,7 +4597,146 @@ final class OpeningStory {
         RIVER_TRACK(ChapterTwo.RIVER_TRACK),
         RIVER_LATE(ChapterTwo.RIVER_LATE),
         RIVER_FOUND(ChapterTwo.RIVER_FOUND),
-        RIVER_BLOCK(ChapterTwo.RIVER_BLOCK);
+        RIVER_BLOCK(ChapterTwo.RIVER_BLOCK),
+        CART_ALLEY(ChapterTwo.CART_ALLEY),
+        CART_AFRAID(ChapterTwo.CART_AFRAID),
+        CART_HURRY(ChapterTwo.CART_HURRY),
+        CART_YELL(ChapterTwo.CART_YELL),
+        CART_GRAB(ChapterTwo.CART_GRAB),
+        CART_TEST(ChapterTwo.CART_TEST),
+        CART_CLEAR(ChapterTwo.CART_CLEAR),
+        CART_JAM(ChapterTwo.CART_JAM),
+        SODAM_HIDE(ChapterTwo.SODAM_HIDE),
+        SODAM_FAR(ChapterTwo.SODAM_FAR),
+        SODAM_NEAR(ChapterTwo.SODAM_NEAR),
+        SODAM_CALL(ChapterTwo.SODAM_CALL),
+        SODAM_HURT(ChapterTwo.SODAM_HURT),
+        SODAM_NO(ChapterTwo.SODAM_NO),
+        SODAM_MARK(ChapterTwo.SODAM_MARK),
+        SODAM_ASK(ChapterTwo.SODAM_ASK),
+        SODAM_PAUSE(ChapterTwo.SODAM_PAUSE),
+        SODAM_EASY(ChapterTwo.SODAM_EASY),
+        SODAM_FALSE(ChapterTwo.SODAM_FALSE),
+        SODAM_SURPRISE(ChapterTwo.SODAM_SURPRISE),
+        SODAM_MEMORY(ChapterTwo.SODAM_MEMORY),
+        SODAM_SAME(ChapterTwo.SODAM_SAME),
+        SODAM_TEAR(ChapterTwo.SODAM_TEAR),
+        SODAM_WHY(ChapterTwo.SODAM_WHY),
+        SODAM_LIE(ChapterTwo.SODAM_LIE),
+        SODAM_WHAT(ChapterTwo.SODAM_WHAT),
+        SODAM_TOLD(ChapterTwo.SODAM_TOLD),
+        SODAM_REAL(ChapterTwo.SODAM_REAL),
+        SODAM_REPLY(ChapterTwo.SODAM_REPLY),
+        SODAM_MORE(ChapterTwo.SODAM_MORE),
+        SODAM_STORE(ChapterTwo.SODAM_STORE),
+        SODAM_STORE_AGAIN(ChapterTwo.SODAM_STORE_AGAIN),
+        SODAM_REASON(ChapterTwo.SODAM_REASON),
+        SODAM_WHEN(ChapterTwo.SODAM_WHEN),
+        SODAM_DAY(ChapterTwo.SODAM_DAY),
+        SODAM_EARLY(ChapterTwo.SODAM_EARLY),
+        SODAM_RECALL(ChapterTwo.SODAM_RECALL),
+        SODAM_LATE(ChapterTwo.SODAM_LATE),
+        SODAM_PLANNED(ChapterTwo.SODAM_PLANNED),
+        SODAM_SIBLING(ChapterTwo.SODAM_SIBLING),
+        SODAM_ALIAS(ChapterTwo.SODAM_ALIAS),
+        SODAM_FIRST(ChapterTwo.SODAM_FIRST),
+        SODAM_LAST(ChapterTwo.SODAM_LAST),
+        SODAM_POINT(ChapterTwo.SODAM_POINT),
+        SODAM_YES(ChapterTwo.SODAM_YES),
+        SODAM_TO_TREE(ChapterTwo.SODAM_TO_TREE),
+        SODAM_STEP(ChapterTwo.SODAM_STEP),
+        SODAM_SEARCH(ChapterTwo.SODAM_SEARCH),
+        SODAM_FORK(ChapterTwo.SODAM_FORK),
+        SODAM_CHOICE(ChapterTwo.SODAM_CHOICE),
+        SODAM_TO_FIRE(ChapterTwo.SODAM_TO_FIRE),
+        SODAM_TRAIL(ChapterTwo.SODAM_TRAIL),
+        SODAM_TO_ROAD(ChapterTwo.SODAM_TO_ROAD),
+        SODAM_SEEN(ChapterTwo.SODAM_SEEN),
+        SODAM_TOGETHER(ChapterTwo.SODAM_TOGETHER),
+        SODAM_SEPARATED(ChapterTwo.SODAM_SEPARATED),
+        LOG_LOOK(ChapterTwo.LOG_LOOK),
+        LOG_SORRY(ChapterTwo.LOG_SORRY),
+        LOG_BOOK(ChapterTwo.LOG_BOOK),
+        LOG_NAME(ChapterTwo.LOG_NAME),
+        LOG_QUIET(ChapterTwo.LOG_QUIET),
+        LOG_COACH(ChapterTwo.LOG_COACH),
+        LOG_ALIAS(ChapterTwo.LOG_ALIAS),
+        LOG_JAEI(ChapterTwo.LOG_JAEI),
+        LOG_FROM(ChapterTwo.LOG_FROM),
+        LOG_STORE(ChapterTwo.LOG_STORE),
+        LOG_WHY(ChapterTwo.LOG_WHY),
+        LOG_FIRE(ChapterTwo.LOG_FIRE),
+        LOG_DONE(ChapterTwo.LOG_DONE),
+        LOG_INK(ChapterTwo.LOG_INK),
+        LOG_QUESTION(ChapterTwo.LOG_QUESTION),
+        LOG_ALL(ChapterTwo.LOG_ALL),
+        LOG_RAIN(ChapterTwo.LOG_RAIN),
+        LOG_GUARDS(ChapterTwo.LOG_GUARDS),
+        LOG_TRUE(ChapterTwo.LOG_TRUE),
+        LOG_FIELDS(ChapterTwo.LOG_FIELDS),
+        LOG_REASON(ChapterTwo.LOG_REASON),
+        LOG_MOTIVE(ChapterTwo.LOG_MOTIVE),
+        LOG_WIND(ChapterTwo.LOG_WIND),
+        LOG_LEAN(ChapterTwo.LOG_LEAN),
+        LOG_OTHER(ChapterTwo.LOG_OTHER),
+        LOG_TEST(ChapterTwo.LOG_TEST),
+        LOG_MINE(ChapterTwo.LOG_MINE),
+        LOG_NEVER(ChapterTwo.LOG_NEVER),
+        LOG_CLOSED(ChapterTwo.LOG_CLOSED),
+        LOG_MISS(ChapterTwo.LOG_MISS),
+        LOG_FIRST(ChapterTwo.LOG_FIRST),
+        LOG_THERE(ChapterTwo.LOG_THERE),
+        LOG_BIG_TREE(ChapterTwo.LOG_BIG_TREE),
+        LOG_CHANGED(ChapterTwo.LOG_CHANGED),
+        LOG_ASK_WHY(ChapterTwo.LOG_ASK_WHY),
+        LOG_NEW(ChapterTwo.LOG_NEW),
+        LOG_START(ChapterTwo.LOG_START),
+        LOG_TURN(ChapterTwo.LOG_TURN),
+        LOG_FOLLOW(ChapterTwo.LOG_FOLLOW),
+        REED_TIED(ChapterTwo.REED_TIED),
+        REED_ADRIFT(ChapterTwo.REED_ADRIFT),
+        REED_UNKNOWN(ChapterTwo.REED_UNKNOWN),
+        REED_PATH(ChapterTwo.REED_PATH),
+        REED_CHOICE(ChapterTwo.REED_CHOICE),
+        REED_CHASE(ChapterTwo.REED_CHASE),
+        REED_FOUND(ChapterTwo.REED_FOUND),
+        REED_GONE(ChapterTwo.REED_GONE),
+        REED_TIMEOUT(ChapterTwo.REED_TIMEOUT),
+        PIER_TRAP(ChapterTwo.PIER_TRAP),
+        PIER_WHO(ChapterTwo.PIER_WHO),
+        PIER_REPLY(ChapterTwo.PIER_REPLY),
+        PIER_RECOGNIZE(ChapterTwo.PIER_RECOGNIZE),
+        PIER_NEAR(ChapterTwo.PIER_NEAR),
+        PIER_SMITH(ChapterTwo.PIER_SMITH),
+        PIER_FORGE(ChapterTwo.PIER_FORGE),
+        PIER_APPRENTICE(ChapterTwo.PIER_APPRENTICE),
+        PIER_PALM(ChapterTwo.PIER_PALM),
+        PIER_ASK_HANDS(ChapterTwo.PIER_ASK_HANDS),
+        PIER_YEARS(ChapterTwo.PIER_YEARS),
+        PIER_CARE(ChapterTwo.PIER_CARE),
+        PIER_SKILL(ChapterTwo.PIER_SKILL),
+        PIER_SURPRISE(ChapterTwo.PIER_SURPRISE),
+        PIER_GLANCE(ChapterTwo.PIER_GLANCE),
+        PIER_INSTEAD(ChapterTwo.PIER_INSTEAD),
+        PIER_ABLE(ChapterTwo.PIER_ABLE),
+        PIER_TRY(ChapterTwo.PIER_TRY),
+        PIER_OFFER(ChapterTwo.PIER_OFFER),
+        PIER_BARGAIN(ChapterTwo.PIER_BARGAIN),
+        PIER_DONT(ChapterTwo.PIER_DONT),
+        PIER_GUST(ChapterTwo.PIER_GUST),
+        PIER_GAP(ChapterTwo.PIER_GAP),
+        PIER_RISK(ChapterTwo.PIER_RISK),
+        PIER_CHOICE(ChapterTwo.PIER_CHOICE),
+        PIER_ACCEPT(ChapterTwo.PIER_ACCEPT),
+        PIER_CHEAT(ChapterTwo.PIER_CHEAT),
+        PIER_BOARD(ChapterTwo.PIER_BOARD),
+        PIER_READY(ChapterTwo.PIER_READY),
+        PIER_TEST(ChapterTwo.PIER_TEST),
+        PIER_FALL(ChapterTwo.PIER_FALL),
+        PIER_LOOSE(ChapterTwo.PIER_LOOSE),
+        PIER_FAIL(ChapterTwo.PIER_FAIL),
+        PIER_LATE(ChapterTwo.PIER_LATE),
+        PIER_BOUND(ChapterTwo.PIER_BOUND);
 
         final Cut cut;
         final Speaker speaker;
@@ -4682,6 +4880,18 @@ final class OpeningStory {
                 case KEY_ONLY -> KEY_ORIGINAL;
                 case ALARM_RESCUE, ALARM_LATE -> FIRE_TITLE;
                 case ALARM_PURSUIT -> PURSUIT_CALL;
+                case RIVER_SAFE -> CART_ALLEY;
+                case RIVER_TRACK -> LOG_LOOK;
+                case RIVER_BLOCK -> PIER_TRAP;
+                case CART_CLEAR -> SODAM_HIDE;
+                case SODAM_HIDE -> story.bankOutcome == BankOutcome.BLOCKED ? SODAM_FAR : SODAM_NEAR;
+                case SODAM_FAR -> SODAM_CALL;
+                case SODAM_SEEN -> story.bankOutcome == BankOutcome.BLOCKED ? SODAM_TOGETHER : SODAM_SEPARATED;
+                case LOG_NEVER -> LOG_FIRST;
+                case LOG_FOLLOW -> !story.knowsForestTrail() ? REED_UNKNOWN
+                        : story.canCrossByBoat() ? REED_TIED : REED_ADRIFT;
+                case REED_TIED, REED_ADRIFT -> REED_PATH;
+                case PIER_FAIL -> PIER_BOUND;
                 case BANK_BLAME -> story.knowsForestTrail() ? BANK_RECALL : BANK_WHEEL;
                 case BANK_FOREST -> story.canCrossByBoat() ? BANK_SAVED : BANK_ADRIFT;
                 case BANK_SAVED, BANK_ADRIFT -> MAT_WHISPER;
@@ -4800,6 +5010,9 @@ final class OpeningStory {
 
         SceneAction.Kind action() {
             return switch (this) {
+                case CART_TEST -> SceneAction.Kind.CART;
+                case LOG_TEST -> SceneAction.Kind.MANIFEST;
+                case PIER_TEST -> SceneAction.Kind.PUSH;
                 case LIFT_TEST -> SceneAction.Kind.LEVERS;
                 case LIFT_SORE -> SceneAction.Kind.SORE_LEVERS;
                 case HIDDEN_SEARCH -> SceneAction.Kind.SEARCH;
@@ -4830,6 +5043,10 @@ final class OpeningStory {
             return this == SLICE_CHOICE || this == HIDE_CHOICE || this == FIGHT_CHOICE;
         }
 
+        boolean isBankChoice() {
+            return this == SODAM_CHOICE || this == REED_CHOICE || this == PIER_CHOICE;
+        }
+
         boolean hasChoices() {
             return this == CHOICE || this == POST_CHOICE || this == DIKE_CHOICE
                     || this == STOREHOUSE_CHOICE || this == RESCUE_CHOICE || this == OFFICE_CHOICE
@@ -4837,21 +5054,25 @@ final class OpeningStory {
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
                     || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == RIVER_CHOICE;
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == RIVER_CHOICE || isBankChoice();
         }
 
         int timeLimitMs() {
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
                         FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
-                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, RIVER_CHOICE -> 5_000;
+                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, RIVER_CHOICE,
+                        SODAM_CHOICE, REED_CHOICE, PIER_CHOICE -> 5_000;
                 default -> 0;
             };
         }
 
         boolean isEnding() {
             return switch (this) {
-                case ROAD_END, MASK_END, SEEN_END, RIVER_SAFE, RIVER_TRACK, RIVER_BLOCK -> true;
+                case ROAD_END, MASK_END, SEEN_END,
+                        SODAM_TRAIL, SODAM_TO_ROAD, SODAM_TOGETHER, SODAM_SEPARATED,
+                        REED_CHASE, REED_FOUND, REED_GONE, REED_TIMEOUT,
+                        PIER_BOARD, PIER_LOOSE, PIER_BOUND -> true;
                 default -> false;
             };
         }
@@ -4862,7 +5083,7 @@ final class OpeningStory {
         }
 
         boolean isRiverChapter() {
-            return this == RIVER_TITLE || this == ALARM_PURSUIT || isBetween(PURSUIT_CALL, RIVER_BLOCK);
+            return this == RIVER_TITLE || this == ALARM_PURSUIT || isBetween(PURSUIT_CALL, PIER_BOUND);
         }
 
         boolean isWarehouseChapter() {
@@ -5992,7 +6213,152 @@ final class OpeningStory {
         RIVER_TRACK(Cut.RIVER_BOARD, "짐꾼이 아이를 배에 태웠다. 민우는 상자 틈으로 뱃머리가 향하는 쪽을 살폈다."),
         RIVER_LATE(Cut.RIVER_CAUGHT, "매듭을 붙잡은 채 망설이는 사이, 두 사람 위로 등불이 비쳤다."),
         RIVER_FOUND(Cut.RIVER_CAUGHT, Speaker.RIVER_MAN, Expression.SURPRISED, "넌 누구야?"),
-        RIVER_BLOCK(Cut.RIVER_SHIELD, "민우는 아이를 등 뒤로 숨겼다. 돌계단으로 올라가는 길은 이미 짐꾼이 막고 있었다.");
+        RIVER_BLOCK(Cut.RIVER_SHIELD, "민우는 아이를 등 뒤로 숨겼다. 돌계단으로 올라가는 길은 이미 짐꾼이 막고 있었다."),
+
+        // 16-A. 아이가 숨긴 이야기
+        CART_ALLEY(Cut.CART_CHASE, "돌계단 끝에 짐수레 한 대가 서 있었다. 그 옆으로 두 사람이 겨우 지날 만한 골목이 보였다."),
+        CART_AFRAID(Cut.CART_CHASE, Speaker.RIVER_GIRL, Expression.TENSE, "오빠, 저 사람이 따라와요!"),
+        CART_HURRY(Cut.CART_CHASE, Speaker.MINU, Expression.TENSE, "조금만 더! 저 모퉁이만 돌면 돼!"),
+        CART_YELL(Cut.CART_CHASE, Speaker.PORTER, Expression.ANGRY, "거기 서!"),
+        CART_GRAB(Cut.CART_PUSH, "아이를 골목 안으로 들여보낸 민우가 수레를 옆으로 밀기 시작했다."),
+        CART_TEST(Cut.CART_PUSH, "수레를 밀어 길을 막으세요"),
+        CART_CLEAR(Cut.CART_BARRIER, "수레가 골목을 가로막았다. 짐꾼이 수레를 치우는 사이 두 사람은 모퉁이를 하나 더 돌았다."),
+        CART_JAM(Cut.CART_WHEEL, "덜컥! 바퀴가 돌에 걸렸다. 민우는 수레를 놓고 바로 옆 골목으로 뛰어들었다."),
+        SODAM_HIDE(Cut.SODAM_COVER, "불이 꺼진 가게 처마 밑. 민우와 아이는 나무통 뒤에 쪼그려 앉아 숨을 죽였다."),
+        SODAM_FAR(Cut.SODAM_COVER, Speaker.MINU, Expression.TENSE, "……간 것 같아."),
+        SODAM_NEAR(Cut.SODAM_COVER, Speaker.MINU, Expression.TENSE, "쉿. 아직 바로 앞에 있어."),
+        SODAM_CALL(Cut.SODAM_WRIST, Speaker.RIVER_GIRL, Expression.TENSE, "오빠…."),
+        SODAM_HURT(Cut.SODAM_WRIST, Speaker.MINU, Expression.TENSE, "어디 다친 데는 없어?"),
+        SODAM_NO(Cut.SODAM_WRIST, Speaker.RIVER_GIRL, Expression.TENSE, "네…."),
+        SODAM_MARK(Cut.SODAM_WRIST, "아이가 소매를 내리려다 손목을 움켜쥐었다. 밧줄이 닿았던 자리가 빨갛게 쓸려 있었다."),
+        SODAM_ASK(Cut.SODAM_WRIST, Speaker.MINU, Expression.NEUTRAL, "많이 아팠겠다. 이름이 뭐야?"),
+        SODAM_PAUSE(Cut.SODAM_NAME, "아이는 대답 대신 골목 어귀를 살폈다."),
+        SODAM_EASY(Cut.SODAM_NAME, Speaker.MINU, Expression.NEUTRAL, "괜찮아. 나한테만 살짝 말해 줄래?"),
+        SODAM_FALSE(Cut.SODAM_NAME, Speaker.RIVER_GIRL, Expression.SAD, "……재이요."),
+        SODAM_SURPRISE(Cut.SODAM_SHOCK, Speaker.MINU, Expression.SURPRISED, "재이?"),
+        SODAM_MEMORY(Cut.STOREHOUSE_DOOR, "나루 창고 문 앞에서 등불을 들어 주던 재이의 모습이 떠올랐다."),
+        SODAM_SAME(Cut.SODAM_SHOCK, Speaker.MINU, Expression.NEUTRAL, "내가 아는 사람이랑 이름이 똑같네."),
+        SODAM_TEAR(Cut.SODAM_NAME, "아이의 눈에서 눈물이 뚝 떨어졌다."),
+        SODAM_WHY(Cut.SODAM_NAME, Speaker.MINU, Expression.TENSE, "왜 그래?"),
+        SODAM_LIE(Cut.SODAM_NAME, Speaker.RIVER_GIRL, Expression.SAD, "사실…… 제 이름 아니에요."),
+        SODAM_WHAT(Cut.SODAM_SHOCK, Speaker.MINU, Expression.SURPRISED, "뭐?"),
+        SODAM_TOLD(Cut.SODAM_NAME, Speaker.RIVER_GIRL, Expression.TENSE, "저 아저씨들이 누가 물어보면 그렇게 대답하라고 했어요."),
+        SODAM_REAL(Cut.SODAM_NAME, Speaker.MINU, Expression.NEUTRAL, "그럼 진짜 이름은 뭔데?"),
+        SODAM_REPLY(Cut.SODAM_NAME, Speaker.RIVER_GIRL, Expression.SAD, "소담이요."),
+        SODAM_MORE(Cut.SODAM_WRIST, Speaker.MINU, Expression.TENSE, "소담아. 이름 말고 또 뭐라고 하랬어?"),
+        SODAM_STORE(Cut.SODAM_NAME, Speaker.SODAM, Expression.TENSE, "나루 창고에서 지냈다고요."),
+        SODAM_STORE_AGAIN(Cut.SODAM_SHOCK, Speaker.MINU, Expression.SURPRISED, "나루 창고에서?"),
+        SODAM_REASON(Cut.SODAM_NAME, Speaker.SODAM, Expression.SAD, "네. 거기에 불이 나서 강 건너로 도망가는 거라고…."),
+        SODAM_WHEN(Cut.SODAM_SHOCK, Speaker.MINU, Expression.TENSE, "잠깐만. 그 얘기를 언제 들었어?"),
+        SODAM_DAY(Cut.SODAM_NAME, Speaker.SODAM, Expression.TENSE, "해 지기 전이요."),
+        SODAM_EARLY(Cut.SODAM_SHOCK, Speaker.MINU, Expression.SURPRISED, "해 지기 전이라고?"),
+        SODAM_RECALL(Cut.ALARM_SMOKE, "대장간 앞에서 철용과 함께 창고 쪽 불길을 처음 봤던 순간이 떠올랐다."),
+        SODAM_LATE(Cut.SODAM_SHOCK, Speaker.MINU, Expression.TENSE, "창고에 불이 난 건 조금 전이잖아."),
+        SODAM_PLANNED(Cut.SODAM_SHOCK, Speaker.MINU, Expression.TENSE, "그럼 저 사람들은 불이 날 걸 미리 알고 있었다는 거야?"),
+        SODAM_SIBLING(Cut.SODAM_NAME, Speaker.SODAM, Expression.SAD, "오빠. 제 동생은 어떻게 해요?"),
+        SODAM_ALIAS(Cut.SODAM_WRIST, Speaker.MINU, Expression.TENSE, "동생도 다른 이름을 쓰라고 했어?"),
+        SODAM_FIRST(Cut.SODAM_NAME, Speaker.SODAM, Expression.TENSE, "모르겠어요. 저보다 먼저 데려가서…."),
+        SODAM_LAST(Cut.SODAM_WRIST, Speaker.MINU, Expression.TENSE, "어디로 가는지는 들었어?"),
+        SODAM_POINT(Cut.SODAM_TREE, Speaker.SODAM, Expression.TENSE, "강 건너에 커다란 나무가 있죠?"),
+        SODAM_YES(Cut.SODAM_TREE, Speaker.MINU, Expression.NEUTRAL, "응."),
+        SODAM_TO_TREE(Cut.SODAM_TREE, Speaker.SODAM, Expression.TENSE, "거기로 데려간다고 했어요."),
+        SODAM_STEP(Cut.SODAM_COVER, "다시 발소리가 들렸다. 가게 앞 빗물 위로 등불이 어른거렸다."),
+        SODAM_SEARCH(Cut.SODAM_COVER, Speaker.PORTER, Expression.ANGRY, "이 근처에 있을 거야. 집 뒤쪽도 찾아봐!"),
+        SODAM_FORK(Cut.SODAM_COVER, Speaker.MINU, Expression.TENSE, "뱃사공 아저씨를 찾으려면 윗길로 가야 해. 창고는 반대쪽인데…."),
+        SODAM_CHOICE(Cut.SODAM_COVER, "창고로 가면 추격자에게 길을 들킨다. 윗길로 가면 재이와 철용의 안부를 확인할 수 없다."),
+        SODAM_TO_FIRE(Cut.SODAM_FIRE, "민우는 소담의 손을 잡고 창고 쪽으로 달렸다. 등 뒤에서 짐꾼이 외쳤다."),
+        SODAM_TRAIL(Cut.SODAM_FIRE, Speaker.PORTER, Expression.ANGRY, "저기다! 창고 쪽으로 간다!"),
+        SODAM_TO_ROAD(Cut.SODAM_ROAD, "민우는 소담을 데리고 윗길로 올라갔다. 창고 쪽에서 들려오던 고함이 점점 멀어졌다."),
+        SODAM_SEEN(Cut.SODAM_COVER, Speaker.PORTER, Expression.ANGRY, "거기 숨어 있었구나!"),
+        SODAM_TOGETHER(Cut.SODAM_ROAD, "수레를 치우느라 뒤처진 짐꾼이 골목을 돌아왔다. 민우는 소담의 손을 잡고 눈앞의 계단으로 뛰었다."),
+        SODAM_SEPARATED(Cut.SODAM_APART, "짐꾼이 둘 사이로 뛰어들었다. 민우의 손을 놓친 소담이 모퉁이 너머로 사라졌다."),
+
+        // 16-B. 수상한 승선 기록
+        LOG_LOOK(Cut.LOG_BACK, "배에 오른 아이가 상자 쪽을 한 번 돌아봤다. 민우는 눈이 마주치자 고개를 살짝 끄덕였다."),
+        LOG_SORRY(Cut.RIVER_WATCH, Speaker.MINU, Expression.TENSE, "미안해. 조금만 참아 줘. 네 동생이 어디 있는지 꼭 알아낼게."),
+        LOG_BOOK(Cut.LOG_OPEN, "회색 두건을 쓴 남자가 등불 아래에서 작은 장부를 펼쳤다. 사람들의 이름이 빼곡했다."),
+        LOG_NAME(Cut.LOG_ASK, Speaker.SCRIBE, Expression.NEUTRAL, "이름이 뭐지?"),
+        LOG_QUIET(Cut.LOG_ASK, Speaker.RIVER_GIRL, Expression.TENSE, "……."),
+        LOG_COACH(Cut.LOG_ASK, Speaker.PORTER, Expression.ANGRY, "아까 가르쳐 줬잖아. 대답해."),
+        LOG_ALIAS(Cut.LOG_ASK, Speaker.RIVER_GIRL, Expression.SAD, "……재이요."),
+        LOG_JAEI(Cut.RIVER_SHOCK, Speaker.MINU, Expression.TENSE, "재이 씨 이름을 왜 저 아이가…?"),
+        LOG_FROM(Cut.LOG_ASK, Speaker.SCRIBE, Expression.NEUTRAL, "어디서 왔고?"),
+        LOG_STORE(Cut.LOG_ASK, Speaker.RIVER_GIRL, Expression.TENSE, "나루 창고에서요."),
+        LOG_WHY(Cut.LOG_ASK, Speaker.SCRIBE, Expression.NEUTRAL, "강은 왜 건너는 거지?"),
+        LOG_FIRE(Cut.LOG_ASK, Speaker.RIVER_GIRL, Expression.SAD, "창고에 불이 나서요…."),
+        LOG_DONE(Cut.LOG_OPEN, Speaker.SCRIBE, Expression.NEUTRAL, "됐어. 저 안쪽에 앉혀."),
+        LOG_INK(Cut.LOG_WRITE, "회색 두건의 남자가 장부에 아이의 이름을 적었다. 짐꾼이 뱃전에 몸을 기댔다."),
+        LOG_QUESTION(Cut.LOG_WRITE, Speaker.PORTER, Expression.TENSE, "그런데 그건 일일이 왜 적는 거야?"),
+        LOG_ALL(Cut.LOG_WRITE, Speaker.SCRIBE, Expression.NEUTRAL, "강을 건너는 사람은 전부 기록해 둬야 해."),
+        LOG_RAIN(Cut.LOG_WRITE, Speaker.PORTER, Expression.TENSE, "이런 날에도?"),
+        LOG_GUARDS(Cut.LOG_WRITE, Speaker.SCRIBE, Expression.TENSE, "경비대에서 나중에 확인하러 오면 뭐라고 할 건데?"),
+        LOG_TRUE(Cut.LOG_WRITE, Speaker.PORTER, Expression.TENSE, "하긴. 괜히 의심을 살 필요는 없지."),
+        LOG_FIELDS(Cut.LOG_WRITE, Speaker.SCRIBE, Expression.NEUTRAL, "이름이랑 어디서 왔는지, 무슨 일로 강을 건너는지까지 다 맞춰 놔야 해."),
+        LOG_REASON(Cut.RIVER_WATCH, Speaker.MINU, Expression.TENSE, "저건 배를 타고 강을 건너는 사람들을 기록하는 장부구나."),
+        LOG_MOTIVE(Cut.RIVER_WATCH, Speaker.MINU, Expression.TENSE, "그런데 왜 저 아이를 재이 씨 이름으로 기록하는 거지?"),
+        LOG_WIND(Cut.LOG_PAGE, "강바람에 종이가 들렸다. 남자가 손으로 장부를 누르는 순간 등불이 펼쳐진 두 쪽을 환히 비췄다."),
+        LOG_LEAN(Cut.RIVER_WATCH, "민우가 선착장 끝에 쌓인 상자 틈으로 몸을 조금 더 내밀었다."),
+        LOG_OTHER(Cut.LOG_PAGE, Speaker.MINU, Expression.TENSE, "다른 사람들도 이름을 바꿔 적은 건 아닐까?"),
+        LOG_TEST(Cut.LOG_PAGE, "재이 외에 잘못 적힌 기록을 찾으세요."),
+        LOG_MINE(Cut.RIVER_SHOCK, Speaker.MINU, Expression.TENSE, "내 이름이 왜 저기 있어?"),
+        LOG_NEVER(Cut.RIVER_SHOCK, Speaker.MINU, Expression.TENSE, "난 강을 건넌 적이 없는데…."),
+        LOG_CLOSED(Cut.RIVER_WATCH, "남자가 장부를 덮었다. 다른 이름은 미처 읽지 못했다."),
+        LOG_MISS(Cut.RIVER_WATCH, Speaker.MINU, Expression.TENSE, "조금만 더 볼 수 있었으면 좋았을 텐데…."),
+        LOG_FIRST(Cut.LOG_ROUTE, Speaker.RIVER_MAN, Expression.TENSE, "먼저 데려간 애는?"),
+        LOG_THERE(Cut.LOG_ROUTE, Speaker.SCRIBE, Expression.NEUTRAL, "이미 도착했어."),
+        LOG_BIG_TREE(Cut.LOG_ROUTE, Speaker.RIVER_MAN, Expression.TENSE, "이번에도 큰 나무 쪽인가?"),
+        LOG_CHANGED(Cut.LOG_ROUTE, Speaker.SCRIBE, Expression.NEUTRAL, "아니. 거긴 이제 못 써."),
+        LOG_ASK_WHY(Cut.LOG_ROUTE, Speaker.RIVER_MAN, Expression.TENSE, "무슨 일이라도 생겼어?"),
+        LOG_NEW(Cut.LOG_ROUTE, Speaker.SCRIBE, Expression.TENSE, "누가 보고 있었던 모양이야. 이번엔 갈대밭 안쪽으로 들어갈 거야."),
+        LOG_START(Cut.LOG_SAIL, "배가 선착장을 떠났다. 노가 물을 가를 때마다 큰 나무 아래 불빛이 가까워졌다."),
+        LOG_TURN(Cut.LOG_REEDS, "나무에 닿기 전, 뱃머리가 하류 쪽으로 돌아갔다."),
+        LOG_FOLLOW(Cut.LOG_WATCH, Speaker.MINU, Expression.TENSE, "큰 나무가 아니라 갈대밭이라…."),
+        REED_TIED(Cut.LOG_WATCH, Speaker.MINU, Expression.TENSE, "아까 뱃사공 아저씨랑 묶어 둔 배가 있어. 그 배라면 따라갈 수 있을지도 몰라."),
+        REED_ADRIFT(Cut.LOG_WATCH, Speaker.MINU, Expression.TENSE, "마지막 배까지 떠내려갔는데…. 강을 건너지 않고 따라갈 방법이 없을까?"),
+        REED_UNKNOWN(Cut.LOG_WATCH, Speaker.MINU, Expression.TENSE, "이 근처에 다른 배가 남아 있을까?"),
+        REED_PATH(Cut.LOG_REEDS, "강을 따라 이어진 둑길 아래로 선착장의 말뚝이 보였다. 뱃불이 갈대 사이로 깜빡였다."),
+        REED_CHOICE(Cut.LOG_REEDS, "둑길에선 배를 볼 수 있지만 강을 건널 수 없다. 나루를 살피는 사이엔 뱃불을 놓칠 수 있다."),
+        REED_CHASE(Cut.REED_RUN, "민우는 갈대 사이로 보이는 등불을 따라 둑길을 달렸다. 강 건너편에서 짧은 휘파람이 들렸다."),
+        REED_FOUND(Cut.REED_BOAT, "말뚝을 감은 매듭은 그대로였다. 민우는 노가 배 안에 있는 걸 확인하고 밧줄을 풀기 시작했다."),
+        REED_GONE(Cut.REED_EMPTY, "끊어진 밧줄만 물살에 흔들렸다. 선착장 끝까지 살피고 돌아오니 뱃불마저 보이지 않았다."),
+        REED_TIMEOUT(Cut.REED_LOST, "어디로 갈지 망설이는 사이, 갈대밭 너머로 배의 등불이 사라졌다."),
+
+        // 16-C. 들켜 버린 민우
+        PIER_TRAP(Cut.RIVER_SHIELD, "앞에는 등불을 든 남자, 돌계단에는 짐꾼이 버티고 있었다. 한 발만 더 물러서면 강이었다."),
+        PIER_WHO(Cut.RIVER_SHIELD, Speaker.RIVER_MAN, Expression.TENSE, "다시 묻겠다. 넌 누구야?"),
+        PIER_REPLY(Cut.RIVER_SHIELD, Speaker.MINU, Expression.TENSE, "그건 제가 묻고 싶은데요."),
+        PIER_RECOGNIZE(Cut.PIER_PORTER, Speaker.PORTER, Expression.TENSE, "잠깐. 너…."),
+        PIER_NEAR(Cut.PIER_PORTER, "짐꾼이 등불 가까이 다가와 민우의 얼굴을 확인했다."),
+        PIER_SMITH(Cut.PIER_PORTER, Speaker.PORTER, Expression.TENSE, "대장간에 있던 녀석이잖아."),
+        PIER_FORGE(Cut.PIER_DEAL, Speaker.RIVER_MAN, Expression.TENSE, "대장간?"),
+        PIER_APPRENTICE(Cut.PIER_DEAL, Speaker.PORTER, Expression.TENSE, "만복이 데리고 있는 견습생이야."),
+        PIER_PALM(Cut.PIER_DEAL, Speaker.RIVER_MAN, Expression.TENSE, "그래? 손 좀 펴 봐."),
+        PIER_ASK_HANDS(Cut.PIER_HANDS, Speaker.MINU, Expression.TENSE, "왜요?"),
+        PIER_YEARS(Cut.PIER_HANDS, Speaker.RIVER_MAN, Expression.TENSE, "쇠를 다룬 지 얼마나 됐지?"),
+        PIER_CARE(Cut.PIER_HANDS, Speaker.MINU, Expression.TENSE, "……그게 왜 궁금한데요?"),
+        PIER_SKILL(Cut.PIER_HANDS, Speaker.RIVER_MAN, Expression.TENSE, "열쇠도 만들 줄 아나?"),
+        PIER_SURPRISE(Cut.PIER_KEY, Speaker.MINU, Expression.SURPRISED, "열쇠요?"),
+        PIER_GLANCE(Cut.PIER_DEAL, "낯선 남자가 민우의 손에서 시선을 떼고 짐꾼을 돌아봤다."),
+        PIER_INSTEAD(Cut.PIER_DEAL, Speaker.RIVER_MAN, Expression.TENSE, "굳이 대장장이를 데려올 필요가 없을지도 모르겠군."),
+        PIER_ABLE(Cut.PIER_DEAL, Speaker.PORTER, Expression.TENSE, "저 녀석이 할 수 있겠어?"),
+        PIER_TRY(Cut.PIER_DEAL, Speaker.RIVER_MAN, Expression.TENSE, "직접 시켜 보면 알겠지."),
+        PIER_OFFER(Cut.PIER_KEY, Speaker.MINU, Expression.TENSE, "제가 도와드리면 이 아이는 보내 주실 건가요?"),
+        PIER_BARGAIN(Cut.PIER_DEAL, Speaker.RIVER_MAN, Expression.TENSE, "그래. 네가 협조한다면야."),
+        PIER_DONT(Cut.PIER_WHISPER, Speaker.RIVER_GIRL, Expression.SAD, "오빠…. 믿으면 안 돼요."),
+        PIER_GUST(Cut.PIER_WIND, "강한 바람에 등불이 크게 흔들렸다. 남자가 한 손으로 불빛을 가렸다."),
+        PIER_GAP(Cut.PIER_CRATE, "발밑의 밧줄 너머로 나무 상자가 보였다. 짐꾼이 막고 선 돌계단까지는 세 걸음이었다."),
+        PIER_RISK(Cut.PIER_CRATE, Speaker.MINU, Expression.TENSE, "이대로 따라가면 저 사람들이 뭘 하려는지 알 수 있어. 하지만 저 애를 정말 보내 줄까?"),
+        PIER_CHOICE(Cut.PIER_CRATE, "배에 오르면 아이를 남자에게 맡겨야 한다. 상자를 밀어 길을 트면 협상할 기회는 사라진다."),
+        PIER_ACCEPT(Cut.PIER_KEY, Speaker.MINU, Expression.TENSE, "만들 수 있어요. 대신 아이부터 풀어 주세요."),
+        PIER_CHEAT(Cut.PIER_DEAL, Speaker.RIVER_MAN, Expression.TENSE, "솜씨를 확인하면 풀어 주마. 둘 다 태워."),
+        PIER_BOARD(Cut.PIER_WILLING, "민우는 제 발로 배에 올랐다. 두 손은 자유로웠지만 아이는 벌써 배 안에 앉아 있었다."),
+        PIER_READY(Cut.PIER_CRATE, Speaker.MINU, Expression.TENSE, "내가 밀면 계단으로 뛰어!"),
+        PIER_TEST(Cut.PIER_CRATE, "상자를 힘껏 밀어 넘어뜨리세요"),
+        PIER_FALL(Cut.PIER_TOPPLE, "상자가 넘어지자 짐꾼이 옆으로 비켜섰다. 민우가 아이를 앞세워 계단을 뛰어올랐다."),
+        PIER_LOOSE(Cut.PIER_UNTIE, "돌계단 위 모퉁이에 몸을 숨긴 민우가 아이의 손목에서 밧줄을 풀었다."),
+        PIER_FAIL(Cut.PIER_PORTER, "상자가 기우뚱하다 멈췄다. 짐꾼이 민우를 가리켰다. 등불을 든 남자가 뒤에서 민우의 팔을 붙잡았다."),
+        PIER_LATE(Cut.PIER_DEAL, "등불이 다시 민우의 얼굴을 비췄다. 뒤로 다가온 짐꾼이 민우의 두 팔을 붙들었다."),
+        PIER_BOUND(Cut.PIER_CAPTIVE, "두 손이 묶인 민우가 아이 옆에 앉혀졌다. 배가 선착장에서 멀어지기 시작했다.");
 
         final Cut cut;
         final Speaker speaker;
@@ -6026,6 +6392,8 @@ final class OpeningStory {
     LedgerChoice ledgerChoice = LedgerChoice.UNRECORDED;
     AlarmChoice alarmChoice = AlarmChoice.UNRECORDED;
     RiverChoice riverChoice = RiverChoice.UNRECORDED;
+    BankChoice bankChoice = BankChoice.UNRECORDED;
+    BankOutcome bankOutcome = BankOutcome.PENDING;
     CellarChoice cellarChoice = CellarChoice.UNRECORDED;
     LiftOutcome liftOutcome = LiftOutcome.PENDING;
     ExitChoice exitChoice = ExitChoice.UNRECORDED;
@@ -6174,6 +6542,26 @@ final class OpeningStory {
         return entryChoice == EntryChoice.CLIMB ? Beat.HOMECOMING_INSIDE : Beat.HOMECOMING_OUTSIDE;
     }
 
+    void chooseBank(Beat expected, BankChoice choice) {
+        if (beat != expected || !beat.isBankChoice()) return;
+        if (choice != BankChoice.TIMEOUT && choice.prompt != beat) return;
+        bankChoice = choice;
+        beat = switch (choice) {
+            case WAREHOUSE -> Beat.SODAM_TO_FIRE;
+            case BOATMAN -> Beat.SODAM_TO_ROAD;
+            case DIKE -> Beat.REED_CHASE;
+            case BOAT -> canCrossByBoat() ? Beat.REED_FOUND : Beat.REED_GONE;
+            case ACCEPT -> Beat.PIER_ACCEPT;
+            case ESCAPE -> Beat.PIER_READY;
+            case TIMEOUT -> switch (beat) {
+                case SODAM_CHOICE -> Beat.SODAM_SEEN;
+                case REED_CHOICE -> Beat.REED_TIMEOUT;
+                default -> Beat.PIER_LATE;
+            };
+            default -> throw new IllegalStateException();
+        };
+    }
+
     void chooseRiver(RiverChoice choice) {
         if (beat != Beat.RIVER_CHOICE || choice == RiverChoice.UNRECORDED) return;
         riverChoice = choice;
@@ -6286,6 +6674,18 @@ final class OpeningStory {
     void finishAction(Beat expected, boolean success) {
         if (beat != expected) return;
         beat = switch (beat) {
+            case CART_TEST -> {
+                bankOutcome = success ? BankOutcome.BLOCKED : BankOutcome.JAMMED;
+                yield success ? Beat.CART_CLEAR : Beat.CART_JAM;
+            }
+            case LOG_TEST -> {
+                bankOutcome = success ? BankOutcome.READ : BankOutcome.MISSED;
+                yield success ? Beat.LOG_MINE : Beat.LOG_CLOSED;
+            }
+            case PIER_TEST -> {
+                bankOutcome = success ? BankOutcome.ESCAPED : BankOutcome.CAUGHT;
+                yield success ? Beat.PIER_FALL : Beat.PIER_FAIL;
+            }
             case LIFT_TEST, LIFT_SORE -> {
                 liftOutcome = success ? LiftOutcome.OPEN : LiftOutcome.BROKEN;
                 yield success ? Beat.LIFT_BLOCK : Beat.LIFT_DROP;
@@ -6406,6 +6806,9 @@ final class OpeningStory {
     TextKind textKind() {
         if (beat.speaker == Speaker.NARRATOR) return TextKind.NARRATION;
         return switch (beat) {
+            case SODAM_LATE, SODAM_PLANNED, LOG_SORRY, LOG_JAEI, LOG_REASON,
+                    LOG_MOTIVE, LOG_OTHER, LOG_MINE, LOG_NEVER, LOG_MISS,
+                    LOG_FOLLOW, REED_TIED, REED_ADRIFT, REED_UNKNOWN, PIER_RISK -> TextKind.THOUGHT;
             case POST_REACTION -> repair == Repair.SCABBARD ? TextKind.THOUGHT : TextKind.DIALOGUE;
             case CHOICE, LANE, POST_WONDER, POST_CHOICE, DIKE_CHOICE, UPSTREAM_REACT,
                     OFFICE_LISTEN, OFFICE_LOCKED, OFFICE_CHOICE, CHASE_REACT, CHASE_MISS,
@@ -6560,6 +6963,14 @@ final class OpeningStory {
     // Each choice occurs at most once, in order. The recorded answers also work
     // as a history for existing saves and omit choices on paths we never took.
     Beat previousChoice() {
+        if (bankChoice != BankChoice.UNRECORDED) {
+            return switch (riverChoice) {
+                case FREE -> Beat.SODAM_CHOICE;
+                case HIDE -> Beat.REED_CHOICE;
+                case TIMEOUT -> Beat.PIER_CHOICE;
+                default -> throw new IllegalStateException();
+            };
+        }
         if (riverChoice != RiverChoice.UNRECORDED) return Beat.RIVER_CHOICE;
         if (exitChoice != ExitChoice.UNRECORDED) return Beat.EXIT_CHOICE;
         if (cellarChoice != CellarChoice.UNRECORDED) return Beat.CELLAR_CHOICE;
@@ -6591,7 +7002,15 @@ final class OpeningStory {
             struggleOutcome = StruggleOutcome.PENDING;
         }
         switch (target) {
-            case RIVER_CHOICE -> riverChoice = RiverChoice.UNRECORDED;
+            case SODAM_CHOICE, REED_CHOICE -> bankChoice = BankChoice.UNRECORDED;
+            case PIER_CHOICE -> {
+                bankChoice = BankChoice.UNRECORDED;
+                bankOutcome = BankOutcome.PENDING;
+            }
+            case RIVER_CHOICE -> {
+                riverChoice = RiverChoice.UNRECORDED;
+                bankOutcome = BankOutcome.PENDING;
+            }
             case EXIT_CHOICE -> exitChoice = ExitChoice.UNRECORDED;
             case CELLAR_CHOICE -> {
                 cellarChoice = CellarChoice.UNRECORDED;
@@ -6650,6 +7069,8 @@ final class OpeningStory {
         ledgerChoice = LedgerChoice.UNRECORDED;
         alarmChoice = AlarmChoice.UNRECORDED;
         riverChoice = RiverChoice.UNRECORDED;
+        bankChoice = BankChoice.UNRECORDED;
+        bankOutcome = BankOutcome.PENDING;
         fireChoice = FireChoice.UNRECORDED;
         fireOutcome = FireOutcome.PENDING;
         escortChoice = EscortChoice.UNRECORDED;
