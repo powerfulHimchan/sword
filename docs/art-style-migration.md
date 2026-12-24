@@ -511,3 +511,73 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - [x] `village-panels.webp`
 - [x] `alarm-fork-empty.webp`
 - [x] `alarm-pursuit-empty.webp`
+
+## Batch 10 — witness branches, interactive props, ledger and river panorama
+
+56 additional graphics. Reviewed records cart, rope, alley, guard-post and ledger variants as well as witness handoff and pursuit variants, prisoner restraint, lantern extinguishing, sleeve/wrist grasp and release, and burnt ledger continuity. Replaced sword repair detail insets, Jaei palm scratch, movable shutter and ledger, and the river-light panorama. The repositioned flashing signal and touch target use the same coordinates in LandingView. The full entry page uses the original legible Korean ink overlay atop new parchment; reviewed the composite. Original sizes and alpha retained.
+
+- [x] `bound-scabbard.webp`
+- [x] `ember-book.webp`
+- [x] `ember-panel.webp`
+- [x] `ember-row.webp`
+- [x] `entry-page.webp`
+- [x] `lamp-pan.webp`
+- [x] `palm-scratch.webp`
+- [x] `record-conceal.webp`
+- [x] `record-page.webp`
+- [x] `witness-bound.webp`
+- [x] `witness-browse.webp`
+- [x] `witness-door.webp`
+- [x] `witness-dusk.webp`
+- [x] `witness-entrance.webp`
+- [x] `witness-exchange.webp`
+- [x] `witness-flame.webp`
+- [x] `witness-flee.webp`
+- [x] `witness-fork-empty.webp`
+- [x] `witness-fork.webp`
+- [x] `witness-free.webp`
+- [x] `witness-height.webp`
+- [x] `witness-hood.webp`
+- [x] `witness-kneel.webp`
+- [x] `witness-lamp.webp`
+- [x] `witness-offer.webp`
+- [x] `witness-pass-empty.webp`
+- [x] `witness-pass.webp`
+- [x] `witness-question.webp`
+- [x] `witness-read-empty.webp`
+- [x] `witness-read.webp`
+- [x] `witness-release.webp`
+- [x] `witness-scorched.webp`
+- [x] `witness-shame.webp`
+- [x] `witness-show.webp`
+- [x] `witness-sleeve.webp`
+- [x] `witness-tail.webp`
+- [x] `witness-watch.webp`
+- [x] `witness-wound.webp`
+- [x] `witness-wrist.webp`
+- [x] `wrapped-grip.webp`
+
+- [x] `record-drain.webp`
+- [x] `record-escape.webp`
+- [x] `record-pouch.webp`
+- [x] `record-standoff.webp`
+- [x] `record-shout.webp`
+- [x] `record-spill.webp`
+- [x] `record-arrive.webp`
+- [x] `record-exit.webp`
+- [x] `record-peek.webp`
+- [x] `record-untie.webp`
+- [x] `record-plan.webp`
+- [x] `record-hide.webp`
+- [x] `record-entry.webp`
+- [x] `record-fall.webp`
+- [x] `record-lamp.webp`
+- [x] `record-desk.webp`
+
+### Intentionally retained exact evidence/overlay artwork
+
+- `record-note.webp`: exact handwritten Korean order must remain legible.
+- `entry-ink.webp`: original Korean entry overlay preserves exact text and coordinates.
+- `entry-slip.webp`: exact torn name clue.
+- `entry-occupation.webp`: exact burned occupation clue.
+- `stamp.webp`: exact red seal and transparent stamping sprite.

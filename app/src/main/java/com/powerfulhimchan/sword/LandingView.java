@@ -20,6 +20,8 @@ final class LandingView {
     // Lantern glass centers, measured from each new 1000px-normalized motion frame.
     private static final int[] LAMP_X = {725, 707, 602, 609, 672, 803};
     private static final int[] LAMP_Y = {867, 846, 850, 721, 459, 547};
+    // Flashing signal near the right-hand dock; rendering and hit testing share this point.
+    private static final int SIGNAL_X = 2540, SIGNAL_Y = 610;
     private static final int[] COLORS = {0xffb16537, 0xffb08b43, 0xff914737};
     private final SceneAction a;
     private final Bitmap[] frames;
@@ -169,10 +171,10 @@ final class LandingView {
             c.drawLine(u-23,v,u+24,v,p);
         }
         boolean lit = a.elapsedMs()%1000 < 520;
-        shine(c,2540,526,lit ? 135 : 20);
+        shine(c,SIGNAL_X,SIGNAL_Y,lit ? 135 : 20);
         if (lit) {
             fill(0xffffee9f);
-            c.drawCircle(2540,526,19,p);
+            c.drawCircle(SIGNAL_X,SIGNAL_Y,19,p);
         }
         c.restore();
         block(c,85,880,915,956,30,0xde171525);
@@ -327,7 +329,7 @@ final class LandingView {
             }
             case LIGHTS -> {
                 if (moved) a.pan(Math.round(panStart + (start-x)*.5f));
-                if (up && !moved) a.inspectLight(Math.abs(x+2*a.progress()-2540)<123 && Math.abs(y-526)<124);
+                if (up && !moved) a.inspectLight(Math.abs(x+2*a.progress()-SIGNAL_X)<123 && Math.abs(y-SIGNAL_Y)<124);
             }
             case DIVE -> {
                 if (down || up) a.dive(down,now);
