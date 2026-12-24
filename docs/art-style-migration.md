@@ -671,3 +671,40 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - [x] `witness-shelf.webp`
 - [x] `witness-stun.webp`
 - [x] `witness-warehouse.webp`
+
+## Batch 11 continuation — entry and ember branches
+
+32 additional graphics: preserved window approach and reaching, pursuit and escape, paper handoff, intact and burned ledger, locked drawer, unlocking with key, guard gaze and oil lamp interactions.
+
+- [x] `ember-bolt.webp`
+- [x] `ember-browse.webp`
+- [x] `ember-cart-hold.webp`
+- [x] `ember-caught.webp`
+- [x] `ember-floor.webp`
+- [x] `ember-fork.webp`
+- [x] `ember-glance.webp`
+- [x] `ember-handover.webp`
+- [x] `ember-leave.webp`
+- [x] `ember-locked.webp`
+- [x] `ember-pass.webp`
+- [x] `ember-pry.webp`
+- [x] `ember-raise-key.webp`
+- [x] `ember-rip.webp`
+- [x] `ember-smoke.webp`
+- [x] `ember-take.webp`
+- [x] `ember-tip.webp`
+- [x] `ember-unlock.webp`
+- [x] `entry-assign.webp`
+- [x] `entry-climb.webp`
+- [x] `entry-duel.webp`
+- [x] `entry-enter.webp`
+- [x] `entry-face.webp`
+- [x] `entry-help.webp`
+- [x] `entry-kneel.webp`
+- [x] `entry-partner.webp`
+- [x] `entry-reach.webp`
+- [x] `entry-soot.webp`
+- [x] `entry-split.webp`
+- [x] `entry-steps.webp`
+- [x] `entry-trail.webp`
+- [x] `entry-twist.webp`
