@@ -442,3 +442,72 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - `forgery.webp`: original legible Korean letter and red seal.
 - `ledger-page.webp`: preserve the original exact 17th-entry Korean text and name.
 - `blank.webp`: preserve the exact paper and stamp-target geometry, already a parchment prop.
+
+## Batch 9 — chapter-one completion and chapter-two fire/escort/alley scenes
+
+64 additional graphics. Completed all chapter-one directly referenced illustration cuts (305 restyled, five exact Korean evidence/target sheets retained), as well as both dynamic fix-panels variants and both remaining empty-handed alarm branch overrides. Reassembled eight composite cuts from already-restyled matching source illustrations with the original panel layout (gate/water and boat outcomes, both chain repair variants), inspected each to preserve story continuity. Regenerated case-open and five remaining comic cuts independently, preserving the seal, paper and gaze clues. All 48 new chapter-two fire/escort/alley illustrations retain the correct handoffs, doors, visible faces and signals.
+
+- [x] `alley-cart.webp`
+- [x] `alley-corner.webp`
+- [x] `alley-details.webp`
+- [x] `alley-empty.webp`
+- [x] `alley-face.webp`
+- [x] `alley-handoff.webp`
+- [x] `alley-hide.webp`
+- [x] `alley-knot.webp`
+- [x] `alley-listen.webp`
+- [x] `alley-pair.webp`
+- [x] `alley-push.webp`
+- [x] `alley-rope.webp`
+- [x] `case-open.webp`
+- [x] `drain-panels.webp`
+- [x] `drop-panels.webp`
+- [x] `escort-alley.webp`
+- [x] `escort-crowd.webp`
+- [x] `escort-empty.webp`
+- [x] `escort-family.webp`
+- [x] `escort-fork.webp`
+- [x] `escort-glare.webp`
+- [x] `escort-grab.webp`
+- [x] `escort-late.webp`
+- [x] `escort-order.webp`
+- [x] `escort-rail.webp`
+- [x] `escort-report.webp`
+- [x] `escort-reveal.webp`
+- [x] `escort-sheath.webp`
+- [x] `escort-sleeve.webp`
+- [x] `escort-sparks.webp`
+- [x] `escort-stairs.webp`
+- [x] `escort-trail.webp`
+- [x] `escort-turn.webp`
+- [x] `escort-wall.webp`
+- [x] `escort-warning.webp`
+- [x] `fire-arrive.webp`
+- [x] `fire-bar.webp`
+- [x] `fire-captain.webp`
+- [x] `fire-crash.webp`
+- [x] `fire-distract.webp`
+- [x] `fire-front.webp`
+- [x] `fire-gap.webp`
+- [x] `fire-handoff.webp`
+- [x] `fire-look.webp`
+- [x] `fire-lower.webp`
+- [x] `fire-open.webp`
+- [x] `fire-push.webp`
+- [x] `fire-rally.webp`
+- [x] `fire-safe.webp`
+- [x] `fire-whisper.webp`
+- [x] `fire-window.webp`
+- [x] `fix-panels-jaei.webp`
+- [x] `fix-panels-lamp.webp`
+- [x] `follow-panels.webp`
+- [x] `late-panels.webp`
+- [x] `lock-panels.webp`
+- [x] `paper-late-panels.webp`
+- [x] `post-panels.webp`
+- [x] `ring-panels.webp`
+- [x] `take-panels.webp`
+- [x] `tie-panels.webp`
+- [x] `village-panels.webp`
+- [x] `alarm-fork-empty.webp`
+- [x] `alarm-pursuit-empty.webp`
