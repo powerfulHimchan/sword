@@ -198,3 +198,38 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - [x] `upstream.webp`
 - [x] `wrap-blanket.webp`
 - [x] `wrap-cloak.webp`
+
+## Batch 5 — chain repair, pier, bell and gate variants
+
+30 further graphics, including the repaired chain with its connecting ring, tools, wheel poses, correct cloak variants, ordinary-clothed gate keeper and bell/river scenes. Original dimensions and story/interaction semantics preserved. Held back high-water tiles where the generated pier was dry, injured poses without the bandage, or guard-post without visible sword.
+
+- [x] `bell-high.webp`
+- [x] `bell.webp`
+- [x] `boat-cover.webp`
+- [x] `crate-handle.webp`
+- [x] `crate-ring.webp`
+- [x] `descend-high.webp`
+- [x] `descend.webp`
+- [x] `escort-cloak.webp`
+- [x] `gate-crack.webp`
+- [x] `gate-raised.webp`
+- [x] `hold-jaei.webp`
+- [x] `hold-keeper.webp`
+- [x] `hold-lamp.webp`
+- [x] `link-gap.webp`
+- [x] `linked.webp`
+- [x] `office-open.webp`
+- [x] `open-window.webp`
+- [x] `pier.webp`
+- [x] `point-cloak.webp`
+- [x] `roles.webp`
+- [x] `signal-bell.webp`
+- [x] `signal-return-high.webp`
+- [x] `signal-return.webp`
+- [x] `stay.webp`
+- [x] `tools-empty.webp`
+- [x] `tools-flood.webp`
+- [x] `tools-search.webp`
+- [x] `wheel-ready.webp`
+- [x] `wheel-stop.webp`
+- [x] `wind.webp`
