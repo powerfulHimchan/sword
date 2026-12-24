@@ -149,3 +149,52 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - [x] `village-handoff.webp`
 - [x] `village-mother.webp`
 - [x] `window-exit.webp`
+
+## Batch 4 — bridge rescue, rope throw comic cuts and office pursuit
+
+44 further graphics, including all three individually restyled rope-throw comic cuts with original panel layout and flood/injury variants. Calibrated and visually composited the repair variants for 12 changed cuts. Reviewed wet/dry ledge continuity, rescue props and door/office clues. The guard-post standing, point-cloak, escort-cloak, and office-open remain pending due to clue or costume continuity. The guard-post light clue and bridge shout have been corrected.
+
+- [x] `badge.webp`
+- [x] `bar-detail.webp`
+- [x] `bridge-shout.webp`
+- [x] `captain-lamp.webp`
+- [x] `captain-throw.webp`
+- [x] `catch-current-high.webp`
+- [x] `catch-current.webp`
+- [x] `catch-throw-high.webp`
+- [x] `catch-throw.webp`
+- [x] `chase-alley.webp`
+- [x] `chase-back.webp`
+- [x] `chase-fork.webp`
+- [x] `chase-wall.webp`
+- [x] `escort-blanket.webp`
+- [x] `fugitive.webp`
+- [x] `gate-dark.webp`
+- [x] `gate-lit.webp`
+- [x] `guard-post-light.webp`
+- [x] `haul.webp`
+- [x] `hurt-throw-normal.webp`
+- [x] `keeper-stands.webp`
+- [x] `lamp-raised.webp`
+- [x] `lamp-switch.webp`
+- [x] `lift-bar.webp`
+- [x] `minu-throw-high.webp`
+- [x] `minu-throw-normal.webp`
+- [x] `office-door.webp`
+- [x] `office-flood.webp`
+- [x] `office-fork.webp`
+- [x] `over-rail.webp`
+- [x] `pass-lantern.webp`
+- [x] `point-blanket.webp`
+- [x] `return-bar.webp`
+- [x] `rope-pull.webp`
+- [x] `safe-deck.webp`
+- [x] `submerged.webp`
+- [x] `tree-hit-high.webp`
+- [x] `tree-hit.webp`
+- [x] `tree-near-high.webp`
+- [x] `tree-near.webp`
+- [x] `upstream-drop.webp`
+- [x] `upstream.webp`
+- [x] `wrap-blanket.webp`
+- [x] `wrap-cloak.webp`
