@@ -1,8 +1,8 @@
-# Art style migration — work in progress
+# Art style migration — completed
 
 Target: 1990s theatrical hand-drawn animation, soft painted watercolor backgrounds, clean cel contours, expressive but consistent character designs. Preserve story timing, layouts, continuity, lighting, interactions and saved choices. Minu keeps naturally short brown hair, not exaggerated curls. Keep the sword scabbard and grip repair variants visually distinct.
 
-This is a partial art update, not a complete conversion or a new APK. Each batch preserves the original asset paths and dimensions. Motion sequences are replaced as a complete set; portrait sheets retain the 3×2 order neutral/surprised/angry, happy/sad/tense. Recheck precise sight, touch, prop and sword overlay coordinates whenever the corresponding art is replaced. Do not apply a contact-sheet tile if it alters story facts, adds/removes a character or loses an interactive clue. All other existing assets remain unchanged and pending review.
+The existing WebP artwork inventory is fully reviewed: 772 restyled assets, 10 deliberately retained exact evidence and interaction overlays, 0 pending. The original paths, dimensions and alpha transparency are preserved. The two existing leather PNG overlays are retained for compatibility and calibrated to the new blade artwork. Motion sequences are replaced as complete sets; portrait sheets retain the 3×2 order neutral/surprised/angry, happy/sad/tense. Bridge gate placement, sword repair overlays, lantern signal/touch coordinates and other relevant scene hit areas have been visually reviewed. Story logic and saved choices are unchanged. Sixteen pure-Java regression programs passed; no Android APK build or device test was performed for this art migration. The original paper and seal images listed below are intentional exceptions to protect legibility and interaction geometry.
 
 ## Updated and decoded in this batch
 - [x] `blade-repair.webp`
@@ -835,3 +835,40 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - [x] `work-report.webp`
 - [x] `work-room.webp`
 - [x] `work-talk.webp`
+
+## Final batch — river ledger and pier escape branches
+
+32 additional graphics. Reviewed the boatman, scribe, porter and girl identities, intact wrist restraints and release, ledger and actual Korean passenger-book overlay, distant signal and boat direction, crate and tied/empty dock variants, rescued girl and fire continuity. No unresolved artwork remains.
+
+- [x] `ferry-shelter.webp`
+- [x] `list-fire.webp`
+- [x] `list-jaei.webp`
+- [x] `list-porter.webp`
+- [x] `log-ask.webp`
+- [x] `log-back.webp`
+- [x] `log-open.webp`
+- [x] `log-page.webp`
+- [x] `log-reeds.webp`
+- [x] `log-route.webp`
+- [x] `log-sail.webp`
+- [x] `log-watch.webp`
+- [x] `log-write.webp`
+- [x] `pier-captive.webp`
+- [x] `pier-crate.webp`
+- [x] `pier-deal.webp`
+- [x] `pier-hands.webp`
+- [x] `pier-key.webp`
+- [x] `pier-porter.webp`
+- [x] `pier-topple.webp`
+- [x] `pier-untie.webp`
+- [x] `pier-whisper.webp`
+- [x] `pier-willing.webp`
+- [x] `pier-wind.webp`
+- [x] `reed-boat.webp`
+- [x] `reed-empty.webp`
+- [x] `reed-lost.webp`
+- [x] `reed-run.webp`
+- [x] `sodam-apart.webp`
+- [x] `sodam-fire.webp`
+- [x] `sodam-road.webp`
+- [x] `sodam-tree.webp`
