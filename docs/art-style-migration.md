@@ -233,3 +233,56 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - [x] `wheel-ready.webp`
 - [x] `wheel-stop.webp`
 - [x] `wind.webp`
+
+## Batch 6 — office clues, boat rescue and branch outcomes
+
+48 additional graphics. Verified the five-petal badge, broken chain gap and repaired wheel, wet and dry pier/boat scenes, injured hand bandage, distinct branch outcomes and guard introduction. Reviewed the large grid for each scene and retained exact dimensions. Held back guard-post (missing sword) and boat-memory (identity clue revealed too early) until they can be recreated faithfully.
+
+- [x] `boat-adrift.webp`
+- [x] `boat-bell.webp`
+- [x] `boat-cover-high.webp`
+- [x] `boat-exit-high.webp`
+- [x] `boat-exit.webp`
+- [x] `boat-farewell.webp`
+- [x] `boat-moored.webp`
+- [x] `boat-peek-high.webp`
+- [x] `boat-peek.webp`
+- [x] `boat-plea.webp`
+- [x] `boat-secure.webp`
+- [x] `boat-talk-high.webp`
+- [x] `boat-talk.webp`
+- [x] `boat-theft.webp`
+- [x] `captain-ascent.webp`
+- [x] `captain-comfort.webp`
+- [x] `chain.webp`
+- [x] `dike-party.webp`
+- [x] `dike-support.webp`
+- [x] `far-dark.webp`
+- [x] `far-light.webp`
+- [x] `group-seated.webp`
+- [x] `group-standing.webp`
+- [x] `guard-face.webp`
+- [x] `guard-paper.webp`
+- [x] `guard-run.webp`
+- [x] `keeper-exit.webp`
+- [x] `keeper-seated.webp`
+- [x] `keeper-support.webp`
+- [x] `office-arrival.webp`
+- [x] `order-lamp.webp`
+- [x] `pier-ascent.webp`
+- [x] `pier-high.webp`
+- [x] `pier-voices.webp`
+- [x] `pin-handoff.webp`
+- [x] `pin-reverse.webp`
+- [x] `reunion-river.webp`
+- [x] `reunion.webp`
+- [x] `signal-bell-high.webp`
+- [x] `stay-high.webp`
+- [x] `street-drained.webp`
+- [x] `street-overflow.webp`
+- [x] `wheel-locked.webp`
+- [x] `wheel-relief.webp`
+- [x] `wheel-rupture.webp`
+- [x] `wheel-seated.webp`
+- [x] `wheel-standing.webp`
+- [x] `wind-hurt.webp`
