@@ -487,38 +487,32 @@ final class ForgeView extends View {
     }
 
     Bitmap sceneImage(Cut cut, OpeningStory.Repair repair) {
-        // These wide views share the same 480px bridge background. Composite the
-        // closed doors once when decoding, before any phone-specific crop.
-        boolean bridgeView = switch (cut) {
-            case BRIDGE_HANDOFF, BRIDGE_LISTEN, BRIDGE_LANTERN_SEARCH, BRIDGE_MINU_ARRIVES,
-                    BRIDGE_RETURN, BRIDGE_SECOND_LIGHT, BRIDGE_SWORD_TRANSFER, BRIDGE_BOTH_LIGHTS,
-                    BRIDGE_SHOUT, TWO_LANTERNS, BRIDGE_ROPE, BRIDGE_BLANKET, CALL_RAILING,
-                    CALL_BLANKET, LOWER_ROPE, LAMP_SWITCH, UPSTREAM, UPSTREAM_DROP, CAPTAIN_THROW,
-                    HAUL, OVER_RAIL, SAFE_DECK, WRAP_BLANKET, WRAP_CLOAK, POINT_BLANKET,
-                    POINT_CLOAK -> true;
-            default -> false;
-        };
-        return image(cut.asset, bridgeView, SwordLeather.forCut(cut, repair));
+        // Each painted bridge cut has its own exact gate bounds. Composite
+        // the closed doors once when decoding, before the phone-specific crop.
+        return image(cut.asset, BridgeGatePlacement.forCut(cut), SwordLeather.forCut(cut, repair));
     }
 
     private Bitmap image(String name) {
-        return image(name, false, null);
+        return image(name, null, null);
     }
 
-    private Bitmap image(String name, boolean bridgeView, SwordLeather leather) {
+    private Bitmap image(String name, BridgeGatePlacement gate, SwordLeather leather) {
         // Rewinding can revisit this same illustration with the other repair.
-        String key = leather == null ? name : name + ":" + leather.asset;
+        String key = name + (gate == null ? "" : ":closed-gate")
+                + (leather == null ? "" : ":" + leather.asset);
         Bitmap bitmap = art.get(key);
         if (bitmap == null) {
             try (InputStream stream = getContext().getAssets().open(name)) {
                 BitmapFactory.Options options = new BitmapFactory.Options();
-                options.inMutable = bridgeView || leather != null;
+                options.inMutable = gate != null || leather != null;
                 bitmap = BitmapFactory.decodeStream(stream, null, options);
                 if (bitmap == null) {
                     throw new IOException("Invalid artwork: " + name);
                 }
-                if (bridgeView) {
-                    new Canvas(bitmap).drawBitmap(image("bridge-gate.webp"), 368, 88, null);
+                if (gate != null) {
+                    RectF target = new RectF(gate.left, gate.top, gate.right, gate.bottom);
+                    Paint gatePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                    new Canvas(bitmap).drawBitmap(image("bridge-gate.webp"), null, target, gatePaint);
                 }
                 if (leather != null) {
                     Canvas canvas = new Canvas(bitmap);

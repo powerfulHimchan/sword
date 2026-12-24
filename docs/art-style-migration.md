@@ -361,3 +361,84 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 
 - `false-order.webp`: preserve the Korean handwriting, wording and seal as an evidence prop.
 - `draft-order.webp`: preserve the incomplete wording and legible Korean handwriting.
+
+## Batch 8 — forge, ledger, alarm, comic panels and closed-gate overlay
+
+70 additional graphics. Verified all three street/player/shop gaze poses and the paper/number/hammer/mark clues. Original comic panel layouts preserved for office-split, free-panels, chase-panels and fix-panels. Replaced the closed-gate overlay with a matching transparent door sprite, calibrated the destination bounds for all 26 bridge variants, and reviewed composite previews (closed gate no longer obscures the entire new background). Added a pure-Java regression test for all 26 bounds. Held back case-open because the new illustration added a number/hammer mark to the seal.
+
+- [x] `alarm-door.webp`
+- [x] `alarm-fork.webp`
+- [x] `alarm-late.webp`
+- [x] `alarm-missed.webp`
+- [x] `alarm-porter-empty.webp`
+- [x] `alarm-porter.webp`
+- [x] `alarm-pursuit.webp`
+- [x] `alarm-rescue.webp`
+- [x] `alarm-smoke.webp`
+- [x] `bridge-gate.webp`
+- [x] `case-paper.webp`
+- [x] `chase-panels.webp`
+- [x] `cloak-look.webp`
+- [x] `cloak-turn.webp`
+- [x] `fix-panels.webp`
+- [x] `forge-brim.webp`
+- [x] `forge-bundle.webp`
+- [x] `forge-drop.webp`
+- [x] `forge-feign.webp`
+- [x] `forge-flee.webp`
+- [x] `forge-read.webp`
+- [x] `forge-relief.webp`
+- [x] `forge-rush.webp`
+- [x] `forge-startle.webp`
+- [x] `forge-ticket.webp`
+- [x] `free-panels.webp`
+- [x] `key-box.webp`
+- [x] `key-empty.webp`
+- [x] `key-old.webp`
+- [x] `key-shelf.webp`
+- [x] `ledger-badge.webp`
+- [x] `ledger-clasp.webp`
+- [x] `ledger-drawer.webp`
+- [x] `ledger-hidden.webp`
+- [x] `ledger-knock.webp`
+- [x] `ledger-sample.webp`
+- [x] `ledger-search.webp`
+- [x] `ledger-shown.webp`
+- [x] `letter-guard.webp`
+- [x] `look-player.webp`
+- [x] `look-shop.webp`
+- [x] `look-street.webp`
+- [x] `office-split.webp`
+- [x] `recall-bar.webp`
+- [x] `recall-guard.webp`
+- [x] `recall-shock.webp`
+- [x] `recall-window.webp`
+- [x] `report-guard.webp`
+- [x] `river-title.webp`
+- [x] `seal-captain.webp`
+- [x] `seal-guard.webp`
+- [x] `smith-alley.webp`
+- [x] `smith-cross.webp`
+- [x] `smith-grab.webp`
+- [x] `smith-knock.webp`
+- [x] `smith-offer.webp`
+- [x] `smith-read.webp`
+- [x] `smith-reunion.webp`
+- [x] `smith-signal.webp`
+- [x] `smith-talk.webp`
+- [x] `smith-tap.webp`
+- [x] `store-glance.webp`
+- [x] `ticket-mark.webp`
+- [x] `ticket-memory.webp`
+- [x] `ticket-number.webp`
+- [x] `two-book.webp`
+- [x] `two-empty.webp`
+- [x] `two-pin.webp`
+- [x] `two-talk.webp`
+- [x] `witness-lock.webp`
+
+### Intentionally retained exact evidence and interaction sheets
+
+- `forgery.webp`: original legible Korean letter and red seal.
+- `ledger-page.webp`: preserve the original exact 17th-entry Korean text and name.
+- `blank.webp`: preserve the exact paper and stamp-target geometry, already a parchment prop.
