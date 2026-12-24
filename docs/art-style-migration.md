@@ -286,3 +286,78 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - [x] `wheel-seated.webp`
 - [x] `wheel-standing.webp`
 - [x] `wind-hurt.webp`
+
+## Batch 7 — guard post, evidence, rescue, warehouse and paper pursuit
+
+65 further graphics. Guard-post sword now visible and both repair variants calibrated; boat memory still conceals identity. Independently rendered the triangular missing heel clue and the two-paper comparison, preserving the clues faithfully. Verified the water-level, door and injury variants. Held back store-glance, cloak-turn and cloak-look because gaze/pose distinctions require a separate redraw.
+
+- [x] `boat-memory.webp`
+- [x] `bridge-signal.webp`
+- [x] `captain-call.webp`
+- [x] `carry-elder.webp`
+- [x] `carry-flooded.webp`
+- [x] `carry-start-high.webp`
+- [x] `carry-start.webp`
+- [x] `cloak-back.webp`
+- [x] `cloak-memory.webp`
+- [x] `cloak-question.webp`
+- [x] `cloak-shadow.webp`
+- [x] `cloak-tap.webp`
+- [x] `crowd-store.webp`
+- [x] `desk-key.webp`
+- [x] `desk-paper.webp`
+- [x] `draft-pair.webp`
+- [x] `east-fork.webp`
+- [x] `elder-badge.webp`
+- [x] `elder-guide.webp`
+- [x] `elder-plea.webp`
+- [x] `elder-reunion.webp`
+- [x] `elder-talk.webp`
+- [x] `guard-call.webp`
+- [x] `guard-post.webp`
+- [x] `letter-captain.webp`
+- [x] `letter-gather.webp`
+- [x] `letter-wipe.webp`
+- [x] `open-drawer.webp`
+- [x] `order-handoff.webp`
+- [x] `paper-bundle.webp`
+- [x] `paper-choice.webp`
+- [x] `paper-fall.webp`
+- [x] `paper-flight.webp`
+- [x] `paper-found.webp`
+- [x] `paper-open.webp`
+- [x] `paper-pickup.webp`
+- [x] `paper-reflection.webp`
+- [x] `paper-stairs.webp`
+- [x] `paper-taken.webp`
+- [x] `paper-trail.webp`
+- [x] `porch-flooded.webp`
+- [x] `porch-high.webp`
+- [x] `porch-low.webp`
+- [x] `post-approach.webp`
+- [x] `post-departure.webp`
+- [x] `report-captain.webp`
+- [x] `seal-drawer.webp`
+- [x] `seal-ink.webp`
+- [x] `signal-hat.webp`
+- [x] `signal-hide.webp`
+- [x] `signal-note.webp`
+- [x] `signal-steps.webp`
+- [x] `store-bar.webp`
+- [x] `store-duck.webp`
+- [x] `store-knock.webp`
+- [x] `store-lift.webp`
+- [x] `store-listen.webp`
+- [x] `store-mother.webp`
+- [x] `store-peek.webp`
+- [x] `store-push.webp`
+- [x] `store-voices.webp`
+- [x] `track-door.webp`
+- [x] `track-heel.webp`
+- [x] `track-search.webp`
+- [x] `village-approach.webp`
+
+### Intentionally retained exact text illustrations
+
+- `false-order.webp`: preserve the Korean handwriting, wording and seal as an evidence prop.
+- `draft-order.webp`: preserve the incomplete wording and legible Korean handwriting.
