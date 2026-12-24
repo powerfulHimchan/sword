@@ -581,3 +581,23 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - `entry-slip.webp`: exact torn name clue.
 - `entry-occupation.webp`: exact burned occupation clue.
 - `stamp.webp`: exact red seal and transparent stamping sprite.
+
+## Batch 10 continuation — alley and records
+
+15 additional graphics. Matched guard arrival, scolding, rush, restraints, key count, watch window and paper tearing. Held back record-coins because the small key was missing from the new image.
+
+- [x] `alley-return.webp`
+- [x] `alley-scold.webp`
+- [x] `alley-rush.webp`
+- [x] `search-pouch.webp`
+- [x] `search-wrists.webp`
+- [x] `shadow-warn.webp`
+- [x] `shadow-follow.webp`
+- [x] `approach-door.webp`
+- [x] `approach-window.webp`
+- [x] `record-keys.webp`
+- [x] `record-demand.webp`
+- [x] `record-free.webp`
+- [x] `record-bind.webp`
+- [x] `record-read.webp`
+- [x] `record-tear.webp`
