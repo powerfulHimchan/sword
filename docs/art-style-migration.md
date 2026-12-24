@@ -69,3 +69,30 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - [x] `watch-shop-3.webp`
 - [x] `watch-shop-4.webp`
 - [x] `workbench.webp`
+
+## Batch 2 — stairs, village and bridge
+
+22 additional validated cuts. Recalibrated both grip and scabbard overlays on 18 changed cuts, including 3 from the first batch and three grip-only stairs cuts. The unchanged sword-transfer and both-lights cuts keep their original coordinates. Viewed the existing and new scenes side by side and composited the repair overlays for visual review. Guard-post sitting / stair-return and fork cuts are still pending because generated variants changed the sword or character count.
+
+- [x] `bridge-ferryman.webp`
+- [x] `bridge-lantern-search.webp`
+- [x] `bridge-listen.webp`
+- [x] `bridge-minu-arrives.webp`
+- [x] `bridge-return.webp`
+- [x] `dike-bridge.webp`
+- [x] `dike-path.webp`
+- [x] `dike-split.webp`
+- [x] `dike-village.webp`
+- [x] `flooded-stair-bend.webp`
+- [x] `flooded-stairs-meet.webp`
+- [x] `guard-post-stairs.webp`
+- [x] `storehouse-boost.webp`
+- [x] `storehouse-door.webp`
+- [x] `storehouse-push.webp`
+- [x] `storehouse-window.webp`
+- [x] `village-depart.webp`
+- [x] `village-family-jaei.webp`
+- [x] `village-first-house.webp`
+- [x] `village-house-evacuation.webp`
+- [x] `village-reunion.webp`
+- [x] `village-window-light.webp`

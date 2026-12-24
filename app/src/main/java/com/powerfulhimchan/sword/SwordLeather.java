@@ -22,36 +22,36 @@ final class SwordLeather {
     static SwordLeather forCut(Cut cut, Repair repair) {
         if (repair == Repair.NONE) return null;
         return switch (cut) {
-            case WORKBENCH -> onSword(repair, 361, 370, 381, 370, 16, 322, 371);
-            case MINU_LEAVES -> onSword(repair, 441, 230, 452, 215, 9, 434, 241);
+            case WORKBENCH -> onSword(repair, 327, 371, 380, 371, 17, 314, 371);
+            case MINU_LEAVES -> onSword(repair, 440, 230, 454, 214, 9, 435, 237);
             case GUARD_POST -> onSword(repair, 109, 131, 106, 124, 4, 111, 137);
             case GUARD_POST_WAIT, GUARD_POST_LIGHT, GUARD_POST_PATH, GUARD_POST_CLIMB,
                     GUARD_POST_MEET -> onSword(repair, 106, 187, 116, 186, 6, 102, 188);
-            case GUARD_POST_STAIRS -> repair == Repair.GRIP ? wrap(258, 191, 257, 177, 6) : null;
-            case FLOODED_STAIR_BEND -> repair == Repair.GRIP ? wrap(262, 232, 258, 220, 5) : null;
-            case FLOODED_STAIRS_MEET -> repair == Repair.GRIP ? wrap(273, 255, 277, 245, 5) : null;
+            case GUARD_POST_STAIRS -> repair == Repair.GRIP ? wrap(264, 195, 260, 180, 6) : null;
+            case FLOODED_STAIR_BEND -> repair == Repair.GRIP ? wrap(265, 236, 256, 221, 5) : null;
+            case FLOODED_STAIRS_MEET -> repair == Repair.GRIP ? wrap(278, 260, 283, 245, 5) : null;
             case GUARD_POST_RETURN -> onSword(repair, 307, 199, 311, 190, 6, 303, 210);
-            case DIKE_PATH -> onSword(repair, 273, 217, 278, 203, 8, 267, 228);
+            case DIKE_PATH -> onSword(repair, 270, 218, 277, 202, 8, 266, 228);
             case DIKE_FORK -> onSword(repair, 84, 246, 89, 241, 5, 77, 256);
-            case DIKE_SPLIT -> onSword(repair, 117, 263, 122, 251, 6, 109, 273);
-            case DIKE_BRIDGE -> onSword(repair, 120, 254, 128, 246, 6, 114, 259);
-            case DIKE_VILLAGE -> onSword(repair, 59, 178, 61, 170, 4, 56, 184);
-            case VILLAGE_FIRST_HOUSE -> onSword(repair, 114, 228, 123, 218, 9, 108, 234);
-            case VILLAGE_WINDOW_LIGHT -> onSword(repair, 94, 134, 103, 126, 6, 88, 140);
-            case VILLAGE_HOUSE_EVACUATION -> onSword(repair, 163, 234, 177, 222, 9, 152, 244);
-            case VILLAGE_FAMILY_JAEI -> onSword(repair, 212, 186, 217, 178, 9, 205, 195);
+            case DIKE_SPLIT -> onSword(repair, 115, 266, 124, 249, 6, 109, 274);
+            case DIKE_BRIDGE -> onSword(repair, 120, 262, 130, 248, 6, 114, 270);
+            case DIKE_VILLAGE -> onSword(repair, 51, 182, 58, 174, 4, 48, 190);
+            case VILLAGE_FIRST_HOUSE -> onSword(repair, 114, 231, 125, 216, 9, 107, 241);
+            case VILLAGE_WINDOW_LIGHT -> onSword(repair, 94, 133, 105, 124, 6, 85, 140);
+            case VILLAGE_HOUSE_EVACUATION -> onSword(repair, 160, 235, 178, 218, 9, 153, 243);
+            case VILLAGE_FAMILY_JAEI -> onSword(repair, 206, 195, 217, 178, 9, 201, 207);
             case VILLAGE_CLIMB -> onSword(repair, 84, 123, 91, 116, 7, 80, 130);
             case VILLAGE_MOTHER -> onSword(repair, 324, 176, 329, 161, 11, 318, 186);
             case VILLAGE_ASK -> onSword(repair, 334, 178, 341, 159, 10, 329, 186);
             case VILLAGE_HANDOFF -> onSword(repair, 375, 174, 383, 161, 10, 365, 184);
-            case BRIDGE_MINU_ARRIVES -> onSword(repair, 126, 197, 134, 163, 14, 122, 217);
+            case BRIDGE_MINU_ARRIVES -> onSword(repair, 124, 198, 135, 158, 13, 123, 205);
             case BRIDGE_SECOND_LIGHT -> onSword(repair, 269, 201, 267, 184, 10, 262, 214);
-            case BRIDGE_HANDOFF, BRIDGE_SWORD_TRANSFER ->
-                    onSword(repair, 264, 240, 292, 224, 15, 247, 250);
-            case BRIDGE_LISTEN -> onSword(repair, 325, 285, 335, 272, 11, 310, 299);
-            case BRIDGE_BOTH_LIGHTS, BRIDGE_LANTERN_SEARCH ->
-                    onSword(repair, 211, 282, 219, 262, 11, 207, 296);
-            case BRIDGE_RETURN -> onSword(repair, 185, 313, 195, 295, 11, 178, 327);
+            case BRIDGE_HANDOFF -> onSword(repair, 261, 239, 294, 218, 12, 256, 245);
+            case BRIDGE_SWORD_TRANSFER -> onSword(repair, 264, 240, 292, 224, 15, 247, 250);
+            case BRIDGE_LISTEN -> onSword(repair, 332, 281, 339, 269, 11, 326, 293);
+            case BRIDGE_BOTH_LIGHTS -> onSword(repair, 211, 282, 219, 262, 11, 207, 296);
+            case BRIDGE_LANTERN_SEARCH -> onSword(repair, 214, 281, 222, 260, 11, 211, 287);
+            case BRIDGE_RETURN -> onSword(repair, 189, 315, 199, 294, 11, 184, 325);
             case BRIDGE_SHOUT -> onSword(repair, 192, 288, 200, 266, 10, 188, 301);
             case TWO_LANTERNS -> onSword(repair, 184, 310, 193, 293, 11, 179, 324);
             case CALL_RAILING, CALL_BLANKET -> onSword(repair, 103, 297, 107, 277, 11, 97, 310);
