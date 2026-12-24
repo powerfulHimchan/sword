@@ -17,8 +17,9 @@ import static com.powerfulhimchan.sword.SceneAction.Result;
 final class LandingView {
     private static final int[] LEAF_X = {245, 684, 382};
     private static final int[] LEAF_Y = {360, 568, 784};
-    private static final int[] LAMP_X = {735, 785, 795, 746, 605, 536};
-    private static final int[] LAMP_Y = {737, 725, 724, 636, 474, 516};
+    // Lantern glass centers, measured from each new 1000px-normalized motion frame.
+    private static final int[] LAMP_X = {725, 707, 602, 609, 672, 803};
+    private static final int[] LAMP_Y = {867, 846, 850, 721, 459, 547};
     private static final int[] COLORS = {0xffb16537, 0xffb08b43, 0xff914737};
     private final SceneAction a;
     private final Bitmap[] frames;

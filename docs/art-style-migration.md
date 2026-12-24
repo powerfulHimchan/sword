@@ -96,3 +96,56 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - [x] `village-house-evacuation.webp`
 - [x] `village-reunion.webp`
 - [x] `village-window-light.webp`
+
+## Batch 3 — forge, guard-post, storehouse, bridge rescue and dive interaction
+
+48 further graphics, including all six contiguous dive/gaze frames. Calibrated the lantern-glow centers in LandingView for each new dive pose, and the sword grip/scabbard overlays on 19 new cuts where visible. Inspected the old and new scene sets, both repair variants, and six marked lantern centers. Kept original guard-post, guard-post-light and bridge-shout pending until sword/clue/pose fidelity is restored.
+
+- [x] `arrival.webp`
+- [x] `beam-five.webp`
+- [x] `beam-four.webp`
+- [x] `beam-one.webp`
+- [x] `beam-three.webp`
+- [x] `beam-two.webp`
+- [x] `beam-zero.webp`
+- [x] `blanket.webp`
+- [x] `bridge-blanket.webp`
+- [x] `bridge-both-lights.webp`
+- [x] `bridge-rope.webp`
+- [x] `bridge-second-light.webp`
+- [x] `bridge-sword-transfer.webp`
+- [x] `call-blanket.webp`
+- [x] `call-railing.webp`
+- [x] `captain-leaves.webp`
+- [x] `carry-blanket.webp`
+- [x] `carry-rope.webp`
+- [x] `crate-tilt.webp`
+- [x] `dike-fork.webp`
+- [x] `door-advice.webp`
+- [x] `door-lift.webp`
+- [x] `door-open.webp`
+- [x] `ferryman-relief.webp`
+- [x] `flood-relief.webp`
+- [x] `guard-post-climb.webp`
+- [x] `guard-post-meet.webp`
+- [x] `guard-post-path.webp`
+- [x] `guard-post-return.webp`
+- [x] `guard-post-wait.webp`
+- [x] `lane.webp`
+- [x] `ledge-flooded.webp`
+- [x] `lower-rope.webp`
+- [x] `return-to-family.webp`
+- [x] `rope-drift.webp`
+- [x] `rope-flood.webp`
+- [x] `rope-hook.webp`
+- [x] `rope-lift-high.webp`
+- [x] `rope-lift.webp`
+- [x] `rope-window.webp`
+- [x] `scratch.webp`
+- [x] `sore-hand.webp`
+- [x] `two-lanterns.webp`
+- [x] `village-ask.webp`
+- [x] `village-climb.webp`
+- [x] `village-handoff.webp`
+- [x] `village-mother.webp`
+- [x] `window-exit.webp`
