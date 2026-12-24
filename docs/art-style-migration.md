@@ -708,3 +708,61 @@ This is a partial art update, not a complete conversion or a new APK. Each batch
 - [x] `entry-steps.webp`
 - [x] `entry-trail.webp`
 - [x] `entry-twist.webp`
+
+## Batch 12 — cellar, river and landing branches
+
+53 additional graphics. Verified the cellar key shapes, lock, cloth, tunnel, river signal and bindings, hidden girl, key memory, concealed rope, red bracelet, wet leaf search background, and boat and captain branch returns. All retain exact original dimensions. Existing paper search touch points remain in muddy ground on the new illustration.
+
+- [x] `cellar-apron.webp`
+- [x] `cellar-armory.webp`
+- [x] `cellar-file.webp`
+- [x] `cellar-hands.webp`
+- [x] `cellar-hide.webp`
+- [x] `cellar-holder.webp`
+- [x] `cellar-key.webp`
+- [x] `cellar-locks.webp`
+- [x] `cellar-match.webp`
+- [x] `cellar-point.webp`
+- [x] `cellar-rack.webp`
+- [x] `cellar-raid.webp`
+- [x] `cellar-register.webp`
+- [x] `cellar-ruts.webp`
+- [x] `cellar-side.webp`
+- [x] `cellar-sleeve.webp`
+- [x] `copy-eye.webp`
+- [x] `guard-ask.webp`
+- [x] `guard-go.webp`
+- [x] `guard-meet.webp`
+- [x] `knot-guard.webp`
+- [x] `knot-hide.webp`
+- [x] `knot-plank.webp`
+- [x] `knot-talk.webp`
+- [x] `lane-pair.webp`
+- [x] `lane-wall.webp`
+- [x] `loop-boat.webp`
+- [x] `loop-dock.webp`
+- [x] `other-crate.webp`
+- [x] `other-memory.webp`
+- [x] `paper-desk.webp`
+- [x] `paper-mud.webp`
+- [x] `paper-news.webp`
+- [x] `paper-scrap.webp`
+- [x] `river-alley.webp`
+- [x] `river-answer.webp`
+- [x] `river-boat.webp`
+- [x] `river-cover.webp`
+- [x] `river-girl.webp`
+- [x] `river-hand.webp`
+- [x] `river-hat.webp`
+- [x] `river-hide.webp`
+- [x] `river-knot.webp`
+- [x] `river-lamp.webp`
+- [x] `river-meeting.webp`
+- [x] `river-order.webp`
+- [x] `river-quiet.webp`
+- [x] `river-shock.webp`
+- [x] `river-sister.webp`
+- [x] `river-steps.webp`
+- [x] `thread-bridge.webp`
+- [x] `thread-red.webp`
+- [x] `thread-talk.webp`
