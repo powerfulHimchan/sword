@@ -8,13 +8,12 @@ final class BridgeGatePlacement {
     }
     static BridgeGatePlacement forCut(OpeningStory.Cut cut) {
         return switch (cut) {
-            case BRIDGE_HANDOFF -> new BridgeGatePlacement(393, 123, 451, 172);
+            case BRIDGE_HANDOFF, BRIDGE_SWORD_TRANSFER -> new BridgeGatePlacement(397, 125, 462, 173);
             case BRIDGE_LISTEN -> new BridgeGatePlacement(397, 124, 457, 172);
             case BRIDGE_LANTERN_SEARCH -> new BridgeGatePlacement(397, 124, 457, 172);
             case BRIDGE_MINU_ARRIVES -> new BridgeGatePlacement(401, 124, 461, 172);
             case BRIDGE_RETURN -> new BridgeGatePlacement(403, 123, 462, 171);
             case BRIDGE_SECOND_LIGHT -> new BridgeGatePlacement(398, 125, 458, 174);
-            case BRIDGE_SWORD_TRANSFER -> new BridgeGatePlacement(397, 125, 462, 173);
             case BRIDGE_BOTH_LIGHTS -> new BridgeGatePlacement(397, 125, 458, 174);
             case BRIDGE_SHOUT -> new BridgeGatePlacement(399, 119, 455, 168);
             case TWO_LANTERNS -> new BridgeGatePlacement(403, 125, 462, 175);

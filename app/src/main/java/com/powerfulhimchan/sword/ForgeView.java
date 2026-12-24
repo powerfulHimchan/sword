@@ -79,7 +79,7 @@ final class ForgeView extends View {
                     BEAM_THREE, BEAM_FOUR, BEAM_FIVE, GUARD_MEET, GUARD_ASK,
                     GUARD_GO -> .96f;
             case FORGE_DROP, RECORD_NOTE, ENTRY_PAGE, CELLAR_CRATES, CELLAR_CHOICE -> 1f;
-            case CART_CHASE, CART_PUSH, CART_BARRIER, CART_WHEEL, SODAM_COVER,
+            case HAUL, CART_CHASE, CART_PUSH, CART_BARRIER, CART_WHEEL, SODAM_COVER,
                     SODAM_WRIST, SODAM_NAME, SODAM_SHOCK, SODAM_TREE, LOG_OPEN,
                     LOG_ASK, LOG_BACK, LOG_WRITE, LOG_PAGE, LOG_WATCH,
                     LOG_ROUTE, LOG_SAIL, LOG_REEDS, PIER_PORTER, PIER_HANDS,
@@ -176,7 +176,13 @@ final class ForgeView extends View {
             default -> 0f;
         };
         compareSeals = beat == Beat.CASE_COMPARE || beat == Beat.CASE_MATCH;
-        illustration = sceneImage(cut, story.repair);
+        // Keep the framing and costumes identical when the controls appear.
+        // After a failed push the pair are still bracing against the door.
+        illustration = switch (cut) {
+            case FIRE_PUSH -> effortFrame("door", beat == Beat.FIRE_CATCH_DOOR || beat == Beat.FIRE_BRACE ? 1 : 0);
+            case CART_PUSH -> effortFrame("cart", 0);
+            default -> sceneImage(cut, story.repair);
+        };
         entryInk = cut == Cut.ENTRY_PAGE ? image("entry-ink.webp") : null;
         focusRight = cut == Cut.ROPE_DRIFT || cut == Cut.ROPE_FLOOD
                 || cut == Cut.ROPE_LIFT || cut == Cut.ROPE_LIFT_HIGH
@@ -252,10 +258,15 @@ final class ForgeView extends View {
             if (name != null) {
                 minimumAspect = .96f;
                 poses = new Bitmap[3];
-                for (int i = 0; i < poses.length; i++) poses[i] = image("effort-" + name + "-" + i + ".webp");
+                for (int i = 0; i < poses.length; i++) poses[i] = effortFrame(name, i);
             }
         }
         showMotion(action);
+    }
+
+    private Bitmap effortFrame(String name, int index) {
+        BridgeGatePlacement gate = "haul".equals(name) ? BridgeGatePlacement.forCut(Cut.HAUL) : null;
+        return image("effort-" + name + "-" + index + ".webp", gate, null);
     }
 
     void showMotion(SceneAction action) {

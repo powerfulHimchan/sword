@@ -24,7 +24,7 @@ final class SwordLeather {
         return switch (cut) {
             case WORKBENCH -> onSword(repair, 327, 371, 380, 371, 17, 314, 371);
             case MINU_LEAVES -> onSword(repair, 440, 230, 454, 214, 9, 435, 237);
-            case GUARD_POST -> onSword(repair, 110, 136, 105, 124, 5, 113, 142);
+            case GUARD_POST -> onSword(repair, 109, 136, 103, 124, 5, 111, 141);
             case GUARD_POST_LIGHT -> onSword(repair, 100, 196, 114, 195, 5, 98, 197);
             case GUARD_POST_WAIT, GUARD_POST_PATH, GUARD_POST_CLIMB, GUARD_POST_MEET ->
                     onSword(repair, 91, 188, 106, 187, 5, 86, 188);
@@ -47,8 +47,7 @@ final class SwordLeather {
             case VILLAGE_HANDOFF -> onSword(repair, 375, 176, 386, 153, 10, 369, 183);
             case BRIDGE_MINU_ARRIVES -> onSword(repair, 124, 198, 135, 158, 13, 123, 205);
             case BRIDGE_SECOND_LIGHT -> onSword(repair, 272, 201, 273, 180, 9, 267, 208);
-            case BRIDGE_HANDOFF -> onSword(repair, 261, 239, 294, 218, 12, 256, 245);
-            case BRIDGE_SWORD_TRANSFER -> onSword(repair, 273, 241, 311, 220, 12, 264, 246);
+            case BRIDGE_HANDOFF, BRIDGE_SWORD_TRANSFER -> onSword(repair, 273, 241, 311, 220, 12, 264, 246);
             case BRIDGE_LISTEN -> onSword(repair, 332, 281, 339, 269, 11, 326, 293);
             case BRIDGE_BOTH_LIGHTS -> onSword(repair, 215, 281, 223, 254, 10, 212, 287);
             case BRIDGE_LANTERN_SEARCH -> onSword(repair, 214, 281, 222, 260, 11, 211, 287);
