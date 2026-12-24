@@ -1,0 +1,71 @@
+# Art style migration — work in progress
+
+Target: 1990s theatrical hand-drawn animation, soft painted watercolor backgrounds, clean cel contours, expressive but consistent character designs. Preserve story timing, layouts, continuity, lighting, interactions and saved choices. Minu keeps naturally short brown hair, not exaggerated curls. Keep the sword scabbard and grip repair variants visually distinct.
+
+This is a partial art update, not a complete conversion or a new APK. Each batch preserves the original asset paths and dimensions. Motion sequences are replaced as a complete set; portrait sheets retain the 3×2 order neutral/surprised/angry, happy/sad/tense. Recheck precise sight, touch, prop and sword overlay coordinates whenever the corresponding art is replaced. Do not apply a contact-sheet tile if it alters story facts, adds/removes a character or loses an interactive clue. All other existing assets remain unchanged and pending review.
+
+## Updated and decoded in this batch
+- [x] `blade-repair.webp`
+- [x] `bridge-handoff.webp`
+- [x] `dawn.webp`
+- [x] `effort-carry-0.webp`
+- [x] `effort-carry-1.webp`
+- [x] `effort-carry-2.webp`
+- [x] `effort-cart-0.webp`
+- [x] `effort-cart-1.webp`
+- [x] `effort-cart-2.webp`
+- [x] `effort-crate-0.webp`
+- [x] `effort-crate-1.webp`
+- [x] `effort-crate-2.webp`
+- [x] `effort-door-0.webp`
+- [x] `effort-door-1.webp`
+- [x] `effort-door-2.webp`
+- [x] `effort-handles-0.webp`
+- [x] `effort-handles-1.webp`
+- [x] `effort-handles-2.webp`
+- [x] `effort-haul-0.webp`
+- [x] `effort-haul-1.webp`
+- [x] `effort-haul-2.webp`
+- [x] `minu-leaves.webp`
+- [x] `portraits/black-cloak.webp`
+- [x] `portraits/boatman.webp`
+- [x] `portraits/cheolyong.webp`
+- [x] `portraits/doyun.webp`
+- [x] `portraits/ferryman.webp`
+- [x] `portraits/grandma.webp`
+- [x] `portraits/grandpa.webp`
+- [x] `portraits/hyeongseo.webp`
+- [x] `portraits/inside-villager.webp`
+- [x] `portraits/jaei.webp`
+- [x] `portraits/keeper.webp`
+- [x] `portraits/manbok.webp`
+- [x] `portraits/messenger.webp`
+- [x] `portraits/minu.webp`
+- [x] `portraits/outside-villager.webp`
+- [x] `portraits/prisoner.webp`
+- [x] `portraits/river-girl.webp`
+- [x] `portraits/river-man.webp`
+- [x] `portraits/river-scribe.webp`
+- [x] `portraits/seojin.webp`
+- [x] `portraits/sol.webp`
+- [x] `portraits/villager-mother.webp`
+- [x] `portraits/watchman.webp`
+- [x] `request.webp`
+- [x] `rowing-0.webp`
+- [x] `rowing-1.webp`
+- [x] `rowing-2.webp`
+- [x] `rowing-3.webp`
+- [x] `rowing-6.webp`
+- [x] `rowing-7.webp`
+- [x] `rowing-8.webp`
+- [x] `watch-boat-0.webp`
+- [x] `watch-boat-1.webp`
+- [x] `watch-boat-2.webp`
+- [x] `watch-boat-3.webp`
+- [x] `watch-boat-4.webp`
+- [x] `watch-shop-0.webp`
+- [x] `watch-shop-1.webp`
+- [x] `watch-shop-2.webp`
+- [x] `watch-shop-3.webp`
+- [x] `watch-shop-4.webp`
+- [x] `workbench.webp`
