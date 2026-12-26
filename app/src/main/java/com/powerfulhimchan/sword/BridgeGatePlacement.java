@@ -6,6 +6,13 @@ final class BridgeGatePlacement {
     private BridgeGatePlacement(int left, int top, int right, int bottom) {
         this.left = left; this.top = top; this.right = right; this.bottom = bottom;
     }
+    static BridgeGatePlacement forArtwork(OpeningStory.Cut cut, String asset) {
+        if (SwordLeather.isFullRepairArtwork(asset)) return null;
+        return switch (cut) {
+            case LOWER_ROPE, UPSTREAM, UPSTREAM_DROP, CAPTAIN_THROW, HAUL -> null;
+            default -> forCut(cut);
+        };
+    }
     static BridgeGatePlacement forCut(OpeningStory.Cut cut) {
         return switch (cut) {
             case BRIDGE_HANDOFF, BRIDGE_SWORD_TRANSFER -> new BridgeGatePlacement(397, 125, 462, 173);

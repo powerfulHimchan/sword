@@ -79,11 +79,15 @@ final class ForgeView extends View {
                     LAMP_HUT, LAMP_SHADOW, DIVE_SHEET, DIVE_FIRE, DIVE_TAKEN, DIVE_BURNED, DIVE_WATER,
                     SHED_OUT, SHED_WINDOW, SKIFF_SHOE, WORK_PIER, WORK_ROOM,
                     WORK_KEYS, WORK_TALK, WORK_FILE, WORK_COPY, WORK_ORIGINAL, WORK_REPORT,
-                    LOOP_BOAT, LOOP_DOCK, BEAM_ZERO, BEAM_ONE, BEAM_TWO,
+                    LOOP_BOAT, LOOP_BOAT_BOUND, LOOP_DOCK, BEAM_ZERO, BEAM_ONE, BEAM_TWO,
                     BEAM_THREE, BEAM_FOUR, BEAM_FIVE, GUARD_MEET, GUARD_ASK,
                     GUARD_GO -> .96f;
-            case FORGE_DROP, RECORD_NOTE, ENTRY_PAGE, CELLAR_CRATES, CELLAR_CHOICE -> 1f;
-            case HAUL, CART_CHASE, CART_PUSH, CART_BARRIER, CART_WHEEL, SODAM_COVER,
+            case FORGE_DROP, RECORD_NOTE, ENTRY_PAGE, CELLAR_CRATES, CELLAR_CHOICE,
+                    LOWER_ROPE, ROPE_PULL, MINU_THROW, MINU_THROW_HIGH, HURT_THROW,
+                    CAPTAIN_THROW, UPSTREAM, UPSTREAM_DROP, HAUL,
+                    CATCH_THROW, CATCH_THROW_HIGH, CATCH_CURRENT, CATCH_CURRENT_HIGH,
+                    TREE_HIT, TREE_HIT_HIGH, ROPE_DRIFT, ROPE_FLOOD, ROPE_LIFT, ROPE_LIFT_HIGH -> 1f;
+            case CART_CHASE, CART_PUSH, CART_BARRIER, CART_WHEEL, SODAM_COVER,
                     SODAM_WRIST, SODAM_NAME, SODAM_SHOCK, SODAM_TREE, LOG_OPEN,
                     LOG_ASK, LOG_BACK, LOG_WRITE, LOG_PAGE, LOG_WATCH,
                     LOG_ROUTE, LOG_SAIL, LOG_REEDS, PIER_PORTER, PIER_HANDS,
@@ -169,7 +173,7 @@ final class ForgeView extends View {
             case FORGERY, LEDGER_PAGE -> .78f;
             // Keep the sword near the edge in frame on tall screens.
             case MINU_LEAVES -> .93f;
-            case MINU_THROW, MINU_THROW_HIGH, HURT_THROW, DIKE_VILLAGE -> .88f;
+            case DIKE_VILLAGE -> .88f;
             case VILLAGE_REUNION, VILLAGE_FAMILY_JAEI, VILLAGE_ASK, VILLAGE_HANDOFF,
                     RETURN_TO_FAMILY, DOOR_ADVICE, WIND, WIND_HURT, PIER_ASCENT,
                     DIKE_PARTY, DIKE_SUPPORT, GROUP_STANDING, GROUP_SEATED, REUNION,
@@ -273,7 +277,7 @@ final class ForgeView extends View {
                 default -> null;
             };
             if (name != null) {
-                minimumAspect = .96f;
+                minimumAspect = "haul".equals(name) ? 1f : .96f;
                 poses = new Bitmap[3];
                 for (int i = 0; i < poses.length; i++) poses[i] = effortFrame(name, i);
             }
@@ -282,8 +286,7 @@ final class ForgeView extends View {
     }
 
     private Bitmap effortFrame(String name, int index) {
-        BridgeGatePlacement gate = "haul".equals(name) ? BridgeGatePlacement.forCut(Cut.HAUL) : null;
-        return image("effort-" + name + "-" + index + ".webp", gate, null);
+        return image("effort-" + name + "-" + index + ".webp");
     }
 
     void showMotion(SceneAction action) {
@@ -420,7 +423,7 @@ final class ForgeView extends View {
 
         // Standardized portrait cuts share the same frame. On short screens,
         // keep enough of the picture visible for the table and people to stay in view.
-        float width = Math.min(getWidth(), getHeight() * 1.04f);
+        float width = Math.min(getWidth(), getHeight() * (minimumAspect == 1f ? 1f : 1.04f));
         float left = (getWidth() - width) / 2;
         frame.set(left, 0, left + width, getHeight());
         // Keep document text, people and hand positions in view on tall phones.
@@ -545,24 +548,24 @@ final class ForgeView extends View {
     }
 
     Bitmap sceneImage(Cut cut, OpeningStory.Repair repair) {
-        // Each painted bridge cut has its own exact gate bounds. Composite
-        // the closed doors once when decoding, before the phone-specific crop.
-        return image(cut.asset, BridgeGatePlacement.forCut(cut), SwordLeather.forCut(cut, repair));
+        // Repair choices select complete paintings, including the background gate.
+        // Only untouched legacy gate illustrations retain their existing static gate correction.
+        String asset = SwordLeather.artwork(cut, repair);
+        return image(asset, BridgeGatePlacement.forArtwork(cut, asset));
     }
 
     private Bitmap image(String name) {
-        return image(name, null, null);
+        return image(name, null);
     }
 
-    private Bitmap image(String name, BridgeGatePlacement gate, SwordLeather leather) {
+    private Bitmap image(String name, BridgeGatePlacement gate) {
         // Rewinding can revisit this same illustration with the other repair.
-        String key = name + (gate == null ? "" : ":closed-gate")
-                + (leather == null ? "" : ":" + leather.asset);
+        String key = name + (gate == null ? "" : ":closed-gate");
         Bitmap bitmap = art.get(key);
         if (bitmap == null) {
             try (InputStream stream = getContext().getAssets().open(name)) {
                 BitmapFactory.Options options = new BitmapFactory.Options();
-                options.inMutable = gate != null || leather != null;
+                options.inMutable = gate != null;
                 bitmap = BitmapFactory.decodeStream(stream, null, options);
                 if (bitmap == null) {
                     throw new IOException("Invalid artwork: " + name);
@@ -571,14 +574,6 @@ final class ForgeView extends View {
                     RectF target = new RectF(gate.left, gate.top, gate.right, gate.bottom);
                     Paint gatePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
                     new Canvas(bitmap).drawBitmap(image("bridge-gate.webp"), null, target, gatePaint);
-                }
-                if (leather != null) {
-                    Canvas canvas = new Canvas(bitmap);
-                    canvas.translate(leather.x, leather.y);
-                    canvas.rotate(leather.degrees);
-                    RectF target = new RectF(-leather.width / 2, -leather.height / 2,
-                            leather.width / 2, leather.height / 2);
-                    canvas.drawBitmap(image(leather.asset), null, target, new Paint(Paint.FILTER_BITMAP_FLAG));
                 }
                 art.put(key, bitmap);
             } catch (IOException exception) {
