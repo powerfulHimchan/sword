@@ -1,0 +1,58 @@
+name: Build Sword at Dawn APKs
+on:
+  push:
+    branches: ['build/cast-1dc01b4']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1dc01b4db645941133e018d44eb2afea971f815e
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build verified main revision
+        run: |
+          test "$(git rev-parse HEAD)" = "1dc01b4db645941133e018d44eb2afea971f815e"
+          mkdir -p build/tests
+          javac -encoding UTF-8 -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction,SwordLeather,BridgeGatePlacement,SecondMinu,PierTrial}.java tests/*.java
+          java -ea -cp build/tests com.powerfulhimchan.sword.SwordLeatherTest
+          java -ea -cp build/tests com.powerfulhimchan.sword.ContinuityReviewTest
+          sed -i "s/applicationIdSuffix '.playtest'/applicationIdSuffix '.cast1dc01b4.playtest'/" app/build.gradle
+          sed -i 's|android:label="@string/app_name"|android:label="검 · 인물 확인"|' app/src/main/AndroidManifest.xml
+          bash gradlew --no-daemon :app:assemblePlaytest
+      - name: Check packages, signatures and artwork
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          for variant in playtest; do
+            apk="app/build/outputs/apk/$variant/app-$variant.apk"
+            "$tools" verify --verbose --print-certs "$apk"
+            "$(dirname "$tools")/aapt" dump badging "$apk" | head -1
+            "$(dirname "$tools")/aapt" dump badging "$apk" > badging
+            grep -F "package: name='com.powerfulhimchan.sword.cast1dc01b4.playtest'" badging
+            grep -F "launchable-activity: name='com.powerfulhimchan.sword.MainActivity'" badging
+            unzip -tq "$apk"
+            python3 - "$apk" <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import sys
+          with ZipFile(sys.argv[1]) as apk:
+              for path in Path("app/src/main/assets").rglob("*"):
+                  if path.is_file():
+                      assert apk.read(str(path.relative_to("app/src/main"))) == path.read_bytes(), path
+          PY
+            sha256sum "$apk"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SwordAtDawn-cast-playtest-1dc01b4
+          path: app/build/outputs/apk/playtest/app-playtest.apk
+          retention-days: 7
+          compression-level: 0
+
