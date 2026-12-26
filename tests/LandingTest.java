@@ -81,6 +81,7 @@ final class LandingTest {
     }
 
     private static void checkEnd(OpeningStory s, OpeningStory start) {
+        SecondMinuTest.continueSave(s);
         assert s.beat.isEnding() && s.beat.next(s) == s.beat : s.beat;
         assert !s.dialogue().isBlank() && s.currentCut() != null;
         visited.add(s.beat);
@@ -194,6 +195,7 @@ final class LandingTest {
         a.gripEnd(a.looseEnd());
         a.tick(3900);
         assert a.result() == FAILURE;
+        SecondMinuTest.verify();
         System.out.println("PASS scene 18: " + paths + " paths, " + visited.size()
                 + " beats, " + endings.size() + " endings, 5 actions, 7 shortcuts");
     }

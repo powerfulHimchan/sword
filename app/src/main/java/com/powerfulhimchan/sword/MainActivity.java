@@ -18,6 +18,7 @@ import android.text.TextUtils;
 import android.transition.Fade;
 import android.transition.TransitionManager;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
@@ -119,6 +120,12 @@ public final class MainActivity extends Activity {
 
     private OpeningStory story;
     private RescueTimer timer;
+    private SecondMinu second;
+    private PierTrial trial;
+    private Button trialButton;
+    private int sounded = -1;
+    private String lastFrame;
+    private static final String SECOND = "river.secondMinu.v1";
     private ProgressBar timeBar;
     private boolean resumed;
     private boolean warning;
@@ -210,7 +217,10 @@ public final class MainActivity extends Activity {
         story.fireChoice = FireChoice.valueOf(save.getString(CHAPTER_2_FIRE_CHOICE, FireChoice.UNRECORDED.name()));
         story.fireOutcome = FireOutcome.valueOf(save.getString(CHAPTER_2_FIRE_OUTCOME, FireOutcome.PENDING.name()));
         story.crossedUnseen = save.getBoolean(CHAPTER_1_CROSSED_UNSEEN, story.crossedUnseen);
-        if (beat.timeLimitMs() > 0) {
+        second = SecondMinu.restore(story, save.getString(SECOND, null));
+        if (second != null && second.duration() > 0) {
+            timer = new RescueTimer(second.duration(), save.getInt(CHOICE_REMAINING, second.duration()));
+        } else if (beat.timeLimitMs() > 0) {
             timer = new RescueTimer(beat.timeLimitMs(), save.getInt(CHOICE_REMAINING, beat.timeLimitMs()));
         }
 
@@ -274,7 +284,7 @@ public final class MainActivity extends Activity {
             header.addView(chapter, new LinearLayout.LayoutParams(0, -2, 1));
             if (playtest) {
                 landingJump = new Button(this);
-                landingJump.setText("장면 18");
+                landingJump.setText("장면 이동");
                 landingJump.setTextColor(ACCENT);
                 landingJump.setTypeface(boldFont);
                 landingJump.setTextSize(13);
@@ -294,7 +304,11 @@ public final class MainActivity extends Activity {
             previousChoice.setBackground(new RippleDrawable(ColorStateList.valueOf(0x38e4ae72),
                     new android.graphics.drawable.InsetDrawable(panel(BODY), 0, dp(6), 0, dp(6)), null));
             previousChoice.setOnClickListener(view -> {
-                if (!resumed || !story.rewindChoice()) return;
+                if (!resumed) return;
+                if (second == null || !second.rewind()) {
+                    if (!story.rewindChoice()) return;
+                    second = null;
+                }
                 nextTapAt = 0;
                 commitBeat();
             });
@@ -407,6 +421,15 @@ public final class MainActivity extends Activity {
     protected void onPause() {
         resumed = false;
         sounds.autoPause();
+        if (trial != null) {
+            long now = SystemClock.elapsedRealtime();
+            timer.pause(now);
+            trial.input(PierTrial.LIMIT - timer.remainingAt(now), false);
+            if (!finishTrial()) {
+                save.edit().putInt(ACTION_PROGRESS, trial.progress())
+                        .putInt(ACTION_GRACE, trial.misses()).putInt(ACTION_STROKES, trial.lastStep()).apply();
+            }
+        }
         if (actionPanel != null) {
             actionPanel.pauseAction();
             if (action.result() != SceneAction.Result.ACTIVE) {
@@ -441,8 +464,15 @@ public final class MainActivity extends Activity {
         long now = SystemClock.elapsedRealtime();
         timer.start(now);
         int left = timer.remainingAt(now);
+        if (trial != null) {
+            trial.advance(PierTrial.LIMIT - left);
+            if (finishTrial()) return;
+            drawTrial();
+        }
         if (left == 0) {
-            if (story.beat.isLandingChoice()) {
+            if (second != null) {
+                selectSecond(second, 2);
+            } else if (story.beat.isLandingChoice()) {
                 chooseLanding(story.beat, LandingChoice.timeout(story.beat));
             } else if (story.beat.isWhistleChoice()) {
                 chooseWhistle(story.beat, WhistleChoice.timeout(story.beat));
@@ -486,7 +516,7 @@ public final class MainActivity extends Activity {
         int seconds = (millis + 999) / 1000;
         if (seconds != displayedSeconds) {
             displayedSeconds = seconds;
-            String prefix = story.beat.speaker == OpeningStory.Speaker.NARRATOR
+            String prefix = second != null || story.beat.speaker == OpeningStory.Speaker.NARRATOR
                     ? "남은 시간  " : story.speakerLabel() + "  ·  ";
             speaker.setText(prefix + seconds + "초");
             speaker.setVisibility(View.VISIBLE);
@@ -612,6 +642,8 @@ public final class MainActivity extends Activity {
     private void commitBeat() {
         timeBar.removeCallbacks(tick);
         timer = null;
+        trial = null;
+        trialButton = null;
         if (actionPanel != null) {
             actionPanel.pauseAction();
             footer.removeView(actionPanel);
@@ -619,6 +651,7 @@ public final class MainActivity extends Activity {
         actionPanel = null;
         action = null;
         save.edit().putString("beat", story.beat.name())
+                .putString(SECOND, second == null ? null : second.save())
                 .putString("repair", story.repair.name())
                 .putString(CHAPTER_1_RESCUE_CHOICE, story.rescueChoice.name())
                 .putString(CHAPTER_1_OFFICE_CHOICE, story.officeChoice.name())
@@ -659,6 +692,14 @@ public final class MainActivity extends Activity {
                 .apply();
         showBeat(0);
         if (!resumed) return;
+        if (second != null) {
+            SecondMinu.Card card = second.card();
+            if (card.image.equals("smith-taps.webp")) {
+                if (card.text.endsWith("땅, 땅.")) sounds.play(sheathKnocks, .8f, .8f, 1, 0, 1f);
+                else playClink();
+            } else if (card.text.endsWith("철그렁.")) playClink();
+            return;
+        }
         switch (story.beat) {
             case SIGNAL_ONE, SIGNAL_TWO, SIGNAL_THREE -> sounds.play(bell, .65f, .65f, 1, 0, 1f);
             case ESCORT_THREE, STUB_KNOCK, EXIT_KNOCK -> sounds.play(railKnocks, .8f, .8f, 1, 0, 1f);
@@ -689,12 +730,19 @@ public final class MainActivity extends Activity {
     }
 
     private void advance() {
-        if (!resumed || story.beat.hasChoices() || story.beat.action() != null
+        if (!resumed || timer != null || story.beat.hasChoices() || story.beat.action() != null
                 || SystemClock.elapsedRealtime() < nextTapAt) return;
         if (page + 1 < pageStarts.size()) {
             page++;
             displayPage();
+        } else if (second != null && !second.finished()) {
+            second.next();
+            commitBeat();
+        } else if (second == null && SecondMinu.continues(story.beat)) {
+            second = new SecondMinu(story);
+            commitBeat();
         } else if (story.beat.isEnding()) {
+            second = null;
             timer = null;
             story.restart();
             commitBeat();
@@ -707,13 +755,20 @@ public final class MainActivity extends Activity {
     private void selectLanding() {
         if (!resumed || timer != null || action != null) return;
         OpeningStory.LandingSample[] samples = OpeningStory.LandingSample.values();
-        String[] names = new String[samples.length];
-        for (int i = 0; i < names.length; i++) names[i] = samples[i].label;
+        String[] shortcuts = {"19-A  대장간 뒷문", "19-B  큰 나무 아래 오두막", "19-C  열쇠를 망가뜨린 뒤",
+                "19-C  열쇠 조작 실패", "19-D  선착장에서의 탈출"};
+        String[] names = new String[shortcuts.length + samples.length];
+        System.arraycopy(shortcuts, 0, names, 0, shortcuts.length);
+        for (int i = 0; i < samples.length; i++) names[shortcuts.length + i] = "18  " + samples[i].label;
         new android.app.AlertDialog.Builder(this)
                 .setTitle("선택하면 테스트 앱의 진행 기록이 바뀝니다")
                 .setItems(names, (dialog, index) -> {
                     if (!resumed) return;
-                    story.previewLanding(samples[index]);
+                    second = null;
+                    if (index < shortcuts.length) {
+                        SecondMinu.preview(story, index);
+                        second = new SecondMinu(story);
+                    } else story.previewLanding(samples[index - shortcuts.length]);
                     nextTapAt = 0;
                     commitBeat();
                 })
@@ -723,12 +778,14 @@ public final class MainActivity extends Activity {
 
     private void showBeat(int pageStart) {
         Beat beat = story.beat;
+        SecondMinu.Card line = second == null ? null : second.card();
+        int duration = second == null ? beat.timeLimitMs() : second.duration();
         if (landingJump != null) {
-            landingJump.setEnabled(beat.timeLimitMs() == 0 && beat.action() == null);
+            landingJump.setEnabled(duration == 0 && beat.action() == null);
             landingJump.setAlpha(landingJump.isEnabled() ? 1f : .38f);
         }
         if (previousChoice != null) {
-            previousChoice.setEnabled(story.previousChoice() != null);
+            previousChoice.setEnabled((second != null && second.finished()) || story.previousChoice() != null);
             previousChoice.setAlpha(previousChoice.isEnabled() ? 1f : .38f);
         }
         if (beat.isTitle() && resumed) {
@@ -764,15 +821,21 @@ public final class MainActivity extends Activity {
                     : getString(R.string.chapter_opening, getString(time));
         });
         forge.show(story);
-        portrait.show(beat.speaker, beat.expression);
-        speaker.setText(story.speakerLabel());
-        speaker.setTextColor(story.textKind() == OpeningStory.TextKind.THOUGHT ? 0xffb8cff1 : ACCENT);
-        speaker.setVisibility(beat.speaker == OpeningStory.Speaker.NARRATOR ? View.GONE : View.VISIBLE);
-        dialogue = story.dialogue();
+        if (line != null) {
+            chapter.setText("2장 B · 또 한 명의 민우");
+            forge.showRiverCut(line.image, line.text);
+        }
+        OpeningStory.Speaker who = line == null ? beat.speaker : line.speaker;
+        OpeningStory.TextKind kind = line == null ? story.textKind() : line.kind;
+        portrait.show(who, line == null ? beat.expression : line.face);
+        speaker.setText(line == null ? story.speakerLabel() : line.label);
+        speaker.setTextColor(kind == OpeningStory.TextKind.THOUGHT ? 0xffb8cff1 : ACCENT);
+        speaker.setVisibility(who == OpeningStory.Speaker.NARRATOR ? View.GONE : View.VISIBLE);
+        dialogue = line == null ? story.dialogue() : line.text;
         pageStarts.clear();
         pageStarts.add(0);
         page = 0;
-        timeBar.setVisibility(beat.timeLimitMs() > 0 ? View.VISIBLE : View.GONE);
+        timeBar.setVisibility(duration > 0 ? View.VISIBLE : View.GONE);
         boolean playing = beat.action() != null;
         card.setVisibility(playing ? View.GONE : View.VISIBLE);
         actions.setVisibility(playing ? View.GONE : View.VISIBLE);
@@ -780,15 +843,16 @@ public final class MainActivity extends Activity {
             showAction(beat);
             return;
         }
-        boolean choosing = beat.hasChoices();
+        boolean choosing = second == null ? beat.hasChoices() : duration > 0;
         message.setVisibility(choosing ? View.GONE : View.VISIBLE);
         choicePrompt.setVisibility(choosing ? View.VISIBLE : View.GONE);
         // The paginator must measure the same typeface that the visible view uses.
-        applyStoryStyle(choosing ? choiceMessage : message, story.textKind());
+        applyStoryStyle(choosing ? choiceMessage : message, kind);
         if (choosing) {
             choiceMessage.setText(dialogue);
             choicePrompt.scrollTo(0, 0);
-            showChoices(beat);
+            if (second == null) showChoices(beat);
+            else showSecondControls(second);
             return;
         }
         if (pageStart > 0) {
@@ -803,6 +867,7 @@ public final class MainActivity extends Activity {
     private void paginate(int anchor) {
         int width = message.getWidth() - message.getTotalPaddingLeft() - message.getTotalPaddingRight();
         int height = message.getHeight() - message.getTotalPaddingTop() - message.getTotalPaddingBottom();
+        if (second != null && second.duration() > 0) return;
         if (story.beat.isTitle() || story.beat.hasChoices() || story.beat.action() != null || dialogue == null || width <= 0 || height <= 0) {
             return;
         }
@@ -838,8 +903,9 @@ public final class MainActivity extends Activity {
         int end = more ? pageStarts.get(page + 1) : dialogue.length();
         message.setText(dialogue.substring(currentPageStart(), end).trim());
 
-        String label = story.beat.isEnding() && !more ? "첫 장면 다시 보기" : "계속  ›";
-        if (actions.getChildCount() == 1 && actions.getChildAt(0) instanceof Button) {
+        boolean ending = second == null ? story.beat.isEnding() && !SecondMinu.continues(story.beat) : second.finished();
+        String label = ending && !more ? "첫 장면 다시 보기" : "계속  ›";
+        if (actions.getChildCount() == 1 && actions.getChildAt(0) instanceof Button && actions.getChildAt(0).getTag() == null) {
             ((Button) actions.getChildAt(0)).setText(label);
         } else {
             actions.removeAllViews();
@@ -875,14 +941,13 @@ public final class MainActivity extends Activity {
         commitBeat();
     }
 
-    private void showChoices(Beat beat) {
-        actions.removeAllViews();
-        if (beat.timeLimitMs() > 0) {
+    private void startCountdown(int duration) {
+        if (duration > 0) {
             if (timer == null) {
-                timer = new RescueTimer(beat.timeLimitMs(), beat.timeLimitMs());
+                timer = new RescueTimer(duration, duration);
             }
             warning = false;
-            timeBar.setMax(beat.timeLimitMs());
+            timeBar.setMax(duration);
             timeBar.setProgressTintList(ColorStateList.valueOf(ACCENT));
             int left = timer.remainingAt(SystemClock.elapsedRealtime());
             displayedSeconds = -1;
@@ -890,6 +955,77 @@ public final class MainActivity extends Activity {
             timeBar.setProgress(left);
             if (resumed) timeBar.postOnAnimation(tick);
         }
+    }
+
+    private void selectSecond(SecondMinu expected, int index) {
+        if (!resumed || second != expected || !second.choosing() || timer == null) return;
+        second.choose(timer.expired(SystemClock.elapsedRealtime()) ? 2 : index);
+        commitBeat();
+    }
+
+    private void showSecondControls(SecondMinu scene) {
+        actions.removeAllViews();
+        if (scene.choosing()) {
+            addButton(scene.labels[0], true, () -> selectSecond(scene, 0));
+            addButton(scene.labels[1], true, () -> selectSecond(scene, 1));
+        } else {
+            int elapsed = timer == null ? 0 : PierTrial.LIMIT - timer.remainingAt(SystemClock.elapsedRealtime());
+            trial = new PierTrial(scene.route, elapsed, save.getInt(ACTION_PROGRESS, 0),
+                    save.getInt(ACTION_GRACE, 0), save.getInt(ACTION_STROKES, -1));
+            forge.prepareTrial(trial.peek());
+            sounded = -1;
+            lastFrame = null;
+            addButton("", true, () -> {});
+            trialButton = (Button) actions.getChildAt(0);
+            trialButton.setTag("trial");
+            PierTrial current = trial;
+            trialButton.setOnTouchListener((view, event) -> {
+                if (!resumed || trial != current) return true;
+                int action = event.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP
+                        || action == MotionEvent.ACTION_CANCEL) {
+                    trial.input(PierTrial.LIMIT - timer.remainingAt(SystemClock.elapsedRealtime()),
+                            action == MotionEvent.ACTION_DOWN);
+                    if (!finishTrial()) drawTrial();
+                }
+                return true;
+            });
+            drawTrial();
+        }
+        startCountdown(scene.duration());
+    }
+
+    private boolean finishTrial() {
+        if (trial.result() == SecondMinu.Result.PENDING) return false;
+        second.finish(trial.result());
+        nextTapAt = SystemClock.elapsedRealtime() + 350;
+        commitBeat();
+        return true;
+    }
+
+    private void drawTrial() {
+        String frame = trial.image();
+        if (!frame.equals(lastFrame)) {
+            lastFrame = frame;
+            forge.showRiverCut(frame + ".webp", trial.hint());
+        }
+        if (!trial.peek() && trial.sound() >= 0 && sounded != trial.sound() && resumed) {
+            sounded = trial.sound();
+            playClink();
+        }
+        String hint = trial.hint();
+        if (!hint.contentEquals(trialButton.getText())) {
+            trialButton.setText(hint);
+            trialButton.setTextColor(trial.peek() && (trial.warning() || trial.watching()) ? 0xffff8e85 : ACCENT);
+        }
+        String status = trial.peek() ? "살펴보기   " + trial.progress() / 30 + "%  ·  돌아보면 손을 떼세요"
+                : "이동   " + trial.progress() + " / 3     실수   " + trial.misses() + " / 2";
+        if (!status.contentEquals(choiceMessage.getText())) choiceMessage.setText(status);
+    }
+
+    private void showChoices(Beat beat) {
+        actions.removeAllViews();
+        startCountdown(beat.timeLimitMs());
         if (beat == Beat.CHOICE) {
             addButton("닳은 검 손잡이에 가죽끈을 감는다", true, () -> choose(Repair.GRIP));
             addButton("헐거운 칼집 장식을 가죽끈으로 묶는다", true, () -> choose(Repair.SCABBARD));

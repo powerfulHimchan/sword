@@ -234,6 +234,18 @@ final class ForgeView extends View {
         invalidate();
     }
 
+    void showRiverCut(String asset, String description) {
+        illustration = image(asset);
+        minimumAspect = .97f;
+        setContentDescription(description);
+        invalidate();
+    }
+
+    void prepareTrial(boolean peek) {
+        for (String frame : peek ? new String[]{"smith-wall", "smith-back", "smith-seen"}
+                : new String[]{"dock-haul", "dock-steel"}) image(frame + ".webp");
+    }
+
     // Decode before the clock starts. Never read a bitmap on an input frame.
     void prepareMotion(SceneAction action) {
         if (action.kind.isWatch()) {
