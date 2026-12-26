@@ -25,6 +25,14 @@ public final class SwordLeatherTest {
         for (Repair repair : new Repair[]{Repair.GRIP, Repair.SCABBARD}) {
             assert SwordLeather.forCut(story.currentCut(), story.repair) == null;
             story.choose(repair);
+            // The sitting pose and sword are fixed while the lantern approaches.
+            SwordLeather seated = SwordLeather.forCut(GUARD_POST_WAIT, repair);
+            for (Cut cut : new Cut[]{GUARD_POST_LIGHT, GUARD_POST_PATH, GUARD_POST_CLIMB, GUARD_POST_MEET}) {
+                checkVisible(cut, repair);
+                SwordLeather next = SwordLeather.forCut(cut, repair);
+                assert seated.x == next.x && seated.y == next.y && seated.degrees == next.degrees
+                        && seated.width == next.width && seated.height == next.height : cut;
+            }
             checkVisible(story.currentCut(), repair);
             story.beat = story.beat.next(story);
             assert story.currentCut() == MINU_LEAVES;
