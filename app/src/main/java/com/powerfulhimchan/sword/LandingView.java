@@ -209,24 +209,39 @@ final class LandingView {
     private void filing(Canvas c, Bitmap bg) {
         picture(c,bg,0,0,1000,1000);
         block(c,32,396,968,977,36,0xf01e1921);
-        caption(c, a.canFile() ? "홈  " + (a.strokes()+1) + " / 3" : "세 홈의 깊이를 기억하세요", 471, 44, 0xfffada9d);
-        block(c,211,554,895,770,13,0xff847770);
-        block(c,211,557,895,568,3,0xffffdc98);
-        stroke(0xffad9983,45);
-        c.drawCircle(166,660,85,p);
-        stroke(0xffe9c895,8);
-        c.drawCircle(166,660,99,p);
+        caption(c, a.canFile() ? "열쇠 이  " + (a.strokes()+1) + " / 3" : "이 세 개의 눈금을 기억하세요", 471, 44, 0xfffada9d);
+        // The teeth point upward because the key blank is flipped on the bench.
+        // File each of the three tips without changing the saved target depths.
+        block(c,211,700,895,770,9,0xff847770);
+        block(c,211,702,895,711,3,0xffdabd91);
+        fill(0xff968477);
+        c.drawCircle(166,735,69,p);
+        fill(0xff302b36);
+        c.drawCircle(166,735,48,p);
+        stroke(0xffc7a477,7);
+        c.drawCircle(166,735,57,p);
+        fill(0xffc7a477);
+        for (int petal=0; petal<5; petal++) {
+            c.save();
+            c.rotate(petal*72,166,735);
+            c.drawOval(157,695,175,725,p);
+            c.restore();
+        }
+        c.drawCircle(166,735,6,p);
         for (int i=0; i<3; i++) {
             float px = 375+i*192;
             int depth = i < a.strokes() ? a.depth(i) : i == a.strokes() ? a.progress() : 0;
-            if (depth > 0) block(c,px-51,541,px+51,554+depth*2,3,0xff241f28);
+            float start = 650 - i*26 - a.depth(i)*1.2f;
+            float tipY = start + depth*1.2f;
+            block(c,px-55,tipY,px+55,714,4,0xff847770);
+            block(c,px-55,tipY,px+55,tipY+7,2,0xffdabd91);
             if (a.showingKey()) {
-                float mark = 554+a.depth(i)*2;
+                float mark = start+a.depth(i)*1.2f;
                 stroke(0xff93f5d0,6);
                 for (int d=-47; d<47; d+=25) c.drawLine(px+d,mark,px+d+14,mark,p);
             }
             if (i == a.strokes() && a.canFile()) {
-                float y = 554+depth*2;
+                float y = tipY;
                 float shift = finger == -1 ? 0 : Math.max(-94,Math.min(94,x-500));
                 c.save();
                 c.translate(px+shift, y);
@@ -251,7 +266,7 @@ final class LandingView {
         }
         block(c,136,816,864,944,22,a.inTolerance() ? 0xff366d60 : 0xff784126);
         caption(c,!a.canFile() ? "원본 확인 중" : tip == 1 ? "조금 더 깎으세요" :
-                a.strokes() == 2 ? "다듬기 완료" : "다음 홈으로",899,48,0xffffe9be);
+                a.strokes() == 2 ? "다듬기 완료" : "다음 이로",899,48,0xffffe9be);
     }
 
     private void knot(Canvas c) {

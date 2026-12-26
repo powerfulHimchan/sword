@@ -27,6 +27,16 @@ final class LandingTest {
             Beat b = s.beat;
             assert path.add(b) && b.isRiverChapter() && b.ordinal() >= SCRAP_DESK.ordinal() : b;
             assert !s.dialogue().isBlank() && s.currentCut() != null : b;
+            if (b == RUSE_WAIT) {
+                assert path.contains(RUSE_CONTACT) && path.contains(RUSE_SENT) : start.beat;
+            }
+            if (b == DIVE_PICK) {
+                assert s.bankChoice == BankChoice.BOAT;
+                assert path.contains(DIVE_BOAT) != path.contains(DIVE_ALERT) : start.beat;
+            }
+            if (b == BEACON_HILL) {
+                assert s.dialogue().contains("묶어 둔 배") == s.canCrossByBoat();
+            }
             assert b.timeLimitMs() == (b.isLandingChoice() ? 5000 : 0) : b;
             OpeningStory copy = resume(s);
             assert copy.beat == b && copy.landingOutcome == s.landingOutcome;

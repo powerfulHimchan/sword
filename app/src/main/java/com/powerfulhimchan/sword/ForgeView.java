@@ -44,6 +44,7 @@ final class ForgeView extends View {
     private Runnable search;
     private boolean searchHint;
     private boolean clothInset;
+    private boolean nameClueInset;
 
     ForgeView(Context context) {
         super(context);
@@ -64,6 +65,9 @@ final class ForgeView extends View {
         search = null;
         searchHint = false;
         clothInset = beat == Beat.CELLAR_RED || beat == Beat.CELLAR_CHOICE;
+        nameClueInset = beat == Beat.SCRAP_CIRCLES || beat == Beat.SCRAP_MARK
+                || beat == Beat.SCRAP_NO || beat == Beat.SCRAP_JAEI
+                || beat == Beat.SCRAP_ME || beat == Beat.SCRAP_MORE;
         drag = null;
         landing = null;
         setClickable(false);
@@ -72,9 +76,9 @@ final class ForgeView extends View {
             // The falling tag is just inside the left edge. Keep it in frame on tall phones.
             case PAPER_DESK, PAPER_MUD, PAPER_SCRAP, PAPER_NEWS, THREAD_TALK,
                     THREAD_RED, THREAD_BRIDGE, LANE_PAIR, LANE_WALL, LAMP_SKIFF,
-                    LAMP_HUT, LAMP_SHADOW, DIVE_SHEET, DIVE_FIRE, DIVE_WATER,
+                    LAMP_HUT, LAMP_SHADOW, DIVE_SHEET, DIVE_FIRE, DIVE_TAKEN, DIVE_BURNED, DIVE_WATER,
                     SHED_OUT, SHED_WINDOW, SKIFF_SHOE, WORK_PIER, WORK_ROOM,
-                    WORK_KEYS, WORK_TALK, WORK_FILE, WORK_COPY, WORK_REPORT,
+                    WORK_KEYS, WORK_TALK, WORK_FILE, WORK_COPY, WORK_ORIGINAL, WORK_REPORT,
                     LOOP_BOAT, LOOP_DOCK, BEAM_ZERO, BEAM_ONE, BEAM_TWO,
                     BEAM_THREE, BEAM_FOUR, BEAM_FIVE, GUARD_MEET, GUARD_ASK,
                     GUARD_GO -> .96f;
@@ -177,9 +181,9 @@ final class ForgeView extends View {
         };
         compareSeals = beat == Beat.CASE_COMPARE || beat == Beat.CASE_MATCH;
         // Keep the framing and costumes identical when the controls appear.
-        // After a failed push the pair are still bracing against the door.
+        // After a failed push, the narrow-gap cut shows the partially opened exit.
         illustration = switch (cut) {
-            case FIRE_PUSH -> effortFrame("door", beat == Beat.FIRE_CATCH_DOOR || beat == Beat.FIRE_BRACE ? 1 : 0);
+            case FIRE_PUSH -> effortFrame("door", 0);
             case CART_PUSH -> effortFrame("cart", 0);
             default -> sceneImage(cut, story.repair);
         };
@@ -225,6 +229,7 @@ final class ForgeView extends View {
             detail = image(Cut.FALSE_ORDER.asset);
             description = "방금 찍은 도장과 앞서 본 명령서에 찍힌 붉은 도장의 문양이 거의 같다.";
         }
+        if (nameClueInset) description += ". 확대 컷에 재이라는 이름 옆과 다른 기록에 동그라미가 보인다.";
         setContentDescription(description);
         invalidate();
     }
@@ -452,7 +457,7 @@ final class ForgeView extends View {
             return;
         }
 
-        if (detail != null) {
+        if (detail != null || nameClueInset) {
             float margin = width * .045f;
             float insetWidth = width * .57f;
             float insetHeight = Math.min(insetWidth / 1.65f, getHeight() * .29f);
@@ -464,8 +469,10 @@ final class ForgeView extends View {
             canvas.drawRect(inset.left - 6, inset.top - 6, inset.right + 6, inset.bottom + 6, paint);
             paint.setColor(0xffd7b185);
             canvas.drawRect(inset.left - 3, inset.top - 3, inset.right + 3, inset.bottom + 3, paint);
-            if (clothInset) {
-                source.set(0, 338, 216, 469);
+            if (nameClueInset) {
+                drawNameClue(canvas, inset);
+            } else if (clothInset) {
+                source.set(42, 366, 192, 458);
                 paint.setColor(0xffffffff);
                 canvas.drawBitmap(detail, source, inset, paint);
             } else if (ropeInset) {
@@ -478,6 +485,34 @@ final class ForgeView extends View {
                 drawCrop(canvas, detail, inset, false);
             }
         }
+    }
+
+    // This vital clue must stay legible in Korean. Reuse the exact name
+    // shown in the interactive scrap rather than inventing other identities.
+    private void drawNameClue(Canvas canvas, RectF box) {
+        canvas.save();
+        canvas.translate(box.left, box.top);
+        canvas.scale(box.width() / 300f, box.height() / 180f);
+        Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ink.setColor(0xffdbc49a);
+        canvas.drawRect(0, 0, 300, 180, ink);
+        ink.setColor(0xffb69a72);
+        for (int i = 0; i < 3; i++) canvas.drawLine(18, 54 + 52*i, 282, 54 + 52*i, ink);
+        // The other damaged lines need not reveal fictional names before the plot does.
+        ink.setColor(0xff675344);
+        ink.setStrokeWidth(7);
+        canvas.drawLine(34, 29, 132, 29, ink);
+        canvas.drawLine(34, 135, 116, 135, ink);
+        ink.setStrokeWidth(4);
+        ink.setStyle(Paint.Style.STROKE);
+        canvas.drawCircle(229, 29, 14, ink);
+        canvas.drawCircle(229, 81, 14, ink);
+        canvas.drawCircle(229, 135, 14, ink);
+        ink.setStyle(Paint.Style.FILL);
+        ink.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        ink.setTextSize(44);
+        canvas.drawText("재이", 35, 96, ink);
+        canvas.restore();
     }
 
     private void drawCrop(Canvas canvas, Bitmap bitmap, RectF box, boolean alignRight) {

@@ -78,7 +78,8 @@ final class RecallBoard extends LinearLayout {
             sole.cubicTo(50, -38, 50, -85, -24, -71);
             setContentDescription(key
                     ? ((shape & 1) == 0 ? "위쪽이 깨진 손잡이" : "아래쪽이 깨진 손잡이")
-                        + (shape < 2 ? ", 긴 이와 짧은 이" : ", 짧은 이와 긴 이")
+                        + (shape < 2 ? ", 손잡이 쪽부터 짧은 이, 중간 이, 긴 이"
+                            : ", 손잡이 쪽부터 긴 이, 중간 이, 짧은 이")
                     : switch (shape) {
                         case 0 -> "두 줄의 갈매기 무늬와 둥근 굽 자국";
                         case 1 -> "세 줄의 갈매기 무늬와 둥근 굽 자국";
@@ -122,17 +123,52 @@ final class RecallBoard extends LinearLayout {
 
         private void drawKey(Canvas c) {
             c.translate(0, -10);
-            int gap = (shape & 1) == 0 ? 237 : 82;
-            for (int pass = 0; pass < 3; pass++) {
-                stroke(pass == 0 ? 0xff180f18 : pass == 1 ? 0xff968a81 : 0xffffe0a1,
-                        pass == 0 ? 21 : pass == 1 ? 15 : 4);
-                c.drawLine(-28,0,88,0,p);
-                c.drawLine(46,0,46,shape < 2 ? 39 : 18,p);
-                c.drawLine(76,0,76,shape < 2 ? 18 : 39,p);
-                c.drawArc(-90,-32,-26,32,gap + 50,310,false,p);
-                c.drawLine(-14,-9,-14,9,p);
-                c.translate(-1,-2);
+            // The same medallion head, missing edge, and three teeth seen on the iron
+            // armory key in COPY_IRON/COPY_EYE. Only the two clue features vary.
+            Path head = new Path();
+            head.addCircle(-60, 0, 32, Path.Direction.CW);
+            Path chip = new Path();
+            float side = (shape & 1) == 0 ? -1 : 1;
+            chip.moveTo(-75, side * 38);
+            chip.lineTo(-65, side * 24);
+            chip.lineTo(-52, side * 23);
+            chip.lineTo(-44, side * 38);
+            chip.close();
+            head.op(chip, Path.Op.DIFFERENCE);
+
+            Path metal = new Path();
+            metal.addRect(-30, -8, 93, 8, Path.Direction.CW);
+            float[] teeth = shape < 2 ? new float[]{22, 33, 44} : new float[]{44, 33, 22};
+            for (int i = 0; i < 3; i++) {
+                float x = 35 + i * 20;
+                metal.addRect(x, 4, x + 14, teeth[i], Path.Direction.CW);
             }
+            metal.op(head, Path.Op.UNION);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xff77717a);
+            c.drawPath(metal, p);
+            stroke(0xff211a20, 4);
+            c.drawPath(metal, p);
+            stroke(0xffd3b486, 2);
+            c.drawLine(-27, -5, 91, -5, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xff292631);
+            c.drawCircle(-60, 0, 22, p);
+            stroke(0xffb58d57, 3);
+            c.drawCircle(-60, 0, 22, p);
+            // Five-petal inset is fixed: the chip location and tooth order are the clues.
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xffb58d57);
+            for (int i = 0; i < 5; i++) {
+                c.save();
+                c.rotate(i * 72, -60, 0);
+                c.drawOval(-65, -16, -55, -4, p);
+                c.restore();
+            }
+            c.drawCircle(-60, 0, 3, p);
+            stroke(0xffa9865d, 3);
+            c.drawLine(-17, -9, -17, 9, p);
+            c.drawLine(-10, -9, -10, 9, p);
         }
 
         private void drawPrint(Canvas c) {

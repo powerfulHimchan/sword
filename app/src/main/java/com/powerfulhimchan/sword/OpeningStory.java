@@ -189,7 +189,7 @@ final class OpeningStory {
         DIVE_TREE(Beat.DIVE_PICK, "큰 나무 아래 집으로 향한다.", Beat.DIVE_TREE),
         DIVE_TAKE(Beat.DIVE_PICK, "남자들이 놓고 간 명단을 확보한다.", Beat.DIVE_TAKE),
         DIVE_LATE(Beat.DIVE_PICK, null, Beat.DIVE_LATE),
-        SHED_RESCUE(Beat.SHED_PICK, "창문을 열고 소담을 구한다.", Beat.SHED_RESCUE),
+        SHED_RESCUE(Beat.SHED_PICK, "창살을 뜯고 소담을 먼저 구한다.", Beat.SHED_RESCUE),
         SHED_WAIT(Beat.SHED_PICK, "동생의 위치를 먼저 확인한다.", Beat.SHED_WAIT),
         SHED_LATE(Beat.SHED_PICK, null, Beat.SHED_LATE),
         SKIFF_ROW(Beat.SKIFF_PICK, "숨겨진 배로 강을 건넌다.", Beat.SKIFF_ROW),
@@ -767,7 +767,7 @@ final class OpeningStory {
         FIRE_RALLY("fire-rally.webp", "남자를 둘러싼 주민들과 빗장을 함께 들어 올리는 두 사람"),
         FIRE_HANDOFF("fire-handoff.webp", "창문 아래에서 아이를 건네받은 경비대원"),
         FIRE_LOOK("fire-look.webp", "창문 밖을 살피는 검은 외투의 남자와 민우"),
-        FIRE_GAP("fire-gap.webp", "좁게 열린 문틈으로 나온 나루지기 아내를 돕는 민우"),
+        FIRE_GAP("fire-gap.webp", "철용이 문짝을 붙들고 좁은 문틈으로 나온 나루지기 아내를 돕는 민우"),
         FIRE_OPEN("fire-open.webp", "활짝 열린 문으로 빠져나오는 주민들"),
         ESCORT_FAMILY("escort-family.webp", "돌담 아래에서 아이를 돌려받은 나루지기 아내와 재이, 민우"),
         ESCORT_CROWD("escort-crowd.webp", "주민들 사이로 빠져나가는 검은 외투의 남자를 발견한 민우"),
@@ -1100,6 +1100,8 @@ final class OpeningStory {
         LAMP_SHADOW("lamp-shadow.webp", "오두막 창문을 스치는 작은 그림자"),
         DIVE_SHEET("dive-sheet.webp", "종이를 건네는 회색 두건의 남자"),
         DIVE_FIRE("dive-fire.webp", "등불에 가까워진 명단"),
+        DIVE_TAKEN("dive-take.webp", "명단을 손에 쥔 민우와 갈대 사이에 묶인 배, 다가오는 남자"),
+        DIVE_BURNED("dive-late.webp", "모서리에 불이 붙은 명단과 물가로 향하는 두 남자"),
         DIVE_WATER("dive-water.webp", "갈대 사이 물속에 몸을 낮춘 민우"),
         SHED_OUT("shed-out.webp", "낡은 선착장 끝 건물로 들어가는 여자아이"),
         SHED_WINDOW("shed-window.webp", "창문을 사이에 두고 대화하는 민우와 여자아이"),
@@ -1110,6 +1112,7 @@ final class OpeningStory {
         WORK_TALK("work-talk.webp", "작업대 옆에서 말하는 여자아이"),
         WORK_FILE("work-file.webp", "줄로 쇠를 다듬는 민우"),
         WORK_COPY("work-copy.webp", "완성한 열쇠를 살피는 민우"),
+        WORK_ORIGINAL("work-original.webp", "작업대 앞에서 깨진 원본 열쇠를 보여 주는 남자와 민우"),
         WORK_REPORT("work-report.webp", "작업장으로 뛰어 들어온 남자"),
         LOOP_BOAT("loop-boat.webp", "배에서 작은 목소리로 얘기하는 민우와 소담"),
         LOOP_DOCK("loop-dock.webp", "나루에 도착해 손을 내미는 남자"),
@@ -3668,7 +3671,7 @@ final class OpeningStory {
         IMPOSTOR_REPEAT(Cut.RECALL_GUARD, Speaker.VILLAGER_MOTHER, Expression.NEUTRAL,
                 "동문 경비대에서 일하는 철용이라고 하셨는데요."),
         IMPOSTOR_REAL(Cut.RECALL_SHOCK, Speaker.JAEI, Expression.SURPRISED, "철용 아저씨는 여기 계시잖아요!"),
-        IMPOSTOR_STEPS(Cut.CLOAK_QUESTION, "창고 안쪽에서 갑자기 발소리가 들려왔다."),
+        IMPOSTOR_STEPS(Cut.CLOAK_QUESTION, "그때야 창고 깊숙한 곳에서 누군가 창가를 향해 다가오는 발소리가 들렸다."),
         IMPOSTOR_WARN(Cut.CLOAK_QUESTION, Speaker.BLACK_CLOAK, Expression.ANGRY, "거기서 뭐 하는 거요!"),
         IMPOSTOR_RETREAT(Cut.CLOAK_QUESTION, "주민은 황급히 창문에서 물러났다."),
 
@@ -7082,7 +7085,7 @@ final class OpeningStory {
                 case WORK_MEM -> WORK_GUIDE;
                 case COPY_LIE -> RUSE_ALONE;
                 case COPY_LATE -> RUSE_LATE;
-                case RUSE_LATE -> RUSE_WAIT;
+                case RUSE_LATE -> RUSE_CONTACT;
                 case FREE_BOTH -> LOOP_NEAR;
                 case FREE_STILL -> LOOP_STILL;
                 case FREE_LATE -> LOOP_BLOCK;
@@ -7402,7 +7405,7 @@ final class OpeningStory {
         FIRE_SILENT(Cut.FIRE_BAR, "남자는 대답하지 못한 채 창문 쪽을 바라봤다."),
         FIRE_WHISPER(Cut.FIRE_WHISPER, "남자가 다시 주민들과 실랑이를 벌이는 사이, 나루지기 아내가 창문 가까이 다가와 목소리를 낮췄다."),
         FIRE_MANBOK(Cut.FIRE_WHISPER, Speaker.FERRY_WIFE, Expression.TENSE, "민우 씨. 그런데 만복 어르신은 무사하신가요?"),
-        FIRE_WHY(Cut.FIRE_WHISPER, Speaker.MINU, Expression.NEUTRAL, "네. 대장간에 계세요. 그런데 그건 왜요?"),
+        FIRE_WHY(Cut.FIRE_WHISPER, Speaker.MINU, Expression.NEUTRAL, "제가 나오기 전에는 대장간에 계셨어요. 그런데 그건 왜요?"),
         FIRE_SEARCH(Cut.FIRE_WHISPER, Speaker.FERRY_WIFE, Expression.TENSE, "아까부터 저 사람이 계속 만복 어르신을 찾고 있어요."),
         FIRE_STILL(Cut.FIRE_WHISPER, Speaker.MINU, Expression.SURPRISED, "아직도요?"),
         FIRE_OUTSIDE(Cut.FIRE_WHISPER, Speaker.FERRY_WIFE, Expression.TENSE, "불이 난 뒤에도 몇 번이나 창밖을 확인하더라고요."),
@@ -7443,8 +7446,8 @@ final class OpeningStory {
         FIRE_PUSH_TEST(Cut.FIRE_PUSH, "연달아 눌러 문을 미세요"),
         FIRE_WIDE(Cut.FIRE_OPEN, "덜컥! 문짝이 문턱을 넘어가며 활짝 열렸다. 주민들이 서로를 부축하며 밖으로 뛰어나왔다."),
         FIRE_TRUST(Cut.FIRE_OPEN, Speaker.INSIDE_VILLAGER, Expression.NEUTRAL, "아까는 내가 자네 말을 안 믿었지. 미안하네. 이제부턴 우리도 돕겠네."),
-        FIRE_CATCH_DOOR(Cut.FIRE_PUSH, "문이 열리려는 순간, 젖은 돌바닥에 민우의 발이 미끄러졌다."),
-        FIRE_BRACE(Cut.FIRE_PUSH, Speaker.CHEOLYONG, Expression.TENSE, "내가 버티고 있을게! 열린 쪽으로 한 분씩 나오세요!"),
+        FIRE_CATCH_DOOR(Cut.FIRE_GAP, "문이 열리려는 순간 미끄러진 민우가 가까스로 균형을 잡았다. 철용이 문짝을 받쳐 좁은 틈을 유지했다."),
+        FIRE_BRACE(Cut.FIRE_GAP, Speaker.CHEOLYONG, Expression.TENSE, "내가 문을 붙들고 있을게! 열린 쪽으로 한 분씩 나오세요!"),
         FIRE_QUEUE(Cut.FIRE_GAP, "철용이 한쪽 문을 붙드는 동안 민우는 좁은 틈으로 나오는 주민들을 한 명씩 부축했다."),
 
         ESCORT_FAMILY(Cut.ESCORT_FAMILY, "창고를 빠져나온 주민들이 돌담 아래로 모였다. 나루지기 아내는 경비대원에게서 아이를 돌려받아 품에 꼭 안았다."),
@@ -7499,8 +7502,8 @@ final class OpeningStory {
         ESCORT_HUSH(Cut.ESCORT_GLARE, Speaker.PRISONER, Expression.ANGRY, "쓸데없는 소리 하지 마라."),
         ESCORT_NOTICE(Cut.ESCORT_GLARE, Speaker.HYEONGSEO, Expression.TENSE, "……열쇠 얘기가 나오니까 말을 하는군."),
         ESCORT_CRASH(Cut.ESCORT_SPARKS, "그때였다. 우지끈!"),
-        ESCORT_SPARKS(Cut.ESCORT_SPARKS, "창고 지붕 한쪽이 무너지며 불씨가 사방으로 튀었다."),
-        ESCORT_WARNING(Cut.ESCORT_WARNING, Speaker.WATCHMAN, Expression.TENSE, "대장님! 옆집 지붕에도 불이 옮겨붙었습니다!"),
+        ESCORT_SPARKS(Cut.ESCORT_SPARKS, "창고 지붕 한쪽이 무너졌다. 안에서 타던 마른 짐의 불씨가 강바람을 타고 옆집 처마 밑으로 날아갔다."),
+        ESCORT_WARNING(Cut.ESCORT_WARNING, Speaker.WATCHMAN, Expression.TENSE, "대장님! 옆집 처마 안쪽에도 불이 옮겨붙었습니다!"),
         ESCORT_STARTLE(Cut.ESCORT_WARNING, Speaker.HYEONGSEO, Expression.SURPRISED, "뭐?"),
         ESCORT_SPREAD(Cut.ESCORT_WARNING, Speaker.WATCHMAN, Expression.TENSE, "이대로 두면 다른 집들까지 번질 것 같습니다!"),
         ESCORT_GATHER(Cut.ESCORT_WARNING, Speaker.HYEONGSEO, Expression.TENSE, "철용아, 남은 대원들 데리고 와. 주민들부터 더 멀리 대피시켜야겠어."),
@@ -7887,7 +7890,7 @@ final class OpeningStory {
         SMOKE_OPEN(Cut.WITNESS_FLAME, "열린 문 너머로 불길이 보였다. 책상 위에서 장부가 불타고 있었다."),
         SMOKE_NO(Cut.WITNESS_FLAME, Speaker.MINU, Expression.TENSE, "안 돼!"),
         SMOKE_COVER(Cut.ENTRY_COVER, "민우가 벽에 걸려 있던 두꺼운 천을 끌어내려 불길을 덮었다."),
-        SMOKE_LOSS(Cut.ENTRY_ASH, "불은 꺼졌지만 장부의 절반 이상이 이미 타 버린 뒤였다. 어제 기록도 그 안에 있었다."),
+        SMOKE_LOSS(Cut.ENTRY_ASH, "불은 꺼졌지만 장부의 절반 이상이 이미 타 버렸다. 남은 쪽을 넘겨 날짜를 확인해 봐도 어제 기록은 찾을 수 없었다."),
 
         // 20-4A. 덧문을 조용히 열었다.
         SILL_LINE(Cut.ENTRY_PAGE, "남자가 짚은 줄에 적힌 글씨가 등잔불 아래 선명하게 드러났다."),
@@ -8000,11 +8003,11 @@ final class OpeningStory {
 
         // 21-1. 초소에서 원본을 확보했다.
         ASK_DENY(Cut.ENTRY_CAPTAIN, Speaker.MINU, Expression.TENSE, "대장님, 정말 저 아니에요."),
-        ASK_KNOW(Cut.ENTRY_CAPTAIN, Speaker.HYEONGSEO, Expression.NEUTRAL, "알아."),
+        ASK_KNOW(Cut.ENTRY_CAPTAIN, Speaker.HYEONGSEO, Expression.NEUTRAL, "널 의심하는 건 아니야."),
         ASK_HUH(Cut.ENTRY_CAPTAIN, Speaker.MINU, Expression.SURPRISED, "네?"),
-        ASK_BLADE(Cut.ENTRY_CAPTAIN, Speaker.HYEONGSEO, Expression.NEUTRAL, "어젯밤에 내가 직접 너한테 검을 맡겼잖아. 네가 아니라는 건 나도 알아."),
-        ASK_YES(Cut.ENTRY_CAPTAIN, Speaker.MINU, Expression.NEUTRAL, "아, 맞다……."),
-        ASK_WHY(Cut.ENTRY_CAPTAIN, Speaker.HYEONGSEO, Expression.TENSE, "그런데 왜 하필 네 이름을 썼을까?"),
+        ASK_BLADE(Cut.ENTRY_CAPTAIN, Speaker.HYEONGSEO, Expression.NEUTRAL, "어젯밤에 내가 직접 너한테 검을 맡겼지. 해 질 무렵에도 대장간에 있었다면 만복 아저씨가 확인해 주실 수 있겠네."),
+        ASK_YES(Cut.ENTRY_CAPTAIN, Speaker.MINU, Expression.NEUTRAL, "네. 아저씨께 여쭤보세요."),
+        ASK_WHY(Cut.ENTRY_CAPTAIN, Speaker.HYEONGSEO, Expression.TENSE, "우선 기록을 쓴 대원에게 누가 들어왔는지 직접 확인해 보자."),
         ASK_TIED(Cut.WITNESS_QUESTION, "형서가 장부를 들고 기둥에 묶인 대원에게 다가갔다."),
         ASK_WATCH(Cut.WITNESS_QUESTION, Speaker.HYEONGSEO, Expression.NEUTRAL, "어제 해 질 무렵에 동문을 지킨 게 너희 둘이었지?"),
         ASK_SILENT(Cut.WITNESS_QUESTION, "대원은 대답하지 않았다."),
@@ -8247,7 +8250,7 @@ final class OpeningStory {
         CELLAR_LISTEN(Cut.CELLAR_ROOM, Speaker.HYEONGSEO, Expression.TENSE, "잠깐. 들었어?"),
         CELLAR_SOUND(Cut.CELLAR_ROOM, Speaker.MINU, Expression.TENSE, "네. 아래에 누가 있는 것 같아요."),
         CELLAR_STAY(Cut.CELLAR_ROOM, Speaker.HYEONGSEO, Expression.TENSE, "내가 먼저 내려갈게. 내 뒤에 바짝 붙어."),
-        CELLAR_RED(Cut.CELLAR_ROOM, "형서가 계단을 내려섰다. 뒤따르던 민우의 눈에 작업대 아래로 삐져나온 천 조각이 들어왔다."),
+        CELLAR_RED(Cut.CELLAR_ROOM, "형서가 계단을 내려섰다. 뒤따르던 민우의 눈에 작업대 아래로 붉은 꽃무늬가 있는 천 조각이 삐져나온 것이 보였다."),
         CELLAR_CHOICE(Cut.CELLAR_ROOM, "발소리가 멀어진다. 천을 꺼내 보려면 형서를 먼저 보내야 한다."),
         CELLAR_FOLLOW(Cut.CELLAR_DESCENT, "민우가 두 계단씩 뛰어 내려갔다. 등불이 닿는 끝에서 작은 그림자가 모퉁이를 돌았다."),
         CELLAR_STOP(Cut.CELLAR_SHADOW, Speaker.HYEONGSEO, Expression.ANGRY, "거기 서!"),
@@ -8469,7 +8472,7 @@ final class OpeningStory {
         CART_AFRAID(Cut.CART_CHASE, Speaker.RIVER_GIRL, Expression.TENSE, "오빠, 저 사람이 따라와요!"),
         CART_HURRY(Cut.CART_CHASE, Speaker.MINU, Expression.TENSE, "조금만 더! 저 모퉁이만 돌면 돼!"),
         CART_YELL(Cut.CART_CHASE, Speaker.PORTER, Expression.ANGRY, "거기 서!"),
-        CART_GRAB(Cut.CART_PUSH, "아이를 골목 안으로 들여보낸 민우가 수레를 옆으로 밀기 시작했다."),
+        CART_GRAB(Cut.CART_PUSH, "민우가 아이에게 골목 안쪽으로 먼저 뛰라고 손짓한 뒤 수레에 어깨를 댔다."),
         CART_TEST(Cut.CART_PUSH, "수레를 밀어 길을 막으세요"),
         CART_CLEAR(Cut.CART_BARRIER, "수레가 골목을 가로막았다. 짐꾼이 수레를 치우는 사이 두 사람은 모퉁이를 하나 더 돌았다."),
         CART_JAM(Cut.CART_WHEEL, "덜컥! 바퀴가 돌에 걸렸다. 민우는 수레를 놓고 바로 옆 골목으로 뛰어들었다."),
@@ -8478,7 +8481,7 @@ final class OpeningStory {
         SODAM_NEAR(Cut.SODAM_COVER, Speaker.MINU, Expression.TENSE, "쉿. 아직 바로 앞에 있어."),
         SODAM_CALL(Cut.SODAM_WRIST, Speaker.RIVER_GIRL, Expression.TENSE, "오빠…."),
         SODAM_HURT(Cut.SODAM_WRIST, Speaker.MINU, Expression.TENSE, "어디 다친 데는 없어?"),
-        SODAM_NO(Cut.SODAM_WRIST, Speaker.RIVER_GIRL, Expression.TENSE, "네…."),
+        SODAM_NO(Cut.SODAM_WRIST, Speaker.RIVER_GIRL, Expression.TENSE, "손목만 조금 아파요."),
         SODAM_MARK(Cut.SODAM_WRIST, "아이가 소매를 내리려다 손목을 움켜쥐었다. 밧줄이 닿았던 자리가 빨갛게 쓸려 있었다."),
         SODAM_ASK(Cut.SODAM_WRIST, Speaker.MINU, Expression.NEUTRAL, "많이 아팠겠다. 이름이 뭐야?"),
         SODAM_PAUSE(Cut.SODAM_NAME, "아이는 대답 대신 골목 어귀를 살폈다."),
@@ -8499,7 +8502,7 @@ final class OpeningStory {
         SODAM_STORE_AGAIN(Cut.SODAM_SHOCK, Speaker.MINU, Expression.SURPRISED, "나루 창고에서?"),
         SODAM_REASON(Cut.SODAM_NAME, Speaker.SODAM, Expression.SAD, "네. 거기에 불이 나서 강 건너로 도망가는 거라고…."),
         SODAM_WHEN(Cut.SODAM_SHOCK, Speaker.MINU, Expression.TENSE, "잠깐만. 그 얘기를 언제 들었어?"),
-        SODAM_DAY(Cut.SODAM_NAME, Speaker.SODAM, Expression.TENSE, "해 지기 전이요."),
+        SODAM_DAY(Cut.SODAM_NAME, Speaker.SODAM, Expression.TENSE, "어제 해 지기 전이요."),
         SODAM_EARLY(Cut.SODAM_SHOCK, Speaker.MINU, Expression.SURPRISED, "해 지기 전이라고?"),
         SODAM_RECALL(Cut.ALARM_SMOKE, "대장간 앞에서 철용과 함께 창고 쪽 불길을 처음 봤던 순간이 떠올랐다."),
         SODAM_LATE(Cut.SODAM_SHOCK, Speaker.MINU, Expression.TENSE, "창고에 불이 난 건 조금 전이잖아."),
@@ -8740,7 +8743,7 @@ final class OpeningStory {
         COPY_STOP(Cut.COPY_PROMISE, Speaker.RIVER_MAN, Expression.TENSE, "그건 네가 알 필요 없어."),
         COPY_TURN(Cut.COPY_EYE, "뱃머리 쪽에서 휘파람이 울렸다. 남자가 고개를 돌린 틈에 민우는 열쇠를 등불 가까이 들었다."),
         COPY_TEST(Cut.COPY_EYE, "열쇠의 손잡이와 이를 기억하세요"),
-        COPY_FULL(Cut.COPY_EYE, Speaker.MINU, Expression.TENSE, "손잡이가 깨진 자리도, 이가 파인 깊이도 기억해 뒀어. 다시 보면 알아볼 수 있겠어."),
+        COPY_FULL(Cut.COPY_EYE, Speaker.MINU, Expression.TENSE, "손잡이가 깨진 자리도, 이 세 개의 길이도 기억해 뒀어. 다시 보면 알아볼 수 있겠어."),
         COPY_PART(Cut.COPY_EYE, Speaker.MINU, Expression.TENSE, "손잡이가 깨진 건 기억나는데…. 끝에 달린 이가 어떻게 생겼더라?"),
         COPY_PRESS(Cut.COPY_PROMISE, Speaker.RIVER_MAN, Expression.TENSE, "자, 이제 대답해 봐. 혼자서 만들 수 있나?"),
         COPY_PICK(Cut.COPY_PROMISE, "할 수 있다고 하면 직접 솜씨를 보여 줘야 한다. 스승이 필요하다고 둘러대면 만복에게 사람을 보낼지도 모른다."),
@@ -8917,7 +8920,7 @@ final class OpeningStory {
         REPORT_QUESTION18(Cut.GUARD_ASK, Speaker.HYEONGSEO, Expression.TENSE, "밀짚모자를 쓴 짐꾼……. 아까 네가 봤다는 사람이 어떻게 생겼다고 했지?"),
         REPORT_GREEN(Cut.GUARD_ASK, Speaker.WATCHMAN, Expression.NEUTRAL, "밀짚모자를 쓰고 짙은 녹색 옷을 입고 있었습니다."),
         REPORT_MATCH(Cut.GUARD_ASK, Speaker.MINU, Expression.TENSE, "맞아요! 그 사람이에요."),
-        REPORT_ENTER(Cut.GUARD_MEET, Speaker.HYEONGSEO, Expression.TENSE, "그 사람이라면 조금 전에 대장간으로 들어갔다고 하던데. 민우야, 만복 아저씨는 지금 어디 계셔?"),
+        REPORT_ENTER(Cut.GUARD_MEET, Speaker.HYEONGSEO, Expression.TENSE, "그 사람이라면 조금 전에 대장간 뒷골목으로 향했다는데. 민우야, 만복 아저씨는 지금 어디 계셔?"),
         REPORT_INSIDE(Cut.GUARD_MEET, Speaker.MINU, Expression.SURPRISED, "대장간에 계실 거예요."),
         REPORT_GO(Cut.GUARD_GO, Speaker.HYEONGSEO, Expression.TENSE, "두 사람은 나루를 조사해. 민우야, 우린 대장간으로 가자. 서두르자."),
         CHASE_NEAR(Cut.TRAIL_TAKEN, "돌계단을 다 내려온 민우가 배를 가로막았다. 짐꾼이 소담을 놓고 뱃전에 발을 올렸다."),
@@ -8934,7 +8937,7 @@ final class OpeningStory {
         DIVE_CIRCLE(Cut.DIVE_SHEET, Speaker.DARK_MAN, Expression.TENSE, "여기 표시해 둔 사람들은?"),
         DIVE_USED(Cut.DIVE_SHEET, Speaker.SCRIBE, Expression.NEUTRAL, "이미 사용한 이름들입니다."),
         DIVE_WHY(Cut.DIVE_WATER, Speaker.MINU, Expression.TENSE, "사용한 이름이라고?"),
-        DIVE_ONCE(Cut.DIVE_SHEET, Speaker.DARK_MAN, Expression.TENSE, "한 번 쓴 이름을 또 쓰는 일은 없도록 해."),
+        DIVE_ONCE(Cut.DIVE_SHEET, Speaker.DARK_MAN, Expression.TENSE, "한 번 다른 사람에게 맡긴 이름은 새로 데려온 사람에게 다시 쓰지 마."),
         DIVE_OK(Cut.DIVE_SHEET, Speaker.SCRIBE, Expression.NEUTRAL, "알겠습니다."),
         DIVE_NEAR(Cut.DIVE_FIRE, "검은 옷의 남자가 명단을 접어 등불 가까이 가져갔다."),
         DIVE_HARD(Cut.DIVE_FIRE, Speaker.DARK_MAN, Expression.TENSE, "그런데 대장장이 하나 데려오는 게 그렇게 어려워?"),
@@ -8945,20 +8948,20 @@ final class OpeningStory {
         DIVE_BORROW(Cut.DIVE_WATER, Speaker.MINU, Expression.TENSE, "열쇠를 돌려줘야 한다고? 누군가에게 빌려 온 건가?"),
         DIVE_MINU(Cut.DIVE_SHEET, Speaker.SCRIBE, Expression.TENSE, "그런데 민우라는 이름은 어떻게 할까요?"),
         DIVE_REASON(Cut.DIVE_SHEET, Speaker.DARK_MAN, Expression.TENSE, "그게 왜?"),
-        DIVE_REAL(Cut.DIVE_SHEET, Speaker.SCRIBE, Expression.TENSE, "진짜 민우가 나루에 나타났다고 합니다."),
+        DIVE_REAL(Cut.DIVE_SHEET, Speaker.SCRIBE, Expression.TENSE, "진짜 민우가 아직 마을에 남아 있다고 합니다."),
         DIVE_BAD(Cut.DIVE_FIRE, Speaker.DARK_MAN, Expression.TENSE, "……그건 곤란한데."),
         DIVE_ORDER(Cut.DIVE_SHEET, Speaker.DARK_MAN, Expression.TENSE, "찾아. 아직 마을에 있을 거야."),
         DIVE_FEAR(Cut.WHISTLE_HEAR, Speaker.MINU, Expression.TENSE, "저 사람들이 나까지 찾고 있다고?"),
         DIVE_BANK(Cut.WHISTLE_RUN, "맞은편 선착장에서 등불이 이쪽 둑을 훑었다. 민우는 바위 아래로 내려가 물가의 갈대 사이에 숨었다."),
-        DIVE_BOAT(Cut.WHISTLE_HIDE, "민우는 배가 떠내려가지 않게 갈대에 묶고 얕은 물로 내려섰다. 나무판이 삐걱이며 발소리가 다가왔다."),
-        DIVE_ALERT(Cut.WHISTLE_HIDE, "아까 부딪힌 말뚝 옆에 남아 있던 남자가 다가왔다. 민우는 뱃전 너머 얕은 물로 몸을 숨겼다."),
+        DIVE_BOAT(Cut.WHISTLE_HIDE, "민우는 배가 떠내려가지 않게 갈대 사이 말뚝에 묶고 얕은 물로 내려섰다. 나무판이 삐걱이며 발소리가 다가왔다."),
+        DIVE_ALERT(Cut.WHISTLE_HIDE, "아까 부딪힌 말뚝 옆에 남아 있던 남자가 다가왔다. 민우는 먼저 배의 줄을 갈대 옆 말뚝에 감아 두고 뱃전 너머 얕은 물로 몸을 숨겼다."),
         DIVE_GUIDE(Cut.DIVE_WATER, "등불이 이쪽을 비출 때만 몸을 낮추세요. 계속 숨을 참을 수는 없습니다. 남자가 돌아서면 손을 떼고 숨을 고르세요."),
         DIVE_TEST(Cut.BEAM_ZERO, "등불을 피해 몸을 낮추세요"),
         DIVE_WIND(Cut.BEAM_ONE, Speaker.RIVER_MAN, Expression.TENSE, "……바람 때문인가."),
         DIVE_LEAVE(Cut.DIVE_SHEET, Speaker.SCRIBE, Expression.TENSE, "먼저 데려온 아이는 어떻게 할까요?"),
         DIVE_HUT(Cut.DIVE_FIRE, Speaker.DARK_MAN, Expression.TENSE, "그 아이는 나무 아래 집에 그대로 둬. 아직 쓸 일이 있으니까."),
         DIVE_SIBLING(Cut.DIVE_WATER, Speaker.MINU, Expression.TENSE, "먼저 데려온 아이라면…… 저 아이의 동생일지도 몰라."),
-        DIVE_PICK(Cut.DIVE_FIRE, "남자들이 명단을 등불 옆에 두고 돌아섰다. 종이를 챙기러 올라가면 오두막 쪽으로 배를 뺄 기회를 놓친다."),
+        DIVE_PICK(Cut.DIVE_FIRE, "남자가 명단의 모서리에 불을 붙여 등불 아래 턱에 내려놓고 돌아섰다. 종이를 챙기러 올라가면 오두막 쪽으로 배를 뺄 기회를 놓친다."),
         DIVE_FAR(Cut.WHISTLE_RUN, "강 건너까지 헤엄칠 수는 없다. 민우는 큰 나무와 오두막의 위치를 눈에 담고 마을 쪽으로 달렸다."),
         DIVE_GASP(Cut.DIVE_WATER, "숨이 턱 막혀 고개를 들자 갈대가 크게 흔들리며 물소리가 났다."),
         DIVE_SPOT(Cut.BEAM_FIVE, Speaker.RIVER_MAN, Expression.TENSE, "거기 누구야!"),
@@ -9022,10 +9025,10 @@ final class OpeningStory {
         WORK_NAME(Cut.WORK_TALK, Speaker.MINU, Expression.NEUTRAL, "혹시 이름을 알아?"),
         WORK_SEOJIN(Cut.WORK_TALK, Speaker.RIVER_GIRL, Expression.TENSE, "네. 서진 오빠요."),
         WORK_ECHO(Cut.WORK_TALK, Speaker.MINU, Expression.TENSE, "서진……."),
-        WORK_MEM(Cut.WORK_FILE, Speaker.MINU, Expression.TENSE, "원본에 파인 홈 세 곳이 선명하게 떠올라. 그 깊이까지만 깎으면 돼."),
-        WORK_GLANCE(Cut.COPY_IRON, "남자가 원본을 잠깐 보여 주고 거둬 갔다. 민우는 손잡이부터 차례대로 홈의 깊이를 되뇌었다."),
-        WORK_GUIDE(Cut.WORK_FILE, "줄을 좌우로 문질러 세 홈을 다듬으세요. 원하는 깊이에 닿으면 손을 떼고 다음 홈으로 넘어가세요. 너무 깊이 깎으면 되돌릴 수 없습니다."),
-        WORK_TEST(Cut.WORK_FILE, "세 홈을 차례로 다듬으세요"),
+        WORK_MEM(Cut.WORK_FILE, Speaker.MINU, Expression.TENSE, "원본의 이 세 개의 높이가 선명하게 떠올라. 눈금까지만 깎으면 돼."),
+        WORK_GLANCE(Cut.WORK_ORIGINAL, "남자가 작업대 앞에서 원본을 잠깐 보여 주고 거둬 갔다. 민우는 손잡이부터 차례대로 이 세 개의 높이를 되뇌었다."),
+        WORK_GUIDE(Cut.WORK_FILE, "줄을 좌우로 문질러 열쇠의 이 세 개를 다듬으세요. 눈금에 닿으면 손을 떼고 다음 이로 넘어가세요. 너무 깊이 깎으면 되돌릴 수 없습니다."),
+        WORK_TEST(Cut.WORK_FILE, "이 세 개를 차례로 다듬으세요"),
         WORK_LIFT(Cut.WORK_COPY, "민우가 완성된 열쇠를 등불 아래에서 살펴봤다."),
         WORK_GIVE(Cut.WORK_COPY, Speaker.MINU, Expression.TENSE, "이 정도면 제대로 돌아갈 거야. 그런데…… 이걸 정말 저 사람들한테 줘도 되는 걸까?"),
         WORK_PICK(Cut.WORK_COPY, "열쇠를 건네면 남자들의 계획이 진행된다. 망가뜨리면 만복을 데려오려 할지도 모른다. 남자가 손을 내밀었다."),
@@ -9040,7 +9043,7 @@ final class OpeningStory {
         RUSE_CONTACT(Cut.LOOP_DOCK, Speaker.RIVER_MAN, Expression.TENSE, "대장간 쪽에서는 아직 연락이 없나?"),
         RUSE_SENT(Cut.LOOP_DOCK, Speaker.PARTNER, Expression.TENSE, "조금 전에 사람을 보냈습니다."),
         RUSE_WAIT(Cut.LOOP_DOCK, Speaker.RIVER_MAN, Expression.TENSE, "그럼 기다려 보지."),
-        RUSE_THINK(Cut.WORK_ROOM, Speaker.MINU, Expression.TENSE, "뭐야……. 내가 얘기하기 전부터 만복 아저씨를 데려올 생각이었잖아."),
+        RUSE_THINK(Cut.WORK_ROOM, Speaker.MINU, Expression.TENSE, "이미 사람을 보냈다고? 나한테 열쇠를 맡기면서도 만복 아저씨를 노리고 있었던 거야."),
         RUSE_INTERRUPTED(Cut.WORK_REPORT, "민우와 아이가 작업장 안으로 들어서자 선착장 쪽에서 한 남자가 뛰어 들어왔다."),
         RUSE_NEWS(Cut.WORK_REPORT, Speaker.RIVER_MAN, Expression.TENSE, "어떻게 됐어?"),
         RUSE_BAD(Cut.WORK_REPORT, Speaker.PARTNER, Expression.TENSE, "문제가 생겼습니다."),
@@ -9087,7 +9090,7 @@ final class OpeningStory {
         LANE_SEEN(Cut.LANE_WALL, Speaker.SODAM, Expression.TENSE, "저 아저씨도 봤어요."),
         LANE_WHERE(Cut.LANE_WALL, Speaker.MINU, Expression.TENSE, "어디서?"),
         LANE_DAY(Cut.LANE_WALL, Speaker.SODAM, Expression.TENSE, "서진 오빠를 데려가던 날에요."),
-        LANE_OTHER(Cut.LANE_WALL, Speaker.SODAM, Expression.TENSE, "대장간에서 일한다던 오빠를 데려가던 날에요."),
+        LANE_OTHER(Cut.LANE_WALL, Speaker.SODAM, Expression.TENSE, "어제요. 저랑 같이 갇혀 있던 오빠가 대장간에서 일할 거라고 했는데, 저 아저씨가 데려갔어요."),
         LANE_SURE(Cut.LANE_WALL, Speaker.MINU, Expression.TENSE, "……확실해?"),
         LANE_NOD(Cut.LANE_WALL, "소담이 고개를 끄덕였다."),
         LANE_THINK(Cut.LANE_PAIR, Speaker.MINU, Expression.TENSE, "경비대가 저 사람들과 한패라고? 그럼 대장님은 이 사실을 알고 계실까?"),
@@ -9100,9 +9103,9 @@ final class OpeningStory {
         BEACON_TREEWAY(Cut.LAMP_SHADOW, "뱃사공이 오두막 아래로 배를 붙였다. 안에서 작은 손이 창호지를 톡톡 두드렸다."),
         BEACON_REEDS(Cut.WHISTLE_DOCK, "뱃사공이 노를 짧게 끊어 저었다. 갈대 줄기가 갈라지며 등불이 걸린 선착장이 드러났다."),
         BEACON_LATE(Cut.LOG_REEDS, "배가 물살에 떠밀려 갈대밭 바깥에 걸렸다. 선착장으로 향하던 불빛이 멈췄다."),
-        DIVE_TREE(Cut.LAMP_HUT, "민우는 말뚝에서 배를 풀어 큰 나무 아래로 향했다. 등 뒤로 종이 타는 냄새가 번졌다."),
-        DIVE_TAKE(Cut.DIVE_FIRE, "민우는 선착장 위로 손을 뻗어 접힌 명단을 낚아챘다. 발밑에서 배가 물살에 밀려 멀어졌다."),
-        DIVE_LATE(Cut.DIVE_FIRE, "명단 끝에 불이 붙었다. 검은 옷의 남자가 손짓하자 두 사람이 물가로 자리를 옮겼다."),
+        DIVE_TREE(Cut.LAMP_HUT, "민우는 갈대 옆 말뚝에 묶어 둔 줄을 풀고 배를 저어 큰 나무 아래로 향했다. 등 뒤로 종이 타는 냄새가 번졌다."),
+        DIVE_TAKE(Cut.DIVE_TAKEN, "민우는 선착장으로 올라 접힌 명단을 낚아채 불을 껐다. 묶어 둔 배로 돌아가려 했지만 남자 하나가 그쪽으로 달려왔다."),
+        DIVE_LATE(Cut.DIVE_BURNED, "명단 모서리의 불길이 번지기 시작했다. 검은 옷의 남자가 손짓하자 두 사람이 물가로 자리를 옮겼다."),
         SHED_RESCUE(Cut.SHED_WINDOW, Speaker.MINU, Expression.TENSE, "소담아. 창문에서 조금만 떨어져 있어. 소리가 나면 내가 손을 내밀게."),
         SHED_WAIT(Cut.SHED_WINDOW, Speaker.MINU, Expression.TENSE, "소담아, 동생이 있는 곳부터 알아보고 올게. 내가 다시 올 때까지 창문 밑에 숨어 있어."),
         SHED_LATE(Cut.SHED_OUT, "문 앞에서 열쇠 부딪히는 소리가 났다. 민우가 몸을 낮추자 창문 너머로 남자의 그림자가 길게 드리웠다."),
@@ -9726,6 +9729,16 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            // A saved boat is still at the original pier, not at the fishermen's landing.
+            case FERRY_LATE -> canCrossByBoat()
+                    ? "처마에서 쏟아진 물이 흙바닥의 그림을 지웠다. 나루로 내려가는 돌계단이 잠겼다는 외침이 들렸다."
+                    : beat.dialogue;
+            case BEACON_DETOUR -> canCrossByBoat()
+                    ? "나루로 곧장 내려가는 계단이 물에 잠겼다. 뱃사공이 그림에서 나뭇가지를 떼고 언덕 뒤쪽 길을 가리켰다."
+                    : beat.dialogue;
+            case BEACON_HILL -> canCrossByBoat()
+                    ? "묶어 둔 배까지 가려면 산등성이를 돌아야겠어. 물이 더 차기 전에 서두르게."
+                    : beat.dialogue;
             case HOMECOMING_BURN -> signalChoice == SignalChoice.CATCH
                     ? "방금 그 남자한테 넘긴 종이, 어디서 났지?" : beat.dialogue;
             case HUSH_LIE -> switch (paperChoice) {

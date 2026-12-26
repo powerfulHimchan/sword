@@ -118,7 +118,7 @@
 - 젖은 잎을 옆으로 밀고 7초 안에 명단 조각을 고른다. 서로 다른 조각을 두 번까지 고를 수 있다.
 - 강가를 좌우로 움직여 12초 안에 신호를 보내는 등불을 누른다.
 - 등불이 물가를 훑을 때 화면을 눌러 잠수하고, 지나가면 손을 떼어 숨을 고른다. 두 차례 피해야 한다.
-- 줄을 좌우로 움직여 열쇠의 홈을 세 개 다듬는다. 깊이가 맞으면 손을 떼고 아래 버튼을 누른다.
+- 줄을 좌우로 움직여 원본과 같은 높이로 열쇠의 이 세 개를 다듬는다. 눈금에 맞으면 손을 떼고 아래 버튼을 누른다.
 - 남자가 등을 돌릴 때 헐거운 줄 끝을 바깥쪽으로 당긴다. 돌아보기 시작하면 손을 뗀다.
 
 ## 장면별 조작
@@ -173,4 +173,7 @@ java -ea -cp build/tests com.powerfulhimchan.sword.SwordLeatherTest
 java -ea -cp build/tests com.powerfulhimchan.sword.BridgeGatePlacementTest
 java -ea -cp build/tests com.powerfulhimchan.sword.StoryTextTest
 java -ea -cp build/tests com.powerfulhimchan.sword.OpeningRoutesTest
+java -ea -cp build/tests com.powerfulhimchan.sword.ContinuityReviewTest
 ```
+
+전체 분기·연출 일관성 점검 기준과 보정 내용은 [연속성 검토 기록](docs/continuity-review-2026-12-26.md)을 참고한다.
