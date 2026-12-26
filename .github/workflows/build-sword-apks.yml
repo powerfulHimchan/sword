@@ -1,0 +1,58 @@
+name: Build Sword at Dawn APKs
+on:
+  push:
+    branches: ['build/apk-24d82a2']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 24d82a205fa6a14d323bcd5fde96f0d08fd43b48
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build verified main revision
+        run: |
+          test "$(git rev-parse HEAD)" = "24d82a205fa6a14d323bcd5fde96f0d08fd43b48"
+          mkdir -p build/tests
+          javac -encoding UTF-8 -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction,SwordLeather,BridgeGatePlacement,SecondMinu,PierTrial}.java tests/*.java
+          java -ea -cp build/tests com.powerfulhimchan.sword.RiverTest
+          java -ea -cp build/tests com.powerfulhimchan.sword.ContinuityReviewTest
+          bash gradlew --no-daemon :app:assemblePlaytest :app:assembleDebug
+      - name: Check packages, signatures and artwork
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          for variant in playtest debug; do
+            apk="app/build/outputs/apk/$variant/app-$variant.apk"
+            "$tools" verify --verbose --print-certs "$apk"
+            "$(dirname "$tools")/aapt" dump badging "$apk" | head -1
+            unzip -tq "$apk"
+            python3 - "$apk" <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import sys
+          with ZipFile(sys.argv[1]) as apk:
+              for path in Path("app/src/main/assets").rglob("*"):
+                  if path.is_file():
+                      assert apk.read(str(path.relative_to("app/src/main"))) == path.read_bytes(), path
+          PY
+            sha256sum "$apk"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SwordAtDawn-playtest-24d82a2
+          path: app/build/outputs/apk/playtest/app-playtest.apk
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SwordAtDawn-debug-24d82a2
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+          compression-level: 0
