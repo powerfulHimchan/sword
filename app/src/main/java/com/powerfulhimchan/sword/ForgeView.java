@@ -260,6 +260,22 @@ final class ForgeView extends View {
     }
 
     void showRiverCut(String asset, String description) {
+        // Scene 19 uses complete, independent cards and trial cels. No tooltip,
+        // inset, click target or crop from the scene-18 anchor may leak into them.
+        detail = entryInk = null;
+        nameClueInset = clothInset = ropeInset = focusRight = lowering = compareSeals = false;
+        stamp = null;
+        drag = null;
+        search = null;
+        searchFinger = -1;
+        searchHint = false;
+        landing = null;
+        poses = null;
+        gaze = drawnGaze = null;
+        warning = false;
+        currentPose = -1;
+        setClickable(false);
+        setFocusable(false);
         illustration = image(asset);
         minimumAspect = illustration.getWidth() == illustration.getHeight() ? 1f : .97f;
         setContentDescription(description);

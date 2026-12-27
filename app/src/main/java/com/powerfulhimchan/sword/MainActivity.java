@@ -827,8 +827,9 @@ public final class MainActivity extends Activity {
                     : beat.isPrologue() ? getString(R.string.prologue_title)
                     : getString(R.string.chapter_opening, getString(time));
         });
-        forge.show(story);
-        if (line != null) {
+        if (line == null) {
+            forge.show(story);
+        } else {
             chapter.setText("2장 B · 또 한 명의 민우");
             forge.showRiverCut(line.image, line.text);
         }

@@ -56,6 +56,13 @@ public final class SceneToneTest {
             }
         }
         assert frames >= 5;
+        for (String[] pair : new String[][]{
+                {"list-jaei", "list-jaei-hurt"}, {"paper-desk", "paper-desk-hurt"},
+                {"pass-lantern", "pass-lantern-hurt"}, {"river-meeting", "river-meeting-bundle"}}) {
+            assert assets.contains(pair[0] + ".webp") && assets.contains(pair[1] + ".webp");
+            assert Arrays.equals(tone.grade(pair[0] + ".webp").matrix(),
+                    tone.grade(pair[1] + ".webp").matrix()) : Arrays.toString(pair);
+        }
         assert tone.grade("unknown.webp").identity();
         System.out.printf("PASS %d artwork grades (%d corrected), preserved evidence, matched repair variants and %d haul frames%n", assets.size(), changed, frames);
     }

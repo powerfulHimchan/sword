@@ -38,6 +38,12 @@ final class BankTest {
             assert b.hasChoices() == (b == prompt) && b.timeLimitMs() == (b == prompt ? 5000 : 0) : b;
             if (b.speaker == Speaker.SODAM) assert path.contains(SODAM_REPLY);
             if (b == SODAM_REPLY) assert b.speaker == Speaker.RIVER_GIRL;
+            if (b == SODAM_MEMORY) {
+                // Both initial routes met Jaei at the dike before the sword was delivered.
+                assert story.currentCut() == Cut.DIKE_PATH && story.dialogue().contains("둑길");
+                assert SwordLeather.isFullRepairArtwork(SwordLeather.artwork(story.currentCut(), story.repair));
+            }
+            if (b == CART_JAM) assert story.dialogue().contains("기다리고 있었다");
             if (b == LOG_TEST) assert path.contains(LOG_FIELDS) && path.contains(LOG_GUARDS) && path.contains(LOG_REASON);
             if (b == LOG_MINE) assert story.bankOutcome == BankOutcome.READ;
             OpeningStory copy = OpeningRoutesTest.resume(story);

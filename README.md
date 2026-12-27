@@ -198,3 +198,6 @@ java -ea -cp build/tests com.powerfulhimchan.sword.ContinuityReviewTest
     python tools/visual_review.py --trace --output build/visual-review
 
 스토리 컷 순서, 수리 분기 원화 및 조작·단서 파일의 비교 시트를 만든다(Pillow 필요). --trace 옵션은 JDK 17 이상으로 회귀 테스트 사본을 계측해 실제 진행 중 연결되는 원화 쌍의 비교 시트도 생성한다. 앱 코드에 계측 로직은 추가되지 않는다. 검토 기준과 변경 사항은 docs/visual-continuity-audit-2026-12-27-night.md에 정리되어 있다.
+
+
+전체 분기의 인물 정보, 이동, 소지품·부상·그림 상태, 저장 호환성 점검 기준은 [스토리 정합성 심층 검토](docs/story-continuity-2026-12-27.md)에 기록했다.

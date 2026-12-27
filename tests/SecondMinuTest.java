@@ -23,6 +23,10 @@ final class SecondMinuTest {
             String text = scene.card().text;
             if (text.equals("다시 만들어. 또 실수하면 저 아이부터 데려갈 거야.")) threat = true;
             if (text.equals("서진 오빠……!")) assert story.whistleChoice == WhistleChoice.OTHER_MORE;
+            if (text.contains("애 하나가 도망치는 바람에")) assert story.riverChoice != RiverChoice.HIDE;
+            if (text.contains("애를 태운 배는 출발했습니다")) assert story.riverChoice == RiverChoice.HIDE;
+            if (text.contains("창턱 아래로 내려오게")) assert scene.card().image.equals("shed-rescued.webp");
+            if (story.beat == WORK_LATE && text.contains("발소리가 벌써")) assert scene.card().image.equals("key-runner.webp");
             if (text.equals("혹시 누나 이름이 소담이야?")) assert story.beat != DIVE_TREE;
             scene = resume(story, scene);
             scene.next();

@@ -222,9 +222,13 @@ final class SecondMinu {
         }
         cut("smith-rear");
         say(WATCHMAN, TENSE, "왜 이렇게 늦었어?");
-        say(PORTER, TENSE, "일이 좀 꼬였습니다. 나루에서 애 하나가 도망치는 바람에…….");
-        say(WATCHMAN, TENSE, "그래서? 잡았어?");
-        say(PORTER, SAD, "아직 못 찾았습니다.");
+        // On the stakeout route, the girl was put on the boat rather than escaping.
+        boolean girlEscaped = story.riverChoice != RiverChoice.HIDE;
+        say(PORTER, TENSE, girlEscaped
+                ? "일이 좀 꼬였습니다. 나루에서 애 하나가 도망치는 바람에……."
+                : "나루에서 애를 태운 배는 출발했습니다. 그런데 누가 갈대밭 쪽에서 지켜보는 것 같았습니다.");
+        say(WATCHMAN, TENSE, girlEscaped ? "그래서? 잡았어?" : "그래서? 누군지 확인했어?");
+        say(PORTER, SAD, girlEscaped ? "아직 못 찾았습니다." : "확인하지 못했습니다.");
         say(WATCHMAN, TENSE, "하아…… 됐어. 일단 들어가.");
         cut("smith-rap");
         narrate("경비대원이 뒷문을 두 번 두드렸다. 안에서 빗장이 풀렸다. 두 사람이 들어가자 문이 다시 닫혔다.");
@@ -285,14 +289,14 @@ final class SecondMinu {
         say(MANBOK, ANGRY, "내가 만들 테니 이 아이는 보내 줘.");
         say(WATCHMAN, TENSE, "그건 제가 결정할 수 있는 일이 아닙니다.");
         cut("smith-key");
-        narrate("경비대원이 품에서 열쇠 하나를 꺼내 모루 위에 놓았다. 만복의 얼굴이 굳었다.");
+        narrate("경비대원이 품에서 열쇠 하나를 꺼내 만복에게 보여 주었다. 만복의 얼굴이 굳었다.");
         say(MANBOK, SURPRISED, "자네들…… 이걸 어디서 났나?");
         say(WATCHMAN, TENSE, "그건 모르셔도 됩니다.");
         say(MANBOK, ANGRY, "이게 어디에 쓰이는 물건인지 내가 모를 거라고 생각하나?");
         say(WATCHMAN, NEUTRAL, "알고 계시니 설명할 필요가 없겠군요.");
         think("아저씨가 저 열쇠를 아신다고?");
         cut("smith-wall");
-        narrate("경비대원이 등을 보일 때만 꾹 눌러 살펴보세요. 어깨를 돌리면 손을 떼세요. 8초 안에 총 3초를 보면 모양을 기억합니다.");
+        narrate("대원이 열쇠를 작업대 위에 내려놓고 몸을 돌렸습니다. 등을 보일 때만 꾹 눌러 살펴보세요. 어깨를 돌리면 손을 떼세요. 8초 안에 총 3초를 보면 모양을 기억합니다.");
         challenge("창틈으로 열쇠를 살펴보세요.");
     }
 
@@ -310,7 +314,7 @@ final class SecondMinu {
             return;
         }
         if (result == Result.MEMORIZED) {
-            cut("smith-key");
+            cut("smith-back");
             think("둥근 손잡이에 꽃무늬가 있어. 한쪽이 살짝 깨졌고…… 이 세 개의 길이가 다 달라.");
         } else {
             cut("smith-wall");
@@ -335,9 +339,9 @@ final class SecondMinu {
         say(PORTER, NEUTRAL, "수레 준비됐습니다.");
         say(WATCHMAN, TENSE, "그럼 내려가시죠. 나머지는 아래에서 하시면 됩니다.");
         cut("smith-below");
-        narrate("짐꾼이 소년과 만복을 데리고 계단으로 내려갔다. 선반이 천천히 제자리로 움직였다.");
+        narrate("소년이 먼저 계단 아래로 내려갔다. 그 뒤를 짐꾼과 만복이 따라 내려가자 선반이 천천히 제자리로 움직였다.");
         cut("smith-depart");
-        narrate("경비대원은 열쇠를 챙겨 뒷문을 나섰다. 수레에 묶인 줄을 풀고 혼자 골목으로 향했다.");
+        narrate("경비대원은 열쇠를 챙겨 열린 뒷문을 나섰다. 밖에 기다리던 덮개 씌운 수레를 끌고 골목으로 향했다.");
         if (withSodam()) {
             say(MINU, TENSE, "소담아, 뒷집에 불 켜진 거 보이지? 거기 가서 대장님을 불러 달라고 해.");
             narrate("소담이 뒷집으로 들어가는 걸 보고 민우는 열린 문 앞으로 다가갔다.");
@@ -347,7 +351,7 @@ final class SecondMinu {
         choice("선반이 닫히면 계단이 막힌다. 지금 안으로 들어가면 열쇠를 가져간 대원을 놓친다.",
                 Decision.STAIRS, "만복을 따라 지하로 내려간다.", "민우가 몸을 밀어 넣자 등 뒤에서 선반이 맞물렸다. 아래에서 소년의 목소리가 들렸다. “거기…… 민우예요?”",
                 Decision.FOLLOW_KEY, "열쇠를 든 경비대원을 미행한다.", "모퉁이 너머에서 대원이 열쇠를 꺼냈다. 그를 기다리던 손이 수레 덮개 밑에서 불쑥 나왔다.",
-                "선반이 닫히는 소리에 경비대원이 돌아봤다. 민우와 눈이 마주쳤다. “거기 서!”");
+                "민우가 머뭇거리는 사이 수레를 끌던 경비대원이 모퉁이에서 뒤돌아봤다. 민우와 눈이 마주쳤다. “거기 서!”");
     }
 
     private void hut(OpeningStory story) {
@@ -445,7 +449,7 @@ final class SecondMinu {
                     say(RIVER_MAN, NEUTRAL, "그건 내가 돌려주지. 교대하기 전에 가져다 놔야 하니까.");
                     think("교대?");
                 } else {
-                    cut("key-exit");
+                    cut("key-runner");
                     narrate("발소리가 벌써 선착장 끝까지 멀어졌다. 남자는 원래 열쇠만 소매 속에 넣었다.");
                     say(RIVER_MAN, ANGRY, "뭘 그렇게 꾸물거려? 배 놓칠 뻔했잖아.");
                 }
@@ -498,7 +502,7 @@ final class SecondMinu {
                 say(PARTNER, TENSE, "그건 아직…….");
                 think("우리 쪽 사람이라고? 경비대 안에도 한패가 있다는 거야?");
                 say(RIVER_MAN, ANGRY, "그럼 뭘 보고 있어. 누구인지부터 알아봐!");
-                cut("key-exit");
+                cut("key-runner");
                 narrate("달려 나가는 남자가 작업장 문을 활짝 열어 두었다. 아이가 민우의 옷자락을 당겼다.");
                 choice("문밖은 선착장이다. 지금 빠져나가면 대장간 소식을 놓친다. 남으면 다시 문이 잠길 수 있다.",
                         Decision.ESCAPE, "아이와 함께 문을 빠져나간다.", "둘은 문밖의 빈 수레 뒤로 몸을 숨겼다. 젖은 판자 사이로 두 켤레의 짚신이 다가왔다.",
@@ -533,7 +537,7 @@ final class SecondMinu {
                 narrate("배가 선착장에 닿았다. 짐이 들리는 순간 민우는 짚 아래에서 빠져나와 낮은 뱃전을 넘어갔다.");
             }
             case SKIFF_ROW -> narrate("민우가 강을 건너 선착장 기둥에 배를 묶었다. 멀리서 뱃전을 두드리는 다급한 소리가 들렸다.");
-            case SKIFF_LATE -> narrate("남자들이 배 옆에서 민우를 붙잡았다. 두 사람이 민우를 태우고 강을 건너 선착장에 내렸다.");
+            case SKIFF_LATE -> narrate("남자들이 배 옆에서 민우를 붙잡아 두 손을 묶었다. 두 사람이 민우를 배에 태우고 강을 건너 선착장에 내렸다.");
             case BEACON_EXPOSED, BEACON_LATE, BEACON_REEDS -> {
                 cut("lamp-skiff");
                 if (origin != BEACON_REEDS) narrate("뱃사공은 등불을 끄고 노로 갈대를 밀어냈다. 뒤따라오던 불빛이 큰 물길 쪽으로 멀어졌다.");
@@ -547,9 +551,9 @@ final class SecondMinu {
                     ? "민우는 갈대 사이로 몸을 빼 어부에게 도움을 청했다. 강을 건너 선착장에 내릴 때까지 뒤를 돌아보지 못했다."
                     : "민우는 갈대 사이로 돌아 물속에 잠긴 사다리를 붙잡았다. 남자가 배를 살피는 사이 선착장 위로 올라섰다.");
             case SHED_RESCUE -> {
-                cut("shed-window");
-                narrate("짐을 내려놓는 소리에 맞춰 민우가 창살을 비틀었다. 못이 빠졌다. 소담은 민우의 손을 잡고 창문을 넘었다.");
-                say(SODAM, TENSE, "동생은 저쪽으로 데려갔대요. 작업장 뒤쪽이요.");
+                cut("shed-rescued");
+                narrate("짐을 내려놓는 소리에 맞춰 민우가 창살을 비틀었다. 못이 빠지자 민우는 소담의 손을 잡아 주며 창턱 아래로 내려오게 도왔다.");
+                say(SODAM, TENSE, "저 아저씨들이 작업장 뒤쪽에서 왔어요. 그쪽에 동생이 있는지도 확인해 봐요.");
             }
             case SHED_LATE -> {
                 cut("shed-out");

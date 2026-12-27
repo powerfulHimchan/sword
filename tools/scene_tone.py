@@ -56,6 +56,9 @@ def group(name):
   if any(stem.startswith(p) if p.endswith('-') else stem==p or stem.startswith(p+'-high') for p in prefixes):
    return 'animation:'+g
  if name.startswith('repair/'):stem=stem.removesuffix('-grip').removesuffix('-scabbard')
+ # A different bandage or possession must not introduce a new color cast.
+ stem={'list-jaei-hurt':'list-jaei', 'paper-desk-hurt':'paper-desk',
+       'pass-lantern-hurt':'pass-lantern', 'river-meeting-bundle':'river-meeting'}.get(stem,stem)
  return 'scene:'+stem
 
 def read(p):

@@ -31,7 +31,14 @@ public final class RiverTest {
             assert !s.dialogue().isBlank() && s.currentCut() != null && b.action() == null : b;
             assert b.timeLimitMs() == (b == RIVER_CHOICE ? 5000 : 0);
             if (b.cut == Cut.ALARM_PURSUIT) assert (s.currentCut() == Cut.ALARM_PURSUIT) == unseen;
-            if (b == PURSUIT_PAIR) assert s.dialogue().contains("보따리") == unseen;
+            if (b == PURSUIT_PAIR) {
+                assert s.dialogue().contains("보따리") == unseen;
+                assert s.currentCut() == (unseen ? Cut.RIVER_MEETING_BUNDLE : Cut.RIVER_MEETING);
+            }
+            if (b == BANK_ORDER) {
+                assert s.dialogue().contains("여분 모자");
+                assert s.dialogue().contains("보따리") == unseen;
+            }
             if (b == MAT_HOME) assert b.speaker == Speaker.RIVER_GIRL;
             if (b == MAT_ORDER) assert path.contains(MAT_GONE) && path.contains(MAT_LAND);
             if (b == BANK_REPLY) assert path.contains(BANK_COVER);
