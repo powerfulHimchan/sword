@@ -121,6 +121,7 @@ public final class MainActivity extends Activity {
     private OpeningStory story;
     private RescueTimer timer;
     private SecondMinu second;
+    private KeyCompareView keyBoard;
     private PierTrial trial;
     private Button trialButton;
     private int sounded = -1, displayedTrialSound = -1, trialFinger = -1;
@@ -328,6 +329,9 @@ public final class MainActivity extends Activity {
 
         forge = new ForgeView(this);
         root.addView(forge, new LinearLayout.LayoutParams(-1, 0, 1));
+        keyBoard = new KeyCompareView(this, boldFont);
+        keyBoard.setVisibility(View.GONE);
+        root.addView(keyBoard, new LinearLayout.LayoutParams(-1, 0, 1));
         passengerBook = new PassengerBook(this, thoughtFont, boldFont);
         passengerBook.setVisibility(View.GONE);
         root.addView(passengerBook, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -423,6 +427,7 @@ public final class MainActivity extends Activity {
     protected void onPause() {
         resumed = false;
         sounds.autoPause();
+        if (keyBoard != null) keyBoard.cancelDrag();
         if (trial != null) {
             trialFinger = -1;
             if (trialButton != null) trialButton.setPressed(false);
@@ -475,7 +480,10 @@ public final class MainActivity extends Activity {
         }
         if (left == 0) {
             if (second != null) {
-                selectSecond(second, 2);
+                if (second.comparing()) {
+                    second.scene20().inspect(0);
+                    commitBeat();
+                } else selectSecond(second, 2);
             } else if (story.beat.isLandingChoice()) {
                 chooseLanding(story.beat, LandingChoice.timeout(story.beat));
             } else if (story.beat.isWhistleChoice()) {
@@ -744,6 +752,9 @@ public final class MainActivity extends Activity {
         } else if (second != null && !second.finished()) {
             second.next();
             commitBeat();
+        } else if (second != null && !second.in20()) {
+            second.start20(story);
+            commitBeat();
         } else if (second == null && SecondMinu.continues(story.beat)) {
             second = new SecondMinu(story);
             commitBeat();
@@ -761,7 +772,9 @@ public final class MainActivity extends Activity {
     private void selectLanding() {
         if (!resumed || timer != null || action != null) return;
         OpeningStory.LandingSample[] samples = OpeningStory.LandingSample.values();
-        String[] shortcuts = {"19-A  대장간 뒷문", "19-B  큰 나무 아래 오두막", "19-C  열쇠를 망가뜨린 뒤",
+        String[] shortcuts = {"20-A  지하 대장간 · 원본 기억", "20-A  지하 대장간 · 원본 미확인",
+                "20-B  오두막의 명단", "20-C  작업장의 열쇠", "20-D  선착장의 이름",
+                "19-A  대장간 뒷문", "19-B  큰 나무 아래 오두막", "19-C  열쇠를 망가뜨린 뒤",
                 "19-C  열쇠 조작 실패", "19-D  선착장에서의 탈출"};
         String[] names = new String[shortcuts.length + samples.length];
         System.arraycopy(shortcuts, 0, names, 0, shortcuts.length);
@@ -771,8 +784,9 @@ public final class MainActivity extends Activity {
                 .setItems(names, (dialog, index) -> {
                     if (!resumed) return;
                     second = null;
-                    if (index < shortcuts.length) {
-                        SecondMinu.preview(story, index);
+                    if (index < 5) second = BorrowedName.preview(story, index);
+                    else if (index < shortcuts.length) {
+                        SecondMinu.preview(story, index - 5);
                         second = new SecondMinu(story);
                     } else story.previewLanding(samples[index - shortcuts.length]);
                     nextTapAt = 0;
@@ -791,7 +805,7 @@ public final class MainActivity extends Activity {
             landingJump.setAlpha(landingJump.isEnabled() ? 1f : .38f);
         }
         if (previousChoice != null) {
-            previousChoice.setEnabled((second != null && second.finished()) || story.previousChoice() != null);
+            previousChoice.setEnabled((second != null && (second.in20() || second.finished())) || story.previousChoice() != null);
             previousChoice.setAlpha(previousChoice.isEnabled() ? 1f : .38f);
         }
         if (beat.isTitle() && resumed) {
@@ -802,7 +816,9 @@ public final class MainActivity extends Activity {
         boolean reading = beat.action() == SceneAction.Kind.MANIFEST;
         boolean recall = beat.action() != null && beat.action().isRecall();
         recallBoard.setVisibility(recall ? View.VISIBLE : View.GONE);
-        forge.setVisibility(reading || recall ? View.GONE : heading.getVisibility());
+        boolean comparing = second != null && second.comparing();
+        keyBoard.setVisibility(comparing ? View.VISIBLE : View.GONE);
+        forge.setVisibility(reading || recall || comparing ? View.GONE : heading.getVisibility());
         passengerBook.setVisibility(reading ? View.VISIBLE : View.GONE);
         footer.setVisibility(heading.getVisibility());
         if (beat.isTitle()) {
@@ -830,7 +846,7 @@ public final class MainActivity extends Activity {
         if (line == null) {
             forge.show(story);
         } else {
-            chapter.setText("2장 B · 또 한 명의 민우");
+            chapter.setText(second.in20() ? "2장 B · 빌린 이름" : "2장 B · 또 한 명의 민우");
             forge.showRiverCut(line.image, line.text);
         }
         OpeningStory.Speaker who = line == null ? beat.speaker : line.speaker;
@@ -911,7 +927,7 @@ public final class MainActivity extends Activity {
         int end = more ? pageStarts.get(page + 1) : dialogue.length();
         message.setText(dialogue.substring(currentPageStart(), end).trim());
 
-        boolean ending = second == null ? story.beat.isEnding() && !SecondMinu.continues(story.beat) : second.finished();
+        boolean ending = second == null ? story.beat.isEnding() && !SecondMinu.continues(story.beat) : second.in20() && second.finished();
         String label = ending && !more ? "첫 장면 다시 보기" : "계속  ›";
         if (actions.getChildCount() == 1 && actions.getChildAt(0) instanceof Button && actions.getChildAt(0).getTag() == null) {
             ((Button) actions.getChildAt(0)).setText(label);
@@ -974,8 +990,12 @@ public final class MainActivity extends Activity {
     private void showSecondControls(SecondMinu scene) {
         actions.removeAllViews();
         if (scene.choosing()) {
-            addButton(scene.labels[0], true, () -> selectSecond(scene, 0));
-            addButton(scene.labels[1], true, () -> selectSecond(scene, 1));
+            addButton(scene.label(0), true, () -> selectSecond(scene, 0));
+            addButton(scene.label(1), true, () -> selectSecond(scene, 1));
+        } else if (scene.comparing()) {
+            BorrowedName game = scene.scene20();
+            keyBoard.bind(game, tooth -> inspectKey(game, tooth));
+            comparisonControls(game);
         } else {
             int elapsed = timer == null ? 0 : PierTrial.LIMIT - timer.remainingAt(SystemClock.elapsedRealtime());
             trial = new PierTrial(scene.route, elapsed, save.getInt(ACTION_PROGRESS, 0),
@@ -1018,6 +1038,41 @@ public final class MainActivity extends Activity {
             drawTrial();
         }
         startCountdown(scene.duration());
+    }
+
+    private void inspectKey(BorrowedName game, int tooth) {
+        if (!resumed || second == null || second.scene20() != game || !game.comparing() || timer == null) return;
+        long now = SystemClock.elapsedRealtime();
+        if (timer.expired(now) || tooth > 0) {
+            game.inspect(timer.expired(now) ? 0 : tooth);
+            nextTapAt = now + 300;
+            commitBeat();
+        } else {
+            save.edit().putString(SECOND, second.save()).putInt(CHOICE_REMAINING, timer.remainingAt(now)).apply();
+            comparisonControls(game);
+        }
+    }
+
+    private void comparisonControls(BorrowedName game) {
+        actions.removeAllViews();
+        if (!game.ready()) {
+            choiceMessage.setText("위아래 열쇠를 좌우로 밀어 손잡이를 가운데 줄에 맞추세요.");
+            addButton("손잡이 맞추기   " + Integer.bitCount(game.aligned()) + " / 2", true, () -> {
+                if (resumed && second != null && second.scene20() == game && !game.ready()) keyBoard.performClick();
+            });
+            actions.getChildAt(0).setTag("compare");
+            return;
+        }
+        choiceMessage.setText("세 열쇠에서 높이가 제각각인 이를 누르세요. 손잡이에서 가까운 순서입니다.");
+        LinearLayout row = new LinearLayout(this);
+        for (int i = 1; i <= 3; i++) {
+            int tooth = i;
+            addButton(i + "번", true, () -> inspectKey(game, tooth));
+            View button = actions.getChildAt(0);
+            actions.removeView(button);
+            row.addView(button, new LinearLayout.LayoutParams(0, -2, 1));
+        }
+        actions.addView(row, new LinearLayout.LayoutParams(-1, -2));
     }
 
     private void trialInput(long now, boolean down) {

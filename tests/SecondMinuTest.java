@@ -65,6 +65,7 @@ final class SecondMinuTest {
             copy.choose(i);
             copy = resume(story, copy);
             assert copy.finished() && choices.add(copy.decision());
+            BorrowedNameTest.run(story, copy, scene.save());
             assert (i == 2) == (copy.decision() == Decision.TIMEOUT);
             assert copy.rewind() && copy.save().equals(scene.save()) && !copy.rewind();
             copy.choose((i+1)%3);
@@ -118,6 +119,7 @@ final class SecondMinuTest {
         t.advance(8000);
         assert t.result() == CAUGHT;
         for (String cut : cuts) assert new java.io.File("app/src/main/assets", cut).isFile() : cut;
+        BorrowedNameTest.verify(s);
         System.out.println("PASS scene 19: " + paths + " inputs, " + outcomes + " outcomes, 5 shortcuts, saves, rewind, both trials");
     }
 }

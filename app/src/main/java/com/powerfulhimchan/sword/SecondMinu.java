@@ -90,15 +90,28 @@ final class SecondMinu {
         }
     }
 
-    Card card() { return script.get(index); }
-    boolean playing() { return index == trial; }
-    boolean choosing() { return index == prompt; }
-    boolean finished() { return decision != Decision.NONE; }
+    private BorrowedName continuation;
+
+    boolean in20() { return continuation != null; }
+    BorrowedName scene20() { return continuation; }
+    boolean comparing() { return in20() && continuation.comparing(); }
+    String label(int i) { return in20() ? continuation.labels[i] : labels[i]; }
+
+    void start20(OpeningStory story) {
+        if (origin != story.beat || in20() || !finished()) throw new IllegalStateException();
+        continuation = new BorrowedName(story, this);
+    }
+
+    Card card() { return in20() ? continuation.card() : script.get(index); }
+    boolean playing() { return in20() ? comparing() : index == trial; }
+    boolean choosing() { return in20() ? continuation.choosing() : index == prompt; }
+    boolean finished() { return in20() ? continuation.finished() : decision != Decision.NONE; }
     Result result() { return result; }
     Decision decision() { return decision; }
     int duration() { return choosing() ? 5000 : playing() ? 8000 : 0; }
     void next() {
-        if (!playing() && !choosing() && !finished()) index++;
+        if (in20()) continuation.next();
+        else if (!playing() && !choosing() && !finished()) index++;
     }
 
     private void cut(String name) { art = name; }
@@ -120,7 +133,7 @@ final class SecondMinu {
     }
 
     void finish(Result outcome) {
-        if (!playing() || outcome == Result.PENDING) return;
+        if (in20() || !playing() || outcome == Result.PENDING) return;
         boolean dockResult = outcome == Result.CROSSED || outcome == Result.CAUGHT;
         if (dockResult != (route == Route.DOCK)) return;
         result = outcome;
@@ -129,17 +142,33 @@ final class SecondMinu {
     }
 
     void choose(int option) {
+        if (in20()) { continuation.choose(option); return; }
         if (!choosing() || option < 0 || option > 2) return;
         decision = options[option];
-        if (decision == Decision.WINDOW) cut("hut-plank");
+        if (decision == Decision.WINDOW) cut("loan-shack-6");
+        if (decision == Decision.TIMEOUT && route == Route.HUT) cut("loan-shack-8");
+        if (decision == Decision.DISTRACT && route == Route.FORGE) cut("loan-road-6");
+        if (decision == Decision.TIMEOUT && result == Result.SPOTTED) cut("loan-road-4");
+        if (decision == Decision.HIDE) cut("loan-pier-5");
+        if (decision == Decision.DISTRACT && route == Route.DOCK) cut("dock-steel");
+        if (decision == Decision.TOOLS) cut("loan-detail-4");
+        if (decision == Decision.SIGNAL && origin == WORK_ANGRY) cut("loan-shop-7");
+        if (decision == Decision.TIMEOUT && route == Route.KEY && origin != RUSE_GUARD) cut("loan-shop-8");
         if (decision == Decision.WAIT) cut("hut-unlock");
         if (decision == Decision.STAIRS) cut("smith-stairs");
-        if (route == Route.FORGE && decision == Decision.FOLLOW_KEY) cut("smith-depart");
+        if (route == Route.FORGE && decision == Decision.FOLLOW_KEY) cut("loan-detail-2");
         narrate(endings[option]);
         index++;
     }
 
     boolean rewind() {
+        if (in20()) {
+            if (finished()) {
+                continuation.rewind();
+                return true;
+            }
+            continuation = null;
+        }
         if (!finished()) return false;
         script.remove(index);
         art = script.get(prompt).image.replace(".webp", "");
@@ -148,11 +177,13 @@ final class SecondMinu {
         return true;
     }
 
-    String save() { return origin.name() + "/" + index + "/" + result + "/" + decision; }
+    String save() { return origin.name() + "/" + index + "/" + result + "/" + decision
+            + (in20() ? "|" + continuation.save() : ""); }
 
     static SecondMinu restore(OpeningStory story, String state) {
         if (!continues(story.beat) || state == null) return null;
-        String[] parts = state.split("/");
+        int split = state.indexOf('|');
+        String[] parts = (split < 0 ? state : state.substring(0, split)).split("/", -1);
         if (parts.length != 4 || !parts[0].equals(story.beat.name())) return null;
         SecondMinu s = new SecondMinu(story);
         try {
@@ -173,6 +204,11 @@ final class SecondMinu {
             }
             if (page < 0 || page >= s.script.size()) return null;
             s.index = page;
+            if (split >= 0) {
+                if (!s.finished()) return null;
+                s.start20(story);
+                if (!s.continuation.restore(state.substring(split + 1))) return null;
+            }
             return s;
         } catch (IllegalArgumentException invalidSave) {
             return null;
@@ -340,14 +376,18 @@ final class SecondMinu {
         say(WATCHMAN, TENSE, "그럼 내려가시죠. 나머지는 아래에서 하시면 됩니다.");
         cut("smith-below");
         narrate("소년이 먼저 계단 아래로 내려갔다. 그 뒤를 짐꾼과 만복이 따라 내려가자 선반이 천천히 제자리로 움직였다.");
-        cut("smith-depart");
+        cut("loan-road-2");
         narrate("경비대원은 열쇠를 챙겨 열린 뒷문을 나섰다. 밖에 기다리던 덮개 씌운 수레를 끌고 골목으로 향했다.");
         if (withSodam()) {
             say(MINU, TENSE, "소담아, 뒷집에 불 켜진 거 보이지? 거기 가서 대장님을 불러 달라고 해.");
+            cut("loan-detail-9");
             narrate("소담이 뒷집으로 들어가는 걸 보고 민우는 열린 문 앞으로 다가갔다.");
         }
-        if (withCaptain()) narrate("앞문 쪽에서 형서가 문고리를 흔들었다. 안쪽에선 아직도 빗장이 걸려 있었다.");
-        cut("smith-fork");
+        if (withCaptain()) {
+            cut("loan-road-8");
+            narrate("앞문 쪽에서 형서가 문고리를 흔들었다. 안쪽에선 아직도 빗장이 걸려 있었다.");
+        }
+        cut("smith-stairs");
         choice("선반이 닫히면 계단이 막힌다. 지금 안으로 들어가면 열쇠를 가져간 대원을 놓친다.",
                 Decision.STAIRS, "만복을 따라 지하로 내려간다.", "민우가 몸을 밀어 넣자 등 뒤에서 선반이 맞물렸다. 아래에서 소년의 목소리가 들렸다. “거기…… 민우예요?”",
                 Decision.FOLLOW_KEY, "열쇠를 든 경비대원을 미행한다.", "모퉁이 너머에서 대원이 열쇠를 꺼냈다. 그를 기다리던 손이 수레 덮개 밑에서 불쑥 나왔다.",
@@ -598,7 +638,7 @@ final class SecondMinu {
         if (origin == DIVE_TAKE) think("명단은 무사해. 저 배까지 확인할 수 있다면…….");
         if (together()) say(SODAM, TENSE, "오빠, 저쪽에서 기침 소리 안 들려요?");
         choice("상자를 실은 배가 곧 떠난다. 샛길을 확인하고 돌아올 시간은 없다.",
-                Decision.CARGO, "검을 실은 배의 목적지를 엿듣는다.", "사공이 뱃줄을 걷어 올렸다. “검을 초소에 내려놓으면 애들은 어디로 보내지?”",
+                Decision.CARGO, "검을 실은 배의 목적지를 엿듣는다.", "사공이 뱃줄 하나를 걷어 올렸다. “검을 초소에 내려놓으면 애들은 어디로 보내지?”",
                 Decision.SEARCH, "아이들이 온다는 샛길로 간다.", "담장 너머로 작은 목소리가 새어 나왔다. “이름을 잊어버리면 어떻게 해요?”",
                 "배가 떠나고 샛길에 빗장이 걸렸다. 작업장 안에서 망치 소리가 두 번 울렸다.");
     }
