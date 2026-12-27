@@ -191,3 +191,10 @@ java -ea -cp build/tests com.powerfulhimchan.sword.ContinuityReviewTest
 ```
 
 전체 분기·연출 일관성 점검 기준과 보정 내용은 [연속성 검토 기록](docs/continuity-review-2026-12-26.md)을 참고한다.
+
+### 그래픽 연속성 검토
+
+    python tools/visual_review.py --output build/visual-review
+    python tools/visual_review.py --trace --output build/visual-review
+
+스토리 컷 순서, 수리 분기 원화 및 조작·단서 파일의 비교 시트를 만든다(Pillow 필요). --trace 옵션은 JDK 17 이상으로 회귀 테스트 사본을 계측해 실제 진행 중 연결되는 원화 쌍의 비교 시트도 생성한다. 앱 코드에 계측 로직은 추가되지 않는다. 검토 기준과 변경 사항은 docs/visual-continuity-audit-2026-12-27-night.md에 정리되어 있다.

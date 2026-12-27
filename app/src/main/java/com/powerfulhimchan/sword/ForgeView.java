@@ -201,11 +201,14 @@ final class ForgeView extends View {
             case CART_PUSH -> effortFrame("cart", 0);
             default -> sceneImage(cut, story.repair);
         };
+        // Full square paintings use one fixed square viewport. Previously the
+        // per-cut aspect hints could zoom/crop adjacent images differently on tall phones.
+        if (illustration.getWidth() == illustration.getHeight()) minimumAspect = 1f;
         entryInk = cut == Cut.ENTRY_PAGE ? image("entry-ink.webp") : null;
         focusRight = cut == Cut.ROPE_DRIFT || cut == Cut.ROPE_FLOOD
                 || cut == Cut.ROPE_LIFT || cut == Cut.ROPE_LIFT_HIGH
                 || cut == Cut.FUGITIVE;
-        lowering = cut == Cut.LOWER_ROPE;
+        lowering = cut == Cut.LOWER_ROPE || cut == Cut.LOWER_ROPE_HURT;
         ropeInset = beat == Beat.RESCUE_LOWER;
         detail = null;
         String description = cut.description;
@@ -250,7 +253,7 @@ final class ForgeView extends View {
 
     void showRiverCut(String asset, String description) {
         illustration = image(asset);
-        minimumAspect = .97f;
+        minimumAspect = illustration.getWidth() == illustration.getHeight() ? 1f : .97f;
         setContentDescription(description);
         invalidate();
     }

@@ -40,7 +40,7 @@ public final class SwordLeatherTest {
             assert story.repair == repair;
             for (Cut cut : new Cut[]{MINU_LEAVES, GUARD_POST, GUARD_POST_WAIT, BRIDGE_MINU_ARRIVES,
                     BRIDGE_SECOND_LIGHT, BRIDGE_HANDOFF, BRIDGE_SWORD_TRANSFER, BRIDGE_LISTEN,
-                    BRIDGE_LANTERN_SEARCH, BRIDGE_BOTH_LIGHTS, LOWER_ROPE, ROPE_PULL, LAMP_SWITCH,
+                    BRIDGE_LANTERN_SEARCH, BRIDGE_BOTH_LIGHTS, LOWER_ROPE, LOWER_ROPE_HURT, ROPE_PULL, ROPE_PULL_HURT, LAMP_SWITCH,
                     MINU_THROW, MINU_THROW_HIGH, HURT_THROW, CAPTAIN_THROW, UPSTREAM, UPSTREAM_DROP, EMBER_PARRY}) {
                 checkVisible(cut, story.repair);
             }
@@ -62,7 +62,7 @@ public final class SwordLeatherTest {
                 else scabbard++;
             }
         }
-        assert grip == 56 && scabbard == 56 : grip + "/" + scabbard;
+        assert grip == 58 && scabbard == 58 : grip + "/" + scabbard;
         try (var files = Files.list(ASSETS.resolve("repair"))) {
             Set<String> actual = files.map(ASSETS::relativize).map(Path::toString).collect(Collectors.toSet());
             assert actual.equals(variants) : "Unreachable or missing complete paintings";

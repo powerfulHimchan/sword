@@ -12,7 +12,7 @@ public final class ContinuityReviewTest {
         return new OpeningStory(beat, Repair.GRIP, PostChoice.WAIT, DikeChoice.BRIDGE, StorehouseChoice.DOOR);
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         if (!ContinuityReviewTest.class.desiredAssertionStatus()) throw new IllegalStateException("Run with -ea");
 
         OpeningStory s = at(RUSE_LATE);
@@ -61,6 +61,32 @@ public final class ContinuityReviewTest {
         s.chooseLanding(DIVE_PICK, LandingChoice.DIVE_TREE);
         assert s.dialogue().contains("말뚝에 묶어 둔 줄");
 
+        // The crate, its loose lid, and the rope have distinct visible states.
+        assert at(FIRE_GLANCE).currentCut() == Cut.FIRE_DISTRACT;
+        assert at(FIRE_UNBAR).currentCut() == Cut.FIRE_DISTRACT_SUCCESS;
+        assert at(FIRE_CAUGHT).currentCut() == Cut.FIRE_DISTRACT_CAUGHT;
+        assert at(FIRE_STOP).currentCut() == Cut.FIRE_DISTRACT_CAUGHT;
+        for (Repair repair : new Repair[]{Repair.GRIP, Repair.SCABBARD}) {
+            OpeningStory hurt = new OpeningStory(RESCUE_LOWER, repair, PostChoice.WAIT, DikeChoice.BRIDGE, StorehouseChoice.WINDOW);
+            assert hurt.currentCut() == Cut.LOWER_ROPE_HURT;
+            hurt.beat = PULL_WAIT;
+            assert hurt.currentCut() == Cut.ROPE_PULL_HURT;
+            assert SwordLeather.isFullRepairArtwork(SwordLeather.artwork(hurt.currentCut(), repair));
+            assert at(RESCUE_LOWER).currentCut() == Cut.LOWER_ROPE;
+            assert at(PULL_WAIT).currentCut() == Cut.ROPE_PULL;
+        }
+        assert at(WINDOW_TILT).currentCut() == Cut.CRATE_TILT;
+        assert at(WINDOW_SCRATCH).currentCut() == Cut.SCRATCH;
+        assert at(WINDOW_FIND).currentCut() == Cut.WINDOW_ROPE_FOUND;
+        assert at(WINDOW_OFFER).currentCut() == Cut.WINDOW_ROPE_FOUND;
+        assert at(WINDOW_CATCH).currentCut() == Cut.ROPE_WINDOW;
+        assert at(WINDOW_SET_DOWN).currentCut() == Cut.ROPE_WINDOW_GROUND;
+        assert at(WINDOW_EXIT).currentCut() == Cut.WINDOW_EXIT;
+        assert at(WINDOW_INJURY).currentCut() == Cut.SORE_HAND;
+        assert at(WINDOW_CARRY).currentCut() == Cut.SORE_HAND_WRAPPED;
+        assert at(WINDOW_HURRY).currentCut() == Cut.SORE_HAND_WRAPPED;
+        String renderer = Files.readString(Path.of("app/src/main/java/com/powerfulhimchan/sword/ForgeView.java"));
+        assert renderer.contains("if (illustration.getWidth() == illustration.getHeight()) minimumAspect = 1f;");
         assert at(WORK_GLANCE).currentCut() == Cut.WORK_ORIGINAL;
         assert LandingChoice.SHED_RESCUE.label.contains("창살");
         assert at(SMOKE_LOSS).dialogue().contains("날짜를 확인");
