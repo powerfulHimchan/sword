@@ -173,7 +173,7 @@ JDK 17 이상에서 다음 명령으로 조작 판정과 스토리 분기를 확
 
 ```bash
 mkdir -p build/tests
-javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction,SwordLeather,SecondMinu,PierTrial,MotionFrames}.java tests/*.java
+javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction,SwordLeather,SecondMinu,PierTrial,MotionFrames,SceneTone}.java tests/*.java
 java -ea -cp build/tests com.powerfulhimchan.sword.EscortTest
 java -ea -cp build/tests com.powerfulhimchan.sword.AlleyTest
 java -ea -cp build/tests com.powerfulhimchan.sword.RecordsTest

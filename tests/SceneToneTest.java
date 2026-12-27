@@ -1,0 +1,62 @@
+package com.powerfulhimchan.sword;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public final class SceneToneTest {
+    private static final Path ASSETS = Path.of("app/src/main/assets");
+    public static void main(String[] args) throws Exception {
+        if (!SceneToneTest.class.desiredAssertionStatus()) throw new IllegalStateException("Run with -ea");
+        Path index = ASSETS.resolve("scene-tone.tsv");
+        SceneTone tone = SceneTone.load(Files.newInputStream(index));
+        Set<String> assets;
+        try (var stream = Files.walk(ASSETS)) {
+            assets = stream.filter(p -> p.toString().endsWith(".webp"))
+                    .map(ASSETS::relativize).map(Path::toString).collect(Collectors.toSet());
+        }
+        Set<String> keys = new HashSet<>();
+        for (String line : Files.readAllLines(index)) {
+            if (line.startsWith("#") || line.isEmpty()) continue;
+            assert keys.add(line.split("\\t")[0]) : line;
+        }
+        assert keys.equals(assets) : "Every artwork must be calibrated or explicitly protected";
+        assert tone.size() == assets.size();
+        int changed = 0;
+        for (String asset : assets) {
+            SceneTone.Grade grade = tone.grade(asset);
+            if (!grade.identity()) changed++;
+            float[] matrix = grade.matrix();
+            assert matrix.length == 20;
+            for (float value : matrix) assert Float.isFinite(value);
+            assert Arrays.equals(Arrays.copyOfRange(matrix, 15, 20), new float[]{0,0,0,1,0});
+            if (asset.startsWith("portraits/")) assert grade.identity() : asset;
+            if (asset.startsWith("repair/")) {
+                String base = asset.substring("repair/".length()).replace("-grip.webp", ".webp")
+                        .replace("-scabbard.webp", ".webp");
+                assert Arrays.equals(matrix, tone.grade(base).matrix()) : asset;
+            }
+        }
+        assert changed > 0;
+        for (String name : new String[]{"entry-page","entry-ink","entry-slip","record-note","wrapped-grip",
+                "bound-scabbard","palm-scratch","ledger-page","false-order"}) {
+            String asset = name + ".webp";
+            assert assets.contains(asset) : asset;
+            assert tone.grade(asset).identity() : asset;
+        }
+        float[] haul = tone.grade("haul.webp").matrix();
+        int frames = 0;
+        for (String asset : assets) {
+            if (asset.startsWith("effort-haul-")) {
+                assert Arrays.equals(tone.grade(asset).matrix(), haul) : asset;
+                frames++;
+            }
+        }
+        assert frames >= 5;
+        assert tone.grade("unknown.webp").identity();
+        System.out.printf("PASS %d artwork grades (%d corrected), preserved evidence, matched repair variants and %d haul frames%n", assets.size(), changed, frames);
+    }
+}

@@ -48,7 +48,7 @@ def trace(out):
             if src.name=='OpeningRoutesTest.java':
                 s=s.replace('paths += walk(next, path.clone()', 'VisualTransitionAudit.record(s, next);\n                    paths += walk(next, path.clone()')
             (tmp/src.name).write_text(s)
-        files=['OpeningStory','RescueTimer','SceneAction','SwordLeather','SecondMinu','PierTrial','MotionFrames']
+        files=['OpeningStory','RescueTimer','SceneAction','SwordLeather','SecondMinu','PierTrial','MotionFrames','SceneTone']
         subprocess.run(['javac','-d',str(classes),*[str(JAVA/(n+'.java')) for n in files],str(ROOT/'tools/VisualTransitionAudit.java'),*[str(p) for p in tmp.glob('*.java')]],check=True,cwd=ROOT)
         for p in sorted(tmp.glob('*Test.java')):
             if 'static void main' not in p.read_text(): continue

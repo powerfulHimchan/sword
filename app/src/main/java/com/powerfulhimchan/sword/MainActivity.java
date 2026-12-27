@@ -808,7 +808,8 @@ public final class MainActivity extends Activity {
         if (beat.isTitle()) {
             pageStarts.clear();
             page = 0;
-            chapterCard.show(beat, forge.sceneImage(beat.cut, story.repair));
+            android.graphics.Bitmap chapterArt = forge.sceneImage(beat.cut, story.repair);
+            chapterCard.show(beat, chapterArt, forge.toneFor(chapterArt));
             if (resumed) startRain();
             return;
         }

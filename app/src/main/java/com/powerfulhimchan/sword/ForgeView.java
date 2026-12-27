@@ -4,6 +4,8 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -13,12 +15,16 @@ import android.view.View;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.WeakHashMap;
 
 import static com.powerfulhimchan.sword.OpeningStory.Beat;
 import static com.powerfulhimchan.sword.OpeningStory.Cut;
 
 final class ForgeView extends View {
     private final LruCache<String, Bitmap> art = new LruCache<>(5);
+    private final SceneTone sceneTone;
+    private final WeakHashMap<Bitmap, ColorFilter> toneByBitmap = new WeakHashMap<>();
+    ColorFilter toneFor(Bitmap bitmap) { return toneByBitmap.get(bitmap); }
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Rect source = new Rect();
     private final RectF frame = new RectF();
@@ -50,6 +56,8 @@ final class ForgeView extends View {
 
     ForgeView(Context context) {
         super(context);
+        try { sceneTone = SceneTone.load(context.getAssets().open("scene-tone.tsv")); }
+        catch (IOException e) { throw new IllegalStateException("Missing scene tone calibration", e); }
         setId(R.id.scene_art);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
     }
@@ -399,7 +407,7 @@ final class ForgeView extends View {
             case LIGHTS -> new Bitmap[]{image("lamp-pan.webp")};
             default -> null;
         };
-        landing = new LandingView(action, frames, changed, scrape);
+        landing = new LandingView(action, frames, changed, scrape, this::toneFor);
         setClickable(true);
         invalidate();
     }
@@ -550,14 +558,18 @@ final class ForgeView extends View {
             } else if (clothInset) {
                 source.set(42, 366, 192, 458);
                 paint.setColor(0xffffffff);
+                paint.setColorFilter(toneFor(detail));
                 canvas.drawBitmap(detail, source, inset, paint);
+                paint.setColorFilter(null);
             } else if (ropeInset) {
                 int widthPx = detail.getWidth();
                 int heightPx = detail.getHeight();
                 int cropHeight = Math.min(heightPx, Math.round(widthPx * inset.height() / inset.width()));
                 source.set(0, 0, widthPx, cropHeight);
                 paint.setColor(0xffffffff);
+                paint.setColorFilter(toneFor(detail));
                 canvas.drawBitmap(detail, source, inset, paint);
+                paint.setColorFilter(null);
             } else {
                 drawCrop(canvas, detail, inset, false);
             }
@@ -606,7 +618,9 @@ final class ForgeView extends View {
         int y = (height - cropHeight) / 2;
         source.set(x, y, x + cropWidth, y + cropHeight);
         paint.setColor(0xffffffff);
+        paint.setColorFilter(toneFor(bitmap));
         canvas.drawBitmap(bitmap, source, box, paint);
+        paint.setColorFilter(null);
     }
 
     Bitmap sceneImage(Cut cut, OpeningStory.Repair repair) {
@@ -623,6 +637,8 @@ final class ForgeView extends View {
                 if (bitmap == null) {
                     throw new IOException("Invalid artwork: " + name);
                 }
+                SceneTone.Grade grade = sceneTone.grade(name);
+                if (!grade.identity()) toneByBitmap.put(bitmap, new ColorMatrixColorFilter(grade.matrix()));
                 art.put(name, bitmap);
             } catch (IOException exception) {
                 throw new IllegalStateException("Missing scene artwork: " + name, exception);

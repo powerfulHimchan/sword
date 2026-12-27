@@ -2,6 +2,7 @@ package com.powerfulhimchan.sword;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
@@ -26,6 +27,8 @@ final class LandingView {
     private final SceneAction a;
     private final Bitmap[] frames;
     private final Runnable changed, scrape;
+    interface ToneLookup { ColorFilter get(Bitmap bitmap); }
+    private final ToneLookup toneLookup;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Path path = new Path();
     private final RectF rect = new RectF();
@@ -39,11 +42,12 @@ final class LandingView {
     private float sinkShown;
     private long lastDraw = -1;
 
-    LandingView(SceneAction action, Bitmap[] frames, Runnable changed, Runnable scrape) {
+    LandingView(SceneAction action, Bitmap[] frames, Runnable changed, Runnable scrape, ToneLookup toneLookup) {
         a = action;
         this.frames = frames;
         this.changed = changed;
         this.scrape = scrape;
+        this.toneLookup = toneLookup;
     }
 
     private void fill(int color) {
@@ -85,7 +89,9 @@ final class LandingView {
     private void picture(Canvas c, Bitmap image, float l, float t, float r, float b) {
         rect.set(l,t,r,b);
         fill(0xffffffff);
+        p.setColorFilter(toneLookup.get(image));
         c.drawBitmap(image, null, rect, p);
+        p.setColorFilter(null);
     }
 
     void draw(Canvas c, RectF area, Bitmap background) {

@@ -504,7 +504,7 @@ final class OpeningStory {
         CATCH_CURRENT("catch-current.webp", "돌턱 곁으로 흘러온 밧줄을 잡는 나루지기"),
         CATCH_CURRENT_HIGH("catch-current-high.webp", "물이 차오른 돌턱 곁으로 흘러온 밧줄을 잡는 나루지기"),
         CAPTAIN_THROW("captain-throw.webp", "다급하게 난간 너머로 밧줄을 던지는 형서"),
-        HAUL("haul.webp", "형서와 민우가 밧줄을 당기고 난간 너머로 보이는 나루지기의 손"),
+        HAUL("haul.webp", "형서와 민우가 밧줄을 당기고 난간 밖으로 밧줄이 이어지는 모습"),
         OVER_RAIL("over-rail.webp", "형서와 민우가 나루지기를 부축해 다리 위로 올리는 모습"),
         SAFE_DECK("safe-deck.webp", "난간에 등을 대고 앉아 숨을 고르는 나루지기와 세 사람"),
         WRAP_BLANKET("wrap-blanket.webp", "나루지기의 어깨에 붉은 담요를 덮어 주는 재이"),
@@ -1661,14 +1661,14 @@ final class OpeningStory {
                 "다친 발을 또 부딪쳤네요. 아이고…."),
 
         HAUL_TOGETHER(Cut.HAUL,
-                "민우와 형서는 나란히 서서 밧줄을 당겼다. 잠시 후 난간 아래로 나루지기의 손이 보였다."),
+                "민우와 형서는 나란히 서서 밧줄을 당겼다. 잠시 후 난간 아래에서 나루지기의 다급한 목소리가 들렸다."),
         HAUL_HAND(Cut.HAUL, Speaker.JAEI, Expression.TENSE,
-                "여기요! 손이 보여요!"),
+                "조금만 더 당겨 주세요! 이제 거의 올라오셨어요!"),
         HAUL_HELP(Cut.HAUL, Speaker.HYEONGSEO, Expression.TENSE,
                 "민우야, 이쪽 좀 잡아 줘!"),
         HAUL_TEST(Cut.HAUL, "밧줄을 당기세요"),
         HAUL_GRIP(Cut.HAUL,
-                "민우가 젖은 밧줄을 힘껏 당기자 나루지기의 손이 난간을 붙잡았다."),
+                "민우가 젖은 밧줄을 힘껏 당기자 팽팽했던 밧줄에 걸린 무게가 조금 가벼워졌다."),
         HAUL_ASSIST(Cut.HAUL,
                 "젖은 밧줄이 민우의 손에서 쭉 미끄러졌다. 형서가 몸을 뒤로 젖혀 버텼다."),
         HAUL_SLIP(Cut.HAUL, Speaker.MINU, Expression.SURPRISED,
@@ -9820,7 +9820,7 @@ final class OpeningStory {
             case PIER_HEAVY -> jaeiHurt()
                     ? "네. 다친 손은 천으로 감아 뒀어요. 다른 손으로 밀 수는 있는데, 누가 같이 돌려 줘야 해요." : beat.dialogue;
             case HAUL_TOGETHER -> rescueChoice == RescueChoice.UPSTREAM
-                    ? "두 사람은 밧줄을 잡고 재이가 있는 쪽으로 돌아와 함께 줄을 당겼다. 잠시 후 난간 아래로 나루지기의 손이 보였다."
+                    ? "두 사람은 밧줄을 잡고 재이가 있는 쪽으로 돌아와 함께 줄을 당겼다. 잠시 후 난간 아래에서 나루지기의 다급한 목소리가 들렸다."
                     : beat.dialogue;
             case UPSTREAM_REACT -> postChoice == PostChoice.STAIRS
                     ? "저 불빛… 아까 계단에서 봤던 거랑 같은 곳인가?" : beat.dialogue;

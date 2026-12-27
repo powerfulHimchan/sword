@@ -3,6 +3,7 @@ package com.powerfulhimchan.sword;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -16,6 +17,7 @@ final class ChapterCard extends View {
     private final RectF scene = new RectF();
     private static final String HINT = "화면을 터치하여 계속";
     private Bitmap background;
+    private ColorFilter tone;
     private String number;
     private String title;
     private LinearGradient veil;
@@ -28,7 +30,7 @@ final class ChapterCard extends View {
         setFocusable(true);
     }
 
-    void show(OpeningStory.Beat beat, Bitmap image) {
+    void show(OpeningStory.Beat beat, Bitmap image, ColorFilter tone) {
         number = switch (beat) {
             case CHAPTER_ONE -> "제1장";
             case ROAD_TITLE -> "제3장 A";
@@ -37,6 +39,7 @@ final class ChapterCard extends View {
         };
         title = beat.dialogue;
         background = image;
+        this.tone = tone;
         setContentDescription(number + " · " + title + ". " + HINT);
         setVisibility(VISIBLE);
         setAlpha(0);
@@ -48,6 +51,7 @@ final class ChapterCard extends View {
         animate().cancel();
         setVisibility(GONE);
         background = null;
+        tone = null;
     }
 
     @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
@@ -62,7 +66,9 @@ final class ChapterCard extends View {
         if (background == null) return;
         float x = getWidth() / 2f, y = getHeight() / 2f;
         float unit = Math.min(getWidth() / 360f, getHeight() / 540f);
+        ink.setColorFilter(tone);
         c.drawBitmap(background, null, scene, ink);
+        ink.setColorFilter(null);
         ink.setShader(veil);
         c.drawRect(scene, ink);
         ink.setShader(null);
