@@ -50,7 +50,7 @@ public final class SwordLeatherTest {
         }
         for (Cut cut : new Cut[]{GUARD_POST_STAIRS, FLOODED_STAIR_BEND, FLOODED_STAIRS_MEET}) {
             checkVisible(cut, Repair.GRIP);
-            assert SwordLeather.artwork(cut, Repair.SCABBARD).equals(cut.asset);
+            checkVisible(cut, Repair.SCABBARD);
         }
         Set<String> variants = new HashSet<>();
         int grip = 0, scabbard = 0;
@@ -64,7 +64,7 @@ public final class SwordLeatherTest {
                 else scabbard++;
             }
         }
-        assert grip == 51 && scabbard == 48 : grip + "/" + scabbard;
+        assert grip == 56 && scabbard == 56 : grip + "/" + scabbard;
         try (var files = Files.list(ASSETS.resolve("repair"))) {
             Set<String> actual = files.map(ASSETS::relativize).map(Path::toString).collect(Collectors.toSet());
             assert actual.equals(variants) : "Unreachable or missing complete paintings";

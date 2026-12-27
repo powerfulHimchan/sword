@@ -7866,7 +7866,7 @@ final class OpeningStory {
         BACK_STEPS(Cut.ENTRY_STEPS, "형서와 민우가 돌계단을 내려가 동문 초소로 향했다."),
         BACK_DOOR(Cut.WITNESS_ENTRANCE, "두 사람이 초소에 도착했을 때는 이미 문이 활짝 열려 있었다."),
         BACK_STAY(Cut.WITNESS_ENTRANCE, Speaker.HYEONGSEO, Expression.TENSE, "민우야. 잠깐 여기 있어."),
-        BACK_ENTER(Cut.ENTRY_EMPTY, "형서가 검을 뽑고 안으로 들어갔다."),
+        BACK_ENTER(Cut.ENTRY_EMPTY, "형서가 검 손잡이에 손을 얹고 안으로 들어갔다."),
         BACK_SHOCK(Cut.ENTRY_EMPTY, Speaker.HYEONGSEO, Expression.SURPRISED, "……이런."),
         BACK_EMPTY(Cut.ENTRY_EMPTY, "책상 서랍은 열려 있었고, 장부가 있어야 할 자리는 비어 있었다."),
 
@@ -9818,7 +9818,7 @@ final class OpeningStory {
             case RESCUE_LOWER -> (dikeChoice == DikeChoice.VILLAGE ? "민우가 담요를 내려놓았다. " : "")
                     + beat.dialogue;
             case REPAIRING -> switch (repair) {
-                case GRIP -> "민우는 검 손잡이에 가죽끈을 감았다. 손잡이가 손에 단단히 잡혔다. 칼집 장식은 여전히 달각거렸다.";
+                case GRIP -> "민우는 검 손잡이에 적갈색 가죽끈을 교차해 감았다. 손잡이가 손에 단단히 잡혔다. 칼집 장식은 여전히 달각거렸다.";
                 case SCABBARD -> "민우는 가죽끈으로 칼집 장식을 고정했다. 칼집을 들어 보니 달각거리던 소리가 멎었다.";
                 case NONE -> "민우는 검과 칼집을 살폈다.";
             };

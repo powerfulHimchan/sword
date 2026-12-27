@@ -10,15 +10,14 @@ final class SwordLeather {
     static String artwork(Cut cut, Repair repair) {
         if (repair == Repair.NONE) return cut.asset;
         boolean painted = switch (cut) {
-            // The scabbard collar is hidden in these distant stair shots.
-            case FLOODED_STAIRS_MEET, FLOODED_STAIR_BEND, GUARD_POST_STAIRS -> repair == Repair.GRIP;
             case
                     BRIDGE_BLANKET, BRIDGE_BOTH_LIGHTS, BRIDGE_HANDOFF, BRIDGE_LANTERN_SEARCH,
                     BRIDGE_LISTEN, BRIDGE_MINU_ARRIVES, BRIDGE_RETURN, BRIDGE_ROPE,
                     BRIDGE_SECOND_LIGHT, BRIDGE_SHOUT, BRIDGE_SWORD_TRANSFER, CALL_BLANKET,
                     CALL_RAILING, CAPTAIN_LAMP, CAPTAIN_THROW, DIKE_BRIDGE,
                     DIKE_FORK, DIKE_PATH, DIKE_SPLIT, DIKE_VILLAGE,
-                    EMBER_PARRY, GUARD_POST, GUARD_POST_CLIMB, GUARD_POST_LIGHT,
+                    EMBER_PARRY, EMBER_BEHIND, ENTRY_RETURN, ENTRY_EMPTY, GUARD_GO, WITNESS_WATCH,
+                    FLOODED_STAIRS_MEET, FLOODED_STAIR_BEND, GUARD_POST_STAIRS, GUARD_POST, GUARD_POST_CLIMB, GUARD_POST_LIGHT,
                     GUARD_POST_MEET, GUARD_POST_PATH, GUARD_POST_RETURN, GUARD_POST_WAIT,
                     HURT_THROW, LAMP_RAISED, LAMP_SWITCH, LOWER_ROPE,
                     MINU_LEAVES, MINU_THROW, MINU_THROW_HIGH, ROPE_PULL,

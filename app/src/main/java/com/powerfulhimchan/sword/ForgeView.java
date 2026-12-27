@@ -19,7 +19,7 @@ import static com.powerfulhimchan.sword.OpeningStory.Cut;
 
 final class ForgeView extends View {
     private final LruCache<String, Bitmap> art = new LruCache<>(5);
-    private final Paint paint = new Paint();
+    private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Rect source = new Rect();
     private final RectF frame = new RectF();
     private final RectF inset = new RectF();
@@ -86,7 +86,11 @@ final class ForgeView extends View {
                     LOWER_ROPE, ROPE_PULL, MINU_THROW, MINU_THROW_HIGH, HURT_THROW,
                     CAPTAIN_THROW, UPSTREAM, UPSTREAM_DROP, HAUL,
                     CATCH_THROW, CATCH_THROW_HIGH, CATCH_CURRENT, CATCH_CURRENT_HIGH,
-                    TREE_HIT, TREE_HIT_HIGH, ROPE_DRIFT, ROPE_FLOOD, ROPE_LIFT, ROPE_LIFT_HIGH -> 1f;
+                    TREE_HIT, TREE_HIT_HIGH, ROPE_DRIFT, ROPE_FLOOD, ROPE_LIFT, ROPE_LIFT_HIGH,
+                    STOREHOUSE_DOOR, STOREHOUSE_WINDOW, STOREHOUSE_BOOST, STOREHOUSE_PUSH,
+                    DOOR_LIFT, DOOR_OPEN, ROPE_WINDOW, WINDOW_EXIT, SORE_HAND,
+                    CARRY_ROPE, CARRY_BLANKET, DIKE_VILLAGE, DOOR_ADVICE,
+                    VILLAGE_HOUSE_EVACUATION, BRIDGE_MINU_ARRIVES, BRIDGE_SECOND_LIGHT -> 1f;
             case CART_CHASE, CART_PUSH, CART_BARRIER, CART_WHEEL, SODAM_COVER,
                     SODAM_WRIST, SODAM_NAME, SODAM_SHOCK, SODAM_TREE, LOG_OPEN,
                     LOG_ASK, LOG_BACK, LOG_WRITE, LOG_PAGE, LOG_WATCH,
@@ -106,7 +110,7 @@ final class ForgeView extends View {
                     RIVER_BOAT, RIVER_STEPS, RIVER_HAND, RIVER_GIRL, RIVER_QUIET,
                     RIVER_SISTER, RIVER_KNOT, RIVER_LIGHT, RIVER_LOOSE, RIVER_ESCAPE,
                     RIVER_WATCH, RIVER_BOARD, RIVER_CAUGHT, RIVER_SHIELD, RIVER_CHOICE,
-                    DIKE_BRIDGE, DOOR_OPEN, CARRY_ROPE, CARRY_BLANKET, ROPE_HOOK, BLANKET,
+                    DIKE_BRIDGE, ROPE_HOOK, BLANKET,
                     BOAT_MEMORY, BOAT_BELL, BOAT_MOORED, PIER, PIER_HIGH, BELL, BELL_HIGH,
                     SIGNAL_RETURN, SIGNAL_RETURN_HIGH, SIGNAL_BELL, SIGNAL_BELL_HIGH,
                     DESK_KEY, SEAL_DRAWER, OPEN_DRAWER, DESK_PAPER, CLOAK_BACK, CLOAK_TURN,
@@ -173,9 +177,8 @@ final class ForgeView extends View {
             case FORGERY, LEDGER_PAGE -> .78f;
             // Keep the sword near the edge in frame on tall screens.
             case MINU_LEAVES -> .93f;
-            case DIKE_VILLAGE -> .88f;
             case VILLAGE_REUNION, VILLAGE_FAMILY_JAEI, VILLAGE_ASK, VILLAGE_HANDOFF,
-                    RETURN_TO_FAMILY, DOOR_ADVICE, WIND, WIND_HURT, PIER_ASCENT,
+                    RETURN_TO_FAMILY, WIND, WIND_HURT, PIER_ASCENT,
                     DIKE_PARTY, DIKE_SUPPORT, GROUP_STANDING, GROUP_SEATED, REUNION,
                     FORGE_STARTLE, LEDGER_KNOCK, LEDGER_SHOWN, LEDGER_HIDDEN,
                     TWO_BOOK, TWO_EMPTY, TWO_TALK, TWO_PIN, RECALL_GUARD, RECALL_WINDOW,
@@ -203,11 +206,11 @@ final class ForgeView extends View {
             switch (story.repair) {
                 case GRIP -> {
                     detail = image("wrapped-grip.webp");
-                    description += ". 확대 컷에 가죽끈을 감은 손잡이가 보인다.";
+                    description += ". 확대 컷에 적갈색 가죽끈을 교차해 감은 손잡이가 보인다.";
                 }
                 case SCABBARD -> {
                     detail = image("bound-scabbard.webp");
-                    description += ". 확대 컷에 가죽끈으로 묶은 칼집 장식이 보인다.";
+                    description += ". 확대 컷에 검은 손잡이와 짧은 황갈색 가죽끈으로 묶은 칼집 장식이 보인다.";
                 }
                 default -> { }
             }
