@@ -123,7 +123,9 @@ public final class MainActivity extends Activity {
     private SecondMinu second;
     private PierTrial trial;
     private Button trialButton;
-    private int sounded = -1;
+    private int sounded = -1, displayedTrialSound = -1, trialFinger = -1;
+    private boolean displayedTrialWatching;
+    private long trialResultAt = -1;
     private String lastFrame;
     private static final String SECOND = "river.secondMinu.v1";
     private ProgressBar timeBar;
@@ -422,6 +424,8 @@ public final class MainActivity extends Activity {
         resumed = false;
         sounds.autoPause();
         if (trial != null) {
+            trialFinger = -1;
+            if (trialButton != null) trialButton.setPressed(false);
             long now = SystemClock.elapsedRealtime();
             timer.pause(now);
             trial.input(PierTrial.LIMIT - timer.remainingAt(now), false);
@@ -642,8 +646,10 @@ public final class MainActivity extends Activity {
     private void commitBeat() {
         timeBar.removeCallbacks(tick);
         timer = null;
+        if (trial != null) forge.requestActionRefresh(false);
         trial = null;
         trialButton = null;
+        trialFinger = -1;
         if (actionPanel != null) {
             actionPanel.pauseAction();
             footer.removeView(actionPanel);
@@ -973,20 +979,37 @@ public final class MainActivity extends Activity {
             trial = new PierTrial(scene.route, elapsed, save.getInt(ACTION_PROGRESS, 0),
                     save.getInt(ACTION_GRACE, 0), save.getInt(ACTION_STROKES, -1));
             forge.prepareTrial(trial.peek());
-            sounded = -1;
+            sounded = displayedTrialSound = -1;
+            trialFinger = -1;
+            trialResultAt = -1;
+            displayedTrialWatching = false;
+            forge.requestActionRefresh(true);
             lastFrame = null;
             addButton("", true, () -> {});
             trialButton = (Button) actions.getChildAt(0);
             trialButton.setTag("trial");
             PierTrial current = trial;
+            trialButton.setOnClickListener(view -> {
+                if (!resumed || trial != current || timer == null || trial.result() != SecondMinu.Result.PENDING) return;
+                trialInput(SystemClock.elapsedRealtime(), !trial.peek() || !trial.held());
+            });
             trialButton.setOnTouchListener((view, event) -> {
-                if (!resumed || trial != current) return true;
-                int action = event.getActionMasked();
-                if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_UP
-                        || action == MotionEvent.ACTION_CANCEL) {
-                    trial.input(PierTrial.LIMIT - timer.remainingAt(SystemClock.elapsedRealtime()),
-                            action == MotionEvent.ACTION_DOWN);
-                    if (!finishTrial()) drawTrial();
+                if (!resumed || trial != current || timer == null || trial.result() != SecondMinu.Result.PENDING) return true;
+                int type = event.getActionMasked();
+                if (type == MotionEvent.ACTION_DOWN) {
+                    trialFinger = event.getPointerId(0);
+                    view.setPressed(true);
+                    trialInput(InputTiming.elapsed(event.getEventTime()), true);
+                } else if (trialFinger >= 0) {
+                    int index = event.findPointerIndex(trialFinger);
+                    boolean outside = index < 0 || event.getX(index) < 0 || event.getY(index) < 0
+                            || event.getX(index) >= view.getWidth() || event.getY(index) >= view.getHeight();
+                    if (outside || type == MotionEvent.ACTION_CANCEL || type == MotionEvent.ACTION_UP
+                            || type == MotionEvent.ACTION_POINTER_UP && index == event.getActionIndex()) {
+                        trialFinger = -1;
+                        view.setPressed(false);
+                        if (trial == current && timer != null) trialInput(InputTiming.elapsed(event.getEventTime()), false);
+                    }
                 }
                 return true;
             });
@@ -995,15 +1018,44 @@ public final class MainActivity extends Activity {
         startCountdown(scene.duration());
     }
 
+    private void trialInput(long now, boolean down) {
+        int prior = trial.progress();
+        trial.inputShown(PierTrial.LIMIT - timer.remainingAt(now), down, displayedTrialWatching, displayedTrialSound);
+        if (trial.progress() > prior && !trial.peek()) trialButton.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+        if (!finishTrial()) drawTrial();
+    }
+
     private boolean finishTrial() {
-        if (trial.result() == SecondMinu.Result.PENDING) return false;
+        if (trial == null || trial.result() == SecondMinu.Result.PENDING) return false;
+        long now = SystemClock.elapsedRealtime();
+        if (resumed) {
+            if (trialResultAt < 0) {
+                trialResultAt = now;
+                String frame = trial.image();
+                forge.showRiverCut(frame+".webp", trial.hint());
+                boolean success = trial.result() == SecondMinu.Result.MEMORIZED || trial.result() == SecondMinu.Result.CROSSED;
+                trialButton.setPressed(false);
+                trialButton.setEnabled(false);
+                trialButton.setText(success ? "성공" : trial.result() == SecondMinu.Result.SPOTTED ? "들켰다!" : "놓쳤다");
+                trialButton.setTextColor(success ? 0xff9be8bf : 0xffff9081);
+                trialButton.performHapticFeedback(success ? android.view.HapticFeedbackConstants.VIRTUAL_KEY
+                        : android.view.HapticFeedbackConstants.CLOCK_TICK);
+            }
+            if (now - trialResultAt < 480) {
+                timeBar.removeCallbacks(tick);
+                timeBar.postOnAnimation(tick);
+                return true;
+            }
+        }
         second.finish(trial.result());
-        nextTapAt = SystemClock.elapsedRealtime() + 350;
+        nextTapAt = now + 350;
         commitBeat();
         return true;
     }
 
     private void drawTrial() {
+        displayedTrialWatching = trial.watching();
+        displayedTrialSound = trial.sound();
         String frame = trial.image();
         if (!frame.equals(lastFrame)) {
             lastFrame = frame;
@@ -1016,7 +1068,8 @@ public final class MainActivity extends Activity {
         String hint = trial.hint();
         if (!hint.contentEquals(trialButton.getText())) {
             trialButton.setText(hint);
-            trialButton.setTextColor(trial.peek() && (trial.warning() || trial.watching()) ? 0xffff8e85 : ACCENT);
+            trialButton.setTextColor(trial.peek() && (trial.warning() || trial.watching()) ? 0xffff8e85
+                    : !trial.peek() && trial.sound() >= 0 && trial.lastStep() != trial.sound() ? 0xff9be8bf : ACCENT);
         }
         String status = trial.peek() ? "살펴보기   " + trial.progress() / 30 + "%  ·  돌아보면 손을 떼세요"
                 : "이동   " + trial.progress() + " / 3     실수   " + trial.misses() + " / 2";

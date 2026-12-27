@@ -23,9 +23,14 @@ final class ActionPanel extends LinearLayout {
     private final String titleText;
     private android.widget.ProgressBar meter;
     private final LinearLayout row;
-    private final Runnable frame = this::update;
+    private final Runnable frame = () -> {
+        frameQueued = false;
+        update();
+    };
     private final Runnable finish;
-    private boolean active;
+    private boolean active, frameQueued, finishing;
+    private long resultAt;
+    private float shownTimingPosition = Float.NaN, judgedTimingPosition = Float.NaN;
     private int secondsShown = -1;
     private long lastPull = -1000;
     private float pullStart;
@@ -72,7 +77,9 @@ final class ActionPanel extends LinearLayout {
                     String label = action.kind.timed()
                             ? title + "  ·  " + ((action.limitMs() - action.elapsedMs() + 999) / 1000) + "초"
                             : title;
-                    art.prompt(canvas, getWidth(), getHeight(), label, action, displayPosition());
+                    float shown = displayPosition();
+                    if (action.kind.isTiming()) shownTimingPosition = shown;
+                    art.prompt(canvas, getWidth(), getHeight(), label, action, shown);
                 }
             };
             prompt.setContentDescription(title);
@@ -180,7 +187,7 @@ final class ActionPanel extends LinearLayout {
         boolean preview = action.preview();
         int end = preview ? SceneAction.PREVIEW_MS : action.limitMs();
         int seconds = (end - action.elapsedMs() + 999) / 1000;
-        if (seconds == secondsShown && action.result() == Result.ACTIVE) return;
+        if (seconds == secondsShown) return;
         secondsShown = seconds;
         boolean key = action.kind == Kind.KEY;
         String label = preview ? (key ? titleText : "소담의 신발 밑창을 기억하세요")
@@ -207,35 +214,59 @@ final class ActionPanel extends LinearLayout {
 
     void resumeAction() {
         active = true;
+        finishing = false;
+        shownTimingPosition = judgedTimingPosition = Float.NaN;
+        forge.requestActionRefresh(true);
+        if (android.os.Build.VERSION.SDK_INT >= 35)
+            setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
         update();
     }
 
     void pauseAction() {
-        active = false;
+        active = finishing = frameQueued = false;
         removeCallbacks(frame);
-        removeCallbacks(finish);
         setPressed(false);
-        forge.cancelDrag();
         action.pause(SystemClock.elapsedRealtime());
+        forge.cancelDrag();
+        forge.requestActionRefresh(false);
+        if (android.os.Build.VERSION.SDK_INT >= 35)
+            setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT);
         lastPull = -1000;
+    }
+
+    private void scheduleFrame() {
+        if (!frameQueued) {
+            frameQueued = true;
+            postOnAnimation(frame);
+        }
     }
 
     private float displayPosition() {
         float position = action.position();
+        if (action.kind.isTiming() && action.result() != Result.ACTIVE && Float.isFinite(judgedTimingPosition))
+            return judgedTimingPosition;
         if (action.result() != Result.ACTIVE || (!action.kind.isRepeatedTap() && !action.kind.isLever())) return position;
-        float f = Math.min(1f, (SystemClock.elapsedRealtime() - lastPull) / 80f);
+        float f = Math.max(0f, Math.min(1f, (SystemClock.elapsedRealtime() - lastPull) / 95f));
         float ease = 1 - (1 - f) * (1 - f);
         return pullStart + (position - pullStart) * ease;
     }
 
     private void update() {
-        if (!active) return;
-        action.tick(SystemClock.elapsedRealtime());
+        if (!active && !finishing) return;
+        if (active) action.tick(SystemClock.elapsedRealtime());
         refresh();
     }
 
     private void refresh() {
-        removeCallbacks(frame);
+        if (!active && !finishing) return;
+        long now = SystemClock.elapsedRealtime();
+        if (action.result() != Result.ACTIVE && !finishing) {
+            finishing = true;
+            active = false;
+            resultAt = now;
+            performHapticFeedback(action.result() == Result.SUCCESS
+                    ? HapticFeedbackConstants.VIRTUAL_KEY : HapticFeedbackConstants.CLOCK_TICK);
+        }
         if (action.kind == Kind.ESCAPE && action.result() == Result.ACTIVE) {
             int seconds = (SceneAction.ESCAPE_MS - action.progress() + 999) / 1000;
             if (seconds != secondsShown) {
@@ -244,6 +275,12 @@ final class ActionPanel extends LinearLayout {
             }
         }
         if (action.kind == Kind.MANIFEST && action.result() == Result.ACTIVE) updateManifest();
+        if (action.kind == Kind.SHUTTER && action.result() == Result.ACTIVE) {
+            String next = titleText + "\n\n" + (action.noiseLevel() > .65f ? "소음이 커요. 잠깐 멈추고 천천히 미세요."
+                    : "덧문을 위로 천천히 밀어 올리세요.");
+            android.widget.TextView target = (android.widget.TextView) prompt;
+            if (!next.contentEquals(target.getText())) target.setText(next);
+        }
         if (recall != null) updateRecall();
         if (action.kind.isLanding()) updateLanding();
         else if (meter != null) {
@@ -270,8 +307,8 @@ final class ActionPanel extends LinearLayout {
                 });
             }
         }
-        forge.showMotion(action);
-        if (action.kind.isWatch() || action.kind == Kind.ROW) {
+        forge.showMotion(action, displayPosition(), now, finishing ? now - resultAt : -1);
+        if (action.kind.isWatch() || action.kind == Kind.ROW || action.kind.isLever()) {
             if (action.kind.isWatch()) {
                 if (!wasWarning && action.warning() && action.holding()) {
                     performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
@@ -282,16 +319,16 @@ final class ActionPanel extends LinearLayout {
             for (int i = 0; i < row.getChildCount(); i++) row.getChildAt(i).invalidate();
         }
         prompt.invalidate();
-        if (action.result() != Result.ACTIVE) {
-            active = false;
-            // Keep the selection visible before moving to its own story response.
+        if (finishing) {
+            // Render the complete reaction sequence before the story advances.
             for (int i = 0; i < row.getChildCount(); i++) row.getChildAt(i).invalidate();
-            if (action.result() == Result.SUCCESS) {
-                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-            }
-            postDelayed(finish, action.kind == Kind.TRACK ? 850 : 500);
+            long duration = action.kind == Kind.TRACK ? 850 : action.kind.isTiming() ? 720 : 560;
+            if (now - resultAt >= duration) {
+                finishing = false;
+                finish.run();
+            } else scheduleFrame();
         } else if (action.running()) {
-            postOnAnimation(frame);
+            scheduleFrame();
         }
     }
 
@@ -299,6 +336,7 @@ final class ActionPanel extends LinearLayout {
         private final Print print;
         private int finger = -1;
         private long pressedAt = -1000;
+        private long touchAt = -1;
 
         private final int side;
 
@@ -332,8 +370,8 @@ final class ActionPanel extends LinearLayout {
             });
             setOnClickListener(v -> {
                 if (!active) return;
-                long now = SystemClock.elapsedRealtime();
-                pressedAt = now;
+                long now = touchAt >= 0 ? touchAt : SystemClock.elapsedRealtime();
+                pressedAt = SystemClock.elapsedRealtime();
                 switch (action.kind) {
                     case ROW -> {
                         if (action.row(side, now)) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
@@ -343,22 +381,25 @@ final class ActionPanel extends LinearLayout {
                         float start = displayPosition();
                         if (action.lever(side, now)) {
                             pullStart = start;
-                            lastPull = now;
+                            lastPull = SystemClock.elapsedRealtime();
                             if (action.result() == Result.ACTIVE) {
                                 performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                             }
                             for (int i = 0; i < row.getChildCount(); i++) row.getChildAt(i).invalidate();
-                        }
+                        } else pressedAt = -1000;
                     }
                     case PULL, PUSH, CART -> {
-                        pullStart = displayPosition();
-                        lastPull = now;
-                        action.pull(now);
-                        if (action.result() == Result.ACTIVE) {
-                            performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-                        }
+                        float start = displayPosition();
+                        if (action.pull(now)) {
+                            pullStart = start;
+                            lastPull = SystemClock.elapsedRealtime();
+                            if (action.result() == Result.ACTIVE) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                        } else pressedAt = -1000;
                     }
-                    case STRIKE, DISTRACT -> action.strike();
+                    case STRIKE, DISTRACT -> {
+                        judgedTimingPosition = shownTimingPosition;
+                        action.strikeAt(judgedTimingPosition);
+                    }
                     case CROSS -> action.cross(forge.displayedGaze());
                     // Keyboard and accessibility clicks toggle the hold.
                     case SUPPORT, UNTIE -> action.holdInView(!action.holding(), now, forge.displayedGaze());
@@ -377,10 +418,12 @@ final class ActionPanel extends LinearLayout {
                 finger = event.getPointerId(0);
                 setPressed(true);
                 if (action.kind.isHold()) {
-                    action.holdInView(true, SystemClock.elapsedRealtime(), forge.displayedGaze());
+                    action.holdInView(true, InputTiming.elapsed(event.getEventTime()), forge.displayedGaze());
                     refresh();
                 } else {
+                    touchAt = InputTiming.elapsed(event.getEventTime());
                     performClick();
+                    touchAt = -1;
                 }
             } else if (finger >= 0) {
                 int index = event.findPointerIndex(finger);
@@ -390,7 +433,7 @@ final class ActionPanel extends LinearLayout {
                     finger = -1;
                     setPressed(false);
                     if (action.kind.isHold()) {
-                        action.hold(false, SystemClock.elapsedRealtime());
+                        action.hold(false, InputTiming.elapsed(event.getEventTime()));
                         refresh();
                     }
                 }

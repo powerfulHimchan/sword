@@ -16,9 +16,9 @@ final class PierTrial {
 
     PierTrial(Route route, int elapsed, int progress, int misses, int lastStep) {
         peek = route == Route.FORGE;
-        this.elapsed = elapsed;
-        this.progress = progress;
-        this.misses = misses;
+        this.elapsed = Math.max(0, Math.min(LIMIT, elapsed));
+        this.progress = Math.max(0, Math.min(peek ? 3000 : 3, progress));
+        this.misses = Math.max(0, Math.min(2, misses));
         this.lastStep = lastStep;
     }
 
@@ -78,9 +78,52 @@ final class PierTrial {
         }
     }
 
+    /** Touch path uses the cue that was rendered. A just-expired displayed
+     * cue survives a short display dispatch delay; double taps on one cue
+     * are ignored, but an actual off-cue attempt still counts as a miss. */
+    void inputShown(int now, boolean down, boolean displayedWatching, int displayedSound) {
+        advance(now);
+        if (result != Result.PENDING) return;
+        if (peek) {
+            if (down && displayedWatching != watching()) return;
+            held = down;
+            if (down && watching()) result = Result.SPOTTED;
+            return;
+        }
+        if (!down) return;
+        int cue = sound();
+        if (displayedSound != -1) {
+            if (displayedSound == lastStep) return;
+            if (elapsed >= displayedSound && elapsed <= displayedSound + WINDOW + 95) {
+                lastStep = displayedSound;
+                if (++progress == 3) result = Result.CROSSED;
+            }
+            return;
+        }
+        // The audible / visible cue has started but has not reached the player.
+        if (cue != -1) return;
+        if (++misses == 2) result = Result.CAUGHT;
+    }
+
     String image() {
-        if (peek) return watching() ? "smith-seen" : held ? "smith-back" : "smith-wall";
-        return sound() < 0 ? "dock-haul" : "dock-steel";
+        if (peek) {
+            if (watching() || result == Result.SPOTTED) return "smith-seen";
+            if (!held && result != Result.MEMORIZED) return "smith-wall";
+            if (warning()) {
+                for (int t : TURNS) {
+                    if (elapsed >= t-580 && elapsed < t)
+                        return elapsed < t-280 ? "smith-turn-0" : "smith-turn-1";
+                }
+            }
+            return "smith-back";
+        }
+        int cue = sound();
+        if (cue != -1) {
+            int phase = elapsed-cue;
+            if (phase < 140 || phase >= 510) return "dock-haul-lower";
+            return "dock-steel";
+        }
+        return elapsed % 560 < 280 ? "dock-haul" : "dock-haul-step";
     }
 
     String hint() {

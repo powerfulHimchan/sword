@@ -88,13 +88,14 @@ final class ActionArtwork {
             }
         } else if (!simple) {
             c.translate(40, 133);
-            gauge(c, action.kind, position);
+            gauge(c, action, position);
         }
         c.restore();
     }
 
-    private void gauge(Canvas c, Kind kind, float value) {
-        float x = 654 * value;
+    private void gauge(Canvas c, SceneAction action, float value) {
+        Kind kind = action.kind;
+        float x = 654 * Math.max(0, Math.min(1, value));
         box(c, -8, 6, 670, 60, 15, 0xff120f16, 0);
         box(c, -8, 6, 670, 60, 15, 0xff89654b, 3);
         path.rewind();
@@ -125,13 +126,15 @@ final class ActionArtwork {
             if (value >= SceneAction.LEFT && value <= SceneAction.RIGHT) {
                 box(c, left, 8, right-left, 56, 8, 0xffffeabc, 4);
             }
-            box(c, x-8, 1, 16, 70, 7, 0xfffff5dc, 0);
+            int marker = action.result() == Result.SUCCESS ? 0xff9be8bf
+                    : action.result() == Result.FAILURE ? 0xffff8c77 : 0xfffff5dc;
+            box(c, x-8, 1, 16, 70, 7, marker, 0);
             box(c, x-8, 1, 16, 70, 7, 0xff1c1518, 4);
             path.rewind();
             path.moveTo(x-12, -16);
             path.lineTo(x+12, -16);
             path.lineTo(x, -2);
-            paint(0xfffff5dc, 0);
+            paint(marker, 0);
             c.drawPath(path, ink);
             return;
         }
@@ -142,7 +145,9 @@ final class ActionArtwork {
             c.save();
             c.clipRect(0, 14, x, 58);
             paint(0xffffffff, 0);
-            ink.setShader(fill);
+            if (action.result() == Result.SUCCESS) paint(0xff7fd6a5, 0);
+            else if (action.result() == Result.FAILURE) paint(0xffd97565, 0);
+            else ink.setShader(fill);
             c.drawRect(0, 14, x, 58, ink);
             ink.setShader(null);
             if (kind.isRepeatedTap()) stripes(c, 0x60a04c24);
@@ -168,20 +173,27 @@ final class ActionArtwork {
     void oar(Canvas c, int w, int h, int side, SceneAction action, boolean down) {
         c.save();
         c.scale(w / 356f, h / 212f);
-        boolean needed = action.progress() * side > 18000;
-        int color = needed ? 0xffffcf83 : 0xffbf9d85;
+        boolean ready = action.strokeAge() >= 390;
+        boolean needed = ready && action.progress() * side > 18000;
+        int color = needed ? 0xffffcf83 : ready ? 0xffbf9d85 : 0xff89796b;
         box(c, 3, 3, 350, 206, 20, down ? 0xff573725 : 0xff211c28, 0);
         box(c, 3, 3, 350, 206, 20, color, needed ? 5 : 2);
         c.save();
-        c.translate(178, down ? 85 : 71);
+        float stroke = Integer.signum(action.strokes()) == side && !ready
+                ? (float) Math.sin(Math.PI * action.strokeAge() / 390f) : 0f;
+        c.translate(178, 71 + 14 * stroke);
         c.scale(side, 1);
-        c.rotate(down ? 12 : 24);
+        c.rotate(24 - 12 * stroke);
         line(c, -86, 0, 80, 0, color, 10);
         box(c, 22, -18, 74, 36, 10, color, 0);
         line(c, 39, 0, 84, 0, 0xff693f2b, 5);
         c.restore();
         ink.setTextSize(36);
         centered(c, side < 0 ? "왼쪽 노" : "오른쪽 노", 178, 162, color);
+        if (!ready) {
+            box(c, 53, 193, 250, 5, 2, 0xff544957, 0);
+            box(c, 53, 193, 250 * action.strokeAge()/390f, 5, 2, 0xffc7a06c, 0);
+        }
         c.restore();
     }
 
@@ -196,7 +208,8 @@ final class ActionArtwork {
             line(c, x, 25, x, 114, 0xff080911, 24);
             line(c, x, 25, x, 114, 0xff5d5357, 9);
         }
-        float y = action.motionFrame(3) == side + 1 ? 94 : 45;
+        int pose = action.detailFrame(5, action.position(), android.os.SystemClock.elapsedRealtime());
+        float y = (pose-2)*side > 0 ? 45 + 24.5f * Math.abs(pose-2) : 45;
         box(c, 74, y-2, 208, 42, 10, 0xff100e16, 0);
         box(c, 74, y-8, 208, 40, 10, ready ? 0xff9d5228 : 0xff573727, 0);
         box(c, 74, y-8, 208, 40, 10, edge, 3);

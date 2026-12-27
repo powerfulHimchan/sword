@@ -4,7 +4,6 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.os.SystemClock;
 import android.view.MotionEvent;
 
 /** Match input to the visible object, independent of letterboxing and screen density. */
@@ -89,6 +88,13 @@ final class SceneDrag {
         canvas.restore();
     }
 
+    private void sample(float x, float y, long time) {
+        long now = InputTiming.elapsed(time);
+        if (action.kind == SceneAction.Kind.ESCAPE) moveAcross(x, now);
+        else action.drag((y - startY) / travel, Math.max(0, time - lastMove), now);
+        lastMove = Math.max(lastMove, time);
+    }
+
     private void moveAcross(float x, long now) {
         float shift = x - startX;
         // Track the furthest point so reversals count without lifting the finger.
@@ -111,7 +117,10 @@ final class SceneDrag {
         if (action.result() != SceneAction.Result.ACTIVE || travel == 0) return;
         int type = event.getActionMasked();
         if (type == MotionEvent.ACTION_DOWN) {
-            if (!target.contains(event.getX(), event.getY())) return;
+            // Allow a small finger-sized margin around thin painted handles.
+            float pad = Math.abs(travel) * .10f;
+            if (event.getX() < target.left-pad || event.getX() > target.right+pad
+                    || event.getY() < target.top-pad || event.getY() > target.bottom+pad) return;
             finger = event.getPointerId(0);
             startX = event.getX();
             startY = event.getY();
@@ -124,17 +133,14 @@ final class SceneDrag {
             cancel();
         } else if (type == MotionEvent.ACTION_MOVE || type == MotionEvent.ACTION_UP
                 || (type == MotionEvent.ACTION_POINTER_UP && index == event.getActionIndex())) {
-            long time = event.getEventTime();
-            long now = SystemClock.elapsedRealtime();
-            if (action.kind == SceneAction.Kind.ESCAPE) {
-                for (int i = 0; i < event.getHistorySize(); i++) {
-                    moveAcross(event.getHistoricalX(index, i), now);
-                }
-                moveAcross(event.getX(index), now);
-            } else {
-                action.drag((event.getY(index) - startY) / travel, time - lastMove, now);
+            // Preserve every sampled movement, including reversals delivered
+            // in a MotionEvent batch. Judge the motion rather than frame count.
+            for (int i = 0; i < event.getHistorySize() && action.result() == SceneAction.Result.ACTIVE; i++) {
+                sample(event.getHistoricalX(index, i), event.getHistoricalY(index, i),
+                        event.getHistoricalEventTime(i));
             }
-            lastMove = time;
+            if (action.result() == SceneAction.Result.ACTIVE)
+                sample(event.getX(index), event.getY(index), event.getEventTime());
             if (type != MotionEvent.ACTION_MOVE) cancel();
         }
         refresh.run();

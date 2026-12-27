@@ -4,7 +4,7 @@ import static com.powerfulhimchan.sword.SceneAction.Kind.*;
 import static com.powerfulhimchan.sword.SceneAction.Result.*;
 
 // From the repository root, with JDK 17:
-// javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction}.java tests/SceneActionTest.java
+// javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction,MotionFrames}.java tests/SceneActionTest.java
 // java -ea -cp build/tests com.powerfulhimchan.sword.SceneActionTest
 public final class SceneActionTest {
     public static void main(String[] args) {

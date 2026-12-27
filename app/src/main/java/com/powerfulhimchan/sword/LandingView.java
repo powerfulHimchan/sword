@@ -18,8 +18,8 @@ final class LandingView {
     private static final int[] LEAF_X = {245, 684, 382};
     private static final int[] LEAF_Y = {360, 568, 784};
     // Lantern glass centers, measured from each new 1000px-normalized motion frame.
-    private static final int[] LAMP_X = {725, 707, 602, 609, 672, 803};
-    private static final int[] LAMP_Y = {867, 846, 850, 721, 459, 547};
+    private static final int[] LAMP_X = {725, 668, 707, 620, 602, 585, 609, 650, 672, 803};
+    private static final int[] LAMP_Y = {867, 860, 846, 846, 850, 650, 721, 440, 459, 547};
     // Flashing signal near the right-hand dock; rendering and hit testing share this point.
     private static final int SIGNAL_X = 2540, SIGNAL_Y = 610;
     private static final int[] COLORS = {0xffb16537, 0xffb08b43, 0xff914737};
@@ -34,8 +34,10 @@ final class LandingView {
     private int finger = -1, selected = -1;
     private float left, top, size, start, startY, last, x, panStart, remainder;
     private long lastSound = -1000;
-    private boolean moved;
-    private int tip;
+    private boolean moved, filingActive, displayedSafe, displayedWarning;
+    private int tip, renderedPan, renderedElapsed;
+    private float sinkShown;
+    private long lastDraw = -1;
 
     LandingView(SceneAction action, Bitmap[] frames, Runnable changed, Runnable scrape) {
         a = action;
@@ -154,7 +156,9 @@ final class LandingView {
     }
 
     private void lights(Canvas c) {
-        float offset = a.progress()*2f;
+        renderedPan = a.progress();
+        renderedElapsed = a.elapsedMs();
+        float offset = renderedPan * 2f;
         c.save();
         c.translate(-offset,0);
         picture(c,frames[0],0,0,3000,1000);
@@ -183,14 +187,25 @@ final class LandingView {
     }
 
     private void dive(Canvas c) {
-        int i = a.beamPose();
-        float sink = a.submerged() ? 1 : 0;
+        int i = a.beamFrame();
+        long now = SystemClock.elapsedRealtime();
+        float target = a.submerged() ? 1f : 0f;
+        float step = lastDraw < 0 ? 1f : Math.min(1f, Math.max(0, now - lastDraw) / 115f);
+        // Ease the actual waterline at display cadence, without delaying the
+        // logical dive or the breath / exposure judgment.
+        sinkShown += Math.copySign(Math.min(Math.abs(target - sinkShown), step), target - sinkShown);
+        lastDraw = now;
         picture(c,frames[i],0,0,1000,1000);
-        shine(c,LAMP_X[i],LAMP_Y[i],i>=4 ? 520 : 175);
-        if (i >= 4) c.drawColor(0x38ffbc44);
-        float water = 890 - sink * 840;
+        shine(c,LAMP_X[i],LAMP_Y[i],a.beamPose()>=4 ? 520 : 175);
+        if (a.beamPose() >= 4) c.drawColor(0x38ffbc44);
+        float water = 890 - sinkShown * 840;
         fill(0xcd092745);
-        c.drawRect(0,water,1000,1000,p);
+        path.reset();
+        path.moveTo(0,1000);
+        for (int k=0;k<=20;k++) path.lineTo(k*50,water+10*(float)Math.sin(k*.68+a.elapsedMs()*.009));
+        path.lineTo(1000,1000);
+        path.close();
+        c.drawPath(path,p);
         stroke(0xd0a7e3ff,6);
         for (int k=0; k<13; k++) {
             float y = water + 10*(float)Math.sin(k+a.elapsedMs()*.006);
@@ -270,7 +285,10 @@ final class LandingView {
     }
 
     private void knot(Canvas c) {
-        picture(c,frames[a.pose()],0,-65,1000,935);
+        displayedSafe = a.canMove();
+        displayedWarning = a.warning();
+        Bitmap pose = frames[a.watchFrame()];
+        picture(c,pose,0,0,1000,1000f*pose.getHeight()/pose.getWidth());
         block(c,0,487,1000,1000,0,0xf4221d29);
         caption(c, a.warning() ? "손을 떼세요" : a.canMove() ? "풀린 끝을 바깥으로 당기세요" : "남자가 돌아설 때까지 기다리세요",
                 563,43,a.canMove() ? 0xff9bedbf : 0xffffc28c);
@@ -304,27 +322,39 @@ final class LandingView {
     }
     void cancel() {
         finger = selected = -1;
+        filingActive = false;
         a.releaseEnd();
         if (a.submerged()) a.dive(false, SystemClock.elapsedRealtime());
     }
 
-    void touch(MotionEvent event) {
-        if (size <= 0 || a.result() != Result.ACTIVE) return;
-        int type = event.getActionMasked();
-        long now = SystemClock.elapsedRealtime();
+    private boolean decoyHit(float worldX, float y) {
+        float seconds = renderedElapsed * .001f;
+        for (int i=0;i<12;i++) {
+            float u = 355+i*171+(float)Math.sin(seconds+i)*66;
+            float v = 432+(float)Math.sin(seconds*1.8+i*2)*89;
+            if (Math.hypot(worldX-u,y-v) < 84) return true;
+        }
+        return false;
+    }
+
+    private void chooseLeaf(float y) {
+        float nearest = Float.MAX_VALUE;
+        for (int i=0;i<3;i++) {
+            float dx = (x-LEAF_X[i])/177f, dy = (y-LEAF_Y[i])/135f;
+            float distance = dx*dx+dy*dy;
+            if (distance <= 1f && distance < nearest) {
+                nearest = distance;
+                selected = i;
+            }
+        }
+    }
+
+    private void sample(float nx, float y, long now, boolean down, boolean up) {
+        if (a.result() != Result.ACTIVE) return;
         a.tick(now);
-        if (a.result() != Result.ACTIVE) { changed.run(); return; }
-        if (type == MotionEvent.ACTION_CANCEL) { cancel(); changed.run(); return; }
-        boolean down = type == MotionEvent.ACTION_DOWN;
-        if (down) finger = event.getPointerId(0);
-        int index = event.findPointerIndex(finger);
-        if (index < 0) return;
-        boolean up = type == MotionEvent.ACTION_UP ||
-                (type == MotionEvent.ACTION_POINTER_UP && event.getActionIndex() == index);
-        float y = (event.getY(index) - top) * 1000 / size;
-        x = (event.getX(index) - left) * 1000 / size;
+        if (a.result() != Result.ACTIVE) return;
+        x = nx;
         if (down) {
-            if (x<0 || x>1000 || y<0 || y>1000) { finger = -1; return; }
             start = last = x;
             startY = y;
             panStart = a.progress();
@@ -332,25 +362,36 @@ final class LandingView {
             remainder = 0;
             selected = -1;
             tip = 0;
+            filingActive = false;
         }
         moved |= Math.abs(x-start)>30 || Math.abs(y-startY)>30;
         switch (a.kind) {
             case LEAVES -> {
-                if (down) for (int i=0;i<3;i++) {
-                    if (Math.abs(start-LEAF_X[i])<177 && Math.abs(startY-LEAF_Y[i])<135) selected = i;
-                }
+                if (down) chooseLeaf(y);
                 if (selected>=0 && Math.abs(x-start)>122) a.uncover(selected);
                 if (up && !moved) a.inspectLeaf(selected);
             }
             case LIGHTS -> {
                 if (moved) a.pan(Math.round(panStart + (start-x)*.5f));
-                if (up && !moved) a.inspectLight(Math.abs(x+2*a.progress()-SIGNAL_X)<123 && Math.abs(y-SIGNAL_Y)<124);
+                if (up && !moved && y<880) {
+                    // Off-object taps are not wrong guesses. Judge the light
+                    // the player saw, not a pan/flash that has yet to be drawn.
+                    float worldX = x + 2*renderedPan;
+                    boolean signal = Math.abs(worldX-SIGNAL_X)<123 && Math.abs(y-SIGNAL_Y)<124;
+                    if (signal || decoyHit(worldX,y)) a.inspectLight(signal);
+                }
             }
             case DIVE -> {
                 if (down || up) a.dive(down,now);
             }
             case FILING -> {
-                if (a.canFile() && startY>=380 && startY<807) {
+                if (down && a.canFile()) {
+                    float px = 375 + 192*a.strokes();
+                    float tipY = 650 - 26*a.strokes() - 1.2f*a.targetDepth() + 1.2f*a.progress();
+                    filingActive = x >= Math.max(0,px-390) && x<=Math.min(1000,px+175)
+                            && y>=tipY-145 && y<=tipY+100;
+                }
+                if (filingActive) {
                     remainder += Math.abs(x-last);
                     int amount = (int)(remainder / 19);
                     remainder -= amount*19;
@@ -365,12 +406,12 @@ final class LandingView {
                 }
             }
             case KNOT -> {
-                if (down && Math.abs(y-760)<140 && Math.abs(x-500)>117) {
+                if (down && Math.abs(y-760)<145 && Math.abs(x-500)>117 && Math.abs(x-500)<480) {
                     selected = x<500 ? -1 : 1;
-                    a.gripEnd(selected);
+                    a.gripEndInView(selected, displayedSafe, displayedWarning);
                 }
                 if (a.pullingStrand()) {
-                    remainder += (x-last)*selected;
+                    remainder = Math.max(0, remainder + (x-last)*selected);
                     if (remainder>=2) {
                         int pull = (int)(remainder/2);
                         a.pullEnd(pull);
@@ -381,7 +422,33 @@ final class LandingView {
             default -> throw new IllegalStateException();
         }
         last = x;
-        if (up) cancel();
+    }
+
+    void touch(MotionEvent event) {
+        if (size <= 0 || a.result() != Result.ACTIVE) return;
+        int type = event.getActionMasked();
+        if (type == MotionEvent.ACTION_CANCEL) { cancel(); changed.run(); return; }
+        boolean down = type == MotionEvent.ACTION_DOWN;
+        if (down) {
+            float px=(event.getX()-left)*1000/size, py=(event.getY()-top)*1000/size;
+            if (px<0 || px>1000 || py<0 || py>1000) return;
+            finger = event.getPointerId(0);
+        }
+        int index = event.findPointerIndex(finger);
+        if (index < 0) { if (finger >= 0) cancel(); return; }
+        boolean up = type == MotionEvent.ACTION_UP ||
+                (type == MotionEvent.ACTION_POINTER_UP && event.getActionIndex() == index);
+        if (!down && !up && type != MotionEvent.ACTION_MOVE) return;
+        // Android may batch movement events when a frame is busy. Process the
+        // entire path so fast filing / direction changes do not disappear.
+        for (int i=0;i<event.getHistorySize() && a.result()==Result.ACTIVE;i++) {
+            sample((event.getHistoricalX(index,i)-left)*1000/size,
+                    (event.getHistoricalY(index,i)-top)*1000/size,
+                    InputTiming.elapsed(event.getHistoricalEventTime(i)), false, false);
+        }
+        sample((event.getX(index)-left)*1000/size,(event.getY(index)-top)*1000/size,
+                InputTiming.elapsed(event.getEventTime()), down, up);
+        if (up || a.result()!=Result.ACTIVE) cancel();
         changed.run();
     }
 }

@@ -51,6 +51,8 @@ final class StampScene {
             cancel();
             return false;
         }
+        if (type != MotionEvent.ACTION_MOVE && type != MotionEvent.ACTION_UP
+                && !(type == MotionEvent.ACTION_POINTER_UP && index == event.getActionIndex())) return false;
         x = .5f + (event.getX(index) - centerX) / side;
         y = .5f + (event.getY(index) - centerY) / side;
         if (type == MotionEvent.ACTION_UP

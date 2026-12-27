@@ -43,6 +43,8 @@ final class ForgeView extends View {
     private float minimumAspect;
     private Runnable search;
     private boolean searchHint;
+    private int searchFinger = -1;
+    private float searchDownX, searchDownY;
     private boolean clothInset;
     private boolean nameClueInset;
 
@@ -64,6 +66,7 @@ final class ForgeView extends View {
         stamp = null;
         search = null;
         searchHint = false;
+        searchFinger = -1;
         clothInset = beat == Beat.CELLAR_RED || beat == Beat.CELLAR_CHOICE;
         nameClueInset = beat == Beat.SCRAP_CIRCLES || beat == Beat.SCRAP_MARK
                 || beat == Beat.SCRAP_NO || beat == Beat.SCRAP_JAEI
@@ -90,7 +93,11 @@ final class ForgeView extends View {
                     STOREHOUSE_DOOR, STOREHOUSE_WINDOW, STOREHOUSE_BOOST, STOREHOUSE_PUSH,
                     DOOR_LIFT, DOOR_OPEN, ROPE_WINDOW, WINDOW_EXIT, SORE_HAND,
                     CARRY_ROPE, CARRY_BLANKET, DIKE_VILLAGE, DOOR_ADVICE,
-                    VILLAGE_HOUSE_EVACUATION, BRIDGE_MINU_ARRIVES, BRIDGE_SECOND_LIGHT -> 1f;
+                    VILLAGE_HOUSE_EVACUATION, BRIDGE_MINU_ARRIVES, BRIDGE_SECOND_LIGHT,
+                    BRIDGE_HANDOFF, BRIDGE_SWORD_TRANSFER, BRIDGE_RETURN, BRIDGE_LISTEN,
+                    TWO_LANTERNS, OVER_RAIL, SAFE_DECK, WRAP_BLANKET, WRAP_CLOAK,
+                    POINT_BLANKET, POINT_CLOAK, GUARD_POST, GUARD_POST_WAIT,
+                    ARRIVAL, REQUEST, CAPTAIN_LEAVES -> 1f;
             case CART_CHASE, CART_PUSH, CART_BARRIER, CART_WHEEL, SODAM_COVER,
                     SODAM_WRIST, SODAM_NAME, SODAM_SHOCK, SODAM_TREE, LOG_OPEN,
                     LOG_ASK, LOG_BACK, LOG_WRITE, LOG_PAGE, LOG_WATCH,
@@ -199,7 +206,7 @@ final class ForgeView extends View {
                 || cut == Cut.ROPE_LIFT || cut == Cut.ROPE_LIFT_HIGH
                 || cut == Cut.FUGITIVE;
         lowering = cut == Cut.LOWER_ROPE;
-        ropeInset = beat == Beat.RESCUE_LOWER || beat == Beat.RESCUE_QUESTION;
+        ropeInset = beat == Beat.RESCUE_LOWER;
         detail = null;
         String description = cut.description;
         if (beat == Beat.REPAIRING || beat == Beat.LANE) {
@@ -221,8 +228,8 @@ final class ForgeView extends View {
             detail = image(Cut.CELLAR_CLOTH.asset);
             description += ". 작업대 아래로 붉은 꽃무늬가 있는 천이 삐져나와 있다.";
         } else if (ropeInset) {
-            detail = image(story.ledgeFlooded() ? Cut.ROPE_FLOOD.asset : Cut.ROPE_DRIFT.asset);
-            description += ". 확대 컷에 나루지기의 손끝에서 멀어진 밧줄이 보인다.";
+            detail = image(story.ledgeFlooded() ? "rope-lower-reach-high.webp" : "rope-lower-reach.webp");
+            description += ". 확대 컷에 물에 닿기 전 나루지기 손 위에 내려온 밧줄 끝이 보인다.";
         }
         if (beat == Beat.STUB_NAME || beat == Beat.STUB_DOUBT
                 || beat == Beat.SHOW_MINE || beat == Beat.LURE_NAME) {
@@ -249,60 +256,86 @@ final class ForgeView extends View {
     }
 
     void prepareTrial(boolean peek) {
-        for (String frame : peek ? new String[]{"smith-wall", "smith-back", "smith-seen"}
-                : new String[]{"dock-haul", "dock-steel"}) image(frame + ".webp");
+        for (String frame : peek ? new String[]{"smith-wall", "smith-back", "smith-turn-0", "smith-turn-1", "smith-seen"}
+                : new String[]{"dock-haul", "dock-haul-step", "dock-haul-lower", "dock-steel"}) image(frame + ".webp");
     }
 
-    // Decode before the clock starts. Never read a bitmap on an input frame.
+    private Bitmap[] artSequence(String... names) {
+        Bitmap[] sequence = new Bitmap[names.length];
+        for (int i = 0; i < names.length; i++) sequence[i] = image(names[i] + ".webp");
+        return sequence;
+    }
+
+    private Bitmap[] watchSequence(String actor) {
+        Bitmap[] sequence = new Bitmap[9];
+        for (int i = 0; i < 5; i++) {
+            sequence[2*i] = image("watch-" + actor + "-" + i + ".webp");
+            if (i < 4) sequence[2*i+1] = image("watch-" + actor + "-mid-" + i + ".webp");
+        }
+        return sequence;
+    }
+
+    // Decode all complete paintings before the clock starts. No file decoding
+    // or cross-faded duplicate limbs in the middle of an input frame.
     void prepareMotion(SceneAction action) {
         if (action.kind.isWatch()) {
             minimumAspect = .88f;
-            poses = new Bitmap[5];
-            String actor = action.kind == SceneAction.Kind.CROSS ? "shop" : "boat";
-            for (int i = 0; i < poses.length; i++) poses[i] = image("watch-" + actor + "-" + i + ".webp");
+            poses = watchSequence(action.kind == SceneAction.Kind.CROSS ? "shop" : "boat");
         } else if (action.kind == SceneAction.Kind.ROW) {
-            poses = new Bitmap[9];
-            for (int i = 0; i < poses.length; i++) {
-                if (i != 4 && i != 5) poses[i] = image("rowing-" + i + ".webp");
-            }
-        } else if (sceneCut == Cut.CARRY_START_HIGH) {
-            // Never lower the water level mid-action on the flooded route.
-            poses = new Bitmap[]{illustration, image(Cut.CARRY_FLOODED.asset)};
-            minimumAspect = .96f;
+            minimumAspect = 1f;
+            poses = artSequence("rowing-0", "rowing-left-mid-0", "rowing-1", "rowing-left-mid-1",
+                    "rowing-2", "rowing-3", "rowing-6", "rowing-right-mid-0", "rowing-7",
+                    "rowing-right-mid-1", "rowing-8");
+        } else if (action.kind.isTiming()) {
+            minimumAspect = 1f;
+            String name = action.kind == SceneAction.Kind.STRIKE ? "strike" : "distract";
+            poses = artSequence(name+"-ready", name+(name.equals("strike") ? "-swing" : "-turn"), name+"-hit", name+"-miss");
+        } else if (scene == Beat.CARRY_TEST) {
+            // The elder remains on Cheolyong's back, and the flood remains at
+            // the same height throughout every cel on the flooded path.
+            boolean high = sceneCut == Cut.CARRY_START_HIGH;
+            String name = high ? "effort-carry-high-step-" : "effort-carry-step-";
+            poses = artSequence(high ? "carry-start-high" : "carry-start",
+                    name+"0", name+"1", name+"2", name+"3",
+                    high ? "carry-flooded" : "carry-elder");
+            minimumAspect = 1f;
         } else {
             String name = switch (scene) {
                 case HAUL_TEST -> "haul";
                 case FIRE_PUSH_TEST -> "door";
                 case PIER_TEST -> "crate";
                 case CART_TEST -> "cart";
-                case CARRY_TEST -> "carry";
                 case LIFT_TEST, LIFT_SORE -> "handles";
                 default -> null;
             };
             if (name != null) {
-                minimumAspect = "haul".equals(name) ? 1f : .96f;
-                poses = new Bitmap[3];
-                for (int i = 0; i < poses.length; i++) poses[i] = effortFrame(name, i);
+                minimumAspect = 1f;
+                poses = artSequence("effort-"+name+"-0", "effort-"+name+"-mid-0", "effort-"+name+"-1",
+                        "effort-"+name+"-mid-1", "effort-"+name+"-2");
             }
         }
-        showMotion(action);
+        showMotion(action, action.position(), android.os.SystemClock.elapsedRealtime(), -1);
     }
 
     private Bitmap effortFrame(String name, int index) {
         return image("effort-" + name + "-" + index + ".webp");
     }
 
-    void showMotion(SceneAction action) {
+    void showMotion(SceneAction action, float visibleProgress, long now, long resultAge) {
         if (poses == null) return;
         boolean watch = action.kind.isWatch();
-        int pose = action.motionFrame(poses.length);
+        int pose = action.kind.isTiming()
+                ? MotionFrames.timing(action.kind == SceneAction.Kind.DISTRACT, visibleProgress,
+                        resultAge, action.result() == SceneAction.Result.SUCCESS)
+                : action.detailFrame(poses.length, visibleProgress, now);
         boolean turning = watch && action.warning();
-        if (currentPose == pose && turning == warning) return;
+        SceneAction.Gaze nextGaze = watch ? action.gaze() : null;
+        if (currentPose == pose && turning == warning && gaze == nextGaze) return;
         currentPose = pose;
         warning = turning;
         illustration = poses[pose];
         if (watch) {
-            gaze = action.gaze();
+            gaze = nextGaze;
             setContentDescription(warning ? "이쪽으로 돌아보는 중" : switch (gaze) {
                 case STREET -> "옆을 살피는 중";
                 case PLAYER -> "이쪽을 보고 있음";
@@ -310,6 +343,15 @@ final class ForgeView extends View {
             });
         }
         invalidate();
+    }
+
+    void requestActionRefresh(boolean enabled) {
+        // API 35 exposes a per-view display rate hint; older phones naturally
+        // use their display's vsync through postOnAnimation.
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            setRequestedFrameRate(enabled ? View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
+                    : View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT);
+        }
     }
 
     SceneAction.Gaze displayedGaze() {
@@ -348,11 +390,9 @@ final class ForgeView extends View {
 
     void enableLanding(SceneAction action, Runnable changed, Runnable scrape) {
         Bitmap[] frames = switch (action.kind) {
-            case DIVE -> new Bitmap[]{image(Cut.BEAM_ZERO.asset), image(Cut.BEAM_ONE.asset),
-                    image(Cut.BEAM_TWO.asset), image(Cut.BEAM_THREE.asset),
-                    image(Cut.BEAM_FOUR.asset), image(Cut.BEAM_FIVE.asset)};
-            case KNOT -> new Bitmap[]{image("watch-boat-0.webp"), image("watch-boat-1.webp"),
-                    image("watch-boat-2.webp"), image("watch-boat-3.webp"), image("watch-boat-4.webp")};
+            case DIVE -> artSequence("beam-zero", "beam-mid-0", "beam-one", "beam-mid-1",
+                    "beam-two", "beam-mid-2", "beam-three", "beam-mid-3", "beam-four", "beam-five");
+            case KNOT -> watchSequence("boat");
             case LIGHTS -> new Bitmap[]{image("lamp-pan.webp")};
             default -> null;
         };
@@ -385,15 +425,30 @@ final class ForgeView extends View {
             return true;
         }
         if (search != null) {
-            if (event.getActionMasked() == MotionEvent.ACTION_UP && frame.contains(event.getX(), event.getY())) {
-                float size = Math.max(frame.width(), frame.height());
-                float x = (event.getX() - frame.centerX()) / size + .5f;
-                float y = (event.getY() - frame.centerY()) / size + .5f;
-                if (x >= .30f && x <= .66f && y >= .35f && y <= .84f) performClick();
-                else {
-                    searchHint = true;
-                    announceForAccessibility("상자 사이의 옷자락 아래를 살펴보세요.");
-                    invalidate();
+            int type = event.getActionMasked();
+            if (type == MotionEvent.ACTION_DOWN) {
+                searchFinger = frame.contains(event.getX(),event.getY()) ? event.getPointerId(0) : -1;
+                searchDownX = event.getX(); searchDownY = event.getY();
+            } else if (type == MotionEvent.ACTION_CANCEL) {
+                searchFinger = -1;
+            } else if (searchFinger >= 0) {
+                int index = event.findPointerIndex(searchFinger);
+                if (index < 0) searchFinger = -1;
+                else if (type == MotionEvent.ACTION_UP ||
+                        type == MotionEvent.ACTION_POINTER_UP && index == event.getActionIndex()) {
+                    searchFinger = -1;
+                    float size = Math.max(frame.width(), frame.height());
+                    float px = event.getX(index), py = event.getY(index);
+                    if (!frame.contains(px,py) || Math.hypot(px-searchDownX,py-searchDownY) > size*.06f)
+                        return true;
+                    float x = (px - frame.centerX()) / size + .5f;
+                    float y = (py - frame.centerY()) / size + .5f;
+                    if (x >= .30f && x <= .66f && y >= .35f && y <= .84f) performClick();
+                    else {
+                        searchHint = true;
+                        announceForAccessibility("상자 사이의 옷자락 아래를 살펴보세요.");
+                        invalidate();
+                    }
                 }
             }
             return true;
@@ -496,7 +551,8 @@ final class ForgeView extends View {
             } else if (ropeInset) {
                 int widthPx = detail.getWidth();
                 int heightPx = detail.getHeight();
-                source.set(widthPx / 2, heightPx / 8, widthPx, heightPx * 43 / 100);
+                int cropHeight = Math.min(heightPx, Math.round(widthPx * inset.height() / inset.width()));
+                source.set(0, 0, widthPx, cropHeight);
                 paint.setColor(0xffffffff);
                 canvas.drawBitmap(detail, source, inset, paint);
             } else {
@@ -551,34 +607,20 @@ final class ForgeView extends View {
     }
 
     Bitmap sceneImage(Cut cut, OpeningStory.Repair repair) {
-        // Repair choices select complete paintings, including the background gate.
-        // Only untouched legacy gate illustrations retain their existing static gate correction.
-        String asset = SwordLeather.artwork(cut, repair);
-        return image(asset, BridgeGatePlacement.forArtwork(cut, asset));
+        // The gate and repair details belong to the complete scene painting.
+        // Never composite a second gate at runtime.
+        return image(SwordLeather.artwork(cut, repair));
     }
 
     private Bitmap image(String name) {
-        return image(name, null);
-    }
-
-    private Bitmap image(String name, BridgeGatePlacement gate) {
-        // Rewinding can revisit this same illustration with the other repair.
-        String key = name + (gate == null ? "" : ":closed-gate");
-        Bitmap bitmap = art.get(key);
+        Bitmap bitmap = art.get(name);
         if (bitmap == null) {
             try (InputStream stream = getContext().getAssets().open(name)) {
-                BitmapFactory.Options options = new BitmapFactory.Options();
-                options.inMutable = gate != null;
-                bitmap = BitmapFactory.decodeStream(stream, null, options);
+                bitmap = BitmapFactory.decodeStream(stream);
                 if (bitmap == null) {
                     throw new IOException("Invalid artwork: " + name);
                 }
-                if (gate != null) {
-                    RectF target = new RectF(gate.left, gate.top, gate.right, gate.bottom);
-                    Paint gatePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-                    new Canvas(bitmap).drawBitmap(image("bridge-gate.webp"), null, target, gatePaint);
-                }
-                art.put(key, bitmap);
+                art.put(name, bitmap);
             } catch (IOException exception) {
                 throw new IllegalStateException("Missing scene artwork: " + name, exception);
             }

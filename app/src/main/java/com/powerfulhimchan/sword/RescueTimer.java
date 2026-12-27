@@ -21,7 +21,7 @@ final class RescueTimer {
         if (startedAt < 0) {
             return remaining;
         }
-        return (int) Math.max(0, remaining - (now - startedAt));
+        return (int) Math.max(0, remaining - Math.max(0, now - startedAt));
     }
 
     void pause(long now) {

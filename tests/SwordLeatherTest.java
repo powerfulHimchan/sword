@@ -18,8 +18,6 @@ public final class SwordLeatherTest {
         assert asset.equals("repair/" + cut.asset.replace(".webp", repair == Repair.GRIP
                 ? "-grip.webp" : "-scabbard.webp")) : asset;
         assert Files.isRegularFile(ASSETS.resolve(asset)) : asset;
-        // The complete painting already includes the gate, so it must not receive another overlay.
-        assert BridgeGatePlacement.forArtwork(cut, asset) == null : cut;
         return asset;
     }
 
@@ -71,9 +69,7 @@ public final class SwordLeatherTest {
         }
         assert !Files.exists(ASSETS.resolve("leather-wrap.png"));
         assert !Files.exists(ASSETS.resolve("leather-knot.png"));
-        for (Cut cut : new Cut[]{LOWER_ROPE, UPSTREAM, UPSTREAM_DROP, CAPTAIN_THROW, HAUL}) {
-            assert BridgeGatePlacement.forArtwork(cut, cut.asset) == null : cut;
-        }
+        assert !Files.exists(ASSETS.resolve("bridge-gate.webp"));
         // The hurt and flooded storehouse branches cannot coincide.
         for (StorehouseChoice door : StorehouseChoice.values()) {
             OpeningStory route = new OpeningStory(Beat.THROW_ARC, Repair.GRIP, PostChoice.WAIT, DikeChoice.BRIDGE, door);

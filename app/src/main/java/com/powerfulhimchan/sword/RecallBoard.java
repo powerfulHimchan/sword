@@ -7,6 +7,7 @@ import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.view.View;
+import android.view.MotionEvent;
 import android.widget.LinearLayout;
 
 /** The model and the choices use the same geometry, including the broken edge. */
@@ -90,6 +91,12 @@ final class RecallBoard extends LinearLayout {
         @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
             light = new RadialGradient(w / 2f, h / 2f, Math.max(w, h) * .76f,
                     key ? 0xff594036 : 0xff795443, 0xff211b23, Shader.TileMode.CLAMP);
+        }
+
+        @Override public boolean onTouchEvent(MotionEvent event) {
+            boolean handled = super.onTouchEvent(event);
+            if (handled) invalidate();
+            return handled;
         }
 
         @Override protected void onDraw(Canvas c) {

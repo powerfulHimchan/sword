@@ -76,6 +76,8 @@ final class SceneAction {
     private int progress;
     private int grace;
     private long lastTime = -1;
+    private long lastTapAt = Long.MIN_VALUE;
+    static final int MIN_TAP_INTERVAL_MS = 50;
     private boolean holding;
     private Result result = Result.ACTIVE;
     private Print selected;
@@ -245,7 +247,9 @@ final class SceneAction {
     }
 
     void tick(long now) {
-        long delta = lastTime < 0 ? 0 : Math.max(0, now - lastTime);
+        // Older batched input events must never run the model clock backwards.
+        if (lastTime >= 0 && now <= lastTime) return;
+        long delta = lastTime < 0 ? 0 : now - lastTime;
         lastTime = now;
         if (!running() || delta == 0) return;
         if (kind.isLanding()) {
@@ -295,8 +299,10 @@ final class SceneAction {
         tick(now);
         if (kind.isLanding()) { holding = false; strand = 0; }
         else if (holding) hold(false, now);
+        holding = false;
         releaseDrag();
         lastTime = -1;
+        lastTapAt = Long.MIN_VALUE;
     }
 
     int strokes() { return strokes; }
@@ -317,6 +323,7 @@ final class SceneAction {
         if (!kind.isDrag() || kind == Kind.ESCAPE || result != Result.ACTIVE) return;
         tick(now);
         if (result != Result.ACTIVE) return;
+        if (!Float.isFinite(fraction)) return;
         float next = Math.max(0f, Math.min(1f, fraction));
         if (kind == Kind.SHUTTER) {
             float allowance = Math.min(120, Math.max(0, elapsedSinceMove)) / (float) SHUTTER_MS;
@@ -358,10 +365,30 @@ final class SceneAction {
     }
 
     // A repeated side never resets the decay timer. Persist the last side with the gauge.
+    private boolean acceptTap(long now) {
+        if (lastTapAt != Long.MIN_VALUE && now - lastTapAt < MIN_TAP_INTERVAL_MS) return false;
+        lastTapAt = now;
+        return true;
+    }
+
+    int detailFrame(int count, float visibleProgress, long now) {
+        if (kind.isWatch()) return watchFrame();
+        if (kind == Kind.ROW) return MotionFrames.row(strokeAge(), Integer.signum(strokes));
+        if (kind.isLever()) return MotionFrames.lever(lastTapAt == Long.MIN_VALUE ? 200 : Math.max(0, now - lastTapAt),
+                strokes, result == Result.SUCCESS);
+        return MotionFrames.progressive(visibleProgress, count);
+    }
+
+    int watchFrame() {
+        return MotionFrames.watch(kind == Kind.CROSS ? progress : elapsedMs, kind == Kind.CROSS);
+    }
+
+    int beamFrame() { return MotionFrames.beam(elapsedMs); }
+
     boolean lever(int side, long now) {
         if (!kind.isLever() || (side != -1 && side != 1)) return false;
         tick(now);
-        if (result != Result.ACTIVE || side == strokes) return false;
+        if (result != Result.ACTIVE || side == strokes || !acceptTap(now)) return false;
         strokes = side;
         fill(kind == Kind.SORE_LEVERS ? FULL / 10 : STEP);
         grace = GRACE_MS;
@@ -372,12 +399,13 @@ final class SceneAction {
         if (kind == Kind.SEARCH) result = Result.SUCCESS;
     }
 
-    void pull(long now) {
-        if (!kind.isRepeatedTap()) return;
+    boolean pull(long now) {
+        if (!kind.isRepeatedTap()) return false;
         tick(now);
-        if (result != Result.ACTIVE) return;
+        if (result != Result.ACTIVE || !acceptTap(now)) return false;
         fill(STEP);
         grace = GRACE_MS;
+        return true;
     }
 
     void holdInView(boolean down, long now, Gaze shown) {
@@ -406,9 +434,11 @@ final class SceneAction {
     }
 
     // Judge the marker the player saw, even if the next frame is late.
-    void strike() {
-        if (kind.isTiming() && result == Result.ACTIVE) {
-            result = position() >= LEFT && position() <= RIGHT ? Result.SUCCESS : Result.FAILURE;
+    void strike() { strikeAt(position()); }
+
+    void strikeAt(float displayedMarker) {
+        if (kind.isTiming() && result == Result.ACTIVE && Float.isFinite(displayedMarker)) {
+            result = displayedMarker >= LEFT && displayedMarker <= RIGHT ? Result.SUCCESS : Result.FAILURE;
         }
     }
 
@@ -479,8 +509,29 @@ final class SceneAction {
         progress = Math.max(kind == Kind.KNOT ? -60 : 0, value);
         strokes = Math.max(0, count);
         elapsedMs = Math.max(0, elapsed);
-        if (kind == Kind.FILING) strokes = Math.min(2, strokes);
-        if (kind == Kind.KNOT) elapsedMs %= BEAM_MS;
+        if (kind == Kind.FILING) {
+            strokes = Math.min(2, strokes);
+            progress = Math.min(targetDepth() + 8, progress);
+            if (progress > targetDepth() + 7) result = Result.FAILURE;
+            elapsedMs = Math.min(2600, elapsedMs);
+        }
+        if (kind == Kind.KNOT) {
+            elapsedMs %= BEAM_MS;
+            strokes = Math.min(3, strokes);
+            progress = Math.min(100, progress);
+            if (strokes == 3) result = Result.SUCCESS;
+        }
+        if (kind == Kind.LEAVES || kind == Kind.LIGHTS) {
+            elapsedMs = Math.min(limitMs(), elapsedMs);
+            progress = kind == Kind.LEAVES ? progress & 7 : Math.min(1000, progress);
+            if (elapsedMs == limitMs()) result = Result.FAILURE;
+        }
+        if (kind == Kind.DIVE) {
+            elapsedMs = Math.min(BEAM_MS * 2, elapsedMs);
+            progress = Math.min(BREATH_MS, progress);
+            if (progress == BREATH_MS) result = Result.FAILURE;
+            else if (elapsedMs == BEAM_MS * 2) result = Result.SUCCESS;
+        }
     }
 
     int beamPose() {
@@ -568,6 +619,12 @@ final class SceneAction {
     }
 
     int looseEnd() { return strokes == 1 ? -1 : 1; }
+    void gripEndInView(int side, boolean displayedSafe, boolean displayedWarning) {
+        // Do not punish a tap on the last safe cel or reward an unseen safe cel.
+        if (displayedSafe != canMove() || displayedWarning != warning()) return;
+        gripEnd(side);
+    }
+
     void gripEnd(int side) {
         if (kind != Kind.KNOT || result != Result.ACTIVE || Math.abs(side) != 1) return;
         if (!canMove()) {
