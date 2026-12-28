@@ -60,13 +60,21 @@ final class DoNotAnswerTest {
         } else {
             assert s.duration() == 8000;
             if (task == FLOOR) assert prior.decision() == Decision.STAIRS;
-            if (task == GUARDS) assert prior.scene20().outcome() == BorrowedName.Outcome.FOLLOW_BOAT;
+            if (task == GUARDS) {
+                assert prior.scene20().outcome() == BorrowedName.Outcome.FOLLOW_BOAT;
+                assert s.card().image.equals("echo-finish-4.webp");
+                assert s.card().text.contains("손목");
+            }
         }
         for (int pick = -1; pick <= 2; pick++) {
             SecondMinu copy = resume(story, s);
             copy.scene21().answer(pick);
             assert copy.scene21().finding() == (pick < 0 ? Finding.LATE : pick == 1 ? Finding.RIGHT : Finding.WRONG);
             assert !copy.playing();
+            if (task == GUARDS) {
+                String first = pick == 1 ? "echo-finish-5.webp" : "echo-return.webp";
+                assert first.equals(copy.card().image);
+            }
             boolean voice = advance(story, copy, sample);
             assert voice == (task == FLOOR);
             choices(story, copy, previousPrompt, sample);
@@ -74,12 +82,16 @@ final class DoNotAnswerTest {
     }
 
     private static boolean advance(OpeningStory story, SecondMinu s, boolean sample) {
-        boolean voice = false;
+        boolean voice = false, sawPorter = false;
         for (int n = 0; s.duration() == 0; n++) {
             assert n < 80 && !s.finished();
             check(s);
             String text = s.card().text;
             assert !text.equals("사람이 들어 있어?");
+            if (s.card().image.equals("echo-porter.webp")) sawPorter = text.contains("흰 천");
+            if (text.contains("철용이 아이를 안은 채")) assert s.card().image.equals("echo-lift.webp");
+            if (text.contains("행인이 두 팔을")) assert s.card().image.equals("echo-passerby.webp");
+            if (text.contains("뱃사공이 아이를 받아")) assert s.card().image.equals("echo-boarding.webp");
             if (text.equals("안에 사람들이 있어?")) {
                 voice = true;
                 assert s.card().kind == TextKind.THOUGHT && s.card().speaker == Speaker.MINU;
@@ -97,6 +109,7 @@ final class DoNotAnswerTest {
             s.next();
         }
         check(s);
+        if (s.scene21().task() == GUARDS) assert sawPorter;
         return voice;
     }
 
@@ -112,6 +125,16 @@ final class DoNotAnswerTest {
             s.choose(i);
             assert s.finished() && s.duration() == 0 && results.add(s.scene21().end());
             check(s);
+            String image = s.card().image;
+            if (s.scene21().end() == End.BRIDGE) {
+                boolean friend = story.beat == THREAD_UP || story.beat == SCRAP_RESCUE;
+                assert image.equals(friend ? "echo-finish-9.webp" : "echo-finish-7.webp");
+            }
+            if (s.scene21().end() == End.RIVER && s.label(1).contains("배를 확인")) {
+                boolean boatman = story.beat == BEACON_HILL || story.beat == BEACON_TREEWAY;
+                assert image.equals(boatman ? "echo-boatman.webp" : "echo-finish-8.webp");
+            }
+            if (s.scene21().end() == End.DENY) assert image.equals("echo-paper.webp");
             if (sample) {
                 SecondMinu restored = resume(story, s);
                 assert restored.rewind() && restored.save().equals(before);
@@ -136,7 +159,12 @@ final class DoNotAnswerTest {
             };
         }
         assert hit(FLOOR,.5f,.87f)==1 && hit(FLOOR,.5f,.52f)==0 && hit(FLOOR,.941f,.65f)==2;
+        assert hit(FLOOR,.5f,.64f)==1 && hit(FLOOR,.39f,.72f)==1 && hit(FLOOR,.63f,.73f)==1;
+        assert hit(FLOOR,.50f,.43f)==0 && hit(FLOOR,.90f,.58f)==2 && hit(FLOOR,.85f,.72f)==1;
         assert hit(GUARDS,.2f,.54f)==0 && hit(GUARDS,.53f,.8f)==1 && hit(GUARDS,.83f,.45f)==2;
+        // Sample the actual elbow, wrap, fist and the two adjacent unwrapped wrists.
+        assert hit(GUARDS, .325f, .49f)==1 && hit(GUARDS,.45f,.45f)==1 && hit(GUARDS,.56f,.38f)==1;
+        assert hit(GUARDS, .33f, .66f)==0 && hit(GUARDS,.74f,.66f)==2;
         for (Task task : tests) assert hit(task,-.1f,.8f)==-1 && hit(task,.5f,1.01f)==-1;
         for (String name : art) assert Files.isRegularFile(Path.of("app/src/main/assets",name)) : name;
         System.out.printf("PASS scene 21: %d entries from %d origins, %d timed trials, %d results, %d unique saves, %d images, %d shortcuts%n",

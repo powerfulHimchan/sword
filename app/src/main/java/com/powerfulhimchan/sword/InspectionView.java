@@ -41,8 +41,8 @@ final class InspectionView extends View {
         callback = onPick;
         finger = -1;
         setContentDescription(switch (type) {
-            case FLOOR -> "쇠사슬과 자물쇠가 걸린 문. 오른쪽 상자 옆, 바닥에는 둥근 긁힘이 있다.";
-            case GUARDS -> "경비대원 세 명. 양쪽은 칼집이 옆으로 걸리고 가운데는 다리 사이로 늘어져 있다.";
+            case FLOOR -> "양쪽 문짝을 자물쇠로 잠근 문. 오른쪽 상자 옆, 바닥에는 둥근 긁힘이 있다.";
+            case GUARDS -> "경비대원 세 명. 양쪽은 검은 팔 보호대를 차고 가운데는 손목에 흰 천을 감고 있다.";
             case DOCUMENT -> "동문 경비대 인계 기록. 검 열두 자루, 경비대 복장 여섯 벌, 출입용 나무패 여섯 개. 교대 이후 인계할 것.";
             default -> "";
         });

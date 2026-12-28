@@ -100,14 +100,17 @@ final class DoNotAnswer {
     static int hit(Task task, float x, float y) {
         if (!(x >= 0 && x < 1 && y >= 0 && y < 1)) return -1;
         if (task == Task.FLOOR) {
-            if (y >= .745f && x >= .085f && x <= .91f) return 1;
-            if (x > .82f && y > .51f && y < .745f) return 2;
-            if (x >= .13f && x <= .82f && y < .745f) return 0;
+            // Threshold at y=305/480. The lower edge of the crate slopes toward the right.
+            if (x >= .84f && y >= .48f && y < .67f + .45f * (x - .84f)) return 2;
+            if (y >= .63f) return 1;
+            if (x >= .20f && x <= .75f) return 0;
         }
-        if (task == Task.GUARDS && y >= .06f && y <= .91f) {
-            if (x >= .34f && x <= .6875f) return 1;
-            if (x >= .018f && x < .34f) return 0;
-            if (x > .6875f && x <= .985f) return 2;
+        if (task == Task.GUARDS && y >= .03f) {
+            // The raised elbow overlaps the left guard at belt height.
+            if (y >= .38f && y <= .54f && x >= .30f && x < .35f) return 1;
+            if (x < .35f) return 0;
+            if (x <= .70f) return 1;
+            return 2;
         }
         return -1;
     }
@@ -235,7 +238,7 @@ final class DoNotAnswer {
     private void afterFloor() {
         if (finding == Finding.RIGHT) {
             cut("echo-arch-3");
-            think("문 앞에 둥글게 긁힌 자국이 있어. 이쪽으로 열리는 문이야.");
+            think("문틈에서 양옆으로 둥글게 긁힌 자국이 있어. 이쪽으로 열리는 문이야.");
             tell("민우는 문짝이 닿지 않는 옆 벽까지 물러났다. 그 순간 안에서 무언가 문을 세게 밀었다.");
         } else {
             cut("echo-vault-5");
@@ -330,12 +333,12 @@ final class DoNotAnswer {
             return;
         }
         if (entry == TRACE_CART) {
-            cut("loan-road-9");
+            cut("echo-gate-cart");
             tell("동문 앞에서 수레가 멈췄다. 덮개가 들리고 경비대 옷을 입은 남자가 발을 내디뎠다.");
             voice("수레에서 내린 남자", "어제 들어올 때처럼 하면 되지?");
             say(WATCHMAN, "그냥 고개만 끄덕여. 이름은 내가 댈 테니.");
             ask("수레는 갈림길로 돌아가고 남자는 동문으로 간다. 둘을 한꺼번에 쫓을 수 없다.");
-            option(End.TRACK, "열쇠를 받은 남자를 따라간다.", "loan-road-9", "남자가 동문 앞에서 멈췄다. 문지기가 먼저 그를 불렀다. “교대하러 왔나?”");
+            option(End.TRACK, "수레에서 내린 남자를 따라간다.", "loan-road-9", "남자가 동문 앞에서 멈췄다. 문지기가 먼저 그를 불렀다. “교대하러 왔나?”");
             option(End.SHADOW, "빈 수레가 돌아가는 곳을 확인한다.", "loan-road-2", "수레가 비탈길 중간에서 멈췄다. 돌담 아래에서 바퀴 구르는 소리가 한 번 더 났다.");
             late(End.MISSED, "loan-road-9", "문지기가 등불을 들고 다가왔다. “거기서 뭘 보고 있지?”");
             return;
@@ -358,7 +361,7 @@ final class DoNotAnswer {
         voice("안쪽의 목소리", "애 이름부터 지워. 진짜가 마을에 남아 있대.");
         if (entry == ALERT && captain) say(HYEONGSEO, "안에 몇 명인지 모르겠어. 내가 문을 두드릴게.");
         ask("문이 열리면 안을 볼 수 있다. 창가로 옮겨 가면 말소리는 더 잘 들리지만 뒷문이 보이지 않는다.");
-        option(End.WAIT, "뒷문을 지켜본다.", "loan-detail-7", "문이 살짝 열렸다. 젖은 종이 뭉치를 품에 넣은 남자가 문밖을 살폈다.");
+        option(End.WAIT, "뒷문을 지켜본다.", "echo-back-door", "문이 살짝 열렸다. 젖은 종이 뭉치를 품에 넣은 남자가 문밖을 살폈다.");
         option(End.SHADOW, "창가로 옮겨 간다.", "smith-wall", "“이름만 지우면 뭘 해? 대장장이가 얼굴을 아는데.” 선반이 바닥에 끌리는 소리가 났다.");
         late(End.MISSED, "loan-detail-7", "등불이 꺼졌다. 빗소리 사이로 빗장을 거는 소리가 들렸다.");
     }
@@ -367,13 +370,13 @@ final class DoNotAnswer {
         boolean friend = origin == THREAD_UP || origin == SCRAP_RESCUE;
         boolean boatman = origin == BEACON_HILL || origin == BEACON_TREEWAY;
         if (entry == REFUGE) {
-            cut(friend ? "echo-finish-9" : boatman ? "lamp-skiff" : "hut-tree");
+            cut(friend ? "echo-lift" : boatman ? "echo-boarding" : "echo-passerby");
             if (friend) {
                 tell("철용이 아이를 안은 채 다리 난간 옆으로 물러섰다. 휘파람에 답하듯 다리 건너에서 짧게 두 번 소리가 났다.");
                 say(CHEOLYONG, "저쪽에도 있어. 민우야, 이 아이부터 안전한 곳으로 데려가야 해.");
             } else if (boatman) {
-                tell("뱃사공이 아이를 받아 배 안에 앉혔다. 강 가운데서 배 한 척이 이쪽으로 돌기 시작했다.");
-                say(BOATMAN, "저 배가 길을 막기 전에 결정하게. 지금 떠날 텐가?");
+                tell("뱃사공이 아이를 받아 배 안에 앉혔다. 강 건너에서 등불 하나가 이쪽으로 움직였다.");
+                say(BOATMAN, "저 배가 물길을 막으면 빠져나갈 수 없네. 지금 떠날 텐가?");
             } else {
                 tell("행인이 두 팔을 벌려 길을 막았다. 아이가 민우의 등 뒤로 숨었다.");
                 voice("행인", "잠깐만. 저 사람들이 네 가족이니?");
@@ -382,10 +385,14 @@ final class DoNotAnswer {
             ask(boatman ? "배를 띄우면 숲길을 살필 수 없다. 뭍에 남으면 뒤쫓는 사람과 맞닥뜨린다."
                     : "지금 도움을 청하면 아이의 위치가 드러난다. 숲으로 돌아가면 또다시 추격을 견뎌야 한다.");
             option(End.HELP, boatman ? "뱃사공과 함께 배를 띄운다." : "아이를 맡기고 길목을 지킨다.",
-                    boatman ? "river-boat" : "hut-tree", boatman ? "민우가 올라타자 뱃사공이 노를 저었다. 뒤쪽에서 등불 하나가 따라붙었다."
-                    : friend ? "철용이 아이를 안고 비탈 아래로 내려갔다. 민우가 발을 구르자 등불이 그쪽으로 돌아섰다."
-                    : "행인이 아이를 데리고 길을 건넜다. 민우가 길 한가운데 섰다. “이 아이 이름이라도 아세요?”");
-            option(End.HIDE, "아이와 함께 숲으로 돌아간다.", "echo-woods-9", "민우가 아이를 데리고 수풀 안으로 들어갔다. 길가에서 두 사람이 말다툼을 시작했다.");
+                    boatman ? "echo-depart" : friend ? "echo-lift" : "echo-passerby",
+                    boatman ? "민우가 올라타 아이 곁에 앉자 뱃사공이 부두를 밀어 배를 띄웠다. 뒤쪽에서 등불 하나가 따라붙었다."
+                    : friend ? "철용이 아이를 안고 돌아섰다. 민우가 길목으로 나가 발을 구르자 등불이 민우 쪽으로 향했다."
+                    : "민우가 행인에게 아이를 부탁하고 뒤를 돌아봤다. “이 아이 이름이라도 아세요?”");
+            option(End.HIDE, "아이와 함께 숲으로 돌아간다.", "echo-woods-9",
+                    boatman ? "뱃사공이 아이를 안아 민우에게 건넸다. 둘은 손을 잡고 수풀로 뛰어들었다."
+                    : friend ? "철용이 아이를 내려놓고 뒤를 막아 줬다. 민우가 아이의 손을 잡고 수풀로 뛰어들었다."
+                    : "민우가 아이를 데리고 수풀 안으로 들어갔다. 길가에서 두 사람이 말다툼을 시작했다.");
             late(End.BLOCKED, "echo-woods-5", "등불을 든 두 사람이 물가와 큰길 사이에 버티고 섰다.");
             return;
         }
@@ -453,11 +460,11 @@ final class DoNotAnswer {
             voice("뒤쪽의 남자", "발자국이 이쪽으로 이어져 있어!");
             ask("다리 위의 등불이 누구 것인지 알 수 없다. 배를 확인하러 내려가면 아이를 다시 물가로 데려가야 한다.");
             option(End.BRIDGE, "아이를 데리고 돌다리로 올라간다.", friend ? "echo-finish-9" : "echo-finish-7", friend
-                    ? "민우가 기침 소리를 따라 아이와 함께 다리로 올랐다. 철용이 먼저 손을 내밀었다. “뒤에 몇 명이야?”"
-                    : "민우가 아이의 손을 잡고 돌계단을 올랐다. 다리 위 등불이 한꺼번에 돌아섰다.");
-            option(End.RIVER, "강가로 내려가 배를 확인한다.", "echo-finish-8", boatman
-                    ? "나무뿌리 아래서 기다리던 뱃사공이 고개를 저었다. “내 배 말고 한 척 더 왔네. 조심해.”"
-                    : "아이가 민우의 소매를 당겼다. “누나가 저기 앉아 있었어요.” 빈 뱃전 아래에 빨간 실이 걸려 있었다.");
+                    ? "민우가 아이와 함께 다리로 올라서자 등불 곁에 있던 철용이 몸을 돌렸다. “뒤에 몇 명이야?”"
+                    : "민우가 아이의 손을 잡고 돌다리를 올라갔다. 다리 너머에서 발소리가 멎었다.");
+            option(End.RIVER, "강가로 내려가 배를 확인한다.", boatman ? "echo-boatman" : "echo-finish-8", boatman
+                    ? "나무 밑에서 기다리던 뱃사공이 고개를 저었다. “내 배 말고 한 척 더 왔네. 조심해.”"
+                    : "아이가 민우를 올려다봤다. “누나가 저기 앉아 있었어요.” 그 자리 옆 뱃전에 빨간 실 한 올이 걸려 있었다.");
             late(End.BRUSH, "echo-woods-9", "남자들이 갈림길에 닿았다. 민우와 아이가 비탈 아래 수풀에 몸을 숨겼다.");
             return;
         }
@@ -530,10 +537,10 @@ final class DoNotAnswer {
                 default -> throw new IllegalStateException(entry.name());
             }
             voice("문밖의 남자", "교대할 사람들 옷은 다음 배에 실어. 여섯 벌 빠짐없이.");
-            cut("loan-detail-4");
+            cut("echo-loose-board");
             tell("화로 뒤 벽 아래로 빗물이 스며들었다. 널빤지 한쪽이 들썩였다.");
             ask("널빤지를 밀면 소리가 난다. 그대로 두면 문밖의 대화를 더 들을 수 있지만 곧 누군가 들어온다.");
-            option(End.ESCAPE, "화로를 돌아가 널빤지를 밀어 본다.", "loan-detail-7",
+            option(End.ESCAPE, "화로를 돌아가 널빤지를 밀어 본다.", inside ? "loan-detail-9" : "echo-pilings",
                     inside ? "나무가 삐걱거렸다. 남자가 돌아보는 틈에 아이가 문밖으로 빠져나갔다."
                     : "널빤지 너머로 선착장 아래의 말뚝이 보였다. 나무가 삐걱거리자 문밖의 말소리가 뚝 끊겼다.");
             option(End.WAIT, "가만히 다음 말을 듣는다.", "loan-detail-7", "“여섯 명이 들어가면 안에 있던 대원들은?” 대답 대신 문고리가 흔들렸다.");
@@ -563,7 +570,7 @@ final class DoNotAnswer {
             return;
         }
         cut("echo-chest-1");
-        tell("남자가 상자 뚜껑을 끝까지 들었다. 접은 문서 옆에 끈 달린 나무패들이 가지런히 놓여 있었다.");
+        tell("남자가 상자 뚜껑을 끝까지 열고 끈 달린 나무패들을 꺼냈다. 상자 안에는 접어 둔 문서가 남았다.");
         think("동문……?");
         say(RIVER_MAN, "이제야 한 가지 해결됐군.");
         say(MINU, "약속은 지켜 주시는 거죠?");
@@ -571,7 +578,7 @@ final class DoNotAnswer {
         say(MINU, girlInShop ? "저희를 보내 주시기로 했잖아요." : "일이 끝나면 저도 그 아이한테 보내 주세요.");
         say(RIVER_MAN, "그래. 보내 줘야지. 마침 네가 있어야 할 곳이 있거든.");
         cut("echo-chest-2");
-        tell("남자가 나무패 하나를 꺼내 민우 앞에 내려놓았다.");
+        tell("남자가 그중 하나를 집어 민우에게 앞면을 내보였다.");
         tell("‘민우   동문 대장간 견습생’");
         cut("echo-chest-3");
         say(MINU, SURPRISED, "……이게 왜 여기 있어요?");
@@ -613,8 +620,8 @@ final class DoNotAnswer {
         ask("수리한 적이 있다고 밝히면 주인을 물어볼 수 있다. 모른 척하면 의심은 피하겠지만 출처를 직접 찾아야 한다.");
         option(End.SWORD, "어제 대장간에서 수리한 검이라고 한다.", "echo-chest-8",
                 "“어제 저희가 고친 건데, 찾아가신 분이 주인 아닌가요?” 남자가 피식 웃었다. “찾아간 사람이 꼭 주인일 필요는 없잖아.”");
-        option(End.DENY, "처음 보는 검이라고 한다.", "echo-finish-1", "“처음 봐요. 칼집도 같이 볼게요.” 남자가 내민 칼집 안쪽에 종이 한 귀퉁이가 끼어 있었다.");
-        late(End.SUSPECT, "echo-chest-6", "남자가 검을 거둬 칼집에 넣었다. “……아무래도 넌 모르는 게 좋겠네.”");
+        option(End.DENY, "처음 보는 검이라고 한다.", "echo-paper", "“처음 봐요. 칼집도 같이 볼게요.” 남자가 내민 칼집 안쪽에 종이 한 귀퉁이가 끼어 있었다.");
+        late(End.SUSPECT, "echo-chest-6", "남자가 검을 칼집에 넣고 다시 벽에 걸었다. “……아무래도 넌 모르는 게 좋겠네.”");
     }
 
     private void dock(boolean captive) {
@@ -624,13 +631,13 @@ final class DoNotAnswer {
             if (entry == CALL) voice("강가의 주민", "거기 배에 무슨 일 있소?");
             if (entry == LISTEN) think("나를 대장간으로 데려간다고 했어. 만복 아저씨는 무사하실까?");
             if (together) think("소담이는 짐꾼에게 붙들려 부두에 남았어. 누군가한테 알려야 해.");
-            cut("loan-pier-8");
+            cut("echo-seated");
             say(WATCHMAN, "누가 물으면 혼자 배에 탔다고 해. 알겠어?");
             tell("강가에 불이 켜진 집이 가까워졌다. 집 앞 돌계단에 사람이 한 명 서 있었다.");
-            ask("지금 외치면 물가까지 들릴 거리다. 대원이 옆에 있어 한마디밖에 할 수 없다.");
+            ask("지금 외치면 물가까지 들릴 거리다. 대원이 바로 뒤에 있어 한마디밖에 할 수 없다.");
             option(End.CALL, "손이 묶였다고 소리친다.", "echo-lane-9", "“두 손이 묶였어요!” 돌계단의 사람이 등불을 치켜들었다. 대원이 목소리를 낮췄다. “배 돌려.”");
-            option(End.SILENT, "고개를 숙이고 대원의 말을 듣는다.", "loan-pier-8", "“저 등불 꺼지면 대장간 뒤로 대.” 대원이 뱃사공에게 손짓했다.");
-            late(End.MISSED, "echo-lane-9", "배가 돌계단을 지나쳤다. 대원이 민우 앞을 가로막고 앉았다.");
+            option(End.SILENT, "고개를 숙이고 대원의 말을 듣는다.", "echo-seated", "“저 등불 꺼지면 대장간 뒤로 대.” 대원이 뱃사공에게 낮게 말했다.");
+            late(End.MISSED, "echo-seated", "배가 돌계단을 지나쳤다. 민우가 고개를 숙이자 등 뒤에서 대원의 목소리가 들렸다. “그대로 있어.”");
             return;
         }
         if (entry != FOLLOW_BOAT) { alley(); return; }
@@ -643,14 +650,15 @@ final class DoNotAnswer {
         else if (together) tell("민우와 소담은 다리를 건너 초소 아래 돌담을 따라 내려갔다. 소담이 민우 옆에 몸을 낮췄다.");
         else tell("민우가 돌다리를 건너 초소 아래 돌담 끝에 몸을 숨겼다. 바로 앞에서 뱃줄이 말뚝에 감겼다.");
         cut("echo-landing-1");
-        tell("먼저 와 있던 작은 배에서 짐꾼 하나가 내려 초소 뒤로 사라졌다. 뒤이어 큰 배에서 무거운 상자들이 하나씩 올라왔다.");
-        tell("마지막 상자가 뭍에 닿을 무렵, 초소에서 경비대원 세 명이 내려왔다.");
+        tell("작은 배가 매인 곳에서 조금 더 안쪽에 큰 배가 닿았다. 짐꾼들이 무거운 상자를 내리기 시작했다.");
+        cut("echo-porter");
+        tell("작은 배에서 내린 짐꾼이 초소 뒤로 사라졌다. 한쪽 손목에 흰 천을 감고 있었다.");
         cut("echo-landing-2");
-        think("경비대에서 직접 물건을 받는다고?");
-        tell("짐꾼들이 돌담 바로 건너에 상자를 내려놓았다. 그제야 빗소리 사이로 말이 또렷이 들렸다.");
+        think("초소에서 세 명이 내려오네. 경비대에서 직접 물건을 받는다고?");
+        tell("짐꾼들이 마지막 상자를 돌담 바로 옆에 내려놓고 뚜껑을 열었다. 그제야 빗소리 사이로 말이 또렷이 들렸다.");
         cut("echo-landing-3");
-        say(WATCHMAN, "열두 자루 맞나?");
-        voice("짐꾼", "예. 전부 여기 있습니다.");
+        say(WATCHMAN, "다 합쳐서 열두 자루 맞나?");
+        voice("짐꾼", "예. 이게 마지막 상자입니다.");
         say(WATCHMAN, "옷은?");
         voice("짐꾼", "다음 배에 실어 보낼 겁니다.");
         say(WATCHMAN, "교대하기 전에 도착해야 해.");
@@ -659,25 +667,25 @@ final class DoNotAnswer {
         cut(together ? "echo-lane-2" : "echo-lane-3");
         if (origin == DIVE_TAKE) think("품에 있는 명단이랑 저 사람들이 확인한다는 이름이 같을까?");
         if (together) say(SODAM, "오빠. 그럼 제 동생도 저기로 데려오는 걸까요?");
-        tell("상자를 확인한 세 사람이 검을 차고 돌아섰다. 한 걸음씩 옮길 때마다 어디선가 툭, 툭 소리가 났다.");
-        think("잠깐만. 저 사람은 왜 검을 저렇게 차고 있지?");
-        tell("세 사람의 허리와 발밑을 살펴보세요. 8초 안에 칼집이 다리에 걸리는 사람을 누르세요.");
+        tell("상자를 확인한 세 사람이 돌담 쪽으로 걸어왔다. 한 사람이 갓을 고쳐 쓰려고 팔을 들자 젖은 소매가 밀려 올라갔다.");
+        think("잠깐만. 저 손목에 감은 천…… 아까도 봤는데.");
+        tell("세 사람의 손목을 살펴보세요. 8초 안에 아까 본 짐꾼과 같은 특징이 있는 사람을 누르세요.");
         cut("echo-finish-4");
-        test(Task.GUARDS, "걷는 동안 칼집이 다리에 걸리는 사람을 누르세요.");
+        test(Task.GUARDS, "작은 배에서 내린 짐꾼과 같은 천을 손목에 감은 사람을 누르세요.");
     }
 
     private void afterGuards() {
         if (finding == Finding.RIGHT) {
             cut("echo-finish-5");
-            think("칼집 끝이 정강이에 자꾸 부딪혀. 검을 차는 게 익숙하지 않은 사람이야.");
+            think("흰 천을 감은 쪽도 같아. 얼굴만 보이면…….");
             tell("비뚤어진 갓을 고쳐 쓰려고 남자가 잠시 갓을 벗었다. 작은 배에서 내려 초소 뒤로 들어갔던 짐꾼이었다.");
             say(MINU, SURPRISED, "저 사람……!");
             think("그새 옷을 갈아입고 초소에서 나온 거야?");
-        } else {
-            cut("echo-landing-2");
-            tell("다시 확인하려는 사이 세 사람은 짐꾼들을 남겨 두고 초소 쪽 계단을 올라갔다. 갓에 가려 얼굴은 끝내 보이지 않았다.");
         }
-        if (finding == Finding.RIGHT) tell("남자가 갓을 고쳐 쓰고 다른 두 사람과 함께 초소로 올라갔다.");
+        cut("echo-return");
+        tell(finding == Finding.RIGHT
+                ? "남자가 갓을 고쳐 쓰고 소매를 내렸다. 세 사람이 함께 초소로 올라갔다."
+                : "남자가 소매를 내리고 돌아섰다. 세 사람이 계단을 올라갈 때까지 갓에 가린 얼굴은 보이지 않았다.");
         cut("echo-finish-6");
         tell("그들이 사라진 뒤, 반대편 길에서 철용이 다른 경비대원 두 명과 함께 걸어왔다.");
         think("철용 아저씨!");
@@ -685,7 +693,7 @@ final class DoNotAnswer {
         else if (together) say(MINU, "소담아, 잠깐만. 내 옆에 있어.");
         else tell("민우가 손을 들려다 멈췄다.");
         think(finding == Finding.RIGHT ? "짐꾼도 경비대 옷을 입고 있었어. 옆에 있는 사람들도 믿을 수 있는 걸까?"
-                : "경비대가 직접 검을 받았어. 옆에 있는 사람들도 믿을 수 있는 걸까?");
+                : "저 사람들이 직접 검을 받았어. 옆에 있는 사람들도 믿을 수 있는 걸까?");
         cut("echo-landing-7");
         say(CHEOLYONG, "……거기 누구냐?");
         ask("지금 나서면 철용과 함께 온 두 사람에게도 얼굴이 드러난다. 숨어 있으면 경고할 기회를 놓칠 수 있다.");
@@ -693,7 +701,7 @@ final class DoNotAnswer {
                 "“철용 아저씨. 저예요.” 철용이 다가왔다. “민우야? 네가 왜 여기 있어?” 뒤에 있던 대원이 멈춰 섰다. “조금 전에 초소 안으로 들어간 아이도 민우라고 했는데요.”");
         option(End.HIDE, "돌담 뒤에서 철용을 지켜본다.", "echo-landing-8",
                 "“……고양이였나 보군.” 돌아서는 철용이 등 뒤로 손바닥을 펼쳤다. 가만히 있으라는 신호였다. 민우는 숨을 죽였다.");
-        late(End.DISCOVERED, "echo-lane-3", "“여기 누가 있습니다!” 한 대원이 먼저 돌담을 돌았다. 다른 대원이 반대편 길을 막았다.");
+        late(End.DISCOVERED, "echo-search", "“여기 누가 있습니다!” 한 대원이 먼저 돌담을 돌았다. 다른 대원이 반대편 길을 막았다.");
     }
 
     private void alley() {
