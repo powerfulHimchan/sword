@@ -145,6 +145,17 @@
 
 마지막 선택에는 5초가 주어진다. ‘이전 선택’은 결과 화면에서 장면 20의 선택으로, 그 이전에는 장면 19의 선택으로 돌아간다.
 
+## 2장 B 장면 21 · 대답하지 마
+
+장면 20의 결과에서 계속하면 선택과 동행자에 따라 네 경로가 이어진다. 지하에 들어가지 않았거나 이미 붙잡힌 경우, 아이와 헤어진 경우에도 당시 위치에서 시작한다.
+
+- 지하에서 서진 대신 나선 경우 문이 열리는 방향을 보여 주는 흔적을 8초 안에 누른다.
+- 오두막에서 구출한 아이와 달아나거나, 젖은 명단과 아이의 행방을 추적한다. 팔찌를 느슨하게 해 주려던 누나의 말을 직접 들었을 때만 전한다.
+- 작업장에서 튼튼한 열쇠로 상자를 열면 인계 기록을 5초간 보고 수량을 고른다. 부러진 열쇠로는 문서를 볼 수 없다.
+- 선착장에서 검을 실은 배를 따라가면 경비대원 세 명의 칼집을 관찰한다. 샛길에서는 아이의 신원을 확인할 증거가 있어야 한다.
+
+마지막 선택은 5초이며 시간이 지난 경우도 별도로 기록한다. 저장한 장면 19와 20도 이어서 진행할 수 있다. 장면 21의 결과에서 이전 선택으로 돌아가면 조작 결과가 유지된다.
+
 ## 장면별 조작
 
 새 장면을 구성할 때는 이야기 속 행동에 맞춰 연타, 타이밍 맞추기, 단서 찾기, 길게 누르기 등의 짧은 조작을 섞는다.
@@ -175,16 +186,16 @@ APK는 `app/build/outputs/apk/debug/app-debug.apk`에서 찾을 수 있다.
 해당 선택 이후의 진행은 지워지며, 시간제한은 다시 5초부터 시작한다.
 첫 선택 전에는 버튼이 비활성화된다.
 
-`./gradlew :app:assemblePlaytest`는 별도 패키지 `.playtest`에 ‘이전 선택’과 ‘장면 이동’ 버튼을 제공한다. ‘장면 이동’에서 장면 20과 19의 바로 가기 각 5개 또는 장면 18의 바로 가기 7개 중 경로를 고르면 테스트 앱의 현재 진행 기록을 선택한 예시로 교체한다. 조작이나 시간제한 선택 중에는 이동할 수 없다.
+`./gradlew :app:assemblePlaytest`는 별도 패키지 `.playtest`에 ‘이전 선택’과 ‘장면 이동’ 버튼을 제공한다. ‘장면 이동’에서 장면 21의 바로 가기 9개, 장면 20과 19의 바로 가기 각 5개 또는 장면 18의 바로 가기 7개 중 경로를 고르면 테스트 앱의 현재 진행 기록을 선택한 예시로 교체한다. 조작이나 시간제한 선택 중에는 이동할 수 없다.
 
 ## 조작과 스토리 분기 테스트
 
 JDK 17 이상에서 다음 명령으로 조작 판정과 스토리 분기를 확인한다.
-`OpeningRoutesTest`는 장면 21까지의 경로를 검사한다. `WitnessTest`는 장면 21의 26개 경로에서 `CellarTest`를 호출해 장면 22~25의 468개 조합을 검사한다. `RiverTest`는 장면 15의 60개 경로에서 `BankTest`를 호출해 장면 16의 320개 조합을 검사한다. 이어서 `WhistleTest`가 장면 17의 1,224개 경로와 28가지 결과를 검사한다. 각 결과에서 이어지는 장면 18의 2,288개 경로와 41개 결과, 조작 5종과 바로 가기 7개는 `LandingTest`가 검사한다. 이어서 `SecondMinuTest`가 장면 19의 13,572개 결과 조합과 저장, 되돌리기, 조작 판정을 검사한다. 각 결과에서 이어지는 장면 20의 대사와 열쇠 비교, 시간 초과, 선택 복원은 `BorrowedNameTest`가 검사한다.
+`OpeningRoutesTest`는 장면 21까지의 경로를 검사한다. `WitnessTest`는 장면 21의 26개 경로에서 `CellarTest`를 호출해 장면 22~25의 468개 조합을 검사한다. `RiverTest`는 장면 15의 60개 경로에서 `BankTest`를 호출해 장면 16의 320개 조합을 검사한다. 이어서 `WhistleTest`가 장면 17의 1,224개 경로와 28가지 결과를 검사한다. 각 결과에서 이어지는 장면 18의 2,288개 경로와 41개 결과, 조작 5종과 바로 가기 7개는 `LandingTest`가 검사한다. 이어서 `SecondMinuTest`가 장면 19의 13,572개 결과 조합과 저장, 되돌리기, 조작 판정을 검사한다. 각 결과에서 이어지는 장면 20의 대사와 열쇠 비교, 시간 초과, 선택 복원은 `BorrowedNameTest`가 검사한다. 이어서 `DoNotAnswerTest`가 장면 21의 진입, 판정, 이미지, 저장 복원과 되돌리기를 확인한다.
 
 ```bash
 mkdir -p build/tests
-javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction,SwordLeather,SecondMinu,BorrowedName,PierTrial,MotionFrames,SceneTone}.java tests/*.java
+javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction,SwordLeather,SecondMinu,BorrowedName,DoNotAnswer,PierTrial,MotionFrames,SceneTone}.java tests/*.java
 java -ea -cp build/tests com.powerfulhimchan.sword.EscortTest
 java -ea -cp build/tests com.powerfulhimchan.sword.AlleyTest
 java -ea -cp build/tests com.powerfulhimchan.sword.RecordsTest

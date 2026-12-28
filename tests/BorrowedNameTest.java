@@ -90,6 +90,7 @@ final class BorrowedNameTest {
             copy.choose(i);
             copy = resume(story, copy);
             assert copy.finished() && seen.add(copy.scene20().outcome());
+            DoNotAnswerTest.run(story, copy, scene.save());
             assert copy.rewind() && copy.save().equals(scene.save());
             assert copy.rewind() && copy.save().equals(back);
             paths++;
@@ -109,6 +110,7 @@ final class BorrowedNameTest {
         }
         for (String name : art) assert new File("app/src/main/assets", name).isFile() : name;
         assert inputs == 13572 && paths == 3 * (inputs + trials * 2);
+        DoNotAnswerTest.verify(story);
         System.out.println("PASS scene 20: " + inputs + " inputs, " + trials + " comparisons, " + paths
                 + " branches incl. wrong answer and timeout, " + art.size() + " cuts, saves, rewind and 5 shortcuts");
     }

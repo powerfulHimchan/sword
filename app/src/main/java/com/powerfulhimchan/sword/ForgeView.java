@@ -259,6 +259,8 @@ final class ForgeView extends View {
         invalidate();
     }
 
+    Bitmap currentIllustration() { return illustration; }
+
     void showRiverCut(String asset, String description) {
         // Scene 19 uses complete, independent cards and trial cels. No tooltip,
         // inset, click target or crop from the scene-18 anchor may leak into them.
