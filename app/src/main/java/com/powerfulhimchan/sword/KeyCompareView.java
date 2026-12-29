@@ -48,7 +48,7 @@ final class KeyCompareView extends View {
     }
 
     private void refresh() {
-        setContentDescription(scene.ready() ? "높이가 서로 다른 이를 누르세요. 손잡이에서 가까운 순서입니다."
+        setContentDescription(scene.ready() ? "높이가 서로 다른 톱니를 누르세요. 손잡이에서 가까운 순서입니다."
                 : "가운데 손잡이와 어긋난 열쇠를 좌우로 밀어 맞추세요. 두 번 탭하면 한 줄을 맞춥니다.");
         invalidate();
     }

@@ -1148,7 +1148,7 @@ public final class MainActivity extends Activity {
             actions.getChildAt(0).setTag("compare");
             return;
         }
-        choiceMessage.setText("세 열쇠에서 높이가 제각각인 이를 누르세요. 손잡이에서 가까운 순서입니다.");
+        choiceMessage.setText("세 열쇠에서 높이가 서로 다른 톱니를 누르세요. 손잡이에서 가까운 순서입니다.");
         LinearLayout row = new LinearLayout(this);
         for (int i = 1; i <= 3; i++) {
             int tooth = i;

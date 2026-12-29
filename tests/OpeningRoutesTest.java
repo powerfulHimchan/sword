@@ -368,7 +368,7 @@ public final class OpeningRoutesTest {
         assert visited.equals(EnumSet.range(PROLOGUE_RIVER, LOST_FIRST)) : visited.size();
         assert count == 9_630_720 : count;
         assert TWO_EVENING.dialogue.equals("어제 저녁에 이미 찾아갔네.");
-        assert TWO_DOUBT.dialogue.equals("민우야. 혹시 나한테 무슨 하려는 말이 있는거야?");
+        assert TWO_DOUBT.dialogue.equals("민우야, 혹시 나한테 하려는 말이 있어?");
         assert RECALL_CALL.dialogue.equals("재이가 창문으로 나루지기 아내분을 조용히 불러냈어.");
         assert RECALL_TRUST.dialogue.equals("나도 그분들이 도적은 아닌 것 같아.");
         assert IMPOSTOR_NAME.dialogue.equals("철용이라고 했어요.");

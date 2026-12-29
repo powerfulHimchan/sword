@@ -185,17 +185,17 @@ final class BorrowedName {
         say(MINU, "잠깐 볼 수 있을까?");
         cut("loan-cellar-4");
         tell("서진이 상자 위에 미완성 열쇠 세 개를 나란히 놓았다.");
-        if (memorized) think("창틈으로 본 원본은 꽃무늬 끝이 깨져 있었어. 이 세 개가 얼마나 튀어나왔는지도 기억나. 어디가 다른지 보자.");
+        if (memorized) think("창틈으로 본 원본은 꽃무늬 끝이 깨져 있었어. 톱니 세 개의 높이도 기억나. 어디가 다른지 보자.");
         else think("원본을 제대로 못 봤어. 그래도 셋을 나란히 맞춰 보면…….");
-        tell("위아래 열쇠를 좌우로 밀어 손잡이를 가운데 줄에 맞추세요. 세 열쇠에서 높이가 제각각인 이를 누르세요. 제한 시간은 8초입니다.");
+        tell("위아래 열쇠를 좌우로 밀어 손잡이를 가운데 줄에 맞추세요. 세 열쇠를 비교해 높이가 서로 다른 톱니를 누르세요. 제한 시간은 8초입니다.");
         trial = pages.size();
-        tell("손잡이를 세로로 맞춘 뒤 높이가 다른 이를 누르세요.");
+        tell("손잡이를 세로로 맞춘 뒤 높이가 다른 톱니를 누르세요.");
     }
 
     private void afterKeys() {
         cut("loan-cellar-4");
         if (comparison == Comparison.FOUND) {
-            tell("손잡이에서 세 번째 이만 높이가 달랐다. 그 아래에 못 끝으로 찍은 작은 점이 하나씩 있었다.");
+            tell("손잡이에서 세 번째 톱니만 높이가 달랐다. 그 아래에 못 끝으로 찍은 작은 점이 하나씩 있었다.");
             say(MINU, "서진아. 여기 일부러 덜 깎았지?");
             cut("loan-cellar-5");
             say(SEOJIN, "……열리면 안 될 것 같았어요.");
@@ -354,7 +354,7 @@ final class BorrowedName {
         }
         if (sent && d != Decision.GIRL) {
             cut(d == Decision.FOLLOW_KEY ? "loan-detail-7" : "loan-detail-4");
-            tell(d == Decision.FOLLOW_KEY ? "남자가 기름종이로 싼 열쇠를 들었다. 남자가 문밖에 서 있는 사람을 불렀다."
+            tell(d == Decision.FOLLOW_KEY ? "남자가 기름종이로 싼 열쇠를 들고 문밖에 있는 사람을 불렀다."
                     : "빗장을 건 남자가 소매에서 원래 열쇠를 꺼냈다. 문밖에서 발소리가 멈췄다.");
             voice("문밖의 목소리", "초소에 돌려줄 건 제가 가져가겠습니다.");
             say(RIVER_MAN, "잠깐. 어제 장부에 이름 쓴 녀석이 누구라고 했지?");
@@ -364,7 +364,7 @@ final class BorrowedName {
                     : "남자가 빗장을 풀고 문을 조금 열었다. 멀리서 아이가 기침했다.");
             ask("아이를 부르면 이쪽을 돌아볼 것이다. 남자와 열쇠를 받아 가는 사람의 대화는 끊길지도 모른다.");
             option(Outcome.CALL, "아이에게 어디로 가는지 묻는다.", "loan-shop-8",
-                    "“동생이 있는 큰 나무요!” 멀어지는 목소리 위로 문이 쾅 닫혔다.");
+                    "“어디로 가는 거야?” “동생이 있는 큰 나무요!” 아이의 대답이 끝나자 문이 쾅 닫혔다.");
             option(Outcome.LISTEN, "문틈으로 두 사람의 말을 듣는다.", "loan-detail-7",
                     "“동문 근무가 끝나기 전에 갖다 놔.” 열쇠가 건너가고 문이 닫혔다. 아이의 기척은 더 이상 들리지 않았다.");
             late(Outcome.TOO_LATE, "loan-detail-7", "남자가 문을 닫고 돌아섰다. 손에 들려 있던 꾸러미가 사라졌다.");
@@ -386,7 +386,7 @@ final class BorrowedName {
         boolean alone = d == Decision.TIMEOUT && b != RUSE_GUARD;
         if (alone) {
             cut("loan-shop-8");
-            tell("동료가 아이를 데려갔다. 남자가 뒤따라 문을 잠갔다.");
+            tell("동료가 아이를 데리고 나갔다. 작업장에 남은 남자가 안에서 빗장을 걸었다.");
             cut("loan-detail-4");
             say(RIVER_MAN, "아이를 다시 보고 싶으면 이번엔 제대로 해.");
         } else if (d == Decision.REPORT) {
@@ -396,7 +396,7 @@ final class BorrowedName {
             say(RIVER_MAN, "그럼 이쪽부터 서둘러야겠군.");
         } else if (d == Decision.SIGNAL) {
             cut("loan-detail-7");
-            tell("남자가 문을 닫고 빗장을 걸었다. 아이가 작업대 옆으로 돌아왔다.");
+            tell("남자가 문을 닫고 빗장을 걸자 아이가 작업대 옆으로 돌아왔다.");
             say(MINU, "저 아이는 여기 두세요. 제가 다시 해 볼게요.");
         } else if (d == Decision.GIRL) {
             cut("loan-shop-3");
@@ -413,7 +413,7 @@ final class BorrowedName {
             say(RIVER_GIRL, "다 만들면 큰일 난다고요. 그래서 제가 옆에서 망치 소리만 내 줬어요.");
             think("서진이가 일부러 시간을 끌었구나.");
         } else {
-            tell("작업대 구석, 다 만들지 못한 열쇠마다 세 번째 이 아래에 작은 점이 찍혀 있었다.");
+            tell("작업대 구석, 다 만들지 못한 열쇠마다 세 번째 톱니 아래에 작은 점이 찍혀 있었다.");
             think("이건 줄이 미끄러진 자국이 아닌데…….");
         }
         cut(alone ? "loan-detail-4" : "loan-shop-1");
@@ -424,12 +424,12 @@ final class BorrowedName {
         say(MINU, "이번엔 제가 직접 열어 볼게요.");
         say(RIVER_MAN, "아니. 내가 해.");
         cut("loan-detail-4");
-        tell("한참을 다듬고 보니 세 번째 이가 유난히 얇았다. 작업대 한쪽에 조금 더 두꺼운 예비 열쇠가 남아 있었다.");
+        tell("한참을 다듬고 보니 세 번째 톱니가 유난히 얇았다. 작업대 한쪽에 조금 더 두꺼운 예비 열쇠가 남아 있었다.");
         think("얇은 건 한 번만 돌려도 부러질 수 있어. 두꺼운 건 조금만 손보면 튼튼하게 쓸 수 있고…….");
         ask("튼튼한 열쇠는 저들이 계속 쓸 수 있다. 얇은 열쇠는 여기서 시험할 때 부러질지도 모른다.");
         option(Outcome.SOUND_KEY, "튼튼한 예비 열쇠를 마저 다듬어 건넨다.", "loan-shop-5",
                 "남자가 두 번이나 열고 닫았다. 뚜껑이 들린 순간 맨 위 종이에 적힌 ‘동문’ 두 글자가 보였다.");
-        option(Outcome.WEAK_KEY, "이가 얇은 열쇠를 그대로 건넨다.", "loan-detail-6",
+        option(Outcome.WEAK_KEY, "톱니가 얇은 열쇠를 그대로 건넨다.", "loan-detail-6",
                 "딸깍. 뚜껑이 들렸다. 열쇠를 빼는 순간 쇳조각이 떨어졌다. 남자가 열쇠를 민우 눈앞에 들이밀었다. “이게 뭐지?”");
         late(alone ? Outcome.DETAINED : Outcome.SEPARATED, alone ? "loan-detail-7" : "loan-shop-8",
                 alone ? "남자가 열쇠를 빼앗아 문을 두드렸다. “이 녀석은 여기 가둬 둬.”"
@@ -451,8 +451,8 @@ final class BorrowedName {
             tell(tied ? "대원이 민우의 묶인 손목을 확인했다." : "대원이 민우의 두 손을 앞으로 모아 묶었다.");
             ask("대원이 민우를 배로 데려간다. 소리치면 주위에 알릴 수 있지만 대원은 곧장 자리를 뜰 것이다.");
             option(Outcome.CALL, "사람을 크게 부른다.", "loan-pier-8", "민우가 소리치자 강가의 집에 불이 켜졌다. 대원이 민우를 배에 태우고 뱃줄을 풀었다.");
-            option(Outcome.LISTEN, "조용히 뱃전에 앉아 귀를 기울인다.", "loan-pier-8", "대원이 민우를 배에 앉혔다. “이 녀석은 명단에 넣지 마. 대장간으로 데려갈 거야.”");
-            late(Outcome.DETAINED, "loan-pier-8", "민우가 뱃전에 앉기도 전에 배가 흔들렸다. 선착장이 멀어졌다.");
+            option(Outcome.LISTEN, "조용히 뱃전에 앉아 귀를 기울인다.", "loan-pier-8", "대원이 민우를 배에 앉히고 뱃줄을 풀었다. “이 녀석은 명단에 넣지 마. 대장간으로 데려갈 거야.”");
+            late(Outcome.DETAINED, "loan-pier-8", "대원이 뱃줄을 풀었다. 민우가 자리에 앉기도 전에 배가 흔들리며 선착장에서 멀어졌다.");
             return;
         }
         if (d == Decision.TIMEOUT) {

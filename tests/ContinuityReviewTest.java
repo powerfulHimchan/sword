@@ -93,6 +93,14 @@ public final class ContinuityReviewTest {
         assert at(ASK_BLADE).dialogue().contains("확인해 주실");
         assert at(LANE_OTHER).dialogue().contains("같이 갇혀 있던 오빠");
 
+        assert at(VILLAGE_OFFER_TRIP).dialogue().contains("재이 씨");
+        assert at(BRIDGE_NEEDS_ROPE).dialogue().contains("끌어올릴 밧줄");
+        assert at(CELLAR_NEW).dialogue().contains("문 앞에서부터");
+        assert at(SODAM_SEPARATED).dialogue().contains("자국");
+        assert at(TRAIL_SOLE).dialogue().contains("발자국");
+        for (Beat b : new Beat[]{COPY_TEST, COPY_FULL, COPY_PART, WORK_MEM, WORK_GLANCE, WORK_GUIDE, WORK_TEST})
+            assert at(b).dialogue().contains("톱니") : b;
+
         Path assets = Path.of("app", "src", "main", "assets");
         for (Cut cut : Cut.values()) assert Files.isRegularFile(assets.resolve(cut.asset)) : cut.asset;
         for (Speaker speaker : Speaker.values()) {

@@ -221,7 +221,7 @@ final class DoNotAnswer {
         say(FAMILIAR_VOICE, "그래? 그럼 열어 보게 해.");
         think("어디서 들어 본 목소리인데…….");
         cut("echo-vault-3");
-        tell("기둥 뒤를 살피던 민우와 만복의 눈이 마주쳤다. 만복이 망치를 들었다.");
+        tell("기둥 너머를 살피던 민우가 작업대로 눈을 돌리자 만복과 눈이 마주쳤다. 만복이 망치를 들었다.");
         tell("땅, 땅.");
         tell("잠시 뒤, 한 번 더. 땅.");
         cut("smith-lesson");
@@ -356,10 +356,10 @@ final class DoNotAnswer {
         tell(switch (entry) {
             case WAIT_BY_DOOR -> "장작더미 뒤에서 지켜보니 짐꾼이 들어가고 뒷문이 닫혔다.";
             case LOST_CART -> "민우가 담을 따라 뒷문 가까이 돌아왔다. 등불이 문틈에서 어른거렸다.";
-            default -> "다시 뒷문에 가까워졌을 때 안에서 쇠가 부딪히는 소리가 났다.";
+            default -> "뒷문 가까이 다가가자 안에서 쇠붙이가 부딪히는 소리가 났다.";
         });
         voice("안쪽의 목소리", "애 이름부터 지워. 진짜가 마을에 남아 있대.");
-        if (entry == ALERT && captain) say(HYEONGSEO, "안에 몇 명인지 모르겠어. 내가 문을 두드릴게.");
+        if (entry == ALERT && captain) say(HYEONGSEO, "안에 몇 명인지 모르겠어. 네가 신호하면 내가 문을 두드릴게.");
         ask("문이 열리면 안을 볼 수 있다. 창가로 옮겨 가면 말소리는 더 잘 들리지만 뒷문이 보이지 않는다.");
         option(End.WAIT, "뒷문을 지켜본다.", "echo-back-door", "문이 살짝 열렸다. 젖은 종이 뭉치를 품에 넣은 남자가 문밖을 살폈다.");
         option(End.SHADOW, "창가로 옮겨 간다.", "smith-wall", "“이름만 지우면 뭘 해? 대장장이가 얼굴을 아는데.” 선반이 바닥에 끌리는 소리가 났다.");
@@ -388,7 +388,7 @@ final class DoNotAnswer {
                     boatman ? "echo-depart" : friend ? "echo-lift" : "echo-passerby",
                     boatman ? "민우가 올라타 아이 곁에 앉자 뱃사공이 부두를 밀어 배를 띄웠다. 뒤쪽에서 등불 하나가 따라붙었다."
                     : friend ? "철용이 아이를 안고 돌아섰다. 민우가 길목으로 나가 발을 구르자 등불이 민우 쪽으로 향했다."
-                    : "민우가 행인에게 아이를 부탁하고 뒤를 돌아봤다. “이 아이 이름이라도 아세요?”");
+                    : "민우가 길목을 가로막으며 행인에게 외쳤다. “아이를 데리고 뒤로 물러나 주세요!”");
             option(End.HIDE, "아이와 함께 숲으로 돌아간다.", "echo-woods-9",
                     boatman ? "뱃사공이 아이를 안아 민우에게 건넸다. 둘은 손을 잡고 수풀로 뛰어들었다."
                     : friend ? "철용이 아이를 내려놓고 뒤를 막아 줬다. 민우가 아이의 손을 잡고 수풀로 뛰어들었다."
@@ -407,7 +407,7 @@ final class DoNotAnswer {
             } else {
                 cut("echo-woods-9");
                 tell(entry == LISTEN ? "둘은 발소리가 멀어진 뒤 나무 몇 그루를 지나 바위 뒤에 앉았다."
-                        : "두 등불이 마주치기 직전, 민우가 아이를 안고 길옆 바위 뒤로 몸을 낮췄다.");
+                        : "양쪽에서 다가오던 불빛이 만날 즈음, 민우가 아이를 안고 길옆 바위 뒤로 숨었다.");
             }
             cut("echo-woods-2");
             say(MINU, "어디 다쳤어?");
@@ -507,7 +507,7 @@ final class DoNotAnswer {
                 voice("뒤따라온 남자", "둘이 같이 가겠다고 했지? 그럼 나란히 앞장서.");
                 say(RIVER_GIRL, "저 아저씨 허리에 제 동생이 차고 있던 나무패가 있어요.");
                 ask("남자가 수레 쪽을 가리킨다. 패를 물어보면 아이가 알아본 걸 눈치챌 수도 있다.");
-                option(End.CALL, "나무패를 어디서 구했는지 묻는다.", "loan-pier-9", "“그걸 네가 어떻게 알아?” 남자가 나무패를 소매 안으로 감췄다.");
+                option(End.CALL, "나무패를 어디서 구했는지 묻는다.", "loan-pier-9", "“그 나무패는 어디서 났어요?” 남자가 허리에서 패를 풀어 소매에 감췄다. “그걸 왜 묻지?”");
                 option(End.SILENT, "아이와 함께 수레 쪽으로 간다.", "loan-shop-9", "남자가 둘을 수레 뒤에 세웠다. 덮개 아래에서 아이가 기침했다.");
                 late(End.SEIZED, "loan-shop-8", "남자가 경비대원을 불렀다. “여자애는 따로 데려가.”");
                 return;
@@ -551,7 +551,7 @@ final class DoNotAnswer {
         boolean knows = origin != RUSE_GUARD;
         if (entry == WEAK_KEY) {
             cut("loan-detail-6");
-            tell("남자가 제 손으로 뚜껑을 눌러 닫았다. 문서가 보이기도 전이었다.");
+            tell("남자가 들린 뚜껑을 눌러 닫았다. 틈새로 종이 뭉치가 보였지만 글씨는 읽을 수 없었다.");
             cut("echo-chest-5");
             say(RIVER_MAN, ANGRY, "너도 그 녀석이랑 같은 짓을 하는구나.");
             say(MINU, "그 녀석이라뇨?");
@@ -590,7 +590,7 @@ final class DoNotAnswer {
         say(PARTNER, "잠깐 나와 보셔야겠습니다.");
         say(RIVER_MAN, "또 무슨 일이야?");
         cut("echo-chest-4");
-        tell("남자가 상자를 열어 둔 채 문으로 갔다. 민우는 작업대 너머로 맨 위 문서를 펼쳤다.");
+        tell("남자가 상자를 열어 둔 채 문으로 갔다. 민우는 몸을 숙여 상자 안의 문서를 펼쳤다.");
         tell("다음 화면에서 5초 동안 인계 기록을 읽고 물품별 수량을 기억하세요.");
         test(Task.DOCUMENT, "인계 기록의 물품과 수량을 기억하세요.");
     }
@@ -685,7 +685,7 @@ final class DoNotAnswer {
         cut("echo-return");
         tell(finding == Finding.RIGHT
                 ? "남자가 갓을 고쳐 쓰고 소매를 내렸다. 세 사람이 함께 초소로 올라갔다."
-                : "남자가 소매를 내리고 돌아섰다. 세 사람이 계단을 올라갈 때까지 갓에 가린 얼굴은 보이지 않았다.");
+                : "남자가 소매를 내리고 돌아섰다. 세 사람이 계단을 다 오를 때까지 갓에 가린 얼굴은 보이지 않았다.");
         cut("echo-finish-6");
         tell("그들이 사라진 뒤, 반대편 길에서 철용이 다른 경비대원 두 명과 함께 걸어왔다.");
         think("철용 아저씨!");
