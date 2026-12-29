@@ -124,6 +124,7 @@ final class DoNotAnswerTest {
         for (int i = 0; i < 3; i++) {
             s.choose(i);
             assert s.finished() && s.duration() == 0 && results.add(s.scene21().end());
+            ReturnedTest.run(story, s, before);
             check(s);
             String image = s.card().image;
             if (s.scene21().end() == End.BRIDGE) {
@@ -145,6 +146,7 @@ final class DoNotAnswerTest {
         }
     }
     static void verify(OpeningStory story) {
+        ReturnedTest.verify(story);
         assert entries == 48540 && starts.size() == 41 && paths == (entries + checks*3)*3;
         assert tests.equals(EnumSet.of(FLOOR, DOCUMENT, RECALL, GUARDS));
         for (int i = 0; i < SHORTCUTS.length; i++) {
