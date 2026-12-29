@@ -1,0 +1,53 @@
+name: Verify chapter 2B scene 23
+on:
+  push:
+    branches: ['build/scene23-78735451']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 78735451c6a9c99395d912b0f4a1f6598f10e88b
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Test all routes and trial states
+        run: |
+          test "$(git rev-parse HEAD)" = "78735451c6a9c99395d912b0f4a1f6598f10e88b"
+          mkdir -p build/tests
+          javac -encoding UTF-8 -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction,SwordLeather,SecondMinu,BorrowedName,DoNotAnswer,Returned,Erased,PierTrial,MotionFrames,SceneTone}.java tests/*.java
+          for test in RiverTest EscortTest AlleyTest RecordsTest EmbersTest NamesTest WitnessTest SceneActionTest ActionQualityTest BridgeGatePlacementTest SwordLeatherTest StoryTextTest OpeningRoutesTest ContinuityReviewTest; do
+            java -Xmx768m -ea -cp build/tests com.powerfulhimchan.sword.$test
+          done
+      - name: Assemble both Android variants
+        run: bash gradlew --no-daemon :app:assemblePlaytest :app:assembleDebug
+      - name: Validate signatures and artwork bytes
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          for variant in playtest debug; do
+            apk="app/build/outputs/apk/$variant/app-$variant.apk"
+            "$tools" verify --verbose "$apk"
+            "$(dirname "$tools")/aapt" dump badging "$apk" | head -1
+            unzip -tq "$apk"
+            python3 - "$apk" <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import sys
+          with ZipFile(sys.argv[1]) as apk:
+              for path in Path("app/src/main/assets").rglob("*"):
+                  if path.is_file():
+                      assert apk.read(str(path.relative_to("app/src/main"))) == path.read_bytes(), path
+              assert len([p for p in apk.namelist() if p.startswith("assets/echo-") and p.endswith(".webp")]) == 68
+              assert len([p for p in apk.namelist() if p.startswith("assets/back-") and p.endswith(".webp")]) == 54
+              assert len([p for p in apk.namelist() if p.startswith("assets/gone-") and p.endswith(".webp")]) == 54
+              dex=b"".join(apk.read(n) for n in apk.namelist() if n.endswith(".dex"))
+              assert "손목에 감은 사람을 누르세요.".encode() in dex
+              assert "안에 사람들이 있어?".encode() in dex
+          PY
+          done
