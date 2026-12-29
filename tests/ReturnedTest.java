@@ -103,6 +103,7 @@ final class ReturnedTest {
             if (sample) copy(story, s);
             read(story, s);
             assert s.finished() && !s.choosing() && !s.playing();
+            if (sample) ErasedTest.run(story, s, state);
             if (sample) copy(story, s);
             assert s.rewind() && state.equals(s.save());
             results++;
@@ -110,6 +111,7 @@ final class ReturnedTest {
     }
 
     static void verify(OpeningStory story) {
+        ErasedTest.verify(story);
         assert grades.equals(EnumSet.allOf(Grade.class)) : grades;
         for (int i = 0; i < SHORTCUTS.length; i++) {
             SecondMinu s = Returned.preview(story, i);

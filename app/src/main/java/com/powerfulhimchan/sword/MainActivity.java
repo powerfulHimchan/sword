@@ -124,6 +124,7 @@ public final class MainActivity extends Activity {
     private KeyCompareView keyBoard;
     private InspectionView inspection;
     private StrokeView strokes;
+    private SearchView search;
     private PierTrial trial;
     private Button trialButton;
     private int sounded = -1, displayedTrialSound = -1, trialFinger = -1;
@@ -334,6 +335,9 @@ public final class MainActivity extends Activity {
         keyBoard = new KeyCompareView(this, boldFont);
         keyBoard.setVisibility(View.GONE);
         root.addView(keyBoard, new LinearLayout.LayoutParams(-1, 0, 1));
+        search = new SearchView(this);
+        search.setVisibility(View.GONE);
+        root.addView(search, new LinearLayout.LayoutParams(-1, 0, 1));
         strokes = new StrokeView(this, boldFont);
         strokes.setVisibility(View.GONE);
         root.addView(strokes, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -436,7 +440,7 @@ public final class MainActivity extends Activity {
         resumed = false;
         sounds.autoPause();
         if (keyBoard != null) keyBoard.cancelDrag();
-        if (second != null && second.in22() && second.playing()) {
+        if (second != null && second.in22() && !second.in23() && second.playing()) {
             strokes.cancelStroke();
             save.edit().putString(SECOND, second.save()).apply();
         }
@@ -492,7 +496,9 @@ public final class MainActivity extends Activity {
         }
         if (left == 0) {
             if (second != null) {
-                if (second.in22() && second.playing()) {
+                if (second.in23() && second.playing()) {
+                    answerSearch(second, -1);
+                } else if (second.in22() && second.playing()) {
                     finishStroke(second.scene22());
                 } else if (second.in21() && second.playing()) {
                     finishInspection(second.scene21(), second.scene21().task(), -1);
@@ -777,6 +783,9 @@ public final class MainActivity extends Activity {
         } else if (second != null && !second.in22()) {
             second.start22(story);
             commitBeat();
+        } else if (second != null && !second.in23()) {
+            second.start23(story);
+            commitBeat();
         } else if (second == null && SecondMinu.continues(story.beat)) {
             second = new SecondMinu(story);
             commitBeat();
@@ -798,10 +807,12 @@ public final class MainActivity extends Activity {
                 "20-B  오두막의 명단", "20-C  작업장의 열쇠", "20-D  선착장의 이름",
                 "19-A  대장간 뒷문", "19-B  큰 나무 아래 오두막", "19-C  열쇠를 망가뜨린 뒤",
                 "19-C  열쇠 조작 실패", "19-D  선착장에서의 탈출"};
-        int count = Returned.SHORTCUTS.length;
+        int recent = Erased.SHORTCUTS.length;
+        int count = recent + Returned.SHORTCUTS.length;
         int latest = count + DoNotAnswer.SHORTCUTS.length;
         String[] names = new String[latest + shortcuts.length + samples.length];
-        System.arraycopy(Returned.SHORTCUTS, 0, names, 0, count);
+        System.arraycopy(Erased.SHORTCUTS, 0, names, 0, recent);
+        System.arraycopy(Returned.SHORTCUTS, 0, names, recent, count - recent);
         System.arraycopy(DoNotAnswer.SHORTCUTS, 0, names, count, latest - count);
         System.arraycopy(shortcuts, 0, names, latest, shortcuts.length);
         for (int i = 0; i < samples.length; i++) names[latest + shortcuts.length + i] = "18  " + samples[i].label;
@@ -811,7 +822,8 @@ public final class MainActivity extends Activity {
                     if (!resumed) return;
                     second = null;
                     int older = index - latest;
-                    if (index < count) second = Returned.preview(story, index);
+                    if (index < recent) second = Erased.preview(story, index);
+                    else if (index < count) second = Returned.preview(story, index - recent);
                     else if (index < latest) second = DoNotAnswer.preview(story, index - count);
                     else if (older < 5) second = BorrowedName.preview(story, older);
                     else if (older < shortcuts.length) {
@@ -847,12 +859,14 @@ public final class MainActivity extends Activity {
         recallBoard.setVisibility(recall ? View.VISIBLE : View.GONE);
         boolean comparing = second != null && second.comparing();
         keyBoard.setVisibility(comparing ? View.VISIBLE : View.GONE);
-        boolean rub = second != null && second.in22() && second.playing();
+        boolean searching = second != null && second.in23() && second.playing();
+        search.setVisibility(searching ? View.VISIBLE : View.GONE);
+        boolean rub = second != null && !searching && second.in22() && second.playing();
         strokes.setVisibility(rub ? View.VISIBLE : View.GONE);
-        boolean inspect = second != null && !rub && second.in21() && second.playing()
+        boolean inspect = second != null && !rub && !searching && second.in21() && second.playing()
                 && second.scene21().task() != DoNotAnswer.Task.RECALL;
         inspection.setVisibility(inspect ? View.VISIBLE : View.GONE);
-        forge.setVisibility(reading || recall || comparing || inspect || rub ? View.GONE : heading.getVisibility());
+        forge.setVisibility(reading || recall || comparing || inspect || rub || searching ? View.GONE : heading.getVisibility());
         passengerBook.setVisibility(reading ? View.VISIBLE : View.GONE);
         footer.setVisibility(heading.getVisibility());
         if (beat.isTitle()) {
@@ -880,7 +894,7 @@ public final class MainActivity extends Activity {
         if (line == null) {
             forge.show(story);
         } else {
-            chapter.setText(second.in22() ? "2장 B · 돌아온 사람들" : second.in21() ? "2장 B · 대답하지 마" : second.in20() ? "2장 B · 빌린 이름" : "2장 B · 또 한 명의 민우");
+            chapter.setText(second.in23() ? "2장 B · 지워진 이름" : second.in22() ? "2장 B · 돌아온 사람들" : second.in21() ? "2장 B · 대답하지 마" : second.in20() ? "2장 B · 빌린 이름" : "2장 B · 또 한 명의 민우");
             forge.showRiverCut(line.image, line.text);
         }
         OpeningStory.Speaker who = line == null ? beat.speaker : line.speaker;
@@ -961,7 +975,7 @@ public final class MainActivity extends Activity {
         int end = more ? pageStarts.get(page + 1) : dialogue.length();
         message.setText(dialogue.substring(currentPageStart(), end).trim());
 
-        boolean ending = second == null ? story.beat.isEnding() && !SecondMinu.continues(story.beat) : second.in22() && second.finished();
+        boolean ending = second == null ? story.beat.isEnding() && !SecondMinu.continues(story.beat) : second.in23() && second.finished();
         String label = ending && !more ? "첫 장면 다시 보기" : "계속  ›";
         if (actions.getChildCount() == 1 && actions.getChildAt(0) instanceof Button && actions.getChildAt(0).getTag() == null) {
             ((Button) actions.getChildAt(0)).setText(label);
@@ -1026,6 +1040,8 @@ public final class MainActivity extends Activity {
         if (scene.choosing()) {
             addButton(scene.label(0), true, () -> selectSecond(scene, 0));
             addButton(scene.label(1), true, () -> selectSecond(scene, 1));
+        } else if (scene.in23()) {
+            bindSearch(scene);
         } else if (scene.in22()) {
             Returned game = scene.scene22();
             strokes.bind(game, forge.currentIllustration(), amount -> {
@@ -1107,6 +1123,30 @@ public final class MainActivity extends Activity {
             drawTrial();
         }
         startCountdown(scene.duration());
+    }
+
+    private void bindSearch(SecondMinu scene) {
+        int expected = scene.scene23().step();
+        search.bind(scene.scene23(), forge.currentIllustration(), pick -> {
+            if (scene.scene23().step() == expected) answerSearch(scene, pick);
+        });
+    }
+
+    private void answerSearch(SecondMinu scene, int pick) {
+        if (!resumed || second != scene || timer == null || !scene.playing()) return;
+        long now = SystemClock.elapsedRealtime();
+        scene.scene23().answer(timer.expired(now) ? -1 : pick);
+        if (scene.playing()) {
+            // All three lanes share one deadline, even on process recreation.
+            save.edit().putString(SECOND, scene.save()).putInt(CHOICE_REMAINING, timer.remainingAt(now)).apply();
+            SecondMinu.Card current = scene.card();
+            forge.showRiverCut(current.image, current.text);
+            choiceMessage.setText(current.text);
+            bindSearch(scene);
+            return;
+        }
+        nextTapAt = now + 320;
+        commitBeat();
     }
 
     private void finishStroke(Returned game) {

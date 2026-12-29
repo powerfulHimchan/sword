@@ -92,6 +92,14 @@ final class SecondMinu {
 
     private BorrowedName continuation;
     private DoNotAnswer latest;
+    private Erased erased;
+    boolean in23() { return erased != null; }
+    Erased scene23() { return erased; }
+    void start23(OpeningStory story) {
+        if (origin != story.beat || !in22() || in23() || !finished()) throw new IllegalStateException();
+        erased = new Erased(story, this);
+    }
+
     private Returned returned;
 
     boolean in22() { return returned != null; }
@@ -111,22 +119,23 @@ final class SecondMinu {
     boolean in20() { return continuation != null; }
     BorrowedName scene20() { return continuation; }
     boolean comparing() { return !in21() && in20() && continuation.comparing(); }
-    String label(int i) { return in22() ? returned.label(i) : in21() ? latest.label(i) : in20() ? continuation.labels[i] : labels[i]; }
+    String label(int i) { return in23() ? erased.label(i) : in22() ? returned.label(i) : in21() ? latest.label(i) : in20() ? continuation.labels[i] : labels[i]; }
 
     void start20(OpeningStory story) {
         if (origin != story.beat || in20() || !finished()) throw new IllegalStateException();
         continuation = new BorrowedName(story, this);
     }
 
-    Card card() { return in22() ? returned.card() : in21() ? latest.card() : in20() ? continuation.card() : script.get(index); }
-    boolean playing() { return in22() ? returned.playing() : in21() ? latest.task() != DoNotAnswer.Task.NONE : in20() ? comparing() : index == trial; }
-    boolean choosing() { return in22() ? returned.choosing() : in21() ? latest.choosing() : in20() ? continuation.choosing() : index == prompt; }
-    boolean finished() { return in22() ? returned.finished() : in21() ? latest.finished() : in20() ? continuation.finished() : decision != Decision.NONE; }
+    Card card() { return in23() ? erased.card() : in22() ? returned.card() : in21() ? latest.card() : in20() ? continuation.card() : script.get(index); }
+    boolean playing() { return in23() ? erased.playing() : in22() ? returned.playing() : in21() ? latest.task() != DoNotAnswer.Task.NONE : in20() ? comparing() : index == trial; }
+    boolean choosing() { return in23() ? erased.choosing() : in22() ? returned.choosing() : in21() ? latest.choosing() : in20() ? continuation.choosing() : index == prompt; }
+    boolean finished() { return in23() ? erased.finished() : in22() ? returned.finished() : in21() ? latest.finished() : in20() ? continuation.finished() : decision != Decision.NONE; }
     Result result() { return result; }
     Decision decision() { return decision; }
-    int duration() { return in22() ? returned.duration() : in21() ? latest.duration() : choosing() ? 5000 : playing() ? 8000 : 0; }
+    int duration() { return in23() ? erased.duration() : in22() ? returned.duration() : in21() ? latest.duration() : choosing() ? 5000 : playing() ? 8000 : 0; }
     void next() {
-        if (in22()) returned.next();
+        if (in23()) erased.next();
+        else if (in22()) returned.next();
         else if (in21()) latest.next();
         else if (in20()) continuation.next();
         else if (!playing() && !choosing() && !finished()) index++;
@@ -160,6 +169,7 @@ final class SecondMinu {
     }
 
     void choose(int option) {
+        if (in23()) { erased.choose(option); return; }
         if (in22()) { returned.choose(option); return; }
         if (in21()) { latest.choose(option); return; }
         if (in20()) { continuation.choose(option); return; }
@@ -182,6 +192,10 @@ final class SecondMinu {
     }
 
     boolean rewind() {
+        if (in23()) {
+            if (erased.rewind()) return true;
+            erased = null;
+        }
         if (in22()) {
             if (returned.rewind()) return true;
             returned = null;
@@ -210,7 +224,8 @@ final class SecondMinu {
 
     String save() { return origin.name() + "/" + index + "/" + result + "/" + decision
             + (in20() ? "|" + continuation.save() : "") + (in21() ? "|" + latest.save() : "")
-            + (in22() ? "|" + returned.save() : ""); }
+            + (in22() ? "|" + returned.save() : "")
+            + (in23() ? "|" + erased.save() : ""); }
 
     static SecondMinu restore(OpeningStory story, String state) {
         if (!continues(story.beat) || state == null) return null;
@@ -249,7 +264,13 @@ final class SecondMinu {
                     if (end >= 0) {
                         if (!s.finished()) return null;
                         s.start22(story);
-                        if (!s.returned.restore(state.substring(end + 1))) return null;
+                        int next = state.indexOf('|', end + 1);
+                        if (!s.returned.restore(state.substring(end + 1, next < 0 ? state.length() : next))) return null;
+                        if (next >= 0) {
+                            if (!s.finished()) return null;
+                            s.start23(story);
+                            if (!s.erased.restore(state.substring(next + 1))) return null;
+                        }
                     }
                 }
             }
