@@ -10024,7 +10024,7 @@ final class OpeningStory {
         TRUST_IN_ORDER(Cut.TRUST_TAG_TALK, Speaker.OUTLET_KEEPER, Expression.NEUTRAL, "짐을 위로 올릴 사람 둘을 불러와. 나무패는 여기 둬. 위쪽에서 패를 하나씩 확인할 거야."),
         TRUST_IN_CLEAR(Cut.TRUST_TAG_CLEAR, "남자와 짐꾼은 작업실에서 왔던 큰 통로 쪽으로 멀어졌다. 잠시 동안 출입문 앞에는 받침과 나무패 두 개만 남았다."),
         TRUST_IN_PICK(Cut.TRUST_TAG_CLEAR, "패를 하나 가져가면 위쪽에서 써 볼 수도 있다. 다만 없어진 걸 들킬 위험이 생긴다. 대신 숨어서 기다리면 누가 패를 받는지 확인할 수 있지만 직접 사용할 기회는 놓친다."),
-        TRUST_IN_TAKE(Cut.TRUST_TAG_TAKE, "민우는 큰 통로 쪽을 살핀 뒤 벽을 따라 받침에 다가갔다. 왼손으로 나무패 하나를 집었다. 두 줄이 새겨진 작은 나무패였다."),
+        TRUST_IN_TAKE(Cut.TRUST_TAG_TAKE, "민우는 큰 통로 쪽을 살핀 뒤 벽을 따라 받침에 다가갔다. 왼손으로 나무패 하나의 끈을 들어 올렸다. 두 줄이 새겨진 작은 나무패였다."),
         TRUST_IN_POCKET(Cut.TRUST_TAG_ONE, "나무패를 품에 넣은 민우는 곧바로 오른쪽 통로 입구의 나무기둥 뒤로 돌아왔다. 받침 위에는 한 개만 남았다."),
         TRUST_IN_RISK_END(Cut.TRUST_TAG_ONE, Speaker.MINU, Expression.TENSE, "패가 있어도 저들이 나를 믿어 줄지는 모르겠어. 일단 가져왔으니 어디에 쓰는지 더 확인해야 해."),
         TRUST_IN_WATCH(Cut.TRUST_TAG_WATCH, "민우는 움직이지 않고 기다렸다. 잠시 뒤 갈색 옷의 낯선 짐꾼이 나타나 받침에서 나무패 두 개를 집어 들었다."),
@@ -10924,7 +10924,7 @@ final class OpeningStory {
             case TRUST_IN_SEE -> passageCompanion()
                     ? "민우와 도식은 오른쪽 통로 입구의 나무기둥 뒤에서 큰 출입문 쪽을 엿봤다. 회색 옷 남자 옆에 짐꾼이 작은 받침 의자를 벽에 놓고 나무패 두 개를 올려 두었다." : beat.dialogue;
             case TRUST_IN_TAKE -> passageCompanion()
-                    ? "민우는 도식에게 나무기둥 뒤에서 기다리라고 손짓했다. 그는 큰 통로 쪽을 살핀 뒤 받침에 다가가 왼손으로 두 줄이 새겨진 나무패 한 개를 집었다." : beat.dialogue;
+                    ? "민우는 도식에게 나무기둥 뒤에서 기다리라고 손짓했다. 그는 큰 통로 쪽을 살핀 뒤 받침에 다가가 왼손으로 나무패 한 개의 끈을 들어 올렸다. 나무패에는 두 줄이 새겨져 있었다." : beat.dialogue;
             case TRUST_IN_POCKET -> passageCompanion()
                     ? "나무패를 품에 넣은 민우는 곧바로 오른쪽 통로 입구에서 기다리던 도식에게 돌아왔다. 받침 위에는 한 개만 남았다." : beat.dialogue;
             case TRUST_IN_RISK_END -> switch (passageChoice) {

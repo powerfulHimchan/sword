@@ -407,7 +407,7 @@ echo-paths-1.webp	1.01512	0.00000	0.00000
 echo-paths-2.webp	1.05190	0.00000	0.00000
 echo-paths-3.webp	1.04625	0.00000	0.00000
 echo-paths-4.webp	1.00112	0.00000	0.00000
-echo-paths-7.webp	0.96804	0.00000	0.00000
+echo-paths-7.webp	1.01034	0.00000	0.00000
 echo-pilings.webp	1.30000	-0.05575	0.01355
 echo-porter.webp	0.99771	0.02550	-0.00540
 echo-return.webp	1.05400	-0.00673	0.00178
@@ -528,7 +528,7 @@ entry-page.webp	1.00000	0.00000	0.00000
 entry-partner.webp	1.16532	0.03366	-0.01228
 entry-pin.webp	0.97187	0.00000	0.00000
 entry-pocket.webp	1.30000	-0.01910	0.00577
-entry-reach.webp	1.19093	0.03079	-0.01099
+entry-reach.webp	1.21770	-0.01781	0.00622
 entry-return.webp	0.98000	0.03461	-0.01099
 entry-rope.webp	1.10237	0.09867	-0.03366
 entry-slip.webp	1.00000	0.00000	0.00000
@@ -878,7 +878,7 @@ pier-ascent.webp	1.24278	0.05515	-0.01665
 pier-captive.webp	1.21986	0.07663	-0.02434
 pier-crate.webp	1.30000	0.14671	-0.03869
 pier-deal.webp	1.23153	0.08442	-0.02913
-pier-hands.webp	1.15293	0.07077	-0.02609
+pier-hands.webp	1.30000	0.00948	-0.00301
 pier-high.webp	0.98000	0.04886	-0.01361
 pier-key.webp	1.08559	0.04697	-0.01787
 pier-porter.webp	1.19800	0.08929	-0.02486
@@ -1248,12 +1248,12 @@ tree-near.webp	0.98000	0.09753	-0.03060
 trust-closed.webp	1.17714	-0.13569	0.03459
 trust-neighbor.webp	1.17714	-0.13569	0.03459
 trust-point.webp	1.17714	-0.13569	0.03459
-trust-tag-clear.webp	0.98804	0.00000	0.01883
-trust-tag-empty.webp	0.98804	0.00000	0.01883
-trust-tag-one.webp	0.98804	0.00000	0.01883
-trust-tag-take.webp	0.98804	0.00000	0.01883
-trust-tag-talk.webp	0.98804	0.00000	0.01883
-trust-tag-watch.webp	0.98804	0.00000	0.01883
+trust-tag-clear.webp	0.98595	0.00000	0.01883
+trust-tag-empty.webp	0.98595	0.00000	0.01883
+trust-tag-one.webp	0.98595	0.00000	0.01883
+trust-tag-take.webp	0.98595	0.00000	0.01883
+trust-tag-talk.webp	0.98595	0.00000	0.01883
+trust-tag-watch.webp	0.98595	0.00000	0.01883
 two-book.webp	0.97187	0.00000	0.00000
 two-empty.webp	0.97979	0.00000	0.00000
 two-lanterns.webp	1.08559	-0.08533	0.03279
@@ -1323,7 +1323,7 @@ witness-flame.webp	0.95000	0.00000	0.00000
 witness-flee.webp	1.02479	0.14376	-0.04736
 witness-fork-empty.webp	0.98000	0.13824	-0.04012
 witness-fork.webp	0.98000	0.09076	-0.02563
-witness-free.webp	0.98000	0.08547	-0.02816
+witness-free.webp	1.02479	0.06166	-0.01959
 witness-height.webp	1.14079	0.01420	-0.00529
 witness-hood.webp	1.00000	0.00000	0.00000
 witness-kneel.webp	1.26685	0.11686	-0.03529
