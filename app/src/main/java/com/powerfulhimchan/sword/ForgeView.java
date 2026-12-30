@@ -259,6 +259,7 @@ final class ForgeView extends View {
         invalidate();
     }
 
+    Bitmap boatArt(int n) { return image("call-trial-" + n + ".webp"); }
     Bitmap currentIllustration() { return illustration; }
 
     void showRiverCut(String asset, String description) {

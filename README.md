@@ -174,6 +174,15 @@
 - 작업장에서는 뒷문과 상자 중 무엇을 살폈는지, 검을 얼마나 갈았는지, 쪽지를 읽었는지에 따라 알게 되는 내용이 달라진다.
 - 초소에서 도망칠 때는 10초 안에 등불이 비치지 않은 곳을 세 번 누른다. 세 구간이 시간을 공유한다. 소담의 동행 여부와 추격 결과를 다리 건너까지 유지한다.
 
+## 2장 B 장면 24 · 대신 대답한 사람
+
+장면 23의 선택과 조사 결과를 이어받는다. 테스트 앱의 장면 이동에 24-A부터 24-D까지 10개 출발점을 추가했다.
+
+- 감방에서 김도현을 만난 경우와 만복을 따라간 경우가 갈린다.
+- 배 세 척 중 손수건이 묶인 배를 8초 안에 찾는다. 원경에서 왼쪽부터 보이던 순서로 위에서 아래에 배치한다. 이전에 저장한 순서와 결과도 복원한다.
+- 줄질 결과에 맞춰 검에 남은 이름을 다르게 보여 준다. 창문과 뒷문으로 나오는 경로, 아이들을 따라가거나 작업장에 남는 결과를 구분한다.
+- 다리 밑에서 외치거나 돌을 던진다. 돌을 뒤로 당겨 방향과 세기를 조절한다. 빗나갔을 때와 시간이 지났을 때의 결과가 다르다.
+
 ## 장면별 조작
 
 새 장면을 구성할 때는 이야기 속 행동에 맞춰 연타, 타이밍 맞추기, 단서 찾기, 길게 누르기 등의 짧은 조작을 섞는다.
@@ -204,16 +213,16 @@ APK는 `app/build/outputs/apk/debug/app-debug.apk`에서 찾을 수 있다.
 해당 선택 이후의 진행은 지워지며, 시간제한은 다시 5초부터 시작한다.
 첫 선택 전에는 버튼이 비활성화된다.
 
-`./gradlew :app:assemblePlaytest`는 별도 패키지 `.playtest`에 ‘이전 선택’과 ‘장면 이동’ 버튼을 제공한다. ‘장면 이동’에서 장면 23의 바로 가기 11개, 장면 22의 바로 가기 7개, 장면 21의 바로 가기 9개, 장면 20과 19의 바로 가기 각 5개 또는 장면 18의 바로 가기 7개 중 경로를 고르면 테스트 앱의 현재 진행 기록을 선택한 예시로 교체한다. 조작이나 시간제한 선택 중에는 이동할 수 없다.
+`./gradlew :app:assemblePlaytest`는 별도 패키지 `.playtest`에 ‘이전 선택’과 ‘장면 이동’ 버튼을 제공한다. ‘장면 이동’에서 장면 24의 바로 가기 10개, 장면 23의 바로 가기 11개, 장면 22의 바로 가기 7개, 장면 21의 바로 가기 9개, 장면 20과 19의 바로 가기 각 5개 또는 장면 18의 바로 가기 7개 중 경로를 고르면 테스트 앱의 현재 진행 기록을 선택한 예시로 교체한다. 조작이나 시간제한 선택 중에는 이동할 수 없다.
 
 ## 조작과 스토리 분기 테스트
 
 JDK 17 이상에서 다음 명령으로 조작 판정과 스토리 분기를 확인한다.
-`OpeningRoutesTest`는 장면 21까지의 경로를 검사한다. `WitnessTest`는 장면 21의 26개 경로에서 `CellarTest`를 호출해 장면 22~25의 468개 조합을 검사한다. `RiverTest`는 장면 15의 60개 경로에서 `BankTest`를 호출해 장면 16의 320개 조합을 검사한다. 이어서 `WhistleTest`가 장면 17의 1,224개 경로와 28가지 결과를 검사한다. 각 결과에서 이어지는 장면 18의 2,288개 경로와 41개 결과, 조작 5종과 바로 가기 7개는 `LandingTest`가 검사한다. 이어서 `SecondMinuTest`가 장면 19의 13,572개 결과 조합과 저장, 되돌리기, 조작 판정을 검사한다. 각 결과에서 이어지는 장면 20의 대사와 열쇠 비교, 시간 초과, 선택 복원은 `BorrowedNameTest`가 검사한다. 이어서 `DoNotAnswerTest`가 장면 21의 진입, 판정, 이미지, 저장 복원과 되돌리기를 확인한다. `ReturnedTest`는 장면 22의 조작 경계값과 분기, 저장 복원, 이전 선택 및 바로 가기 7개를 검사한다. `ErasedTest`는 장면 23의 단서, 조작 도중 저장과 복원, 선택 되돌리기, 바로 가기 11개를 검사한다.
+`OpeningRoutesTest`는 장면 21까지의 경로를 검사한다. `WitnessTest`는 장면 21의 26개 경로에서 `CellarTest`를 호출해 장면 22~25의 468개 조합을 검사한다. `RiverTest`는 장면 15의 60개 경로에서 `BankTest`를 호출해 장면 16의 320개 조합을 검사한다. 이어서 `WhistleTest`가 장면 17의 1,224개 경로와 28가지 결과를 검사한다. 각 결과에서 이어지는 장면 18의 2,288개 경로와 41개 결과, 조작 5종과 바로 가기 7개는 `LandingTest`가 검사한다. 이어서 `SecondMinuTest`가 장면 19의 13,572개 결과 조합과 저장, 되돌리기, 조작 판정을 검사한다. 각 결과에서 이어지는 장면 20의 대사와 열쇠 비교, 시간 초과, 선택 복원은 `BorrowedNameTest`가 검사한다. 이어서 `DoNotAnswerTest`가 장면 21의 진입, 판정, 이미지, 저장 복원과 되돌리기를 확인한다. `ReturnedTest`는 장면 22의 조작 경계값과 분기, 저장 복원, 이전 선택 및 바로 가기 7개를 검사한다. `ErasedTest`는 장면 23의 단서, 조작 도중 저장과 복원, 선택 되돌리기, 바로 가기 11개를 검사한다. `RollCallTest`는 장면 24의 분기, 배 순서, 조준 판정, 저장 복원 및 장면 이동을 검사한다.
 
 ```bash
 mkdir -p build/tests
-javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction,SwordLeather,SecondMinu,BorrowedName,DoNotAnswer,Returned,Erased,PierTrial,MotionFrames,SceneTone}.java tests/*.java
+javac -d build/tests app/src/main/java/com/powerfulhimchan/sword/{OpeningStory,RescueTimer,SceneAction,SwordLeather,SecondMinu,BorrowedName,DoNotAnswer,Returned,Erased,RollCall,PierTrial,MotionFrames,SceneTone}.java tests/*.java
 java -ea -cp build/tests com.powerfulhimchan.sword.EscortTest
 java -ea -cp build/tests com.powerfulhimchan.sword.AlleyTest
 java -ea -cp build/tests com.powerfulhimchan.sword.RecordsTest

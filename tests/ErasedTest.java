@@ -106,6 +106,7 @@ final class ErasedTest {
             endings.add(s.scene23().result());
             read(story, s);
             assert s.finished() && !s.choosing() && !s.playing();
+            RollCallTest.run(story, s, state);
             SecondMinu restored = copy(story, s);
             assert restored.rewind() && state.equals(restored.save());
             assert s.rewind() && state.equals(s.save());
@@ -114,6 +115,7 @@ final class ErasedTest {
     }
 
     static void verify(OpeningStory story) {
+        RollCallTest.verify(story);
         assert marks.equals(EnumSet.allOf(Mark.class)) : marks;
         assert endings.size() == Erased.Path.values().length - 1 : endings;
         for (int i = 0; i < SHORTCUTS.length; i++) {
