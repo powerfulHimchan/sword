@@ -240,9 +240,10 @@ final class Erased {
                 tell("강가에 닿자 수레가 섰다. 덮개 밑에서 누가 기침을 했다.");
             } else {
                 voice("문지기", "못 봤어. 저 수레, 어느 쪽으로 갔지?");
-                tell("민우가 문밖을 살피자 빗물에 씻겨 가는 바퀴 자국이 보였다.");
+                cut("cart-trace-wet");
+                tell("민우가 문밖을 살피자 돌바닥 위로 바퀴에서 떨어진 듯한 흙 자국 두 줄이 보였다. 빗물에 조금씩 씻겨 나가고 있었다.");
                 ask("바퀴 자국이 흐려진다. 여기서 설명하다간 길을 놓친다.", "바퀴 자국을 따라간다.", "문지기에게 수레 이야기를 한다.");
-                branch(0, Path.TRAIL, "gone-shore-4", "자국은 강으로 내려가는 길에 나 있었다.");
+                branch(0, Path.TRAIL, "cart-trace-shore", "흙 자국은 계단이 없는 강 쪽 길로 이어졌다.");
                 branch(1, Path.WITNESS, "loan-road-9", "문지기가 문 안쪽으로 달려갔다. “교대하러 온 사람들부터 확인해!”");
                 branch(2, Path.LATE, "loan-road-9", "빗물이 고인 길 위로 발자국이 뒤섞였다.");
                 return;

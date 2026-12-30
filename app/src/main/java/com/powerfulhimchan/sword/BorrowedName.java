@@ -157,7 +157,7 @@ final class BorrowedName {
         say(MINU, "만복 아저씨는 어디 계셔?");
         say(boy, "짐꾼이 저쪽으로 데려갔어요. 여기 세워 둔 수레에 연장을 싣고요.");
         cut("cellar-ruts");
-        tell("바닥에 바퀴 자국 두 줄이 나 있었다. 돌로 쌓은 통로 안쪽에서 등불 하나가 모퉁이를 돌아 사라졌다.");
+        tell("돌로 쌓은 통로 안쪽에서 수레 뒤에 달린 등불이 모퉁이 너머로 멀어졌다.");
         cut("loan-cellar-2");
         tell("소년이 일어서다 앞치마 자락이 상자에 걸렸다. 왼쪽 아랫단의 삐뚤빼뚤한 바느질을 보자 오래전 일이 떠올랐다.");
         think("여기서부터 바늘땀이 두 번 겹쳐 있어. 처음 꿰매다 매듭을 잘못 지어서…….");
@@ -215,7 +215,7 @@ final class BorrowedName {
         ask("대신 나가면 서진을 숨길 수 있다. 함께 통로로 뛰면 만복을 따라잡을 수도 있지만 발소리가 들린다.");
         option(Outcome.ANSWER, "서진을 숨기고 대신 대답한다.", "loan-cellar-7",
                 "서진이 상자 뒤로 숨었다. “네, 지금 가요.” 민우가 쪽문을 열자 등을 보인 남자가 앞장섰다. “따라와.”");
-        option(Outcome.TUNNEL, "서진과 수레 자국을 따라 뛴다.", "loan-cellar-8",
+        option(Outcome.TUNNEL, "서진과 수레가 지나간 통로로 뛴다.", "loan-cellar-8",
                 "둘이 통로로 뛰어들었다. 뒤에서 문이 열렸다. “거기 서!” 앞쪽 모퉁이에서 수레바퀴가 덜컹거렸다.");
         late(Outcome.EXPOSED, "loan-cellar-9", "쪽문이 활짝 열렸다. 등불이 두 사람의 앞치마를 번갈아 비췄다. “……민우가 왜 둘이야?”");
     }
@@ -252,8 +252,8 @@ final class BorrowedName {
             cut("loan-road-2");
             tell("경비대원이 다시 손잡이를 들었다. 수레가 동문 쪽 비탈길을 내려갔다.");
         } else {
-            cut("loan-road-3");
-            tell("빈 골목에 바퀴 자국이 두 줄 남았다. 빗물이 고인 자리가 담 모퉁이까지 이어졌다.");
+            cut("cart-trace-wet");
+            tell("빈 골목의 젖은 돌바닥 위로 바퀴에서 떨어진 듯한 흙탕물 자국 두 줄이 담 모퉁이 쪽까지 이어졌다.");
         }
         if (girl && spotted) {
             cut("lane-wall");
@@ -262,9 +262,9 @@ final class BorrowedName {
             tell("소담이 안으로 들어가고 대문이 닫혔다.");
         }
         boolean door = last.decision() == Decision.DISTRACT;
-        cut("loan-road-3");
+        cut(door ? "loan-road-3" : "cart-trace-wet");
         ask(door ? "짐꾼이 돌아온다. 뒷문 가까이 숨으면 안으로 들어갈 기회가 생기지만 도움을 청하기 어렵다."
-                : "빗물이 바퀴 자국을 지우고 있다. 사람을 부르러 돌아가면 수레가 어느 골목으로 갔는지 알 수 없다.");
+                : "바퀴 자국에 남은 흙이 빗물에 씻겨 나가고 있다. 사람을 부르러 돌아가면 수레가 어느 골목으로 갔는지 알 수 없다.");
         if (door) option(Outcome.WAIT_BY_DOOR, "뒷문 옆 장작더미 뒤에 숨는다.", "loan-road-8",
                 "짐꾼이 문을 두 번 두드렸다. 안에서 빗장이 풀렸다. “계단 열어 둬. 애부터 데리고 내려가.”");
         else option(Outcome.TRACE_CART, "바퀴 자국을 따라간다.", "loan-road-9",
@@ -273,7 +273,7 @@ final class BorrowedName {
                 captain ? "loan-road-7" : "loan-road-5", captain ? "앞문으로 달려간 민우가 형서에게 본 것을 전했다. “네 이름을 쓴다고?”"
                         : "민우가 골목을 달려가 불 켜진 집 문을 두드렸다. “동문 경비대장님을 찾아 주세요!”");
         late(Outcome.LOST_CART, "loan-road-8", door ? "짐꾼이 길목을 막았다. 민우는 더 멀리 물러나야 했다."
-                : "흙탕물이 골목을 가로질러 흘렀다. 바퀴 자국도 소리도 사라졌다.");
+                : "빗물이 골목을 가로질러 흘렀다. 바퀴에 묻었던 흙은 씻겨 나갔고 소리도 멀어졌다.");
     }
 
     private void hut(Beat b, Decision d) {

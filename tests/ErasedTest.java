@@ -82,6 +82,8 @@ final class ErasedTest {
             images.add(s.card().image);
             String line = s.card().text;
             assert !line.isBlank();
+            if (line.contains("흙 자국 두 줄")) assert s.card().image.equals("cart-trace-wet.webp");
+            if (line.contains("계단이 없는 강 쪽 길")) assert s.card().image.equals("cart-trace-shore.webp");
             if (line.contains("김도현")) assert grade == Grade.HIDDEN;
             if (line.contains("내가…… 지워")) assert grade == Grade.ERASED;
             if (line.contains("혹시…… 아버지")) assert s.scene21().end() == End.DENY;

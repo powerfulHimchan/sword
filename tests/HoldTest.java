@@ -30,6 +30,10 @@ final class HoldTest {
                 assert s.riverChoice == RiverChoice.UNRECORDED && s.landingChoice == LandingChoice.NONE;
                 for (String other : new String[]{"소담", "연우", "김 대원", "다섯 꽃잎", "나루지기", "도장"})
                     assert !s.dialogue().contains(other) : b + " leaked " + other;
+                // Stone floors no longer supply fresh physical wheel grooves.
+                assert !s.dialogue().contains("바퀴 자국") && !s.dialogue().contains("수레 자국") : b;
+                if (b == HOLD_RAMP_DOWN) assert s.dialogue().contains("등불이 사라진 쪽");
+                if (b == HOLD_HALL) assert s.dialogue().contains("돌바닥") && !s.dialogue().contains("수레");
                 // The exact earlier spoken order belongs only to LISTEN.
                 if (s.dialogue().contains("아래층으로 데려가라는 말")) {
                     assert previous.roadChoice == RoadChoice.LISTEN && b == HOLD_LISTEN;

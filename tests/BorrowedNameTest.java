@@ -71,6 +71,8 @@ final class BorrowedNameTest {
     private static String check(SecondMinu scene) {
         Card card = scene.card();
         assert !card.text.isBlank() && !card.image.contains("null");
+        if (card.text.contains("흙탕물 자국 두 줄")) assert card.image.equals("cart-trace-wet.webp");
+        if (card.image.equals("cellar-ruts.webp")) assert !card.text.contains("바퀴 자국");
         art.add(card.image);
         return card.text;
     }
