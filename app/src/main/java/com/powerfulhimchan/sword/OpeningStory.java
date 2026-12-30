@@ -338,12 +338,29 @@ final class OpeningStory {
         }
     }
 
+    // Scene 26: exact placement and knowledge at the next checkpoint.
+    enum RoadChoice {
+        UNRECORDED(null, null),
+        FOLLOW("문이 닫히기 전에 수레를 뒤따라 들어간다.", Beat.ROAD_FOLLOW),
+        LISTEN("왼쪽 샛길에 숨어 다른 길을 찾아본다.", Beat.ROAD_SIDE),
+        TIMEOUT(null, Beat.ROAD_MISSED);
+
+        final String label;
+        final Beat result;
+        RoadChoice(String label, Beat result) {
+            this.label = label;
+            this.result = result;
+        }
+    }
+
     enum LiftOutcome { PENDING, OPEN, BROKEN }
     enum StruggleOutcome { PENDING, FREE, HELD }
 
     enum TextKind { NARRATION, THOUGHT, DIALOGUE }
 
     enum Speaker {
+        ROAD_ESCORT("수레를 끄는 남자", null),
+        ROAD_KEEPER("문 앞의 남자", null),
         DARK_MAN("검은 옷의 남자", null),
         PARTNER("남자의 동료", null),
         SODAM("소담", "river-girl.webp"),
@@ -1006,6 +1023,12 @@ final class OpeningStory {
         CELLAR_TUNNEL("cellar-tunnel.webp", "어둠으로 이어지는 지하 통로"),
         CELLAR_CHOICE("cellar-choice.webp", "멀어지는 수레와 쪽문 아래의 그림자를 살피는 민우"),
         CELLAR_SHADOW("cellar-shadow.webp", "통로 모퉁이 너머로 달아나는 아이"),
+        ROAD_ALCOVE("road-alcove.webp", "돌기둥 뒤에 숨은 민우와 멈춘 수레"),
+        ROAD_GATE("road-gate.webp", "지하 통로의 나무 문을 지나가는 수레"),
+        ROAD_FORK("road-fork.webp", "열린 나무 문과 왼쪽 돌 아치의 샛길"),
+        ROAD_FOLLOW("road-follow.webp", "문 안으로 들어와 돌기둥 뒤에 몸을 숨긴 민우"),
+        ROAD_SIDE("road-side.webp", "닫힌 문 바깥의 왼쪽 샛길 앞 민우"),
+        ROAD_PASSAGE("road-passage.webp", "샛길 벽의 환기구에 귀를 기울이는 민우"),
         RIVER_TITLE("river-title.webp", "비 내리는 강 건너 숲에서 새어 나오는 작은 불빛"),
         RIVER_ALLEY("river-alley.webp", "강가로 열린 골목 끝에 멈춰 선 민우"),
         RIVER_HAT("river-hat.webp", "돌계단 위 물웅덩이에 떨어진 밀짚모자"),
@@ -6893,7 +6916,33 @@ final class OpeningStory {
         WORK_LATE(Landing.WORK_LATE),
         LANE_FOLLOW(Landing.LANE_FOLLOW),
         LANE_REPORT(Landing.LANE_REPORT),
-        LANE_LATE(Landing.LANE_LATE);
+        LANE_LATE(Landing.LANE_LATE),
+
+        // 3장 A · 26. 닫히는 문 (append to preserve existing enum ranges and saves)
+        ROAD_HALT(ChapterThreeA.ROAD_HALT),
+        ROAD_HIDE(ChapterThreeA.ROAD_HIDE),
+        ROAD_WORRY(ChapterThreeA.ROAD_WORRY),
+        ROAD_CAPTAIN(ChapterThreeA.ROAD_CAPTAIN),
+        ROAD_OPEN_GATE(ChapterThreeA.ROAD_OPEN_GATE),
+        ROAD_ORDER(ChapterThreeA.ROAD_ORDER),
+        ROAD_LOCK(ChapterThreeA.ROAD_LOCK),
+        ROAD_MOVING(ChapterThreeA.ROAD_MOVING),
+        ROAD_BRANCH(ChapterThreeA.ROAD_BRANCH),
+        ROAD_KEY_CHECK(ChapterThreeA.ROAD_KEY_CHECK),
+        ROAD_PICK(ChapterThreeA.ROAD_PICK),
+        ROAD_FOLLOW(ChapterThreeA.ROAD_FOLLOW),
+        ROAD_CLOSED(ChapterThreeA.ROAD_CLOSED),
+        ROAD_TURN_RIGHT(ChapterThreeA.ROAD_TURN_RIGHT),
+        ROAD_FOLLOW_END(ChapterThreeA.ROAD_FOLLOW_END),
+        ROAD_SIDE(ChapterThreeA.ROAD_SIDE),
+        ROAD_SIDE_LOCK(ChapterThreeA.ROAD_SIDE_LOCK),
+        ROAD_SIDE_PASS(ChapterThreeA.ROAD_SIDE_PASS),
+        ROAD_VENT(ChapterThreeA.ROAD_VENT),
+        ROAD_HEARD(ChapterThreeA.ROAD_HEARD),
+        ROAD_LISTEN_END(ChapterThreeA.ROAD_LISTEN_END),
+        ROAD_MISSED(ChapterThreeA.ROAD_MISSED),
+        ROAD_MISSED_HIDE(ChapterThreeA.ROAD_MISSED_HIDE),
+        ROAD_MISSED_END(ChapterThreeA.ROAD_MISSED_END);
 
         final Cut cut;
         final Speaker speaker;
@@ -6909,6 +6958,10 @@ final class OpeningStory {
         }
 
         Beat(Whistle line) {
+            this(line.cut, line.speaker, line.expression, line.dialogue);
+        }
+
+        Beat(ChapterThreeA line) {
             this(line.cut, line.speaker, line.expression, line.dialogue);
         }
 
@@ -7244,6 +7297,8 @@ final class OpeningStory {
                     default -> HIDDEN_TRUTH;
                 };
                 case EXIT_COPY -> story.cellarChoice == CellarChoice.CLOTH ? EXIT_CLOTH : EXIT_CLATTER;
+                case ROAD_END -> ROAD_HALT;
+                case ROAD_BRANCH -> story.cellarChoice == CellarChoice.CLOTH ? ROAD_KEY_CHECK : ROAD_PICK;
                 default -> isEnding() || hasChoices() || action() != null ? this : ORDER[ordinal() + 1];
             };
         }
@@ -7318,7 +7373,7 @@ final class OpeningStory {
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
                     || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
         }
 
         int timeLimitMs() {
@@ -7326,7 +7381,7 @@ final class OpeningStory {
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
                         FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
-                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, RIVER_CHOICE,
+                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, RIVER_CHOICE,
                         SODAM_CHOICE, REED_CHOICE, PIER_CHOICE -> 5_000;
                 default -> 0;
             };
@@ -7334,7 +7389,7 @@ final class OpeningStory {
 
         boolean isEnding() {
             return switch (this) {
-                case ROAD_END, MASK_END, SEEN_END -> true;
+                case MASK_END, SEEN_END, ROAD_FOLLOW_END, ROAD_LISTEN_END, ROAD_MISSED_END -> true;
                 case THREAD_UP, THREAD_BLOCK, BEACON_EXPOSED, BEACON_HILL, REPORT_GO, CHASE_SIGNAL,
                         DIVE_FAR, DIVE_CHASE, SHED_WATCH, SHED_LOST, SKIFF_FLOOD, WORK_ANGRY,
                         RUSE_GUARD, LOOP_LAND, LOOP_SPLIT, LOOP_WAIT, LOOP_BLOCK, LOOP_LOCATION,
@@ -7350,6 +7405,10 @@ final class OpeningStory {
 
         boolean isRiverChapter() {
             return this == RIVER_TITLE || this == ALARM_PURSUIT || isBetween(PURSUIT_CALL, LANE_LATE);
+        }
+
+        boolean isRoadChapter() {
+            return this == ROAD_END || isBetween(ROAD_HALT, ROAD_MISSED_END);
         }
 
         boolean isWarehouseChapter() {
@@ -8398,7 +8457,7 @@ final class OpeningStory {
         ROAD_TURN(Cut.CELLAR_WARN, "만복이 뒤를 돌아봤다. 민우를 알아본 순간 만복의 눈이 커졌다."),
         ROAD_WARN(Cut.CELLAR_WARN, Speaker.MANBOK, Expression.ANGRY, "오지 마!"),
         ROAD_TITLE(Cut.CELLAR_TUNNEL, "땅속에 숨겨진 길"),
-        ROAD_END(Cut.CELLAR_RUTS, "만복의 외침이 어두운 통로에 길게 울렸다."),
+        ROAD_END(Cut.CELLAR_WARN, "만복의 외침이 어두운 통로에 길게 울렸다."),
         MASK_OPEN(Cut.CELLAR_OPEN, "민우는 작업대에서 열쇠를 집어 들고 쪽문 밖으로 나섰다. 두 사람이 보이지 않도록 등 뒤로 문을 닫았다."),
         MASK_LATE(Cut.CELLAR_OPEN, Speaker.MESSENGER, Expression.TENSE, "왜 이렇게 오래 걸렸어?"),
         MASK_FILE(Cut.CELLAR_OPEN, Speaker.MINU, Expression.TENSE, "열쇠를 조금 더 손보느라고요."),
@@ -9150,6 +9209,47 @@ final class OpeningStory {
         }
     }
 
+    private enum ChapterThreeA {
+        ROAD_HALT(Cut.ROAD_ALCOVE, "만복의 외침을 듣자 수레를 끌던 남자가 걸음을 멈췄다. 민우는 얼른 돌기둥 뒤로 숨었다."),
+        ROAD_HIDE(Cut.ROAD_ALCOVE, "남자가 어둠 속을 한동안 살피다가 수레를 돌려세우지 않고 앞쪽으로 고개를 돌렸다."),
+        ROAD_WORRY(Cut.ROAD_ALCOVE, Speaker.MINU, Expression.TENSE, "아저씨는 나를 걱정해서 소리치신 거야. 저 사람한테 들키면 구해 드리기는커녕 나도 잡히겠지."),
+        ROAD_CAPTAIN(Cut.ROAD_ALCOVE, Speaker.MINU, Expression.TENSE, "대장님은 서진이와 뒤에 계셨는데……. 여기까지 오시기를 기다리면 수레를 놓치겠어."),
+        ROAD_OPEN_GATE(Cut.ROAD_GATE, "통로 끝의 나무 문이 열렸다. 문을 지키던 남자가 손짓했고 수레가 안으로 들어갔다."),
+        ROAD_ORDER(Cut.ROAD_GATE, Speaker.ROAD_ESCORT, Expression.NEUTRAL, "안쪽에서 이 사람을 기다리고 있어."),
+        ROAD_LOCK(Cut.ROAD_GATE, Speaker.ROAD_KEEPER, Expression.NEUTRAL, "가 봐. 이 문은 바로 잠글 테니까."),
+        ROAD_MOVING(Cut.ROAD_FORK, "수레의 등불이 멀어졌다. 문지기는 잠시 문 옆 벽 뒤로 돌아 자물쇠를 가지러 갔다."),
+        ROAD_BRANCH(Cut.ROAD_FORK, "민우는 문 가까이 다가갔다. 문 왼쪽에는 수레가 들어간 통로와 다른 좁은 샛길이 있었다."),
+        ROAD_KEY_CHECK(Cut.ROAD_FORK, Speaker.MINU, Expression.TENSE, "품에 있는 건 만들다 만 무기 창고 열쇠야. 저 문까지 열 수 있을지는 알 수 없어."),
+        ROAD_PICK(Cut.ROAD_FORK, "수레를 따라가려면 지금 문을 지나야 한다. 샛길로 가면 당장 들킬 위험은 줄지만 만복의 행방을 놓칠 수 있다."),
+        ROAD_FOLLOW(Cut.ROAD_FOLLOW, "문지기가 돌아오기 전에 민우는 재빨리 문 안으로 들어갔다. 가까운 돌기둥 뒤에 몸을 숨겼다."),
+        ROAD_CLOSED(Cut.ROAD_FOLLOW, "등 뒤에서 문이 닫히는 소리와 쇠걸쇠 소리가 났다. 이제 그대로 돌아가기는 어려울 것 같았다."),
+        ROAD_TURN_RIGHT(Cut.ROAD_FOLLOW, "수레 뒤쪽의 작은 등불이 오른쪽으로 굽은 통로를 향하고 있었다."),
+        ROAD_FOLLOW_END(Cut.ROAD_FOLLOW, Speaker.MINU, Expression.TENSE, "저쪽이야. 아저씨를 놓치지 않으려면 저 길로 가야 해."),
+        ROAD_SIDE(Cut.ROAD_SIDE, "민우는 왼쪽 샛길 입구로 물러났다. 곧 두꺼운 나무 문이 닫혔다."),
+        ROAD_SIDE_LOCK(Cut.ROAD_SIDE, "문지기가 쇠걸쇠를 채우고 멀어지는 발소리가 들렸다. 민우는 닫힌 문 앞에 다시 나왔다."),
+        ROAD_SIDE_PASS(Cut.ROAD_PASSAGE, "샛길로 조금 걸어 들어가자 옆 통로의 불빛이 가느다랗게 새어 나오는 벽 구멍이 보였다."),
+        ROAD_VENT(Cut.ROAD_PASSAGE, "바퀴 소리와 함께 벽 너머에서 남자의 목소리가 희미하게 들려왔다."),
+        ROAD_HEARD(Cut.ROAD_PASSAGE, Speaker.UNKNOWN_VOICE, Expression.NEUTRAL, "아래층으로 데려가. 다른 방은 아직 준비가 안 됐어."),
+        ROAD_LISTEN_END(Cut.ROAD_PASSAGE, Speaker.MINU, Expression.TENSE, "아래층? 아저씨를 말하는 걸까? 여기서 내려가는 길을 찾아봐야겠어."),
+        ROAD_MISSED(Cut.ROAD_SIDE, "민우가 망설이는 동안 문이 닫혀 버렸다. 수레를 끄는 소리도 멀어졌다."),
+        ROAD_MISSED_HIDE(Cut.ROAD_SIDE, "문지기의 발소리가 가까워지자 민우는 왼쪽 샛길 안으로 물러나 숨을 죽였다. 발소리가 멀어진 뒤 샛길 안쪽으로 조금 더 들어갔다."),
+        ROAD_MISSED_END(Cut.ROAD_PASSAGE, Speaker.MINU, Expression.TENSE, "놓쳐 버렸어. 이쪽으로 가면 어딘가 이어지는 길이 있을까?");
+
+        final Cut cut;
+        final Speaker speaker;
+        final Expression expression;
+        final String dialogue;
+        ChapterThreeA(Cut cut, String dialogue) {
+            this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue);
+        }
+        ChapterThreeA(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+            this.cut = cut;
+            this.speaker = speaker;
+            this.expression = expression;
+            this.dialogue = dialogue;
+        }
+    }
+
     Beat beat;
     Repair repair;
     PostChoice postChoice;
@@ -9174,6 +9274,7 @@ final class OpeningStory {
     CellarChoice cellarChoice = CellarChoice.UNRECORDED;
     LiftOutcome liftOutcome = LiftOutcome.PENDING;
     ExitChoice exitChoice = ExitChoice.UNRECORDED;
+    RoadChoice roadChoice = RoadChoice.UNRECORDED;
     SignalChoice signalChoice = SignalChoice.UNRECORDED;
     StruggleOutcome struggleOutcome = StruggleOutcome.PENDING;
     EntryChoice entryChoice = EntryChoice.UNRECORDED;
@@ -9343,6 +9444,49 @@ final class OpeningStory {
         }
     }
 
+    // Playtest shortcut replays an actual 2A route instead of fabricating a save.
+    void previewRoad(boolean collectKey) {
+        restart();
+        for (int i = 0; i < 5000 && beat != Beat.ROAD_HALT; i++) {
+            Beat current = beat;
+            switch (current) {
+                case CHOICE -> choose(Repair.GRIP);
+                case POST_CHOICE -> chooseAtPost(true);
+                case DIKE_CHOICE -> chooseAtDike(true);
+                case STOREHOUSE_CHOICE -> chooseAtStorehouse(StorehouseChoice.WINDOW);
+                case RESCUE_CHOICE -> chooseRescue(RescueChoice.THROW);
+                case OFFICE_CHOICE -> chooseAtOffice(OfficeChoice.CHASE);
+                case DUTY_CHOICE -> chooseDuty(Duty.WHEEL);
+                case WIND_CHOICE -> chooseGate(GateChoice.LOCK);
+                case BOAT_CHOICE -> chooseBoat(BoatChoice.SECURE);
+                case JUNCTION_CHOICE -> chooseAtJunction(JunctionChoice.POST);
+                case PAPER_CHOICE -> choosePaper(PaperChoice.TAKE);
+                case LEDGER_CHOICE -> chooseLedger(LedgerChoice.SHOW);
+                case ALARM_CHOICE -> chooseAlarm(AlarmChoice.WAREHOUSE);
+                case FIRE_CHOICE -> chooseFire(FireChoice.LURE);
+                case ESCORT_CHOICE -> chooseEscort(EscortChoice.REPORT);
+                case SEARCH_CHOICE -> chooseAlley(AlleyChoice.POUCH);
+                case SHADOW_CHOICE -> chooseAlley(AlleyChoice.WARN);
+                case APPROACH_CHOICE -> chooseAlley(AlleyChoice.DOOR);
+                case FORK_CHOICE -> chooseEmber(EmberChoice.REPORT);
+                case PEEK_CHOICE -> chooseEmber(EmberChoice.PEEK);
+                case BLADE_CHOICE -> chooseEmber(EmberChoice.SHOUT);
+                case SLICE_CHOICE -> chooseEntry(EntryChoice.KNOCK);
+                case HIDE_CHOICE -> chooseEntry(EntryChoice.RUN);
+                case FIGHT_CHOICE -> chooseEntry(EntryChoice.FOLLOW);
+                case HUSH_CHOICE -> chooseSignal(SignalChoice.CHASE);
+                case CELLAR_CHOICE -> chooseCellar(collectKey ? CellarChoice.CLOTH : CellarChoice.FOLLOW);
+                case EXIT_CHOICE -> chooseExit(ExitChoice.CART);
+                default -> {
+                    if (current.action() != null) finishAction(current, true);
+                    else beat = current.next(this);
+                }
+            }
+            if (beat == current) throw new IllegalStateException("Road preview stuck: " + current);
+        }
+        if (beat != Beat.ROAD_HALT) throw new IllegalStateException("Road preview missed the chapter");
+    }
+
     void previewLanding(LandingSample sample) {
         restart();
         repair = Repair.GRIP;
@@ -9437,6 +9581,12 @@ final class OpeningStory {
     void chooseExit(ExitChoice choice) {
         if (beat != Beat.EXIT_CHOICE || choice == ExitChoice.UNRECORDED) return;
         exitChoice = choice;
+        beat = choice.result;
+    }
+
+    void chooseRoad(RoadChoice choice) {
+        if (beat != Beat.ROAD_PICK || exitChoice != ExitChoice.CART || choice == RoadChoice.UNRECORDED) return;
+        roadChoice = choice;
         beat = choice.result;
     }
 
@@ -9736,7 +9886,7 @@ final class OpeningStory {
                     PEEK_WHO, BLADE_THINK, STUB_DAY, STUB_INK, STUB_DOUBT, STUB_GONE, STUB_WHO,
                     SLICE_THINK, SLICE_TRAIL, SLICE_LOST, SILL_NAME, SILL_JOB, SILL_FEAR,
                     HIDE_THINK, FIGHT_PAPER, TAIL_AGAIN, RUN_SAFE, LOST_PAIR, CELLAR_FLOWER,
-                    CELLAR_UNFINISHED, MASK_KNOW, PURSUIT_KNOW, PURSUIT_LOST, PURSUIT_RECOGNIZE,
+                    CELLAR_UNFINISHED, ROAD_WORRY, ROAD_CAPTAIN, ROAD_KEY_CHECK, ROAD_FOLLOW_END, ROAD_LISTEN_END, ROAD_MISSED_END, MASK_KNOW, PURSUIT_KNOW, PURSUIT_LOST, PURSUIT_RECOGNIZE,
                     PURSUIT_MANBOK, BANK_TREE, BANK_FOREST, BANK_SAVED, BANK_ADRIFT, BANK_WHEEL,
                     MAT_UNSURE -> TextKind.THOUGHT;
             default -> TextKind.DIALOGUE;
@@ -9899,6 +10049,7 @@ final class OpeningStory {
             };
         }
         if (riverChoice != RiverChoice.UNRECORDED) return Beat.RIVER_CHOICE;
+        if (roadChoice != RoadChoice.UNRECORDED) return Beat.ROAD_PICK;
         if (exitChoice != ExitChoice.UNRECORDED) return Beat.EXIT_CHOICE;
         if (cellarChoice != CellarChoice.UNRECORDED) return Beat.CELLAR_CHOICE;
         if (signalChoice != SignalChoice.UNRECORDED) return Beat.HUSH_CHOICE;
@@ -9925,6 +10076,11 @@ final class OpeningStory {
     boolean rewindChoice() {
         Beat target = previousChoice();
         if (target == null) return false;
+        if (target == Beat.ROAD_PICK) {
+            roadChoice = RoadChoice.UNRECORDED;
+            beat = target;
+            return true;
+        }
         if (target != Beat.EXIT_CHOICE && target != Beat.CELLAR_CHOICE) {
             struggleOutcome = StruggleOutcome.PENDING;
         }
@@ -10023,6 +10179,7 @@ final class OpeningStory {
         cellarChoice = CellarChoice.UNRECORDED;
         liftOutcome = LiftOutcome.PENDING;
         exitChoice = ExitChoice.UNRECORDED;
+        roadChoice = RoadChoice.UNRECORDED;
         crossedUnseen = false;
     }
 }

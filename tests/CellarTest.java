@@ -36,7 +36,7 @@ final class CellarTest {
             if (b.speaker == Speaker.SEOJIN) assert path.contains(HIDDEN_REAL);
             assert b.hasChoices() == (b == CELLAR_CHOICE || b == EXIT_CHOICE);
             assert b.timeLimitMs() == (b.hasChoices() ? 5000 : 0);
-            if (b.isEnding()) break;
+            if (b == ROAD_END || b.isEnding()) break;
             if (b == CELLAR_CHOICE) {
                 s.chooseCellar(first);
                 s.chooseCellar(CellarChoice.TIMEOUT);
@@ -78,7 +78,11 @@ final class CellarTest {
             case TIMEOUT -> SEEN_END;
             default -> throw new AssertionError();
         };
-        assert s.beat.next(s) == s.beat && s.exitChoice == last;
+        assert s.exitChoice == last;
+        if (last == ExitChoice.CART) {
+            assert !s.beat.isEnding() && s.beat.next(s) == ROAD_HALT;
+            RoadTest.from(s);
+        } else assert s.beat.isEnding() && s.beat.next(s) == s.beat;
         assert path.stream().filter(Beat::isTitle).count() == 1;
         OpeningStory redo = OpeningRoutesTest.resume(s);
         assert redo.rewindChoice() && redo.beat == EXIT_CHOICE;
@@ -136,6 +140,7 @@ final class CellarTest {
         missing.removeAll(visited);
         assert missing.isEmpty() : missing;
         assert routes == 26 * 3 * 2 * 3 : routes;
+        RoadTest.verify();
         System.out.println("PASS " + routes + " continuations, " + visited.size()
                 + " beats, alternating levers, search, clues, titles, saves and rewind");
     }
