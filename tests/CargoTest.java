@@ -50,7 +50,7 @@ final class CargoTest {
                         && copy.cargoChoice == s.cargoChoice && copy.dialogue().equals(line)
                         && copy.currentCut() == s.currentCut();
                 restores++;
-                if (b.isEnding()) break;
+                if (b.isScene28End()) break;
                 if (b == CARGO_PICK) {
                     s.chooseCargo(answer);
                     s.chooseCargo(CargoChoice.TIMEOUT);
@@ -73,7 +73,8 @@ final class CargoTest {
                 case TIMEOUT -> CARGO_TIMEOUT_END;
                 default -> throw new AssertionError();
             };
-            assert s.beat.next(s) == s.beat;
+            assert !s.beat.isEnding() && s.beat.next(s).isAnvilScene();
+            AnvilTest.from(s);
             OpeningStory back = OpeningRoutesTest.resume(s);
             assert back.previousChoice() == CARGO_PICK && back.rewindChoice();
             assert back.beat == CARGO_PICK && back.cargoChoice == CargoChoice.UNRECORDED;
@@ -113,6 +114,7 @@ final class CargoTest {
                 assert p.rewindChoice() && p.beat == HOLD_PICK;
             }
         }
+        AnvilTest.verify();
         System.out.printf("PASS scene 28: %d scene-27 entries, %d outcomes, %d restore checks, %d distinct beats, 9 preview combinations%n",
                 starts, endings, restores, all.size());
     }

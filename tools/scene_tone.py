@@ -70,7 +70,7 @@ def group(name):
  if name.startswith('repair/'):stem=stem.removesuffix('-grip').removesuffix('-scabbard')
  # A different bandage or possession must not introduce a new color cast.
  stem={'list-jaei-hurt':'list-jaei', 'paper-desk-hurt':'paper-desk',
-       'pass-lantern-hurt':'pass-lantern', 'river-meeting-bundle':'river-meeting', 'dawn-injured':'dawn-captain', 'road-gate':'road-fork', 'road-side':'road-fork', 'hold-cell':'hold-hall', 'hold-release':'hold-hall', 'hold-escape':'hold-hall', 'hold-guard':'hold-hall', 'hold-escort':'hold-hall', 'hold-suspect':'hold-hall', 'cargo-depart':'cargo-room', 'cargo-empty':'cargo-room', 'cargo-late':'cargo-room', 'cargo-open':'cargo-room', 'cargo-refuge':'cargo-room'}.get(stem,stem)
+       'pass-lantern-hurt':'pass-lantern', 'river-meeting-bundle':'river-meeting', 'dawn-injured':'dawn-captain', 'road-gate':'road-fork', 'road-side':'road-fork', 'hold-cell':'hold-hall', 'hold-release':'hold-hall', 'hold-escape':'hold-hall', 'hold-guard':'hold-hall', 'hold-escort':'hold-hall', 'hold-suspect':'hold-hall', 'cargo-depart':'cargo-room', 'cargo-empty':'cargo-room', 'cargo-late':'cargo-room', 'cargo-open':'cargo-room', 'cargo-refuge':'cargo-room', 'anvil-pair':'anvil-hall', 'anvil-closed':'anvil-hall', 'anvil-closed-pair':'anvil-hall', 'anvil-alone':'anvil-work', 'anvil-signal':'anvil-work', 'anvil-listen':'anvil-work'}.get(stem,stem)
  return 'scene:'+stem
 
 def read(p):

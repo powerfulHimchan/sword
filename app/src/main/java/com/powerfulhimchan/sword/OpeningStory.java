@@ -383,6 +383,21 @@ final class OpeningStory {
         }
     }
 
+    // Scene 29: Manbok's awareness and the timing clue remain independent of cargo/hold/road.
+    enum AnvilChoice {
+        UNRECORDED(null, null),
+        TALK("만복에게 조용히 말을 건다.", Beat.ANVIL_SIGNAL),
+        LISTEN("숨어서 남자가 시키는 일을 확인한다.", Beat.ANVIL_LISTEN),
+        TIMEOUT(null, Beat.ANVIL_LATE);
+
+        final String label;
+        final Beat result;
+        AnvilChoice(String label, Beat result) {
+            this.label = label;
+            this.result = result;
+        }
+    }
+
     enum LiftOutcome { PENDING, OPEN, BROKEN }
     enum StruggleOutcome { PENDING, FREE, HELD }
 
@@ -393,6 +408,7 @@ final class OpeningStory {
         DOSIK("도식", "dosik.webp"),
         CARGO_PORTER("보따리를 든 남자", null),
         CARGO_CONTACT("문 안의 남자", null),
+        ANVIL_KEEPER("작업실의 남자", null),
         HOLD_KEEPER("낯선 남자", null),
         ROAD_ESCORT("수레를 끄는 남자", null),
         ROAD_KEEPER("문 앞의 남자", null),
@@ -1081,6 +1097,14 @@ final class OpeningStory {
         CARGO_EMPTY("cargo-empty.webp", "짐꾼이 떠난 뒤 왼쪽 기둥과 닫힌 상자가 남은 빈 짐 보관 공간"),
         CARGO_OPEN("cargo-open.webp", "뚜껑을 들어 올려 상자 안의 접힌 경비대 옷을 확인하는 민우"),
         CARGO_LATE("cargo-late.webp", "안쪽 아치에서 다른 짐꾼이 들어와 상자를 향하는 모습"),
+        ANVIL_HALL("anvil-hall.webp", "왼쪽 작업실 문이 열려 있는 통로의 돌기둥 뒤에 숨은 민우"),
+        ANVIL_PAIR("anvil-pair.webp", "작업실 앞 같은 돌기둥 뒤에 함께 숨은 민우와 도식"),
+        ANVIL_WORK("anvil-work.webp", "열린 작업실 문으로 보이는 모루 앞의 만복과 감시자"),
+        ANVIL_ALONE("anvil-alone.webp", "감시자가 안쪽 방으로 잠시 들어가 만복만 남은 작업실"),
+        ANVIL_SIGNAL("anvil-signal.webp", "작업실로 들어온 민우와 연장을 내려놓고 속삭이는 만복"),
+        ANVIL_LISTEN("anvil-listen.webp", "작업대 앞으로 돌아온 감시자와 손을 멈추고 듣는 만복"),
+        ANVIL_CLOSED("anvil-closed.webp", "민우가 기둥 뒤에 숨고 왼쪽 작업실의 같은 나무문이 닫힌 통로"),
+        ANVIL_CLOSED_PAIR("anvil-closed-pair.webp", "민우와 도식이 함께 기둥 뒤에 숨어 있고 작업실 문이 닫힌 통로"),
         RIVER_TITLE("river-title.webp", "비 내리는 강 건너 숲에서 새어 나오는 작은 불빛"),
         RIVER_ALLEY("river-alley.webp", "강가로 열린 골목 끝에 멈춰 선 민우"),
         RIVER_HAT("river-hat.webp", "돌계단 위 물웅덩이에 떨어진 밀짚모자"),
@@ -7060,7 +7084,46 @@ final class OpeningStory {
         CARGO_INSPECT_END(ChapterThreeCargo.CARGO_INSPECT_END),
         CARGO_DELAY(ChapterThreeCargo.CARGO_DELAY),
         CARGO_OTHER(ChapterThreeCargo.CARGO_OTHER),
-        CARGO_TIMEOUT_END(ChapterThreeCargo.CARGO_TIMEOUT_END);
+        CARGO_TIMEOUT_END(ChapterThreeCargo.CARGO_TIMEOUT_END),
+
+        // 3장 A · 29. 다시 만난 스승
+        ANVIL_FROM_FOLLOW(ChapterThreeAnvil.ANVIL_FROM_FOLLOW),
+        ANVIL_FROM_INSPECT(ChapterThreeAnvil.ANVIL_FROM_INSPECT),
+        ANVIL_FROM_TIMEOUT(ChapterThreeAnvil.ANVIL_FROM_TIMEOUT),
+        ANVIL_BAY(ChapterThreeAnvil.ANVIL_BAY),
+        ANVIL_REJOIN(ChapterThreeAnvil.ANVIL_REJOIN),
+        ANVIL_ASK(ChapterThreeAnvil.ANVIL_ASK),
+        ANVIL_TELL_FOLLOW(ChapterThreeAnvil.ANVIL_TELL_FOLLOW),
+        ANVIL_TELL_INSPECT(ChapterThreeAnvil.ANVIL_TELL_INSPECT),
+        ANVIL_TELL_LATE(ChapterThreeAnvil.ANVIL_TELL_LATE),
+        ANVIL_TOGETHER(ChapterThreeAnvil.ANVIL_TOGETHER),
+        ANVIL_AGREE(ChapterThreeAnvil.ANVIL_AGREE),
+        ANVIL_HAMMER(ChapterThreeAnvil.ANVIL_HAMMER),
+        ANVIL_HINT_FOLLOW(ChapterThreeAnvil.ANVIL_HINT_FOLLOW),
+        ANVIL_HINT_OTHER(ChapterThreeAnvil.ANVIL_HINT_OTHER),
+        ANVIL_APPROACH(ChapterThreeAnvil.ANVIL_APPROACH),
+        ANVIL_PEER(ChapterThreeAnvil.ANVIL_PEER),
+        ANVIL_RECOGNIZE(ChapterThreeAnvil.ANVIL_RECOGNIZE),
+        ANVIL_HANDS(ChapterThreeAnvil.ANVIL_HANDS),
+        ANVIL_GUARD(ChapterThreeAnvil.ANVIL_GUARD),
+        ANVIL_ALONE(ChapterThreeAnvil.ANVIL_ALONE),
+        ANVIL_PICK(ChapterThreeAnvil.ANVIL_PICK),
+        ANVIL_SIGNAL(ChapterThreeAnvil.ANVIL_SIGNAL),
+        ANVIL_GREETING(ChapterThreeAnvil.ANVIL_GREETING),
+        ANVIL_MANBOK(ChapterThreeAnvil.ANVIL_MANBOK),
+        ANVIL_RESCUE(ChapterThreeAnvil.ANVIL_RESCUE),
+        ANVIL_WARN(ChapterThreeAnvil.ANVIL_WARN),
+        ANVIL_DELAY(ChapterThreeAnvil.ANVIL_DELAY),
+        ANVIL_PROMISE(ChapterThreeAnvil.ANVIL_PROMISE),
+        ANVIL_RETURN(ChapterThreeAnvil.ANVIL_RETURN),
+        ANVIL_TALK_END(ChapterThreeAnvil.ANVIL_TALK_END),
+        ANVIL_LISTEN(ChapterThreeAnvil.ANVIL_LISTEN),
+        ANVIL_DEADLINE(ChapterThreeAnvil.ANVIL_DEADLINE),
+        ANVIL_PEOPLE(ChapterThreeAnvil.ANVIL_PEOPLE),
+        ANVIL_REPLY(ChapterThreeAnvil.ANVIL_REPLY),
+        ANVIL_LISTEN_END(ChapterThreeAnvil.ANVIL_LISTEN_END),
+        ANVIL_LATE(ChapterThreeAnvil.ANVIL_LATE),
+        ANVIL_TIMEOUT_END(ChapterThreeAnvil.ANVIL_TIMEOUT_END);
 
         final Cut cut;
         final Speaker speaker;
@@ -7076,6 +7139,10 @@ final class OpeningStory {
         }
 
         Beat(Whistle line) {
+            this(line.cut, line.speaker, line.expression, line.dialogue);
+        }
+
+        Beat(ChapterThreeAnvil line) {
             this(line.cut, line.speaker, line.expression, line.dialogue);
         }
 
@@ -7435,6 +7502,20 @@ final class OpeningStory {
                 case HOLD_WATCH_END -> CARGO_WATCH_MOVE;
                 case HOLD_TIMEOUT_END -> CARGO_LATE_CALL;
                 case CARGO_RELEASE_READY, CARGO_WATCH_READY, CARGO_LATE_READY -> CARGO_ARRIVE;
+                case CARGO_FOLLOW_END -> ANVIL_FROM_FOLLOW;
+                case CARGO_INSPECT_END -> ANVIL_FROM_INSPECT;
+                case CARGO_TIMEOUT_END -> ANVIL_FROM_TIMEOUT;
+                case ANVIL_FROM_FOLLOW, ANVIL_FROM_INSPECT, ANVIL_FROM_TIMEOUT -> ANVIL_BAY;
+                case ANVIL_BAY -> story.holdChoice == HoldChoice.RELEASE ? ANVIL_REJOIN : ANVIL_HAMMER;
+                case ANVIL_ASK -> switch (story.cargoChoice) {
+                    case FOLLOW -> ANVIL_TELL_FOLLOW;
+                    case INSPECT -> ANVIL_TELL_INSPECT;
+                    case TIMEOUT -> ANVIL_TELL_LATE;
+                    default -> throw new IllegalStateException("Missing cargo decision");
+                };
+                case ANVIL_TELL_FOLLOW, ANVIL_TELL_INSPECT, ANVIL_TELL_LATE -> ANVIL_TOGETHER;
+                case ANVIL_HAMMER -> story.cargoChoice == CargoChoice.FOLLOW ? ANVIL_HINT_FOLLOW : ANVIL_HINT_OTHER;
+                case ANVIL_HINT_FOLLOW, ANVIL_HINT_OTHER -> ANVIL_APPROACH;
                 default -> isEnding() || hasChoices() || action() != null ? this : ORDER[ordinal() + 1];
             };
         }
@@ -7509,7 +7590,7 @@ final class OpeningStory {
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
                     || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
         }
 
         int timeLimitMs() {
@@ -7517,7 +7598,7 @@ final class OpeningStory {
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
                         FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
-                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, CARGO_PICK, RIVER_CHOICE,
+                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, CARGO_PICK, ANVIL_PICK, RIVER_CHOICE,
                         SODAM_CHOICE, REED_CHOICE, PIER_CHOICE -> 5_000;
                 default -> 0;
             };
@@ -7525,7 +7606,7 @@ final class OpeningStory {
 
         boolean isEnding() {
             return switch (this) {
-                case MASK_END, SEEN_END, CARGO_FOLLOW_END, CARGO_INSPECT_END, CARGO_TIMEOUT_END -> true;
+                case MASK_END, SEEN_END, ANVIL_TALK_END, ANVIL_LISTEN_END, ANVIL_TIMEOUT_END -> true;
                 case THREAD_UP, THREAD_BLOCK, BEACON_EXPOSED, BEACON_HILL, REPORT_GO, CHASE_SIGNAL,
                         DIVE_FAR, DIVE_CHASE, SHED_WATCH, SHED_LOST, SKIFF_FLOOD, WORK_ANGRY,
                         RUSE_GUARD, LOOP_LAND, LOOP_SPLIT, LOOP_WAIT, LOOP_BLOCK, LOOP_LOCATION,
@@ -7544,7 +7625,7 @@ final class OpeningStory {
         }
 
         boolean isRoadChapter() {
-            return this == ROAD_END || isBetween(ROAD_HALT, CARGO_TIMEOUT_END);
+            return this == ROAD_END || isBetween(ROAD_HALT, ANVIL_TIMEOUT_END);
         }
 
         boolean isScene26End() {
@@ -7553,6 +7634,14 @@ final class OpeningStory {
 
         boolean isScene27End() {
             return this == HOLD_RELEASE_END || this == HOLD_WATCH_END || this == HOLD_TIMEOUT_END;
+        }
+
+        boolean isScene28End() {
+            return this == CARGO_FOLLOW_END || this == CARGO_INSPECT_END || this == CARGO_TIMEOUT_END;
+        }
+
+        boolean isAnvilScene() {
+            return isBetween(ANVIL_FROM_FOLLOW, ANVIL_TIMEOUT_END);
         }
 
         boolean isCargoScene() {
@@ -9525,8 +9614,64 @@ final class OpeningStory {
         }
     }
 
+    /** Scene 29: an earned reunion and two distinct outcomes, or a missed chance. */
+    private enum ChapterThreeAnvil {
+        ANVIL_FROM_FOLLOW(Cut.CARGO_FOLLOW, "문 안쪽에서 다른 발소리가 들렸다. 민우는 더 다가가다간 남자들에게 들킬 것 같아 왔던 길로 돌아섰다."),
+        ANVIL_FROM_INSPECT(Cut.CARGO_EMPTY, "민우는 닫아 둔 상자와 보따리가 사라진 안쪽 아치를 번갈아 바라봤다. 다른 곳을 살피려면 저 길로 가야 할 것 같았다."),
+        ANVIL_FROM_TIMEOUT(Cut.CARGO_LATE, "민우는 새로 나타난 남자가 상자 곁을 살피고 안쪽 아치 너머로 돌아갈 때까지 숨을 죽였다."),
+        ANVIL_BAY(Cut.CARGO_EMPTY, "짐 보관 공간이 다시 조용해졌다. 민우는 입구 돌기둥 뒤에서 주변을 살폈다."),
+        ANVIL_REJOIN(Cut.CARGO_REFUGE, "민우는 약속한 대로 왼쪽 상자 뒤의 어두운 자리로 돌아왔다. 도식은 여전히 그곳에 숨어 있었다."),
+        ANVIL_ASK(Cut.CARGO_REFUGE, Speaker.DOSIK, Expression.TENSE, "어떻게 됐어요? 밖으로 나갈 길을 찾았나요?"),
+        ANVIL_TELL_FOLLOW(Cut.CARGO_REFUGE, Speaker.MINU, Expression.TENSE, "동문 쪽으로 짐을 보내고 대장장이는 작업실에 남겨 둔다는 말을 들었어요. 밖으로 나가는 길은 아직 모르겠어요."),
+        ANVIL_TELL_INSPECT(Cut.CARGO_REFUGE, Speaker.MINU, Expression.TENSE, "저 상자에 경비대 옷이 들어 있었어요. 그런데 여기서 어디로 나가야 할지는 모르겠어요."),
+        ANVIL_TELL_LATE(Cut.CARGO_REFUGE, Speaker.MINU, Expression.TENSE, "다른 남자가 돌아와서 아무것도 확인하지 못했어요. 밖으로 나가는 길도 아직 몰라요."),
+        ANVIL_TOGETHER(Cut.CARGO_REFUGE, Speaker.MINU, Expression.TENSE, "계속 여기 혼자 계시면 위험할 것 같아요. 이제 저와 함께 움직여요. 발소리 나지 않게 조심하세요."),
+        ANVIL_AGREE(Cut.CARGO_REFUGE, Speaker.DOSIK, Expression.NEUTRAL, "알겠어요. 바로 뒤에서 따라갈게요."),
+        ANVIL_HAMMER(Cut.CARGO_EMPTY, "안쪽 아치 너머에서 쇠를 두드리는 듯한 소리가 일정한 간격으로 들려왔다."),
+        ANVIL_HINT_FOLLOW(Cut.CARGO_EMPTY, Speaker.MINU, Expression.TENSE, "아까 대장장이를 작업실에 남겨 둔다고 했지. 소리가 나는 곳이 그 작업실일까?"),
+        ANVIL_HINT_OTHER(Cut.CARGO_EMPTY, Speaker.MINU, Expression.TENSE, "망치질 소리 같은데. 혹시 만복 아저씨가 저쪽에 계실까?"),
+        ANVIL_APPROACH(Cut.ANVIL_HALL, "민우는 안쪽 아치를 지나 굽은 길을 따라갔다. 왼쪽의 열린 나무문 안에서 불빛과 망치 소리가 새어 나왔다."),
+        ANVIL_PEER(Cut.ANVIL_WORK, "민우는 돌기둥 뒤에서 문 가까이로 살금살금 다가갔다. 열린 문짝 뒤에서 안을 엿보니 한 사람이 모루 앞에 서 있었다."),
+        ANVIL_RECOGNIZE(Cut.ANVIL_WORK, Speaker.MINU, Expression.SURPRISED, "만복 아저씨!"),
+        ANVIL_HANDS(Cut.ANVIL_WORK, "만복의 두 손은 풀려 있었지만, 작업대 곁에 서 있는 남자가 그를 지켜보고 있었다."),
+        ANVIL_GUARD(Cut.ANVIL_WORK, Speaker.ANVIL_KEEPER, Expression.NEUTRAL, "잠깐 가져올 게 있어. 계속 해. 자리 뜨지 말고."),
+        ANVIL_ALONE(Cut.ANVIL_ALONE, "남자가 안쪽 문으로 들어갔다. 작업실 안에는 잠시 만복만 남았다."),
+        ANVIL_PICK(Cut.ANVIL_ALONE, "남자가 돌아오기 전 만복과 이야기할 틈이 생겼다. 말을 걸면 바로 물러나야 한다. 숨어 기다리면 남자의 지시를 들을 수 있지만 대화할 기회를 놓친다."),
+        ANVIL_SIGNAL(Cut.ANVIL_SIGNAL, "민우가 문 안으로 들어서며 만복을 작게 불렀다. 만복은 쇠붙이를 화덕에 넣고 연장을 내려놓았다."),
+        ANVIL_GREETING(Cut.ANVIL_SIGNAL, Speaker.MINU, Expression.TENSE, "아저씨, 저예요. 민우요!"),
+        ANVIL_MANBOK(Cut.ANVIL_SIGNAL, Speaker.MANBOK, Expression.SURPRISED, "민우야! 너까지 여기서 잡히면 안 된다. 어서 나가거라."),
+        ANVIL_RESCUE(Cut.ANVIL_SIGNAL, Speaker.MINU, Expression.TENSE, "같이 나가요. 제가 앞장설게요."),
+        ANVIL_WARN(Cut.ANVIL_SIGNAL, Speaker.MANBOK, Expression.TENSE, "저 사람들이 수시로 드나든다. 내가 사라지면 이곳에 갇힌 다른 사람들도 위험해질 거야."),
+        ANVIL_DELAY(Cut.ANVIL_SIGNAL, Speaker.MANBOK, Expression.TENSE, "내가 일을 늦춰 시간을 벌어 볼게. 너는 밖으로 나가서 대장님께 이곳을 알려 다오."),
+        ANVIL_PROMISE(Cut.ANVIL_SIGNAL, Speaker.MINU, Expression.TENSE, "네. 꼭 돌아올게요."),
+        ANVIL_RETURN(Cut.ANVIL_HALL, "안쪽 방에서 발소리가 들렸다. 민우는 얼른 문 밖으로 나와 돌기둥 뒤에 다시 몸을 숨겼다."),
+        ANVIL_TALK_END(Cut.ANVIL_HALL, Speaker.MINU, Expression.TENSE, "아저씨는 내가 찾아온 걸 아셔. 당장 모시고 나오지는 못했지만 약속대로 도움을 불러야 해."),
+        ANVIL_LISTEN(Cut.ANVIL_LISTEN, "민우가 문짝 뒤에 숨어 기다리자 남자가 안쪽 방에서 돌아왔다. 작은 나무 상자를 작업대에 놓고 만복을 향했다."),
+        ANVIL_DEADLINE(Cut.ANVIL_LISTEN, Speaker.ANVIL_KEEPER, Expression.NEUTRAL, "새벽 종이 울리기 전까지 맡긴 일을 끝내. 짐부터 올려 보내야 하니까."),
+        ANVIL_PEOPLE(Cut.ANVIL_LISTEN, Speaker.MANBOK, Expression.TENSE, "나와 여기 갇힌 다른 사람들은 어떻게 되는 거요?"),
+        ANVIL_REPLY(Cut.ANVIL_LISTEN, Speaker.ANVIL_KEEPER, Expression.NEUTRAL, "너희는 위에서 다시 부를 때까지 여기 있어."),
+        ANVIL_LISTEN_END(Cut.ANVIL_HALL, "민우는 다시 돌기둥 뒤로 물러났다. 새벽 종이 울리기 전에 짐이 먼저 나간다는 사실을 확인했다. 만복은 민우가 왔다는 것을 아직 몰랐다."),
+        ANVIL_LATE(Cut.ANVIL_CLOSED, "민우가 망설이는 사이 남자가 안쪽 방에서 돌아왔다. 민우는 돌기둥 뒤로 물러났고, 남자는 열린 문을 닫아 버렸다."),
+        ANVIL_TIMEOUT_END(Cut.ANVIL_CLOSED, Speaker.MINU, Expression.TENSE, "만복 아저씨가 여기 계신 건 확인했지만 말을 걸지 못했어. 다시 기회를 찾아야 해.");
+
+        final Cut cut;
+        final Speaker speaker;
+        final Expression expression;
+        final String dialogue;
+        ChapterThreeAnvil(Cut cut, String dialogue) {
+            this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue);
+        }
+        ChapterThreeAnvil(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+            this.cut = cut;
+            this.speaker = speaker;
+            this.expression = expression;
+            this.dialogue = dialogue;
+        }
+    }
+
     HoldChoice holdChoice = HoldChoice.UNRECORDED;
     CargoChoice cargoChoice = CargoChoice.UNRECORDED;
+    AnvilChoice anvilChoice = AnvilChoice.UNRECORDED;
     SignalChoice signalChoice = SignalChoice.UNRECORDED;
     StruggleOutcome struggleOutcome = StruggleOutcome.PENDING;
     EntryChoice entryChoice = EntryChoice.UNRECORDED;
@@ -9766,6 +9911,19 @@ final class OpeningStory {
             throw new IllegalStateException("Cargo preview missed route");
     }
 
+    void previewAnvil(RoadChoice route, HoldChoice hold, CargoChoice cargo) {
+        if (cargo == CargoChoice.UNRECORDED) throw new IllegalArgumentException();
+        previewCargo(route, hold);
+        for (int i = 0; i < 100 && !beat.isAnvilScene(); i++) {
+            Beat prior = beat;
+            if (beat == Beat.CARGO_PICK) chooseCargo(cargo);
+            else beat = beat.next(this);
+            if (beat == prior) throw new IllegalStateException("Anvil preview stuck: " + prior);
+        }
+        if (!beat.isAnvilScene() || cargoChoice != cargo || holdChoice != hold || roadChoice != route)
+            throw new IllegalStateException("Anvil preview missed route");
+    }
+
     void previewLanding(LandingSample sample) {
         restart();
         repair = Repair.GRIP;
@@ -9881,6 +10039,14 @@ final class OpeningStory {
                 || roadChoice == RoadChoice.UNRECORDED || holdChoice == HoldChoice.UNRECORDED
                 || choice == CargoChoice.UNRECORDED) return;
         cargoChoice = choice;
+        beat = choice.result;
+    }
+
+    void chooseAnvil(AnvilChoice choice) {
+        if (beat != Beat.ANVIL_PICK || exitChoice != ExitChoice.CART
+                || roadChoice == RoadChoice.UNRECORDED || holdChoice == HoldChoice.UNRECORDED
+                || cargoChoice == CargoChoice.UNRECORDED || choice == AnvilChoice.UNRECORDED) return;
+        anvilChoice = choice;
         beat = choice.result;
     }
 
@@ -10075,6 +10241,11 @@ final class OpeningStory {
                 && struggleOutcome == StruggleOutcome.HELD) {
             return entryChoice == EntryChoice.CLIMB ? Cut.WITNESS_WRIST : Cut.WITNESS_SLEEVE;
         }
+        // The rescued man is only free and present after scene-27 RELEASE.
+        if (holdChoice == HoldChoice.RELEASE && (beat == Beat.ANVIL_HAMMER
+                || beat == Beat.ANVIL_HINT_FOLLOW || beat == Beat.ANVIL_HINT_OTHER)) return Cut.CARGO_REFUGE;
+        if (holdChoice == HoldChoice.RELEASE && beat.cut == Cut.ANVIL_HALL) return Cut.ANVIL_PAIR;
+        if (holdChoice == HoldChoice.RELEASE && beat.cut == Cut.ANVIL_CLOSED) return Cut.ANVIL_CLOSED_PAIR;
         // Preserve damage, location and possessions when different paths share a beat.
         return switch (beat.cut) {
             case WITNESS_PASS -> porterKeptBundle() ? beat.cut : Cut.WITNESS_PASS_EMPTY;
@@ -10180,7 +10351,7 @@ final class OpeningStory {
                     PEEK_WHO, BLADE_THINK, STUB_DAY, STUB_INK, STUB_DOUBT, STUB_GONE, STUB_WHO,
                     SLICE_THINK, SLICE_TRAIL, SLICE_LOST, SILL_NAME, SILL_JOB, SILL_FEAR,
                     HIDE_THINK, FIGHT_PAPER, TAIL_AGAIN, RUN_SAFE, LOST_PAIR, CELLAR_FLOWER,
-                    CELLAR_UNFINISHED, ROAD_WORRY, ROAD_CAPTAIN, ROAD_KEY_CHECK, ROAD_FOLLOW_END, ROAD_LISTEN_END, ROAD_MISSED_END, HOLD_WHO, HOLD_TIMEOUT_END, CARGO_WATCH_THINK, CARGO_LATE_THINK, CARGO_FOLLOW_END, CARGO_UNIFORM, CARGO_TIMEOUT_END, MASK_KNOW, PURSUIT_KNOW, PURSUIT_LOST, PURSUIT_RECOGNIZE,
+                    CELLAR_UNFINISHED, ROAD_WORRY, ROAD_CAPTAIN, ROAD_KEY_CHECK, ROAD_FOLLOW_END, ROAD_LISTEN_END, ROAD_MISSED_END, HOLD_WHO, HOLD_TIMEOUT_END, CARGO_WATCH_THINK, CARGO_LATE_THINK, CARGO_FOLLOW_END, CARGO_UNIFORM, CARGO_TIMEOUT_END, ANVIL_HINT_FOLLOW, ANVIL_HINT_OTHER, ANVIL_RECOGNIZE, ANVIL_TALK_END, ANVIL_TIMEOUT_END, MASK_KNOW, PURSUIT_KNOW, PURSUIT_LOST, PURSUIT_RECOGNIZE,
                     PURSUIT_MANBOK, BANK_TREE, BANK_FOREST, BANK_SAVED, BANK_ADRIFT, BANK_WHEEL,
                     MAT_UNSURE -> TextKind.THOUGHT;
             default -> TextKind.DIALOGUE;
@@ -10193,6 +10364,21 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            case ANVIL_APPROACH -> holdChoice == HoldChoice.RELEASE
+                    ? "민우와 도식은 안쪽 아치를 지나 굽은 길을 따라갔다. 왼쪽의 열린 나무문 안에서 불빛과 망치 소리가 새어 나왔다."
+                    : beat.dialogue;
+            case ANVIL_PEER -> holdChoice == HoldChoice.RELEASE
+                    ? "도식에게 기둥 뒤에서 잠시 기다리라고 손짓한 민우는 문 가까이 다가갔다. 열린 문짝 뒤에서 안을 엿보니 한 사람이 모루 앞에 서 있었다."
+                    : beat.dialogue;
+            case ANVIL_RETURN -> holdChoice == HoldChoice.RELEASE
+                    ? "안쪽 방에서 발소리가 들렸다. 민우는 얼른 문 밖으로 나와 도식이 기다리는 돌기둥 뒤에 몸을 숨겼다."
+                    : beat.dialogue;
+            case ANVIL_LISTEN_END -> holdChoice == HoldChoice.RELEASE
+                    ? "민우는 도식이 기다리는 돌기둥 뒤로 물러났다. 새벽 종이 울리기 전에 짐이 먼저 나간다는 사실을 확인했다. 만복은 민우가 왔다는 것을 아직 몰랐다."
+                    : beat.dialogue;
+            case ANVIL_LATE -> holdChoice == HoldChoice.RELEASE
+                    ? "민우가 망설이는 사이 남자가 안쪽 방에서 돌아왔다. 민우는 도식이 기다리는 기둥 뒤로 물러났고, 남자는 문을 닫아 버렸다."
+                    : beat.dialogue;
             // A saved boat is still at the original pier, not at the fishermen's landing.
             case FERRY_LATE -> canCrossByBoat()
                     ? "처마에서 쏟아진 물이 흙바닥의 그림을 지웠다. 나루로 내려가는 돌계단이 잠겼다는 외침이 들렸다."
@@ -10343,6 +10529,7 @@ final class OpeningStory {
             };
         }
         if (riverChoice != RiverChoice.UNRECORDED) return Beat.RIVER_CHOICE;
+        if (anvilChoice != AnvilChoice.UNRECORDED) return Beat.ANVIL_PICK;
         if (cargoChoice != CargoChoice.UNRECORDED) return Beat.CARGO_PICK;
         if (holdChoice != HoldChoice.UNRECORDED) return Beat.HOLD_PICK;
         if (roadChoice != RoadChoice.UNRECORDED) return Beat.ROAD_PICK;
@@ -10372,6 +10559,11 @@ final class OpeningStory {
     boolean rewindChoice() {
         Beat target = previousChoice();
         if (target == null) return false;
+        if (target == Beat.ANVIL_PICK) {
+            anvilChoice = AnvilChoice.UNRECORDED;
+            beat = target;
+            return true;
+        }
         if (target == Beat.CARGO_PICK) {
             cargoChoice = CargoChoice.UNRECORDED;
             beat = target;
@@ -10488,6 +10680,7 @@ final class OpeningStory {
         roadChoice = RoadChoice.UNRECORDED;
         holdChoice = HoldChoice.UNRECORDED;
         cargoChoice = CargoChoice.UNRECORDED;
+        anvilChoice = AnvilChoice.UNRECORDED;
         crossedUnseen = false;
     }
 }
