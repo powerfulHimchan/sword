@@ -1,0 +1,129 @@
+# East Asian underground architectural continuity review — 2026-12-30
+
+Base: d5a7792, chapter 3A scene 31. User noted that above-ground timber/tile buildings were East Asian while subterranean scenes resembled European vaulted dungeons.
+
+## Design and scope
+- Reviewed visual contact sheets of all 1,217 root-level artwork files and checked repair/motion asset inventories. Replaced **111** affected underground illustrations and motion frames, spanning the earlier branching chapters as well as chapter 3A scenes 26–31. No unrelated above-ground pictures were revised.
+- Unified squared timber lintels, heavy transverse timber roof supports, low stone ceilings and masonry walls, restrained wooden framing, and rectangular wood-framed amber lanterns, using the existing village's architectural vocabulary. Rounded utilitarian forge mouths and outdoor bridge arches may remain.
+- Retained practical stone corridors, stone stairs, side recesses, door/opening locations, carts, wooden crates, uniforms, lamps, guards, companion states, and functional iron hinges/locks. The concealed crawl gap remains plain masonry; protected clues, including key details and exact Korean text, are not reconstructed.
+- Updated the lines describing the formerly round underground arches to refer to their new rectangular openings/side passages. No choices, timers, save fields, story knowledge or locations were added or removed.
+- Corrected issues found while reviewing generated panels: cargo passage had an unintended door; restored open entrance. Reinstated corridor bend, workshop staircase and actual crate hiding place. Restored the cart and door shadows in the decision cut; corrected descending stair direction, gate prop contact, and removed spurious upper-shelf fires. Rechecked the scene 30–31 corridor width, opening/closing states, feet on upper landing and captive count. Updated the five handle interaction frames in the same design as source and result cuts.
+- Cut each generated sheet into separate original-sized RGB WebP game assets; no runtime overlay. Updated color calibration for related cuts and animation groups. Source geometry and asset references retained, no unrequested APK build.
+
+## Changed artworks
+- anvil-alone.webp
+- anvil-closed.webp
+- anvil-closed-pair.webp
+- anvil-hall.webp
+- anvil-listen.webp
+- anvil-pair.webp
+- anvil-signal.webp
+- anvil-work.webp
+- back-forge-6.webp
+- back-forge-8.webp
+- back-forge-9.webp
+- call-roll-4.webp
+- call-support.webp
+- call-wall-2.webp
+- call-wall-9.webp
+- cargo-depart.webp
+- cargo-empty.webp
+- cargo-follow.webp
+- cargo-late.webp
+- cargo-open.webp
+- cargo-refuge.webp
+- cargo-room.webp
+- cargo-watch.webp
+- cellar-banner.webp
+- cellar-bound.webp
+- cellar-boy.webp
+- cellar-break.webp
+- cellar-calm.webp
+- cellar-caught.webp
+- cellar-choice.webp
+- cellar-descent.webp
+- cellar-file.webp
+- cellar-forge.webp
+- cellar-gate.webp
+- cellar-give.webp
+- cellar-hands.webp
+- cellar-hide.webp
+- cellar-holder.webp
+- cellar-locks.webp
+- cellar-open.webp
+- cellar-point.webp
+- cellar-prop.webp
+- cellar-pull.webp
+- cellar-raid.webp
+- cellar-run.webp
+- cellar-ruts.webp
+- cellar-shadow.webp
+- cellar-side.webp
+- cellar-sleeve.webp
+- cellar-think.webp
+- cellar-three.webp
+- cellar-tunnel.webp
+- cellar-turn.webp
+- cellar-twins.webp
+- cellar-warn.webp
+- dawn-fork.webp
+- dawn-kim.webp
+- dawn-stamp.webp
+- echo-arch-1.webp
+- echo-arch-2.webp
+- echo-arch-3.webp
+- echo-arch-4.webp
+- echo-paths-1.webp
+- echo-paths-2.webp
+- echo-paths-7.webp
+- echo-vault-3.webp
+- echo-vault-4.webp
+- echo-vault-7.webp
+- echo-vault-8.webp
+- effort-handles-0.webp
+- effort-handles-1.webp
+- effort-handles-2.webp
+- effort-handles-mid-0.webp
+- effort-handles-mid-1.webp
+- gone-cell-1.webp
+- gone-cell-4.webp
+- gone-cell-8.webp
+- gone-redo-1.webp
+- hold-cell.webp
+- hold-escape.webp
+- hold-escort.webp
+- hold-guard.webp
+- hold-hall.webp
+- hold-ramp.webp
+- hold-release.webp
+- hold-stairs.webp
+- hold-suspect.webp
+- loan-cellar-1.webp
+- loan-cellar-5.webp
+- loan-cellar-6.webp
+- loan-cellar-7.webp
+- loan-cellar-8.webp
+- loan-cellar-9.webp
+- outlet-clear.webp
+- outlet-clear-pair.webp
+- outlet-dosik-go.webp
+- outlet-late.webp
+- outlet-late-pair.webp
+- outlet-pair.webp
+- outlet-solo.webp
+- outlet-stay.webp
+- passage-cell.webp
+- passage-hall.webp
+- passage-hall-empty.webp
+- passage-stairs.webp
+- road-alcove.webp
+- road-follow.webp
+- road-fork.webp
+- road-gate.webp
+- road-passage.webp
+- road-side.webp
+
+## Verification
+- All 16 runnable Java regression test classes passed, including scene 31's 113,724 branch outcomes and 707,616 saved-state restores.
+- AAPT2 resource compile/link, Java 17 source compile and D8 passed. All 1,357 WebP files decoded, and all 111 replacements retained original dimensions and RGB encoding.
+- Actual device execution was not performed. Root-level WebP size reduced by 2,142,188 bytes.

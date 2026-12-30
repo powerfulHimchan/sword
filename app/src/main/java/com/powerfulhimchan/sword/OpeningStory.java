@@ -1123,7 +1123,7 @@ final class OpeningStory {
         CELLAR_SHADOW("cellar-shadow.webp", "통로 모퉁이 너머로 달아나는 아이"),
         ROAD_ALCOVE("road-alcove.webp", "돌기둥 뒤에 숨은 민우와 멈춘 수레"),
         ROAD_GATE("road-gate.webp", "지하 통로의 나무 문을 지나가는 수레"),
-        ROAD_FORK("road-fork.webp", "열린 나무 문과 왼쪽 돌 아치의 샛길"),
+        ROAD_FORK("road-fork.webp", "열린 나무 문과 왼쪽 네모난 입구의 샛길"),
         ROAD_FOLLOW("road-follow.webp", "문 안으로 들어와 돌기둥 뒤에 몸을 숨긴 민우"),
         ROAD_SIDE("road-side.webp", "닫힌 문 바깥의 왼쪽 샛길 앞 민우"),
         ROAD_PASSAGE("road-passage.webp", "샛길 벽의 환기구에 귀를 기울이는 민우"),
@@ -1139,12 +1139,12 @@ final class OpeningStory {
         CARGO_REFUGE("cargo-refuge.webp", "짐 상자 뒤의 어두운 공간에 함께 몸을 숨긴 민우와 풀려난 남자"),
         CARGO_WATCH("cargo-watch.webp", "다른 나무문으로 들어가는 갇혀 있던 사람과 감시자를 지켜보는 민우"),
         CARGO_ROOM("cargo-room.webp", "왼쪽 돌기둥에 숨은 민우와 오른쪽 닫힌 상자 곁의 보따리를 든 남자"),
-        CARGO_DEPART("cargo-depart.webp", "보따리를 든 남자가 안쪽 아치로 멀어지는 짐 보관 공간"),
+        CARGO_DEPART("cargo-depart.webp", "보따리를 든 남자가 안쪽 통로 입구로 멀어지는 짐 보관 공간"),
         CARGO_FOLLOW("cargo-follow.webp", "다른 통로의 열린 문 앞에서 이야기하는 두 남자와 숨어서 듣는 민우"),
         CARGO_EMPTY("cargo-empty.webp", "짐꾼이 떠난 뒤 왼쪽 기둥과 닫힌 상자가 남은 빈 짐 보관 공간"),
         CARGO_OPEN("cargo-open.webp", "뚜껑을 들어 올려 상자 안의 접힌 경비대 옷을 확인하는 민우"),
-        CARGO_LATE("cargo-late.webp", "안쪽 아치에서 다른 짐꾼이 들어와 상자를 향하는 모습"),
-        ANVIL_HALL("anvil-hall.webp", "작업실 옆 아치형 입구가 있는 빈방 안쪽에 숨은 민우"),
+        CARGO_LATE("cargo-late.webp", "안쪽 통로 입구에서 다른 짐꾼이 들어와 상자를 향하는 모습"),
+        ANVIL_HALL("anvil-hall.webp", "작업실 옆 네모난 입구가 있는 빈방 안쪽에 숨은 민우"),
         ANVIL_PAIR("anvil-pair.webp", "작업실 옆 문 없는 작은 빈방 안쪽에 함께 숨은 민우와 도식"),
         ANVIL_WORK("anvil-work.webp", "열린 작업실 문으로 보이는 모루 앞의 만복과 감시자"),
         ANVIL_ALONE("anvil-alone.webp", "감시자가 안쪽 방으로 잠시 들어가 만복만 남은 작업실"),
@@ -9658,7 +9658,7 @@ final class OpeningStory {
         HOLD_LISTEN_STEPS(Cut.HOLD_STAIRS, "샛길을 조금 더 걸어가자 아래로 이어지는 좁은 돌계단이 나타났다."),
         HOLD_MISSED(Cut.ROAD_PASSAGE, "수레를 놓친 민우는 혹시 샛길이 다른 통로로 이어지는지 확인하려고 조심스레 걸음을 옮겼다."),
         HOLD_MISSED_STEPS(Cut.HOLD_STAIRS, "샛길 끝에서 희미한 불빛이 올라왔다. 가까이 다가가니 아래로 이어지는 돌계단이 보였다."),
-        HOLD_STAIRS_DOWN(Cut.HOLD_STAIRS, "민우가 계단을 내려가자 문 없는 돌 아치가 넓은 통로로 이어져 있었다."),
+        HOLD_STAIRS_DOWN(Cut.HOLD_STAIRS, "민우가 계단을 내려가자 나무 들보를 얹은 문 없는 입구가 보였다. 그 너머로 넓은 통로가 이어졌다."),
         HOLD_HALL(Cut.HOLD_HALL, "민우는 아래쪽의 넓은 지하 통로를 살폈다. 돌바닥은 군데군데 닳아 있었고 통로는 오른쪽으로 굽어 있었다."),
         HOLD_TRACK(Cut.HOLD_HALL, "왼쪽 벽에는 작은 창이 달린 나무문이 있었다. 그 안에서 낮은 목소리가 들려왔다."),
         HOLD_CALL(Cut.HOLD_HALL, Speaker.UNKNOWN_VOICE, Expression.TENSE, "거기…… 밖에 누구 있나요?"),
@@ -9675,8 +9675,8 @@ final class OpeningStory {
         HOLD_RELEASE_END(Cut.HOLD_ESCAPE, "민우는 남자와 함께 숨을 죽였다. 수레를 계속 뒤쫓지는 못했지만 갇혀 있던 사람 한 명을 꺼내는 데는 성공했다."),
         HOLD_WATCH(Cut.HOLD_GUARD, "민우는 돌기둥 뒤로 물러났다. 낯선 남자 하나가 굽은 통로에서 나타나 문 앞에 멈췄다."),
         HOLD_ORDER(Cut.HOLD_GUARD, Speaker.HOLD_KEEPER, Expression.NEUTRAL, "나와. 저쪽 끝 방으로 가야 해."),
-        HOLD_TRANSFER(Cut.HOLD_ESCORT, "남자가 막대를 빼내 벽 쪽에 내려놓았다. 방에서 나온 사람을 앞세우고 오른쪽 아치 쪽으로 걸어갔다."),
-        HOLD_WATCH_END(Cut.HOLD_ESCORT, "민우는 두 사람이 오른쪽 아치 쪽으로 향하는 것을 확인했다. 그 사람은 여전히 남자의 감시를 받고 있었다."),
+        HOLD_TRANSFER(Cut.HOLD_ESCORT, "남자가 막대를 빼내 벽 쪽에 내려놓았다. 방에서 나온 사람을 앞세우고 오른쪽 통로 쪽으로 걸어갔다."),
+        HOLD_WATCH_END(Cut.HOLD_ESCORT, "민우는 두 사람이 오른쪽 통로 쪽으로 향하는 것을 확인했다. 그 사람은 여전히 남자의 감시를 받고 있었다."),
         HOLD_LATE(Cut.HOLD_SUSPECT, "민우가 망설이는 사이 낯선 남자가 굽은 통로에서 나타났다. 민우는 뒤늦게 돌기둥 뒤로 물러났다."),
         HOLD_SUSPECT(Cut.HOLD_SUSPECT, Speaker.HOLD_KEEPER, Expression.TENSE, "거기 누구 있나?"),
         HOLD_TIMEOUT_END(Cut.HOLD_SUSPECT, Speaker.MINU, Expression.TENSE, "아까 그 사람은 어떻게 됐을까? 지금은 나부터 들키지 않게 숨어 있어야 해.");
@@ -9723,7 +9723,7 @@ final class OpeningStory {
     RoadChoice roadChoice = RoadChoice.UNRECORDED;
     /** Scene 28: three entrance outcomes retain different people and clues. */
     private enum ChapterThreeCargo {
-        CARGO_RELEASE_MOVE(Cut.HOLD_ESCAPE, "문 쪽에서 누군가를 부르는 소리와 함께 발소리가 방금 지나온 방향으로 멀어졌다. 두 사람은 그제야 기둥 뒤에서 나와 오른쪽 아치를 향했다."),
+        CARGO_RELEASE_MOVE(Cut.HOLD_ESCAPE, "문 쪽에서 누군가를 부르는 소리와 함께 발소리가 방금 지나온 방향으로 멀어졌다. 두 사람은 그제야 기둥 뒤에서 나와 오른쪽 통로로 향했다."),
         CARGO_REFUGE(Cut.CARGO_REFUGE, "굽은 길을 지나자 짐을 쌓아 둔 공간이 나타났다. 낮은 목소리로 이야기할 수 있도록 민우는 입구 곁의 상자 뒤로 남자를 이끌었다."),
         CARGO_NAME(Cut.CARGO_REFUGE, Speaker.FREED_CAPTIVE, Expression.TENSE, "고맙습니다. 저는 도식이라고 해요. 어제 장터에서 짐을 나르다가 끌려왔어요."),
         CARGO_INTRO(Cut.CARGO_REFUGE, Speaker.MINU, Expression.NEUTRAL, "저는 민우예요. 이곳에 갇힌 대장장이를 찾고 있어요. 혹시 큰 수레에 타고 있던 분을 보셨어요?"),
@@ -9732,19 +9732,19 @@ final class OpeningStory {
         CARGO_WAIT_PLAN(Cut.CARGO_REFUGE, Speaker.MINU, Expression.TENSE, "방금 뒤쪽에서 사람들이 움직였어요. 지금 돌아가는 건 위험해요. 잠시 여기 숨어 계세요. 제가 길을 알아볼게요."),
         CARGO_WAIT(Cut.CARGO_REFUGE, Speaker.DOSIK, Expression.TENSE, "알겠어요. 여기서 기다릴게요. 들키지 않게 조심하세요."),
         CARGO_RELEASE_READY(Cut.CARGO_ROOM, "도식은 상자 뒤의 어두운 자리에서 기다리기로 했다. 민우만 입구 돌기둥 가장자리로 몸을 옮겼다."),
-        CARGO_WATCH_MOVE(Cut.HOLD_ESCORT, "두 사람이 오른쪽 아치를 지나자 민우는 거리를 두고 조용히 뒤따랐다."),
+        CARGO_WATCH_MOVE(Cut.HOLD_ESCORT, "두 사람이 오른쪽 통로를 지나자 민우는 거리를 두고 조용히 뒤따랐다."),
         CARGO_WATCH_ROOM(Cut.CARGO_WATCH, "남자는 굽은 길 너머 왼편에 있는 다른 나무문으로 갇혀 있던 사람을 데리고 들어갔다."),
         CARGO_WATCH_THINK(Cut.CARGO_WATCH, Speaker.MINU, Expression.TENSE, "저 방으로 옮겨졌구나. 하지만 만복 아저씨가 저 안에 계시는지는 아직 알 수 없어."),
         CARGO_WATCH_READY(Cut.CARGO_ROOM, "두 사람이 문 안으로 사라진 뒤 민우는 통로를 더 걸었다. 곧 짐을 쌓아 둔 공간의 돌기둥 뒤에 숨었다."),
         CARGO_LATE_CALL(Cut.HOLD_SUSPECT, Speaker.UNKNOWN_VOICE, Expression.NEUTRAL, "이리 잠깐 와 봐!"),
         CARGO_LATE_CLEAR(Cut.HOLD_HALL, "지나온 쪽에서 들린 부름에 남자가 발길을 돌렸다. 문은 여전히 막대에 걸려 닫혀 있었다."),
         CARGO_LATE_THINK(Cut.HOLD_HALL, Speaker.MINU, Expression.TENSE, "지금 문을 열면 또 누군가 돌아올 수 있어. 다른 길을 먼저 살펴봐야겠어."),
-        CARGO_LATE_READY(Cut.CARGO_ROOM, "민우는 발소리가 멀어진 뒤 오른쪽 아치를 지나갔다. 굽은 길 끝의 짐 보관 공간에서 돌기둥 뒤에 몸을 붙였다."),
+        CARGO_LATE_READY(Cut.CARGO_ROOM, "민우는 발소리가 멀어진 뒤 오른쪽 통로를 지나갔다. 굽은 길 끝의 짐 보관 공간에서 돌기둥 뒤에 몸을 붙였다."),
         CARGO_ARRIVE(Cut.CARGO_ROOM, "왼쪽 벽에는 짐 상자가 쌓여 있었고 오른쪽에는 큰 나무 상자 하나가 놓여 있었다. 상자 곁의 남자가 작은 보따리를 들어 올렸다."),
         CARGO_LID(Cut.CARGO_ROOM, "큰 상자의 뚜껑은 닫혀 있었지만 자물쇠는 보이지 않았다. 남자가 보따리를 쥐고 있어 곧 떠날 것 같았다."),
-        CARGO_DEPART(Cut.CARGO_DEPART, "남자는 민우가 있는 줄도 모르고 안쪽 아치 너머로 걸어갔다."),
+        CARGO_DEPART(Cut.CARGO_DEPART, "남자는 민우가 있는 줄도 모르고 안쪽 통로 입구 너머로 걸어갔다."),
         CARGO_PICK(Cut.CARGO_DEPART, "지금 뒤따르면 보따리가 어디로 가는지 알 수 있다. 상자를 열려면 남자의 발소리가 멀어질 때까지 기다려야 하므로 뒤쫓을 기회를 놓친다."),
-        CARGO_TAIL(Cut.CARGO_FOLLOW, "민우는 남자의 뒤를 따라 안쪽 아치를 지났다. 다음 통로 오른쪽의 열린 문 앞에서 남자가 멈췄다."),
+        CARGO_TAIL(Cut.CARGO_FOLLOW, "민우는 남자의 뒤를 따라 안쪽 통로 입구를 지났다. 다음 통로 오른쪽의 열린 문 앞에서 남자가 멈췄다."),
         CARGO_DEST(Cut.CARGO_FOLLOW, Speaker.CARGO_CONTACT, Expression.NEUTRAL, "그 보따리는 동문 쪽으로 먼저 올려 보내. 대장장이는 작업실에 남겨 두고."),
         CARGO_ASK(Cut.CARGO_FOLLOW, Speaker.CARGO_PORTER, Expression.NEUTRAL, "아직 작업이 안 끝났습니까?"),
         CARGO_ORDER(Cut.CARGO_FOLLOW, Speaker.CARGO_CONTACT, Expression.NEUTRAL, "그래. 다 끝날 때까지 옮기지 마."),
@@ -9755,7 +9755,7 @@ final class OpeningStory {
         CARGO_KEEP(Cut.CARGO_OPEN, "민우는 상자 안의 물건을 꺼내지 않았다. 들키지 않도록 뚜껑을 도로 닫기로 했다."),
         CARGO_INSPECT_END(Cut.CARGO_EMPTY, "뚜껑을 다시 닫은 민우는 처음 숨었던 돌기둥 뒤로 돌아왔다. 보따리는 어디로 향했는지 알 수 없었지만 상자 속 경비대 옷은 확인했다."),
         CARGO_DELAY(Cut.CARGO_EMPTY, "민우가 망설이는 동안 보따리를 든 남자는 굽은 길 너머로 사라졌다."),
-        CARGO_OTHER(Cut.CARGO_LATE, "멀어지던 소리와 달리 새 발소리가 가까워졌다. 안쪽 아치를 지나 다른 남자가 들어와 큰 상자 쪽으로 다가갔다."),
+        CARGO_OTHER(Cut.CARGO_LATE, "멀어지던 소리와 달리 새 발소리가 가까워졌다. 안쪽 통로 입구를 지나 다른 남자가 들어와 큰 상자 쪽으로 다가갔다."),
         CARGO_TIMEOUT_END(Cut.CARGO_LATE, Speaker.MINU, Expression.TENSE, "이젠 상자를 열 수도, 보따리를 뒤쫓을 수도 없겠어. 들키지 않게 기회를 기다려야 해.");
 
         final Cut cut;
@@ -9776,8 +9776,8 @@ final class OpeningStory {
     /** Scene 29: an earned reunion and two distinct outcomes, or a missed chance. */
     private enum ChapterThreeAnvil {
         ANVIL_FROM_FOLLOW(Cut.CARGO_FOLLOW, "문 안쪽에서 다른 발소리가 들렸다. 민우는 더 다가가다간 남자들에게 들킬 것 같아 왔던 길로 돌아섰다."),
-        ANVIL_FROM_INSPECT(Cut.CARGO_EMPTY, "민우는 닫아 둔 상자와 보따리가 사라진 안쪽 아치를 번갈아 바라봤다. 다른 곳을 살피려면 저 길로 가야 할 것 같았다."),
-        ANVIL_FROM_TIMEOUT(Cut.CARGO_LATE, "민우는 새로 나타난 남자가 상자 곁을 살피고 안쪽 아치 너머로 돌아갈 때까지 숨을 죽였다."),
+        ANVIL_FROM_INSPECT(Cut.CARGO_EMPTY, "민우는 닫아 둔 상자와 보따리가 사라진 안쪽 통로 입구를 번갈아 바라봤다. 다른 곳을 살피려면 저 길로 가야 할 것 같았다."),
+        ANVIL_FROM_TIMEOUT(Cut.CARGO_LATE, "민우는 새로 나타난 남자가 상자 곁을 살피고 안쪽 통로 입구 너머로 돌아갈 때까지 숨을 죽였다."),
         ANVIL_BAY(Cut.CARGO_EMPTY, "짐 보관 공간이 다시 조용해졌다. 민우는 입구 돌기둥 뒤에서 주변을 살폈다."),
         ANVIL_REJOIN(Cut.CARGO_REFUGE, "민우는 약속한 대로 왼쪽 상자 뒤의 어두운 자리로 돌아왔다. 도식은 여전히 그곳에 숨어 있었다."),
         ANVIL_ASK(Cut.CARGO_REFUGE, Speaker.DOSIK, Expression.TENSE, "어떻게 됐어요? 밖으로 나갈 길을 찾았나요?"),
@@ -9786,10 +9786,10 @@ final class OpeningStory {
         ANVIL_TELL_LATE(Cut.CARGO_REFUGE, Speaker.MINU, Expression.TENSE, "다른 남자가 돌아와서 아무것도 확인하지 못했어요. 밖으로 나가는 길도 아직 몰라요."),
         ANVIL_TOGETHER(Cut.CARGO_REFUGE, Speaker.MINU, Expression.TENSE, "계속 여기 혼자 계시면 위험할 것 같아요. 이제 저와 함께 움직여요. 발소리 나지 않게 조심하세요."),
         ANVIL_AGREE(Cut.CARGO_REFUGE, Speaker.DOSIK, Expression.NEUTRAL, "알겠어요. 바로 뒤에서 따라갈게요."),
-        ANVIL_HAMMER(Cut.CARGO_EMPTY, "안쪽 아치 너머에서 쇠를 두드리는 듯한 소리가 일정한 간격으로 들려왔다."),
+        ANVIL_HAMMER(Cut.CARGO_EMPTY, "안쪽 통로 입구 너머에서 쇠를 두드리는 듯한 소리가 일정한 간격으로 들려왔다."),
         ANVIL_HINT_FOLLOW(Cut.CARGO_EMPTY, Speaker.MINU, Expression.TENSE, "아까 대장장이를 작업실에 남겨 둔다고 했지. 소리가 나는 곳이 그 작업실일까?"),
         ANVIL_HINT_OTHER(Cut.CARGO_EMPTY, Speaker.MINU, Expression.TENSE, "망치질 소리 같은데. 혹시 만복 아저씨가 저쪽에 계실까?"),
-        ANVIL_APPROACH(Cut.ANVIL_HALL, "민우는 안쪽 아치를 지나 굽은 길을 따라갔다. 왼쪽의 열린 나무문에서 망치 소리가 들렸다. 민우는 바로 옆에 문 없는 작은 빈방을 발견해 안쪽으로 몸을 숨겼다."),
+        ANVIL_APPROACH(Cut.ANVIL_HALL, "민우는 안쪽 통로 입구를 지나 굽은 길을 따라갔다. 왼쪽의 열린 나무문에서 망치 소리가 들렸다. 민우는 바로 옆에 문 없는 작은 빈방을 발견해 안쪽으로 몸을 숨겼다."),
         ANVIL_PEER(Cut.ANVIL_WORK, "민우는 빈방을 나와 벽을 끼고 옆 작업실 문으로 살금살금 다가갔다. 열린 문짝 뒤에서 안을 엿보니 한 사람이 모루 앞에 서 있었다."),
         ANVIL_RECOGNIZE(Cut.ANVIL_WORK, Speaker.MINU, Expression.SURPRISED, "만복 아저씨!"),
         ANVIL_HANDS(Cut.ANVIL_WORK, "만복의 두 손은 풀려 있었지만, 작업대 곁에 서 있는 남자가 그를 지켜보고 있었다."),
@@ -9886,7 +9886,7 @@ final class OpeningStory {
         PASSAGE_IN_FROM_STAY(Cut.OUTLET_STAY, "남자의 발소리가 오른쪽 통로 안쪽으로 멀어지자 민우는 왼쪽에 숨었던 곳에서 나와 닫힌 큰 문 앞을 가로질렀다."),
         PASSAGE_IN_FROM_LATE(Cut.OUTLET_LATE, "민우는 숨을 죽였다. 남자가 왼쪽을 확인하려던 순간 오른쪽 통로 안에서 누군가 그를 불렀다."),
         PASSAGE_IN_LATE_CALL(Cut.OUTLET_LATE, "민우는 오른쪽에서 들려온 목소리에 남자의 주의가 쏠리기를 기다렸다."),
-        PASSAGE_IN_LATE_MOVE(Cut.PASSAGE_HALL, "남자가 오른쪽으로 들어가 시야에서 사라진 뒤 민우는 왼쪽 통로에서 나와 큰 문 앞을 지나 오른쪽 아치 안으로 들어갔다."),
+        PASSAGE_IN_LATE_MOVE(Cut.PASSAGE_HALL, "남자가 오른쪽으로 들어가 시야에서 사라진 뒤 민우는 왼쪽 통로에서 나와 큰 문 앞을 지나 오른쪽 통로 안으로 들어갔다."),
         PASSAGE_IN_SEE(Cut.PASSAGE_HALL, "짧은 통로를 지나자 왼쪽에 조금 열린 방문이 보였다. 앞쪽 계단 아래에는 회색 옷의 남자가 있었다. 그는 곧 계단을 올라갈 듯했다."),
         PASSAGE_IN_PICK(Cut.PASSAGE_HALL, "왼쪽 방 안을 엿보면 그곳에 누가 있는지 알 수 있다. 남자를 따라 계단을 오르면 위쪽 길을 알 수 있지만 방을 확인할 틈을 놓친다."),
         PASSAGE_IN_TRACE(Cut.PASSAGE_STAIRS, "민우는 남자가 계단을 올라가기를 기다렸다가 아래쪽 벽을 끼고 뒤따랐다. 계단 아래 벽 가까이 몸을 낮추니 위쪽에서 다른 남자와 이야기하는 모습이 보였다."),
@@ -10666,7 +10666,7 @@ final class OpeningStory {
     String dialogue() {
         return switch (beat) {
             case ANVIL_APPROACH -> holdChoice == HoldChoice.RELEASE
-                    ? "민우와 도식은 안쪽 아치를 지나 굽은 길을 따라갔다. 왼쪽의 열린 나무문에서 망치 소리가 들렸다. 둘은 바로 옆에 문 없는 작은 빈방을 발견해 안쪽으로 몸을 숨겼다."
+                    ? "민우와 도식은 안쪽 통로 입구를 지나 굽은 길을 따라갔다. 왼쪽의 열린 나무문에서 망치 소리가 들렸다. 둘은 바로 옆에 문 없는 작은 빈방을 발견해 안쪽으로 몸을 숨겼다."
                     : beat.dialogue;
             case ANVIL_PEER -> holdChoice == HoldChoice.RELEASE
                     ? "도식에게 빈방 안쪽에서 기다리라고 손짓한 민우는 벽을 끼고 옆 작업실 문으로 다가갔다. 열린 문짝 뒤에서 안을 엿보니 한 사람이 모루 앞에 서 있었다."
@@ -10723,7 +10723,7 @@ final class OpeningStory {
                     ? "민우와 도식은 숨을 죽였다. 남자가 왼쪽을 확인하려던 순간 오른쪽 통로 안에서 누군가 그를 불렀다."
                     : beat.dialogue;
             case PASSAGE_IN_LATE_MOVE -> passageCompanion()
-                    ? "남자가 오른쪽으로 들어가 시야에서 사라진 뒤 민우와 도식은 왼쪽 통로에서 나와 큰 문 앞을 지나 함께 오른쪽 아치 안으로 들어갔다."
+                    ? "남자가 오른쪽으로 들어가 시야에서 사라진 뒤 민우와 도식은 왼쪽 통로에서 나와 큰 문 앞을 지나 함께 오른쪽 통로 안으로 들어갔다."
                     : beat.dialogue;
             case PASSAGE_IN_TRACE -> passageCompanion()
                     ? "민우와 도식은 남자가 계단을 올라가기를 기다렸다가 아래쪽 벽을 끼고 함께 뒤따랐다. 계단 아래 벽 가까이 몸을 낮추니 위쪽에서 다른 남자와 이야기하는 모습이 보였다."
