@@ -38,6 +38,7 @@ public final class OpeningRoutesTest {
         copy.exitChoice = ExitChoice.valueOf(s.exitChoice.name());
         copy.roadChoice = RoadChoice.valueOf(s.roadChoice.name());
         copy.holdChoice = HoldChoice.valueOf(s.holdChoice.name());
+        copy.cargoChoice = CargoChoice.valueOf(s.cargoChoice.name());
         copy.signalChoice = s.signalChoice;
         copy.struggleOutcome = s.struggleOutcome;
         copy.entryChoice = s.entryChoice;

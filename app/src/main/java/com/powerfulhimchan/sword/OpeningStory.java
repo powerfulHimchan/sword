@@ -368,12 +368,31 @@ final class OpeningStory {
         }
     }
 
+    // Scene 28: the cargo discovery is a third independent 3A decision.
+    enum CargoChoice {
+        UNRECORDED(null, null),
+        FOLLOW("보따리를 든 남자를 뒤쫓는다.", Beat.CARGO_TAIL),
+        INSPECT("남자가 떠난 뒤 큰 상자를 열어 본다.", Beat.CARGO_APPROACH),
+        TIMEOUT(null, Beat.CARGO_DELAY);
+
+        final String label;
+        final Beat result;
+        CargoChoice(String label, Beat result) {
+            this.label = label;
+            this.result = result;
+        }
+    }
+
     enum LiftOutcome { PENDING, OPEN, BROKEN }
     enum StruggleOutcome { PENDING, FREE, HELD }
 
     enum TextKind { NARRATION, THOUGHT, DIALOGUE }
 
     enum Speaker {
+        FREED_CAPTIVE("풀려난 남자", "dosik.webp"),
+        DOSIK("도식", "dosik.webp"),
+        CARGO_PORTER("보따리를 든 남자", null),
+        CARGO_CONTACT("문 안의 남자", null),
         HOLD_KEEPER("낯선 남자", null),
         ROAD_ESCORT("수레를 끄는 남자", null),
         ROAD_KEEPER("문 앞의 남자", null),
@@ -1054,6 +1073,14 @@ final class OpeningStory {
         HOLD_GUARD("hold-guard.webp", "닫힌 문 앞에 서서 안쪽을 살피는 낯선 남자"),
         HOLD_ESCORT("hold-escort.webp", "열린 방에서 나온 사람을 통로 안쪽으로 데려가는 남자"),
         HOLD_SUSPECT("hold-suspect.webp", "문 앞에 도착해 발소리가 난 쪽을 살피는 남자"),
+        CARGO_REFUGE("cargo-refuge.webp", "짐 상자 뒤의 어두운 공간에 함께 몸을 숨긴 민우와 풀려난 남자"),
+        CARGO_WATCH("cargo-watch.webp", "다른 나무문으로 들어가는 갇혀 있던 사람과 감시자를 지켜보는 민우"),
+        CARGO_ROOM("cargo-room.webp", "왼쪽 돌기둥에 숨은 민우와 오른쪽 닫힌 상자 곁의 보따리를 든 남자"),
+        CARGO_DEPART("cargo-depart.webp", "보따리를 든 남자가 안쪽 아치로 멀어지는 짐 보관 공간"),
+        CARGO_FOLLOW("cargo-follow.webp", "다른 통로의 열린 문 앞에서 이야기하는 두 남자와 숨어서 듣는 민우"),
+        CARGO_EMPTY("cargo-empty.webp", "짐꾼이 떠난 뒤 왼쪽 기둥과 닫힌 상자가 남은 빈 짐 보관 공간"),
+        CARGO_OPEN("cargo-open.webp", "뚜껑을 들어 올려 상자 안의 접힌 경비대 옷을 확인하는 민우"),
+        CARGO_LATE("cargo-late.webp", "안쪽 아치에서 다른 짐꾼이 들어와 상자를 향하는 모습"),
         RIVER_TITLE("river-title.webp", "비 내리는 강 건너 숲에서 새어 나오는 작은 불빛"),
         RIVER_ALLEY("river-alley.webp", "강가로 열린 골목 끝에 멈춰 선 민우"),
         RIVER_HAT("river-hat.webp", "돌계단 위 물웅덩이에 떨어진 밀짚모자"),
@@ -6997,7 +7024,43 @@ final class OpeningStory {
         HOLD_WATCH_END(ChapterThreeHold.HOLD_WATCH_END),
         HOLD_LATE(ChapterThreeHold.HOLD_LATE),
         HOLD_SUSPECT(ChapterThreeHold.HOLD_SUSPECT),
-        HOLD_TIMEOUT_END(ChapterThreeHold.HOLD_TIMEOUT_END);
+        HOLD_TIMEOUT_END(ChapterThreeHold.HOLD_TIMEOUT_END),
+
+        // 3장 A · 28. 감춰 둔 짐
+        CARGO_RELEASE_MOVE(ChapterThreeCargo.CARGO_RELEASE_MOVE),
+        CARGO_REFUGE(ChapterThreeCargo.CARGO_REFUGE),
+        CARGO_NAME(ChapterThreeCargo.CARGO_NAME),
+        CARGO_INTRO(ChapterThreeCargo.CARGO_INTRO),
+        CARGO_BLIND(ChapterThreeCargo.CARGO_BLIND),
+        CARGO_HELP(ChapterThreeCargo.CARGO_HELP),
+        CARGO_WAIT_PLAN(ChapterThreeCargo.CARGO_WAIT_PLAN),
+        CARGO_WAIT(ChapterThreeCargo.CARGO_WAIT),
+        CARGO_RELEASE_READY(ChapterThreeCargo.CARGO_RELEASE_READY),
+        CARGO_WATCH_MOVE(ChapterThreeCargo.CARGO_WATCH_MOVE),
+        CARGO_WATCH_ROOM(ChapterThreeCargo.CARGO_WATCH_ROOM),
+        CARGO_WATCH_THINK(ChapterThreeCargo.CARGO_WATCH_THINK),
+        CARGO_WATCH_READY(ChapterThreeCargo.CARGO_WATCH_READY),
+        CARGO_LATE_CALL(ChapterThreeCargo.CARGO_LATE_CALL),
+        CARGO_LATE_CLEAR(ChapterThreeCargo.CARGO_LATE_CLEAR),
+        CARGO_LATE_THINK(ChapterThreeCargo.CARGO_LATE_THINK),
+        CARGO_LATE_READY(ChapterThreeCargo.CARGO_LATE_READY),
+        CARGO_ARRIVE(ChapterThreeCargo.CARGO_ARRIVE),
+        CARGO_LID(ChapterThreeCargo.CARGO_LID),
+        CARGO_DEPART(ChapterThreeCargo.CARGO_DEPART),
+        CARGO_PICK(ChapterThreeCargo.CARGO_PICK),
+        CARGO_TAIL(ChapterThreeCargo.CARGO_TAIL),
+        CARGO_DEST(ChapterThreeCargo.CARGO_DEST),
+        CARGO_ASK(ChapterThreeCargo.CARGO_ASK),
+        CARGO_ORDER(ChapterThreeCargo.CARGO_ORDER),
+        CARGO_FOLLOW_END(ChapterThreeCargo.CARGO_FOLLOW_END),
+        CARGO_APPROACH(ChapterThreeCargo.CARGO_APPROACH),
+        CARGO_OPEN(ChapterThreeCargo.CARGO_OPEN),
+        CARGO_UNIFORM(ChapterThreeCargo.CARGO_UNIFORM),
+        CARGO_KEEP(ChapterThreeCargo.CARGO_KEEP),
+        CARGO_INSPECT_END(ChapterThreeCargo.CARGO_INSPECT_END),
+        CARGO_DELAY(ChapterThreeCargo.CARGO_DELAY),
+        CARGO_OTHER(ChapterThreeCargo.CARGO_OTHER),
+        CARGO_TIMEOUT_END(ChapterThreeCargo.CARGO_TIMEOUT_END);
 
         final Cut cut;
         final Speaker speaker;
@@ -7013,6 +7076,10 @@ final class OpeningStory {
         }
 
         Beat(Whistle line) {
+            this(line.cut, line.speaker, line.expression, line.dialogue);
+        }
+
+        Beat(ChapterThreeCargo line) {
             this(line.cut, line.speaker, line.expression, line.dialogue);
         }
 
@@ -7364,6 +7431,10 @@ final class OpeningStory {
                 case ROAD_MISSED_END -> HOLD_MISSED;
                 case HOLD_RAMP_DOWN -> HOLD_HALL;
                 case HOLD_LISTEN_STEPS -> HOLD_STAIRS_DOWN;
+                case HOLD_RELEASE_END -> CARGO_RELEASE_MOVE;
+                case HOLD_WATCH_END -> CARGO_WATCH_MOVE;
+                case HOLD_TIMEOUT_END -> CARGO_LATE_CALL;
+                case CARGO_RELEASE_READY, CARGO_WATCH_READY, CARGO_LATE_READY -> CARGO_ARRIVE;
                 default -> isEnding() || hasChoices() || action() != null ? this : ORDER[ordinal() + 1];
             };
         }
@@ -7438,7 +7509,7 @@ final class OpeningStory {
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
                     || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
         }
 
         int timeLimitMs() {
@@ -7446,7 +7517,7 @@ final class OpeningStory {
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
                         FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
-                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, RIVER_CHOICE,
+                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, CARGO_PICK, RIVER_CHOICE,
                         SODAM_CHOICE, REED_CHOICE, PIER_CHOICE -> 5_000;
                 default -> 0;
             };
@@ -7454,7 +7525,7 @@ final class OpeningStory {
 
         boolean isEnding() {
             return switch (this) {
-                case MASK_END, SEEN_END, HOLD_RELEASE_END, HOLD_WATCH_END, HOLD_TIMEOUT_END -> true;
+                case MASK_END, SEEN_END, CARGO_FOLLOW_END, CARGO_INSPECT_END, CARGO_TIMEOUT_END -> true;
                 case THREAD_UP, THREAD_BLOCK, BEACON_EXPOSED, BEACON_HILL, REPORT_GO, CHASE_SIGNAL,
                         DIVE_FAR, DIVE_CHASE, SHED_WATCH, SHED_LOST, SKIFF_FLOOD, WORK_ANGRY,
                         RUSE_GUARD, LOOP_LAND, LOOP_SPLIT, LOOP_WAIT, LOOP_BLOCK, LOOP_LOCATION,
@@ -7473,11 +7544,19 @@ final class OpeningStory {
         }
 
         boolean isRoadChapter() {
-            return this == ROAD_END || isBetween(ROAD_HALT, HOLD_TIMEOUT_END);
+            return this == ROAD_END || isBetween(ROAD_HALT, CARGO_TIMEOUT_END);
         }
 
         boolean isScene26End() {
             return this == ROAD_FOLLOW_END || this == ROAD_LISTEN_END || this == ROAD_MISSED_END;
+        }
+
+        boolean isScene27End() {
+            return this == HOLD_RELEASE_END || this == HOLD_WATCH_END || this == HOLD_TIMEOUT_END;
+        }
+
+        boolean isCargoScene() {
+            return isBetween(CARGO_RELEASE_MOVE, CARGO_TIMEOUT_END);
         }
 
         boolean isHoldScene() {
@@ -9394,7 +9473,60 @@ final class OpeningStory {
     LiftOutcome liftOutcome = LiftOutcome.PENDING;
     ExitChoice exitChoice = ExitChoice.UNRECORDED;
     RoadChoice roadChoice = RoadChoice.UNRECORDED;
+    /** Scene 28: three entrance outcomes retain different people and clues. */
+    private enum ChapterThreeCargo {
+        CARGO_RELEASE_MOVE(Cut.HOLD_ESCAPE, "문 쪽에서 누군가를 부르는 소리와 함께 발소리가 방금 지나온 방향으로 멀어졌다. 두 사람은 그제야 기둥 뒤에서 나와 오른쪽 아치를 향했다."),
+        CARGO_REFUGE(Cut.CARGO_REFUGE, "굽은 길을 지나자 짐을 쌓아 둔 공간이 나타났다. 낮은 목소리로 이야기할 수 있도록 민우는 입구 곁의 상자 뒤로 남자를 이끌었다."),
+        CARGO_NAME(Cut.CARGO_REFUGE, Speaker.FREED_CAPTIVE, Expression.TENSE, "고맙습니다. 저는 도식이라고 해요. 어제 장터에서 짐을 나르다가 끌려왔어요."),
+        CARGO_INTRO(Cut.CARGO_REFUGE, Speaker.MINU, Expression.NEUTRAL, "저는 민우예요. 이곳에 갇힌 대장장이를 찾고 있어요. 혹시 큰 수레에 타고 있던 분을 보셨어요?"),
+        CARGO_BLIND(Cut.CARGO_REFUGE, Speaker.DOSIK, Expression.SAD, "제 눈을 가려서 데려왔어요. 다른 사람 목소리는 들었지만 누구였는지는 모르겠어요."),
+        CARGO_HELP(Cut.CARGO_REFUGE, Speaker.DOSIK, Expression.TENSE, "아까 그 남자가 다시 오면 어쩌죠? 밖으로 나가는 길을 아세요?"),
+        CARGO_WAIT_PLAN(Cut.CARGO_REFUGE, Speaker.MINU, Expression.TENSE, "방금 뒤쪽에서 사람들이 움직였어요. 지금 돌아가는 건 위험해요. 잠시 여기 숨어 계세요. 제가 길을 알아볼게요."),
+        CARGO_WAIT(Cut.CARGO_REFUGE, Speaker.DOSIK, Expression.TENSE, "알겠어요. 여기서 기다릴게요. 들키지 않게 조심하세요."),
+        CARGO_RELEASE_READY(Cut.CARGO_ROOM, "도식은 상자 뒤의 어두운 자리에서 기다리기로 했다. 민우만 입구 돌기둥 가장자리로 몸을 옮겼다."),
+        CARGO_WATCH_MOVE(Cut.HOLD_ESCORT, "두 사람이 오른쪽 아치를 지나자 민우는 거리를 두고 조용히 뒤따랐다."),
+        CARGO_WATCH_ROOM(Cut.CARGO_WATCH, "남자는 굽은 길 너머 왼편에 있는 다른 나무문으로 갇혀 있던 사람을 데리고 들어갔다."),
+        CARGO_WATCH_THINK(Cut.CARGO_WATCH, Speaker.MINU, Expression.TENSE, "저 방으로 옮겨졌구나. 하지만 만복 아저씨가 저 안에 계시는지는 아직 알 수 없어."),
+        CARGO_WATCH_READY(Cut.CARGO_ROOM, "두 사람이 문 안으로 사라진 뒤 민우는 통로를 더 걸었다. 곧 짐을 쌓아 둔 공간의 돌기둥 뒤에 숨었다."),
+        CARGO_LATE_CALL(Cut.HOLD_SUSPECT, Speaker.UNKNOWN_VOICE, Expression.NEUTRAL, "이리 잠깐 와 봐!"),
+        CARGO_LATE_CLEAR(Cut.HOLD_HALL, "지나온 쪽에서 들린 부름에 남자가 발길을 돌렸다. 문은 여전히 막대에 걸려 닫혀 있었다."),
+        CARGO_LATE_THINK(Cut.HOLD_HALL, Speaker.MINU, Expression.TENSE, "지금 문을 열면 또 누군가 돌아올 수 있어. 다른 길을 먼저 살펴봐야겠어."),
+        CARGO_LATE_READY(Cut.CARGO_ROOM, "민우는 발소리가 멀어진 뒤 오른쪽 아치를 지나갔다. 굽은 길 끝의 짐 보관 공간에서 돌기둥 뒤에 몸을 붙였다."),
+        CARGO_ARRIVE(Cut.CARGO_ROOM, "왼쪽 벽에는 짐 상자가 쌓여 있었고 오른쪽에는 큰 나무 상자 하나가 놓여 있었다. 상자 곁의 남자가 작은 보따리를 들어 올렸다."),
+        CARGO_LID(Cut.CARGO_ROOM, "큰 상자의 뚜껑은 닫혀 있었지만 자물쇠는 보이지 않았다. 남자가 보따리를 쥐고 있어 곧 떠날 것 같았다."),
+        CARGO_DEPART(Cut.CARGO_DEPART, "남자는 민우가 있는 줄도 모르고 안쪽 아치 너머로 걸어갔다."),
+        CARGO_PICK(Cut.CARGO_DEPART, "지금 뒤따르면 보따리가 어디로 가는지 알 수 있다. 상자를 열려면 남자의 발소리가 멀어질 때까지 기다려야 하므로 뒤쫓을 기회를 놓친다."),
+        CARGO_TAIL(Cut.CARGO_FOLLOW, "민우는 남자의 뒤를 따라 안쪽 아치를 지났다. 다음 통로 오른쪽의 열린 문 앞에서 남자가 멈췄다."),
+        CARGO_DEST(Cut.CARGO_FOLLOW, Speaker.CARGO_CONTACT, Expression.NEUTRAL, "그 보따리는 동문 쪽으로 먼저 올려 보내. 대장장이는 작업실에 남겨 두고."),
+        CARGO_ASK(Cut.CARGO_FOLLOW, Speaker.CARGO_PORTER, Expression.NEUTRAL, "아직 작업이 안 끝났습니까?"),
+        CARGO_ORDER(Cut.CARGO_FOLLOW, Speaker.CARGO_CONTACT, Expression.NEUTRAL, "그래. 다 끝날 때까지 옮기지 마."),
+        CARGO_FOLLOW_END(Cut.CARGO_FOLLOW, Speaker.MINU, Expression.TENSE, "대장장이라면 만복 아저씨일 수도 있겠어. 하지만 작업실이 어디인지, 정말 아저씨를 말하는 건지는 더 확인해야 해."),
+        CARGO_APPROACH(Cut.CARGO_EMPTY, "보따리를 든 남자의 발소리가 완전히 사라졌다. 민우는 오른쪽 상자 앞으로 갈 기회를 살폈다."),
+        CARGO_OPEN(Cut.CARGO_OPEN, "민우가 오른쪽 상자로 다가가 뚜껑을 조심스레 들어 올렸다. 접힌 자주색 옷과 모자가 가지런히 들어 있었다. 옷에는 익숙한 꽃무늬가 수놓여 있었다."),
+        CARGO_UNIFORM(Cut.CARGO_OPEN, Speaker.MINU, Expression.SURPRISED, "경비대에서 입는 옷과 같은 무늬야. 여기서 왜 이런 옷을 챙기고 있지?"),
+        CARGO_KEEP(Cut.CARGO_OPEN, "민우는 상자 안의 물건을 꺼내지 않았다. 들키지 않도록 뚜껑을 도로 닫기로 했다."),
+        CARGO_INSPECT_END(Cut.CARGO_EMPTY, "뚜껑을 다시 닫은 민우는 처음 숨었던 돌기둥 뒤로 돌아왔다. 보따리는 어디로 향했는지 알 수 없었지만 상자 속 경비대 옷은 확인했다."),
+        CARGO_DELAY(Cut.CARGO_EMPTY, "민우가 망설이는 동안 보따리를 든 남자는 굽은 길 너머로 사라졌다."),
+        CARGO_OTHER(Cut.CARGO_LATE, "멀어지던 소리와 달리 새 발소리가 가까워졌다. 안쪽 아치를 지나 다른 남자가 들어와 큰 상자 쪽으로 다가갔다."),
+        CARGO_TIMEOUT_END(Cut.CARGO_LATE, Speaker.MINU, Expression.TENSE, "이젠 상자를 열 수도, 보따리를 뒤쫓을 수도 없겠어. 들키지 않게 기회를 기다려야 해.");
+
+        final Cut cut;
+        final Speaker speaker;
+        final Expression expression;
+        final String dialogue;
+        ChapterThreeCargo(Cut cut, String dialogue) {
+            this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue);
+        }
+        ChapterThreeCargo(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+            this.cut = cut;
+            this.speaker = speaker;
+            this.expression = expression;
+            this.dialogue = dialogue;
+        }
+    }
+
     HoldChoice holdChoice = HoldChoice.UNRECORDED;
+    CargoChoice cargoChoice = CargoChoice.UNRECORDED;
     SignalChoice signalChoice = SignalChoice.UNRECORDED;
     StruggleOutcome struggleOutcome = StruggleOutcome.PENDING;
     EntryChoice entryChoice = EntryChoice.UNRECORDED;
@@ -9620,6 +9752,20 @@ final class OpeningStory {
         if (!beat.isHoldScene() || roadChoice != route) throw new IllegalStateException("Hold preview missed route");
     }
 
+    // Replay actual scene 27 outcomes for the test-app checkpoint shortcuts.
+    void previewCargo(RoadChoice route, HoldChoice decision) {
+        if (decision == HoldChoice.UNRECORDED) throw new IllegalArgumentException();
+        previewHold(route);
+        for (int i = 0; i < 100 && !beat.isCargoScene(); i++) {
+            Beat prior = beat;
+            if (beat == Beat.HOLD_PICK) chooseHold(decision);
+            else beat = beat.next(this);
+            if (beat == prior) throw new IllegalStateException("Cargo preview stuck: " + prior);
+        }
+        if (!beat.isCargoScene() || holdChoice != decision || roadChoice != route)
+            throw new IllegalStateException("Cargo preview missed route");
+    }
+
     void previewLanding(LandingSample sample) {
         restart();
         repair = Repair.GRIP;
@@ -9727,6 +9873,14 @@ final class OpeningStory {
         if (beat != Beat.HOLD_PICK || exitChoice != ExitChoice.CART
                 || roadChoice == RoadChoice.UNRECORDED || choice == HoldChoice.UNRECORDED) return;
         holdChoice = choice;
+        beat = choice.result;
+    }
+
+    void chooseCargo(CargoChoice choice) {
+        if (beat != Beat.CARGO_PICK || exitChoice != ExitChoice.CART
+                || roadChoice == RoadChoice.UNRECORDED || holdChoice == HoldChoice.UNRECORDED
+                || choice == CargoChoice.UNRECORDED) return;
+        cargoChoice = choice;
         beat = choice.result;
     }
 
@@ -10026,7 +10180,7 @@ final class OpeningStory {
                     PEEK_WHO, BLADE_THINK, STUB_DAY, STUB_INK, STUB_DOUBT, STUB_GONE, STUB_WHO,
                     SLICE_THINK, SLICE_TRAIL, SLICE_LOST, SILL_NAME, SILL_JOB, SILL_FEAR,
                     HIDE_THINK, FIGHT_PAPER, TAIL_AGAIN, RUN_SAFE, LOST_PAIR, CELLAR_FLOWER,
-                    CELLAR_UNFINISHED, ROAD_WORRY, ROAD_CAPTAIN, ROAD_KEY_CHECK, ROAD_FOLLOW_END, ROAD_LISTEN_END, ROAD_MISSED_END, HOLD_WHO, HOLD_TIMEOUT_END, MASK_KNOW, PURSUIT_KNOW, PURSUIT_LOST, PURSUIT_RECOGNIZE,
+                    CELLAR_UNFINISHED, ROAD_WORRY, ROAD_CAPTAIN, ROAD_KEY_CHECK, ROAD_FOLLOW_END, ROAD_LISTEN_END, ROAD_MISSED_END, HOLD_WHO, HOLD_TIMEOUT_END, CARGO_WATCH_THINK, CARGO_LATE_THINK, CARGO_FOLLOW_END, CARGO_UNIFORM, CARGO_TIMEOUT_END, MASK_KNOW, PURSUIT_KNOW, PURSUIT_LOST, PURSUIT_RECOGNIZE,
                     PURSUIT_MANBOK, BANK_TREE, BANK_FOREST, BANK_SAVED, BANK_ADRIFT, BANK_WHEEL,
                     MAT_UNSURE -> TextKind.THOUGHT;
             default -> TextKind.DIALOGUE;
@@ -10189,6 +10343,7 @@ final class OpeningStory {
             };
         }
         if (riverChoice != RiverChoice.UNRECORDED) return Beat.RIVER_CHOICE;
+        if (cargoChoice != CargoChoice.UNRECORDED) return Beat.CARGO_PICK;
         if (holdChoice != HoldChoice.UNRECORDED) return Beat.HOLD_PICK;
         if (roadChoice != RoadChoice.UNRECORDED) return Beat.ROAD_PICK;
         if (exitChoice != ExitChoice.UNRECORDED) return Beat.EXIT_CHOICE;
@@ -10217,6 +10372,11 @@ final class OpeningStory {
     boolean rewindChoice() {
         Beat target = previousChoice();
         if (target == null) return false;
+        if (target == Beat.CARGO_PICK) {
+            cargoChoice = CargoChoice.UNRECORDED;
+            beat = target;
+            return true;
+        }
         if (target == Beat.HOLD_PICK) {
             holdChoice = HoldChoice.UNRECORDED;
             beat = target;
@@ -10327,6 +10487,7 @@ final class OpeningStory {
         exitChoice = ExitChoice.UNRECORDED;
         roadChoice = RoadChoice.UNRECORDED;
         holdChoice = HoldChoice.UNRECORDED;
+        cargoChoice = CargoChoice.UNRECORDED;
         crossedUnseen = false;
     }
 }

@@ -54,6 +54,7 @@ import static com.powerfulhimchan.sword.OpeningStory.LiftOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.ExitChoice;
 import static com.powerfulhimchan.sword.OpeningStory.RoadChoice;
 import static com.powerfulhimchan.sword.OpeningStory.HoldChoice;
+import static com.powerfulhimchan.sword.OpeningStory.CargoChoice;
 import static com.powerfulhimchan.sword.OpeningStory.SignalChoice;
 import static com.powerfulhimchan.sword.OpeningStory.StruggleOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.EmberOutcome;
@@ -96,6 +97,7 @@ public final class MainActivity extends Activity {
     private static final String EXIT_CHOICE = "chapter_2_exit_choice";
     private static final String ROAD_CHOICE = "chapter_3a_road_choice";
     private static final String HOLD_CHOICE = "chapter_3a_hold_choice";
+    private static final String CARGO_CHOICE = "chapter_3a_cargo_choice";
     private static final String SIGNAL_CHOICE = "chapter_2_signal_choice";
     private static final String STRUGGLE_OUTCOME = "chapter_2_struggle_outcome";
     private static final String ENTRY_CHOICE = "chapter_2_entry_choice";
@@ -218,6 +220,7 @@ public final class MainActivity extends Activity {
         story.exitChoice = ExitChoice.valueOf(save.getString(EXIT_CHOICE, ExitChoice.UNRECORDED.name()));
         story.roadChoice = RoadChoice.valueOf(save.getString(ROAD_CHOICE, RoadChoice.UNRECORDED.name()));
         story.holdChoice = HoldChoice.valueOf(save.getString(HOLD_CHOICE, HoldChoice.UNRECORDED.name()));
+        story.cargoChoice = CargoChoice.valueOf(save.getString(CARGO_CHOICE, CargoChoice.UNRECORDED.name()));
         story.signalChoice = SignalChoice.valueOf(save.getString(SIGNAL_CHOICE, SignalChoice.UNRECORDED.name()));
         story.struggleOutcome = StruggleOutcome.valueOf(save.getString(STRUGGLE_OUTCOME, StruggleOutcome.PENDING.name()));
         story.entryChoice = EntryChoice.valueOf(save.getString(ENTRY_CHOICE, EntryChoice.UNRECORDED.name()));
@@ -539,6 +542,8 @@ public final class MainActivity extends Activity {
                 chooseRoad(RoadChoice.TIMEOUT);
             } else if (story.beat == Beat.HOLD_PICK) {
                 chooseHold(HoldChoice.TIMEOUT);
+            } else if (story.beat == Beat.CARGO_PICK) {
+                chooseCargo(CargoChoice.TIMEOUT);
             } else if (story.beat == Beat.HUSH_CHOICE) {
                 chooseSignal(SignalChoice.TIMEOUT);
             } else if (story.beat.isEntryChoice()) {
@@ -648,6 +653,12 @@ public final class MainActivity extends Activity {
         commitBeat();
     }
 
+    private void chooseCargo(CargoChoice choice) {
+        if (!resumed || story.beat != Beat.CARGO_PICK || timer == null) return;
+        story.chooseCargo(timer.expired(SystemClock.elapsedRealtime()) ? CargoChoice.TIMEOUT : choice);
+        commitBeat();
+    }
+
     private void chooseSignal(SignalChoice choice) {
         if (!resumed || story.beat != Beat.HUSH_CHOICE) return;
         story.chooseSignal(timer.expired(SystemClock.elapsedRealtime()) ? SignalChoice.TIMEOUT : choice);
@@ -747,6 +758,7 @@ public final class MainActivity extends Activity {
                 .putString(EXIT_CHOICE, story.exitChoice.name())
                 .putString(ROAD_CHOICE, story.roadChoice.name())
                 .putString(HOLD_CHOICE, story.holdChoice.name())
+                .putString(CARGO_CHOICE, story.cargoChoice.name())
                 .putString(SIGNAL_CHOICE, story.signalChoice.name())
                 .putString(STRUGGLE_OUTCOME, story.struggleOutcome.name())
                 .putString(ENTRY_CHOICE, story.entryChoice.name())
@@ -853,7 +865,9 @@ public final class MainActivity extends Activity {
                 "19-C  열쇠 조작 실패", "19-D  선착장에서의 탈출"};
         String[] roadShortcuts = {"26-A  닫히는 문 · 미완성 열쇠 있음", "26-A  닫히는 문 · 미완성 열쇠 없음"};
         String[] holdShortcuts = {"27-A  닫힌 방 · 수레 추적", "27-A  닫힌 방 · 샛길에서 들은 단서", "27-A  닫힌 방 · 시간 초과"};
-        int holdCount = holdShortcuts.length;
+        String[] cargoShortcuts = {"28-A  감춰 둔 짐 · 구조 성공", "28-A  감춰 둔 짐 · 감시", "28-A  감춰 둔 짐 · 시간 초과"};
+        int cargoCount = cargoShortcuts.length;
+        int holdCount = cargoCount + holdShortcuts.length;
         int roadCount = holdCount + roadShortcuts.length;
         int dawnCount = roadCount + BeforeDawn.SHORTCUTS.length;
         int callCount = dawnCount + RollCall.SHORTCUTS.length;
@@ -861,7 +875,8 @@ public final class MainActivity extends Activity {
         int count = recent + Returned.SHORTCUTS.length;
         int latest = count + DoNotAnswer.SHORTCUTS.length;
         String[] names = new String[latest + shortcuts.length + samples.length];
-        System.arraycopy(holdShortcuts, 0, names, 0, holdCount);
+        System.arraycopy(cargoShortcuts, 0, names, 0, cargoCount);
+        System.arraycopy(holdShortcuts, 0, names, cargoCount, holdCount - cargoCount);
         System.arraycopy(roadShortcuts, 0, names, holdCount, roadCount - holdCount);
         System.arraycopy(BeforeDawn.SHORTCUTS, 0, names, roadCount, dawnCount - roadCount);
         System.arraycopy(RollCall.SHORTCUTS, 0, names, dawnCount, callCount - dawnCount);
@@ -876,7 +891,12 @@ public final class MainActivity extends Activity {
                     if (!resumed) return;
                     second = null;
                     int older = index - latest;
-                    if (index < holdCount) story.previewHold(switch (index) {
+                    if (index < cargoCount) story.previewCargo(RoadChoice.FOLLOW, switch (index) {
+                        case 0 -> HoldChoice.RELEASE;
+                        case 1 -> HoldChoice.WATCH;
+                        default -> HoldChoice.TIMEOUT;
+                    });
+                    else if (index < holdCount) story.previewHold(switch (index - cargoCount) {
                         case 0 -> RoadChoice.FOLLOW;
                         case 1 -> RoadChoice.LISTEN;
                         default -> RoadChoice.TIMEOUT;
@@ -1406,6 +1426,10 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.HOLD_PICK) {
             for (HoldChoice choice : HoldChoice.values()) {
                 if (choice.label != null) addButton(choice.label, true, () -> chooseHold(choice));
+            }
+        } else if (beat == Beat.CARGO_PICK) {
+            for (CargoChoice choice : CargoChoice.values()) {
+                if (choice.label != null) addButton(choice.label, true, () -> chooseCargo(choice));
             }
         } else if (beat == Beat.HUSH_CHOICE) {
             for (SignalChoice choice : SignalChoice.values()) {

@@ -45,7 +45,7 @@ final class HoldTest {
                 assert copy.beat == b && copy.roadChoice == s.roadChoice && copy.holdChoice == s.holdChoice;
                 assert copy.currentCut() == s.currentCut() && copy.dialogue().equals(s.dialogue());
                 restores++;
-                if (b.isEnding()) break;
+                if (b.isScene27End()) break;
                 if (b == HOLD_PICK) {
                     s.chooseHold(answer);
                     s.chooseHold(HoldChoice.TIMEOUT);
@@ -72,7 +72,8 @@ final class HoldTest {
                 case TIMEOUT -> HOLD_TIMEOUT_END;
                 default -> throw new AssertionError();
             };
-            assert s.beat.next(s) == s.beat;
+            assert !s.beat.isEnding() && s.beat.next(s).isCargoScene();
+            CargoTest.from(s);
             OpeningStory back = OpeningRoutesTest.resume(s);
             assert back.previousChoice() == HOLD_PICK && back.rewindChoice();
             assert back.beat == HOLD_PICK && back.holdChoice == HoldChoice.UNRECORDED;
@@ -114,6 +115,7 @@ final class HoldTest {
             };
             assert preview.rewindChoice() && preview.beat == ROAD_PICK;
         }
+        CargoTest.verify();
         System.out.printf("PASS scene 27: %d scene-26 entries, %d outcomes, %d restore checks, %d distinct beats, 3 shortcuts%n",
                 starts,endings,restores,all.size());
     }

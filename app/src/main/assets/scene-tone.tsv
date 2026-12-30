@@ -210,6 +210,14 @@ captain-comfort.webp	1.26685	0.06766	-0.02176
 captain-lamp.webp	1.19093	-0.11037	0.03939
 captain-leaves.webp	1.02000	0.00000	0.00000
 captain-throw.webp	0.98000	-0.07915	0.02763
+cargo-depart.webp	1.30000	-0.08184	0.02182
+cargo-empty.webp	1.30000	-0.08184	0.02182
+cargo-follow.webp	1.30000	-0.07599	0.02175
+cargo-late.webp	1.30000	-0.08184	0.02182
+cargo-open.webp	1.30000	-0.08184	0.02182
+cargo-refuge.webp	1.30000	-0.08184	0.02182
+cargo-room.webp	1.30000	-0.08184	0.02182
+cargo-watch.webp	1.30000	-0.13532	0.03715
 carry-blanket.webp	1.29215	-0.05255	0.01711
 carry-elder.webp	1.18745	0.03202	-0.00904
 carry-flooded.webp	1.18745	0.03202	-0.00904
@@ -865,6 +873,7 @@ porch-low.webp	1.30000	0.06132	-0.01996
 portraits/black-cloak.webp	1.00000	0.00000	0.00000
 portraits/boatman.webp	1.00000	0.00000	0.00000
 portraits/cheolyong.webp	1.00000	0.00000	0.00000
+portraits/dosik.webp	1.00000	0.00000	0.00000
 portraits/doyun.webp	1.00000	0.00000	0.00000
 portraits/ferryman.webp	1.00000	0.00000	0.00000
 portraits/grandma.webp	1.00000	0.00000	0.00000
