@@ -1,4 +1,4 @@
-name: Verify chapter 2B scene 24
+name: Verify chapter 2B scene 24 and Android artifacts
 on:
   push:
     branches: ['build/scene24-8fd4fc6f']
