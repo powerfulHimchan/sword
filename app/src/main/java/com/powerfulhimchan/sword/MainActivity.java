@@ -327,7 +327,7 @@ public final class MainActivity extends Activity {
         root.addView(heading, new LinearLayout.LayoutParams(-1, -2));
         chapterCard = new ChapterCard(this, boldFont);
         chapterCard.setOnClickListener(view -> {
-            if (story.beat.isTitle()) advance();
+            if (isChapterTitle()) advance();
         });
         root.addView(chapterCard, new LinearLayout.LayoutParams(-1, 0, 1));
 
@@ -481,8 +481,12 @@ public final class MainActivity extends Activity {
         super.onPause();
     }
 
+    private boolean isChapterTitle() {
+        return story.beat.isTitle() || (second != null && second.in25() && second.scene25().chapterTitle());
+    }
+
     private void startRain() {
-        if (story.beat.isTitle() && rainStream == 0) {
+        if (isChapterTitle() && rainStream == 0) {
             rainStream = sounds.play(rain, .55f, .55f, 0, -1, 1);
         }
     }
@@ -796,6 +800,9 @@ public final class MainActivity extends Activity {
         } else if (second != null && !second.in24()) {
             second.start24(story);
             commitBeat();
+        } else if (second != null && !second.in25()) {
+            second.start25(story);
+            commitBeat();
         } else if (second == null && SecondMinu.continues(story.beat)) {
             second = new SecondMinu(story);
             commitBeat();
@@ -817,12 +824,14 @@ public final class MainActivity extends Activity {
                 "20-B  오두막의 명단", "20-C  작업장의 열쇠", "20-D  선착장의 이름",
                 "19-A  대장간 뒷문", "19-B  큰 나무 아래 오두막", "19-C  열쇠를 망가뜨린 뒤",
                 "19-C  열쇠 조작 실패", "19-D  선착장에서의 탈출"};
-        int callCount = RollCall.SHORTCUTS.length;
+        int dawnCount = BeforeDawn.SHORTCUTS.length;
+        int callCount = dawnCount + RollCall.SHORTCUTS.length;
         int recent = callCount + Erased.SHORTCUTS.length;
         int count = recent + Returned.SHORTCUTS.length;
         int latest = count + DoNotAnswer.SHORTCUTS.length;
         String[] names = new String[latest + shortcuts.length + samples.length];
-        System.arraycopy(RollCall.SHORTCUTS, 0, names, 0, callCount);
+        System.arraycopy(BeforeDawn.SHORTCUTS, 0, names, 0, dawnCount);
+        System.arraycopy(RollCall.SHORTCUTS, 0, names, dawnCount, callCount - dawnCount);
         System.arraycopy(Erased.SHORTCUTS, 0, names, callCount, recent - callCount);
         System.arraycopy(Returned.SHORTCUTS, 0, names, recent, count - recent);
         System.arraycopy(DoNotAnswer.SHORTCUTS, 0, names, count, latest - count);
@@ -834,7 +843,8 @@ public final class MainActivity extends Activity {
                     if (!resumed) return;
                     second = null;
                     int older = index - latest;
-                    if (index < callCount) second = RollCall.preview(story, index);
+                    if (index < dawnCount) second = BeforeDawn.preview(story, index);
+                    else if (index < callCount) second = RollCall.preview(story, index - dawnCount);
                     else if (index < recent) second = Erased.preview(story, index - callCount);
                     else if (index < count) second = Returned.preview(story, index - recent);
                     else if (index < latest) second = DoNotAnswer.preview(story, index - count);
@@ -862,11 +872,12 @@ public final class MainActivity extends Activity {
             previousChoice.setEnabled((second != null && (second.in20() || second.finished())) || story.previousChoice() != null);
             previousChoice.setAlpha(previousChoice.isEnabled() ? 1f : .38f);
         }
-        if (beat.isTitle() && resumed) {
+        boolean chapterTitle = isChapterTitle();
+        if (chapterTitle && resumed) {
             TransitionManager.beginDelayedTransition((LinearLayout) heading.getParent(),
                     new Fade(Fade.OUT).setDuration(280));
         }
-        heading.setVisibility(beat.isTitle() ? View.GONE : View.VISIBLE);
+        heading.setVisibility(chapterTitle ? View.GONE : View.VISIBLE);
         boolean reading = beat.action() == SceneAction.Kind.MANIFEST;
         boolean recall = beat.action() != null && beat.action().isRecall();
         recallBoard.setVisibility(recall ? View.VISIBLE : View.GONE);
@@ -884,11 +895,18 @@ public final class MainActivity extends Activity {
         forge.setVisibility(reading || recall || comparing || inspect || rub || searching ? View.GONE : heading.getVisibility());
         passengerBook.setVisibility(reading ? View.VISIBLE : View.GONE);
         footer.setVisibility(heading.getVisibility());
-        if (beat.isTitle()) {
+        if (chapterTitle) {
             pageStarts.clear();
             page = 0;
-            android.graphics.Bitmap chapterArt = forge.sceneImage(beat.cut, story.repair);
-            chapterCard.show(beat, chapterArt, forge.toneFor(chapterArt));
+            if (second != null && second.in25() && second.scene25().chapterTitle()) {
+                forge.showRiverCut(line.image, line.text);
+                android.graphics.Bitmap chapterArt = forge.currentIllustration();
+                chapterCard.show(second.scene25().chapterNumber(), second.scene25().chapterTitleText(),
+                        chapterArt, forge.toneFor(chapterArt));
+            } else {
+                android.graphics.Bitmap chapterArt = forge.sceneImage(beat.cut, story.repair);
+                chapterCard.show(beat, chapterArt, forge.toneFor(chapterArt));
+            }
             if (resumed) startRain();
             return;
         }
@@ -909,7 +927,7 @@ public final class MainActivity extends Activity {
         if (line == null) {
             forge.show(story);
         } else {
-            chapter.setText(second.in24() ? "2장 B · 대신 대답한 사람" : second.in23() ? "2장 B · 지워진 이름" : second.in22() ? "2장 B · 돌아온 사람들" : second.in21() ? "2장 B · 대답하지 마" : second.in20() ? "2장 B · 빌린 이름" : "2장 B · 또 한 명의 민우");
+            chapter.setText(second.in25() ? (second.scene25().chapterIntro() ? second.scene25().chapterName() : "2장 B · 새벽이 오기 전에") : second.in24() ? "2장 B · 대신 대답한 사람" : second.in23() ? "2장 B · 지워진 이름" : second.in22() ? "2장 B · 돌아온 사람들" : second.in21() ? "2장 B · 대답하지 마" : second.in20() ? "2장 B · 빌린 이름" : "2장 B · 또 한 명의 민우");
             forge.showRiverCut(line.image, line.text);
         }
         OpeningStory.Speaker who = line == null ? beat.speaker : line.speaker;
@@ -955,7 +973,7 @@ public final class MainActivity extends Activity {
         int width = message.getWidth() - message.getTotalPaddingLeft() - message.getTotalPaddingRight();
         int height = message.getHeight() - message.getTotalPaddingTop() - message.getTotalPaddingBottom();
         if (second != null && second.duration() > 0) return;
-        if (story.beat.isTitle() || story.beat.hasChoices() || story.beat.action() != null || dialogue == null || width <= 0 || height <= 0) {
+        if (isChapterTitle() || story.beat.hasChoices() || story.beat.action() != null || dialogue == null || width <= 0 || height <= 0) {
             return;
         }
 
@@ -990,7 +1008,7 @@ public final class MainActivity extends Activity {
         int end = more ? pageStarts.get(page + 1) : dialogue.length();
         message.setText(dialogue.substring(currentPageStart(), end).trim());
 
-        boolean ending = second == null ? story.beat.isEnding() && !SecondMinu.continues(story.beat) : second.in24() && second.finished();
+        boolean ending = second == null ? story.beat.isEnding() && !SecondMinu.continues(story.beat) : second.in25() && second.finished();
         String label = ending && !more ? "첫 장면 다시 보기" : "계속  ›";
         if (actions.getChildCount() == 1 && actions.getChildAt(0) instanceof Button && actions.getChildAt(0).getTag() == null) {
             ((Button) actions.getChildAt(0)).setText(label);

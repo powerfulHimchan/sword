@@ -107,6 +107,7 @@ final class RollCallTest {
         SecondMinu v = copy(story, s);
         assert v.rewind() && v.save().equals(back) : v.save();
         endings++;
+        BeforeDawnTest.run(story, s);
     }
     static void verify(OpeningStory story) {
         Aim aim = new Aim();
@@ -138,6 +139,7 @@ final class RollCallTest {
                 "support","point","toppled","trial-6","trial-8","arrest","tag","print","apprentice","signal-7"})
             assert cuts.contains("call-" + name + ".webp") : name;
         for (String cut : cuts) assert Files.isRegularFile(Path.of("app/src/main/assets", cut)) : cut;
+        BeforeDawnTest.verify(story);
         System.out.printf("PASS scene 24 logic: %d inputs, %d distinct states, %d outcomes, %d cuts, %d shortcuts%n",
                 inputs, cases.size(), endings, cuts.size(), SHORTCUTS.length);
     }

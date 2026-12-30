@@ -25,6 +25,13 @@ PROTECTED={
  'paper-late-panels','paper-mud','paper-scrap','paper-open','record-page','entry-stub',
  'entry-burnt','other-memory','cloak-memory','boat-memory','ticket-memory',
  'smith-lesson','witness-dusk','witness-hood','cellar-apron','cellar-register','hut-band',
+ # Later exact clues, filing states and sunset recollections.
+ 'echo-paper','echo-vault-3','echo-vault-4','echo-vault-5','echo-vault-6',
+ 'echo-chest-2','echo-chest-3','echo-chest-4','echo-chest-5','echo-chest-6','echo-chest-8',
+ 'back-bench-5','back-bench-6','back-bench-8','gone-token',
+ 'loan-detail-1','loan-detail-2','loan-detail-4','loan-detail-6','loan-detail-7','loan-detail-8','loan-detail-9',
+ 'call-clear','call-faint','call-erased','call-letter','call-tag','call-print',
+ 'call-river-3','call-dusk-1','call-roll-1','call-roll-2','call-continuity-3',
 }
 # Common display grades for every cel in a continuous action; static starting
 # and result shots are included where the image itself is part of the sequence.
@@ -43,6 +50,11 @@ ANIM={
  'strike':('strike-',),
  'smith-turn':('smith-turn-','smith-back','smith-seen'),
  'dock-haul':('dock-haul-', 'dock-haul'),
+ # All three boats share a grade so color cannot accidentally act as the clue.
+ 'call-boats':('call-trial-1','call-trial-2','call-trial-3'),
+ 'hide-pair1':('gone-hide-1','gone-hide-2'),
+ 'hide-pair2':('gone-hide-3','gone-hide-4'),
+ 'hide-pair3':('gone-hide-5','gone-hide-6'),
 }
 BLUE_TARGET=0.235
 CHROMA_TARGET=0.215
@@ -58,7 +70,7 @@ def group(name):
  if name.startswith('repair/'):stem=stem.removesuffix('-grip').removesuffix('-scabbard')
  # A different bandage or possession must not introduce a new color cast.
  stem={'list-jaei-hurt':'list-jaei', 'paper-desk-hurt':'paper-desk',
-       'pass-lantern-hurt':'pass-lantern', 'river-meeting-bundle':'river-meeting'}.get(stem,stem)
+       'pass-lantern-hurt':'pass-lantern', 'river-meeting-bundle':'river-meeting', 'dawn-injured':'dawn-captain'}.get(stem,stem)
  return 'scene:'+stem
 
 def read(p):

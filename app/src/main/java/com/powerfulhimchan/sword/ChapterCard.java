@@ -31,13 +31,18 @@ final class ChapterCard extends View {
     }
 
     void show(OpeningStory.Beat beat, Bitmap image, ColorFilter tone) {
-        number = switch (beat) {
+        String nextNumber = switch (beat) {
             case CHAPTER_ONE -> "제1장";
             case ROAD_TITLE -> "제3장 A";
             case MASK_TITLE, SEEN_TITLE -> "제3장 B";
             default -> "제2장";
         };
-        title = beat.dialogue;
+        show(nextNumber, beat.dialogue, image, tone);
+    }
+
+    void show(String number, String title, Bitmap image, ColorFilter tone) {
+        this.number = number;
+        this.title = title;
         background = image;
         this.tone = tone;
         setContentDescription(number + " · " + title + ". " + HINT);
