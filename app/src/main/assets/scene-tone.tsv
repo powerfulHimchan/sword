@@ -240,7 +240,7 @@ cellar-break.webp	1.30000	0.03585	-0.01096
 cellar-bruise.webp	1.00112	0.00000	0.00000
 cellar-calm.webp	1.30000	0.01366	-0.00445
 cellar-caught.webp	1.30000	0.03338	-0.00995
-cellar-choice.webp	1.19800	-0.00509	0.00174
+cellar-choice.webp	1.17799	-0.03170	0.01144
 cellar-cloth.webp	1.00000	0.00000	0.00000
 cellar-crates.webp	1.12000	0.00000	0.00000
 cellar-descent.webp	1.09583	0.00000	0.01284
@@ -257,15 +257,15 @@ cellar-key.webp	1.00000	0.00000	0.00000
 cellar-locks.webp	1.30000	0.11460	-0.03146
 cellar-match.webp	1.00000	0.00000	0.00000
 cellar-open.webp	1.27500	0.02684	-0.00895
-cellar-point.webp	1.30000	-0.01243	0.00405
+cellar-point.webp	1.26685	-0.02476	0.00816
 cellar-prop.webp	1.16532	0.06540	-0.02385
 cellar-pull.webp	1.25289	0.01453	-0.00493
 cellar-rack.webp	1.30000	-0.07482	0.02142
 cellar-raid.webp	1.30000	-0.04434	0.01391
 cellar-register.webp	1.00000	0.00000	0.00000
 cellar-room.webp	1.30000	-0.08638	0.02812
-cellar-run.webp	1.23153	-0.03606	0.01245
-cellar-ruts.webp	1.30000	-0.10352	0.03004
+cellar-run.webp	1.26017	-0.05548	0.01871
+cellar-ruts.webp	1.30000	-0.11091	0.03393
 cellar-shadow.webp	1.30000	-0.06130	0.01827
 cellar-side.webp	1.30000	0.09969	-0.03010
 cellar-sleeve.webp	1.30000	0.02419	-0.00787
@@ -733,7 +733,7 @@ loan-cellar-4.webp	1.04625	0.00000	0.00000
 loan-cellar-5.webp	0.97187	0.00000	0.00000
 loan-cellar-6.webp	1.26017	-0.01707	0.00576
 loan-cellar-7.webp	1.30000	-0.04659	0.01480
-loan-cellar-8.webp	1.30000	-0.06647	0.01981
+loan-cellar-8.webp	1.30000	-0.09332	0.02854
 loan-cellar-9.webp	1.21770	-0.05977	0.02086
 loan-detail-1.webp	1.00000	0.00000	0.00000
 loan-detail-2.webp	1.00000	0.00000	0.00000
@@ -1061,8 +1061,8 @@ river-sister.webp	1.26017	-0.05476	0.01847
 river-steps.webp	1.30000	0.03478	-0.00955
 river-title.webp	0.98000	0.10384	-0.02810
 river-watch.webp	0.98489	0.04791	-0.01578
-road-alcove.webp	1.26017	-0.06737	0.02272
-road-follow.webp	1.26017	-0.05180	0.01747
+road-alcove.webp	1.24569	-0.08113	0.02768
+road-follow.webp	1.21770	-0.06855	0.02393
 road-fork.webp	1.30000	-0.04869	0.01375
 road-gate.webp	1.30000	-0.04869	0.01375
 road-passage.webp	1.30000	-0.05981	0.01501
