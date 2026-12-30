@@ -58,7 +58,7 @@ final class OutletTest {
                         && copy.cargoChoice == s.cargoChoice && copy.anvilChoice == s.anvilChoice
                         && copy.outletChoice == s.outletChoice && copy.dialogue().equals(line) && copy.currentCut() == cut;
                 restores++;
-                if (b.isEnding()) break;
+                if (b.isScene30End()) break;
                 if (b == OUTLET_PICK) {
                     assert OutletChoice.EXIT.labelFor(s).contains("도식") == rescued;
                     assert OutletChoice.STAY.labelFor(s).contains("도식") == rescued;
@@ -87,7 +87,7 @@ final class OutletTest {
                 case TIMEOUT -> OUTLET_TIMEOUT_END;
                 default -> throw new AssertionError();
             };
-            assert s.beat.next(s) == s.beat;
+            assert !s.beat.isEnding() && s.beat.next(s).isPassageScene();
             assert s.currentCut() == switch (answer) {
                 case EXIT -> rescued ? Cut.OUTLET_YARD_PAIR : Cut.OUTLET_YARD;
                 case STAY -> Cut.OUTLET_STAY;
@@ -105,6 +105,7 @@ final class OutletTest {
             assert back.rewindChoice() && back.beat == HOLD_PICK && back.holdChoice == HoldChoice.UNRECORDED;
             assert back.rewindChoice() && back.beat == ROAD_PICK && back.roadChoice == RoadChoice.UNRECORDED;
             assert back.rewindChoice() && back.beat == EXIT_CHOICE && back.exitChoice == ExitChoice.UNRECORDED;
+            PassageTest.from(s);
             s.restart();
             assert s.outletChoice == OutletChoice.UNRECORDED && s.anvilChoice == AnvilChoice.UNRECORDED
                     && s.cargoChoice == CargoChoice.UNRECORDED && s.holdChoice == HoldChoice.UNRECORDED
@@ -144,6 +145,7 @@ final class OutletTest {
                 }
             }
         }
+        PassageTest.verify();
         System.out.printf("PASS scene 30: %d scene-29 entries, %d outcomes, %d restore checks, %d distinct beats, 81 preview combinations%n",
                 starts, endings, restores, all.size());
     }
