@@ -463,6 +463,27 @@ final class OpeningStory {
         }
     }
 
+    // Scene 33: a time-limited lead at the junction or the stair.
+    enum CrossChoice {
+        UNRECORDED, TRACE, SEEK, TIMEOUT;
+
+        String labelFor(OpeningStory story) {
+            if (this == UNRECORDED || this == TIMEOUT) return null;
+            if (story.outletChoice == OutletChoice.EXIT)
+                return this == TRACE ? "등불 든 남자를 따라 오른쪽 골목을 확인한다." : "왼쪽 길로 가서 도움을 찾는다.";
+            return this == TRACE ? "짐꾼을 따라 계단 위의 확인 절차를 살핀다." : "사람들이 떠난 사이 왼쪽 방문을 확인한다.";
+        }
+
+        Beat resultFor(OpeningStory story) {
+            return switch (this) {
+                case TRACE -> story.outletChoice == OutletChoice.EXIT ? Beat.CROSS_OUT_TRACE : Beat.CROSS_IN_TRACE;
+                case SEEK -> story.outletChoice == OutletChoice.EXIT ? Beat.CROSS_OUT_HELP : Beat.CROSS_IN_ROOM;
+                case TIMEOUT -> story.outletChoice == OutletChoice.EXIT ? Beat.CROSS_OUT_LATE : Beat.CROSS_IN_LATE;
+                default -> throw new IllegalStateException("Missing cross choice");
+            };
+        }
+    }
+
     enum LiftOutcome { PENDING, OPEN, BROKEN }
     enum StruggleOutcome { PENDING, FREE, HELD }
 
@@ -478,6 +499,7 @@ final class OpeningStory {
         PASSAGE_RECEIVER("짐을 받는 남자", null),
         PASSAGE_UPPER("계단 위의 남자", null),
         TRUST_NEIGHBOR("골목의 여인", null),
+        CROSS_PORTER("등불을 든 남자", null),
         HOLD_KEEPER("낯선 남자", null),
         ROAD_ESCORT("수레를 끄는 남자", null),
         ROAD_KEEPER("문 앞의 남자", null),
@@ -1201,6 +1223,14 @@ final class OpeningStory {
         TRUST_TAG_ONE("trust-tag-one.webp", "민우가 한 개를 챙긴 뒤 받침 위에 남은 나무패의 확대 모습"),
         TRUST_TAG_WATCH("trust-tag-watch.webp", "받침의 두 나무패를 챙겨 돌아가려는 갈색 옷 짐꾼"),
         TRUST_TAG_EMPTY("trust-tag-empty.webp", "나무패가 사라진 빈 받침과 닫힌 큰 문"),
+        CROSS_LANTERN("cross-lantern.webp", "닫힌 집 앞 골목 끝에서 오른쪽으로 향하는 등불 든 남자"),
+        CROSS_RIGHT("cross-right.webp", "오른쪽 골목의 나무 건물 입구에서 대화하는 두 남자"),
+        CROSS_MARKET("cross-market.webp", "왼쪽 큰길의 건물들과 멀어지는 경비 복장의 두 남자"),
+        CROSS_EMPTY("cross-empty.webp", "등불 든 남자가 사라진 골목의 갈림길"),
+        CROSS_LAST_TAG("cross-last-tag.webp", "갈색 옷 짐꾼이 큰 문 옆 받침에 남은 나무패를 집는 모습"),
+        CROSS_PORTER("cross-porter.webp", "작은 나무패를 허리끈에 달고 보따리를 든 채 계단 쪽으로 가는 짐꾼"),
+        CROSS_CHECK("cross-check.webp", "계단 위에서 회색 옷 남자에게 나무패를 보여 주는 짐꾼"),
+        CROSS_CELL_DOOR("cross-cell-door.webp", "지하 왼쪽의 닫힌 나무문과 통로 끝 계단"),
         RIVER_TITLE("river-title.webp", "비 내리는 강 건너 숲에서 새어 나오는 작은 불빛"),
         RIVER_ALLEY("river-alley.webp", "강가로 열린 골목 끝에 멈춰 선 민우"),
         RIVER_HAT("river-hat.webp", "돌계단 위 물웅덩이에 떨어진 밀짚모자"),
@@ -7303,7 +7333,33 @@ final class OpeningStory {
         TRUST_IN_WATCH_MOVE(ChapterThreeTrust.TRUST_IN_WATCH_MOVE),
         TRUST_IN_CAUTION_END(ChapterThreeTrust.TRUST_IN_CAUTION_END),
         TRUST_IN_LATE(ChapterThreeTrust.TRUST_IN_LATE),
-        TRUST_IN_LATE_END(ChapterThreeTrust.TRUST_IN_LATE_END);
+        TRUST_IN_LATE_END(ChapterThreeTrust.TRUST_IN_LATE_END),
+        CROSS_OUT_FROM_RISK(ChapterThreeCross.CROSS_OUT_FROM_RISK),
+        CROSS_OUT_FROM_CAUTION(ChapterThreeCross.CROSS_OUT_FROM_CAUTION),
+        CROSS_OUT_FROM_LATE(ChapterThreeCross.CROSS_OUT_FROM_LATE),
+        CROSS_OUT_SEE(ChapterThreeCross.CROSS_OUT_SEE),
+        CROSS_OUT_PICK(ChapterThreeCross.CROSS_OUT_PICK),
+        CROSS_OUT_TRACE(ChapterThreeCross.CROSS_OUT_TRACE),
+        CROSS_OUT_ORDER(ChapterThreeCross.CROSS_OUT_ORDER),
+        CROSS_OUT_TRACE_END(ChapterThreeCross.CROSS_OUT_TRACE_END),
+        CROSS_OUT_HELP(ChapterThreeCross.CROSS_OUT_HELP),
+        CROSS_OUT_HELP_END(ChapterThreeCross.CROSS_OUT_HELP_END),
+        CROSS_OUT_LATE(ChapterThreeCross.CROSS_OUT_LATE),
+        CROSS_OUT_LATE_END(ChapterThreeCross.CROSS_OUT_LATE_END),
+        CROSS_IN_KEEPER(ChapterThreeCross.CROSS_IN_KEEPER),
+        CROSS_IN_FROM_RISK(ChapterThreeCross.CROSS_IN_FROM_RISK),
+        CROSS_IN_FROM_CAUTION(ChapterThreeCross.CROSS_IN_FROM_CAUTION),
+        CROSS_IN_FROM_LATE(ChapterThreeCross.CROSS_IN_FROM_LATE),
+        CROSS_IN_PORTER(ChapterThreeCross.CROSS_IN_PORTER),
+        CROSS_IN_PICK(ChapterThreeCross.CROSS_IN_PICK),
+        CROSS_IN_TRACE(ChapterThreeCross.CROSS_IN_TRACE),
+        CROSS_IN_ORDER(ChapterThreeCross.CROSS_IN_ORDER),
+        CROSS_IN_TRACE_END(ChapterThreeCross.CROSS_IN_TRACE_END),
+        CROSS_IN_ROOM(ChapterThreeCross.CROSS_IN_ROOM),
+        CROSS_IN_VOICE(ChapterThreeCross.CROSS_IN_VOICE),
+        CROSS_IN_ROOM_END(ChapterThreeCross.CROSS_IN_ROOM_END),
+        CROSS_IN_LATE(ChapterThreeCross.CROSS_IN_LATE),
+        CROSS_IN_LATE_END(ChapterThreeCross.CROSS_IN_LATE_END);
 
         final Cut cut;
         final Speaker speaker;
@@ -7319,6 +7375,10 @@ final class OpeningStory {
         }
 
         Beat(Whistle line) {
+            this(line.cut, line.speaker, line.expression, line.dialogue);
+        }
+
+        Beat(ChapterThreeCross line) {
             this(line.cut, line.speaker, line.expression, line.dialogue);
         }
 
@@ -7731,6 +7791,18 @@ final class OpeningStory {
                 case TRUST_OUT_FROM_CHECK -> TRUST_OUT_SEE;
                 case TRUST_OUT_TELL -> story.passageChoice == PassageChoice.TRACE ? TRUST_OUT_MORE : TRUST_OUT_CLUE;
                 case TRUST_IN_FROM_TRACE, TRUST_IN_FROM_CHECK, TRUST_IN_FROM_LATE -> TRUST_IN_SEE;
+                case TRUST_OUT_RISK_END -> CROSS_OUT_FROM_RISK;
+                case TRUST_OUT_CAUTION_END -> CROSS_OUT_FROM_CAUTION;
+                case TRUST_OUT_LATE_END -> CROSS_OUT_FROM_LATE;
+                case TRUST_IN_RISK_END, TRUST_IN_CAUTION_END, TRUST_IN_LATE_END -> CROSS_IN_KEEPER;
+                case CROSS_OUT_FROM_RISK, CROSS_OUT_FROM_CAUTION, CROSS_OUT_FROM_LATE -> CROSS_OUT_SEE;
+                case CROSS_IN_KEEPER -> switch (story.trustChoice) {
+                    case RISK -> CROSS_IN_FROM_RISK;
+                    case CAUTION -> CROSS_IN_FROM_CAUTION;
+                    case TIMEOUT -> CROSS_IN_FROM_LATE;
+                    default -> throw new IllegalStateException("Missing trust choice");
+                };
+                case CROSS_IN_FROM_RISK, CROSS_IN_FROM_CAUTION, CROSS_IN_FROM_LATE -> CROSS_IN_PORTER;
                 default -> isEnding() || hasChoices() || action() != null ? this : ORDER[ordinal() + 1];
             };
         }
@@ -7805,7 +7877,7 @@ final class OpeningStory {
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
                     || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == OUTLET_PICK || this == PASSAGE_YARD_PICK || this == PASSAGE_IN_PICK || isTrustChoice() || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == OUTLET_PICK || this == PASSAGE_YARD_PICK || this == PASSAGE_IN_PICK || isTrustChoice() || isCrossChoice() || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
         }
 
         int timeLimitMs() {
@@ -7813,7 +7885,7 @@ final class OpeningStory {
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
                         FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
-                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, CARGO_PICK, ANVIL_PICK, OUTLET_PICK, PASSAGE_YARD_PICK, PASSAGE_IN_PICK, TRUST_OUT_PICK, TRUST_IN_PICK, RIVER_CHOICE,
+                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, CARGO_PICK, ANVIL_PICK, OUTLET_PICK, PASSAGE_YARD_PICK, PASSAGE_IN_PICK, TRUST_OUT_PICK, TRUST_IN_PICK, CROSS_OUT_PICK, CROSS_IN_PICK, RIVER_CHOICE,
                         SODAM_CHOICE, REED_CHOICE, PIER_CHOICE -> 5_000;
                 default -> 0;
             };
@@ -7821,8 +7893,8 @@ final class OpeningStory {
 
         boolean isEnding() {
             return switch (this) {
-                case MASK_END, SEEN_END, TRUST_OUT_RISK_END, TRUST_OUT_CAUTION_END, TRUST_OUT_LATE_END,
-                        TRUST_IN_RISK_END, TRUST_IN_CAUTION_END, TRUST_IN_LATE_END -> true;
+                case MASK_END, SEEN_END, CROSS_OUT_TRACE_END, CROSS_OUT_HELP_END, CROSS_OUT_LATE_END,
+                        CROSS_IN_TRACE_END, CROSS_IN_ROOM_END, CROSS_IN_LATE_END -> true;
                 case THREAD_UP, THREAD_BLOCK, BEACON_EXPOSED, BEACON_HILL, REPORT_GO, CHASE_SIGNAL,
                         DIVE_FAR, DIVE_CHASE, SHED_WATCH, SHED_LOST, SKIFF_FLOOD, WORK_ANGRY,
                         RUSE_GUARD, LOOP_LAND, LOOP_SPLIT, LOOP_WAIT, LOOP_BLOCK, LOOP_LOCATION,
@@ -7841,7 +7913,7 @@ final class OpeningStory {
         }
 
         boolean isRoadChapter() {
-            return this == ROAD_END || isBetween(ROAD_HALT, TRUST_IN_LATE_END);
+            return this == ROAD_END || isBetween(ROAD_HALT, CROSS_IN_LATE_END);
         }
 
         boolean isScene26End() {
@@ -7868,6 +7940,14 @@ final class OpeningStory {
             return this == PASSAGE_YARD_TRACE_END || this == PASSAGE_YARD_ESCAPE_END || this == PASSAGE_YARD_LATE_END
                     || this == PASSAGE_IN_TRACE_END || this == PASSAGE_IN_CELL_END || this == PASSAGE_IN_LATE_END;
         }
+
+        boolean isScene32End() {
+            return this == TRUST_OUT_RISK_END || this == TRUST_OUT_CAUTION_END || this == TRUST_OUT_LATE_END
+                    || this == TRUST_IN_RISK_END || this == TRUST_IN_CAUTION_END || this == TRUST_IN_LATE_END;
+        }
+
+        boolean isCrossScene() { return isBetween(CROSS_OUT_FROM_RISK, CROSS_IN_LATE_END); }
+        boolean isCrossChoice() { return this == CROSS_OUT_PICK || this == CROSS_IN_PICK; }
 
         boolean isTrustScene() { return isBetween(TRUST_OUT_FROM_TRACE, TRUST_IN_LATE_END); }
 
@@ -10048,12 +10128,56 @@ final class OpeningStory {
         }
     }
 
+    private enum ChapterThreeCross {
+        CROSS_OUT_FROM_RISK(Cut.TRUST_CLOSED, "닫힌 문 앞에서 민우는 여인의 말을 되새겼다. 밤마다 짐이 옮겨졌다면 만복 아저씨가 있던 곳과 관련이 있을지도 모른다. 민우는 갈림길 쪽으로 조금 다가갔다."),
+        CROSS_OUT_FROM_CAUTION(Cut.TRUST_CLOSED, "민우는 여인이 알려 준 왼쪽 큰길 방향을 기억하며 골목 끝으로 조금 다가갔다."),
+        CROSS_OUT_FROM_LATE(Cut.TRUST_CLOSED, "민우는 문 앞에서 물러나 갈림길을 살폈다. 왼쪽과 오른쪽으로 길이 갈라져 있었다. 어디로 이어지는지는 아직 몰랐다."),
+        CROSS_OUT_SEE(Cut.CROSS_LANTERN, "갈림길에서 등불을 든 남자의 모습이 드러났다. 경비복은 입지 않았다. 그는 민우 쪽으로 오지 않고 오른쪽 골목으로 방향을 틀었다."),
+        CROSS_OUT_PICK(Cut.CROSS_LANTERN, "남자가 골목 모퉁이를 돌아가기 전에 따라갈 수 있다. 하지만 그를 쫓으면 큰길에서 도움을 찾을 기회가 늦어진다. 왼쪽으로 가면 그 남자가 어디로 향하는지 알 수 없다."),
+        CROSS_OUT_TRACE(Cut.CROSS_RIGHT, "민우는 갈림길에서 오른쪽으로 돌아, 거리를 두고 등불을 쫓았다. 남자는 골목 안쪽 나무 건물 앞에서 멈추고 열린 문 안의 사람에게 말을 걸었다."),
+        CROSS_OUT_ORDER(Cut.CROSS_RIGHT, Speaker.CROSS_PORTER, Expression.NEUTRAL, "해 뜨기 전에 뒷문 앞에 수레를 대 놔. 여기 있는 짐부터 싣기로 했으니까."),
+        CROSS_OUT_TRACE_END(Cut.CROSS_RIGHT, "민우는 맞은편 처마 기둥 뒤에서 숨죽였다. 해가 뜨기 전에 수레를 뒷문에 대라는 지시와 이 건물의 위치를 기억했다. 짐의 내용은 아직 알 수 없었다."),
+        CROSS_OUT_HELP(Cut.CROSS_MARKET, "민우는 갈림길에서 왼쪽으로 돌았다. 문이 닫힌 건물들이 늘어선 큰길에 이르자 경비복을 입은 남자 둘이 앞쪽으로 걸어가는 모습이 보였다."),
+        CROSS_OUT_HELP_END(Cut.CROSS_MARKET, "민우는 가까운 건물 처마 밑에 멈추었다. 두 사람 중에 믿을 만한 경비가 있을지는 아직 모른다. 다가가기 전에 그들이 어디로 가는지 살펴보기로 했다."),
+        CROSS_OUT_LATE(Cut.CROSS_EMPTY, "민우가 어느 길로 갈지 고민하는 사이 남자의 등불이 오른쪽 모퉁이 너머로 사라졌다."),
+        CROSS_OUT_LATE_END(Cut.CROSS_EMPTY, Speaker.MINU, Expression.TENSE, "어느 건물로 들어갔는지 놓쳤어. 일단 갈림길까지 가서 다시 길을 살펴봐야겠어."),
+        CROSS_IN_KEEPER(Cut.TRUST_TAG_EMPTY, "큰 통로 쪽에서 발소리가 들렸다. 회색 옷 남자가 되돌아와 오른쪽 통로로 들어갔다. 민우는 기둥 뒤에서 남자가 멀어지기를 기다렸다."),
+        CROSS_IN_FROM_RISK(Cut.CROSS_LAST_TAG, "뒤이어 갈색 옷 짐꾼이 보따리를 들고 나타났다. 바닥에 보따리를 내려놓고 받침에 남은 나무패 한 개의 끈을 집었다."),
+        CROSS_IN_FROM_CAUTION(Cut.TRUST_TAG_EMPTY, "아까 나무패 두 개를 챙겨 갔던 갈색 옷 짐꾼이 보따리를 들고 되돌아오는 것이 보였다."),
+        CROSS_IN_FROM_LATE(Cut.TRUST_TAG_EMPTY, "얼마 지나지 않아 갈색 옷의 짐꾼이 큰 통로 쪽에서 보따리를 들고 나타났다."),
+        CROSS_IN_PORTER(Cut.CROSS_PORTER, "짐꾼은 작은 나무패 하나를 허리끈에 단 채 오른쪽 통로로 들어섰다. 닫힌 왼쪽 방문을 지나 앞쪽 계단을 향했다."),
+        CROSS_IN_PICK(Cut.CROSS_PORTER, "짐꾼을 따라가면 나무패를 어떻게 확인하는지 볼 수 있다. 하지만 계단 위의 사람이 돌아오기 전에 왼쪽 방을 살필 수 있는 시간은 줄어든다. 왼쪽 방부터 확인하면 짐꾼이 위로 올라가는 모습을 놓치게 된다."),
+        CROSS_IN_TRACE(Cut.CROSS_CHECK, "민우는 짐꾼과 간격을 두고 따라가 계단 아래 벽 가까이에서 멈췄다. 짐꾼은 계단 위 평평한 바닥에 보따리를 내려놓고 회색 옷 남자에게 나무패를 보여 주었다."),
+        CROSS_IN_ORDER(Cut.CROSS_CHECK, Speaker.OUTLET_KEEPER, Expression.NEUTRAL, "됐어. 패는 계속 갖고 있어. 내려올 때도 확인할 거야. 짐은 오른쪽 방에 놓고 바로 돌아와."),
+        CROSS_IN_TRACE_END(Cut.CROSS_CHECK, Speaker.MINU, Expression.TENSE, "올라가는 사람은 패를 보여 주고 오른쪽 방으로 짐을 나르는구나. 돌아올 때도 확인한다니, 서두르다 들키면 안 되겠어."),
+        CROSS_IN_ROOM(Cut.CROSS_CELL_DOOR, "민우는 짐꾼이 계단으로 올라가자 왼쪽 방문 앞으로 조용히 다가갔다. 문고리를 살짝 당겨 보았지만 문이 잠겨 있었다."),
+        CROSS_IN_VOICE(Cut.CROSS_CELL_DOOR, "문 너머에서 낮은 목소리가 들렸다. “발목이 아파서 혼자 일어서질 못하겠어.” 다른 목소리가 대답했다. “조금만 더 버텨.”"),
+        CROSS_IN_ROOM_END(Cut.CROSS_CELL_DOOR, Speaker.MINU, Expression.TENSE, "안에 적어도 두 사람이 있어. 한 사람은 걷기 힘든 모양이야. 문을 열 방법을 찾아야 해. 지금은 소리를 내면 안 되겠어."),
+        CROSS_IN_LATE(Cut.PASSAGE_HALL_EMPTY, "민우가 움직이지 못하는 사이 짐꾼의 발소리가 계단 위로 멀어졌다. 큰 통로 쪽에서도 새로운 발소리가 들려 기둥 뒤에 그대로 숨었다."),
+        CROSS_IN_LATE_END(Cut.PASSAGE_HALL_EMPTY, Speaker.MINU, Expression.TENSE, "확인할 기회를 놓쳤어. 아직 여기 숨어 있지만, 사람이 늘어나기 전에 다음에 갈 곳을 정해야겠어.");
+
+        final Cut cut;
+        final Speaker speaker;
+        final Expression expression;
+        final String dialogue;
+        ChapterThreeCross(Cut cut, String dialogue) {
+            this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue);
+        }
+        ChapterThreeCross(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+            this.cut = cut;
+            this.speaker = speaker;
+            this.expression = expression;
+            this.dialogue = dialogue;
+        }
+    }
+
     HoldChoice holdChoice = HoldChoice.UNRECORDED;
     CargoChoice cargoChoice = CargoChoice.UNRECORDED;
     AnvilChoice anvilChoice = AnvilChoice.UNRECORDED;
     OutletChoice outletChoice = OutletChoice.UNRECORDED;
     PassageChoice passageChoice = PassageChoice.UNRECORDED;
     TrustChoice trustChoice = TrustChoice.UNRECORDED;
+    CrossChoice crossChoice = CrossChoice.UNRECORDED;
     SignalChoice signalChoice = SignalChoice.UNRECORDED;
     StruggleOutcome struggleOutcome = StruggleOutcome.PENDING;
     EntryChoice entryChoice = EntryChoice.UNRECORDED;
@@ -10347,6 +10471,21 @@ final class OpeningStory {
             throw new IllegalStateException("Trust preview missed route");
     }
 
+    void previewCross(RoadChoice road, HoldChoice hold, CargoChoice cargo, AnvilChoice anvil,
+                      OutletChoice outlet, PassageChoice passage, TrustChoice trust) {
+        if (trust == TrustChoice.UNRECORDED) throw new IllegalArgumentException();
+        previewTrust(road, hold, cargo, anvil, outlet, passage);
+        for (int i = 0; i < 100 && !beat.isCrossScene(); i++) {
+            Beat prior = beat;
+            if (beat.isTrustChoice()) chooseTrust(trust);
+            else beat = beat.next(this);
+            if (beat == prior) throw new IllegalStateException("Cross preview stuck: " + prior);
+        }
+        if (!beat.isCrossScene() || trustChoice != trust || passageChoice != passage || outletChoice != outlet
+                || anvilChoice != anvil || cargoChoice != cargo || holdChoice != hold || roadChoice != road)
+            throw new IllegalStateException("Cross preview missed route");
+    }
+
     void previewLanding(LandingSample sample) {
         restart();
         repair = Repair.GRIP;
@@ -10496,6 +10635,29 @@ final class OpeningStory {
                 || (beat == Beat.TRUST_OUT_PICK) != (outletChoice == OutletChoice.EXIT)) return;
         trustChoice = choice;
         beat = choice.resultFor(this);
+    }
+
+    void chooseCross(CrossChoice choice) {
+        if (!beat.isCrossChoice() || exitChoice != ExitChoice.CART || outletChoice == OutletChoice.UNRECORDED
+                || passageChoice == PassageChoice.UNRECORDED || trustChoice == TrustChoice.UNRECORDED
+                || choice == CrossChoice.UNRECORDED || (beat == Beat.CROSS_OUT_PICK) != (outletChoice == OutletChoice.EXIT)) return;
+        crossChoice = choice;
+        beat = choice.resultFor(this);
+    }
+
+    boolean knowsUpperPassCheck() {
+        return outletChoice != OutletChoice.EXIT && outletChoice != OutletChoice.UNRECORDED && crossChoice == CrossChoice.TRACE
+                && beat.ordinal() >= Beat.CROSS_IN_ORDER.ordinal();
+    }
+
+    boolean knowsInjuredCaptive() {
+        return outletChoice != OutletChoice.EXIT && outletChoice != OutletChoice.UNRECORDED && crossChoice == CrossChoice.SEEK
+                && beat.ordinal() >= Beat.CROSS_IN_VOICE.ordinal();
+    }
+
+    boolean knowsRearCartOrder() {
+        return outletChoice == OutletChoice.EXIT && crossChoice == CrossChoice.TRACE
+                && beat.ordinal() >= Beat.CROSS_OUT_ORDER.ordinal();
     }
 
     // Only an actual interior risk choice gives Minu the physical wooden pass.
@@ -10695,6 +10857,7 @@ final class OpeningStory {
     }
 
     Cut currentCut() {
+        if (beat == Beat.CROSS_IN_KEEPER) return hasWoodPass() ? Cut.TRUST_TAG_ONE : Cut.TRUST_TAG_EMPTY;
         if (beat.isBetween(Beat.HOMECOMING_RAGE, Beat.HOMECOMING_LUCK)
                 && struggleOutcome == StruggleOutcome.HELD) {
             return entryChoice == EntryChoice.CLIMB ? Cut.WITNESS_WRIST : Cut.WITNESS_SLEEVE;
@@ -10817,7 +10980,7 @@ final class OpeningStory {
                     PEEK_WHO, BLADE_THINK, STUB_DAY, STUB_INK, STUB_DOUBT, STUB_GONE, STUB_WHO,
                     SLICE_THINK, SLICE_TRAIL, SLICE_LOST, SILL_NAME, SILL_JOB, SILL_FEAR,
                     HIDE_THINK, FIGHT_PAPER, TAIL_AGAIN, RUN_SAFE, LOST_PAIR, CELLAR_FLOWER,
-                    CELLAR_UNFINISHED, ROAD_WORRY, ROAD_CAPTAIN, ROAD_KEY_CHECK, ROAD_FOLLOW_END, ROAD_LISTEN_END, ROAD_MISSED_END, HOLD_WHO, HOLD_TIMEOUT_END, CARGO_WATCH_THINK, CARGO_LATE_THINK, CARGO_FOLLOW_END, CARGO_UNIFORM, CARGO_TIMEOUT_END, ANVIL_HINT_FOLLOW, ANVIL_HINT_OTHER, ANVIL_RECOGNIZE, ANVIL_TALK_END, ANVIL_TIMEOUT_END, OUTLET_RECOGNIZE, OUTLET_EXIT_END, OUTLET_STAY_PLAN, OUTLET_STAY_END, OUTLET_TIMEOUT_END, PASSAGE_YARD_TRACE_END, PASSAGE_YARD_ESCAPE_END, PASSAGE_YARD_LATE_END, PASSAGE_IN_TRACE_END, PASSAGE_IN_CELL_END, PASSAGE_IN_LATE_END, TRUST_OUT_LATE_END, TRUST_IN_RISK_END, TRUST_IN_CAUTION_END, TRUST_IN_LATE_END, MASK_KNOW, PURSUIT_KNOW, PURSUIT_LOST, PURSUIT_RECOGNIZE,
+                    CELLAR_UNFINISHED, ROAD_WORRY, ROAD_CAPTAIN, ROAD_KEY_CHECK, ROAD_FOLLOW_END, ROAD_LISTEN_END, ROAD_MISSED_END, HOLD_WHO, HOLD_TIMEOUT_END, CARGO_WATCH_THINK, CARGO_LATE_THINK, CARGO_FOLLOW_END, CARGO_UNIFORM, CARGO_TIMEOUT_END, ANVIL_HINT_FOLLOW, ANVIL_HINT_OTHER, ANVIL_RECOGNIZE, ANVIL_TALK_END, ANVIL_TIMEOUT_END, OUTLET_RECOGNIZE, OUTLET_EXIT_END, OUTLET_STAY_PLAN, OUTLET_STAY_END, OUTLET_TIMEOUT_END, PASSAGE_YARD_TRACE_END, PASSAGE_YARD_ESCAPE_END, PASSAGE_YARD_LATE_END, PASSAGE_IN_TRACE_END, PASSAGE_IN_CELL_END, PASSAGE_IN_LATE_END, TRUST_OUT_LATE_END, TRUST_IN_RISK_END, TRUST_IN_CAUTION_END, TRUST_IN_LATE_END, CROSS_OUT_LATE_END, CROSS_IN_TRACE_END, CROSS_IN_ROOM_END, CROSS_IN_LATE_END, MASK_KNOW, PURSUIT_KNOW, PURSUIT_LOST, PURSUIT_RECOGNIZE,
                     PURSUIT_MANBOK, BANK_TREE, BANK_FOREST, BANK_SAVED, BANK_ADRIFT, BANK_WHEEL,
                     MAT_UNSURE -> TextKind.THOUGHT;
             default -> TextKind.DIALOGUE;
@@ -10830,6 +10993,32 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            case CROSS_OUT_FROM_RISK -> passageCompanion()
+                    ? "민우와 도식은 닫힌 문 앞에서 여인의 말을 되새겼다. 밤마다 짐이 옮겨졌다면 만복 아저씨가 있던 곳과 관련이 있을지도 모른다. 둘은 갈림길 쪽으로 조금 다가갔다." : beat.dialogue;
+            case CROSS_OUT_FROM_CAUTION -> passageCompanion()
+                    ? "민우와 도식은 여인이 알려 준 왼쪽 큰길 방향을 기억하며 골목 끝으로 조금 다가갔다." : beat.dialogue;
+            case CROSS_OUT_FROM_LATE -> passageCompanion()
+                    ? "민우와 도식은 문 앞에서 물러나 갈림길을 살폈다. 왼쪽과 오른쪽으로 길이 갈라져 있었다. 어디로 이어지는지는 아직 몰랐다." : beat.dialogue;
+            case CROSS_OUT_TRACE -> passageCompanion()
+                    ? "민우와 도식은 갈림길에서 오른쪽으로 돌아, 거리를 두고 등불을 쫓았다. 남자는 골목 안쪽 나무 건물 앞에 멈추고 열린 문 안의 사람에게 말을 걸었다." : beat.dialogue;
+            case CROSS_OUT_TRACE_END -> passageCompanion()
+                    ? "민우와 도식은 맞은편 처마 기둥 뒤에서 숨죽였다. 해가 뜨기 전에 수레를 뒷문에 대라는 지시와 이 건물의 위치를 기억했다. 짐의 내용은 아직 알 수 없었다." : beat.dialogue;
+            case CROSS_OUT_HELP -> passageCompanion()
+                    ? "민우와 도식은 갈림길에서 왼쪽으로 돌았다. 문이 닫힌 건물들이 늘어선 큰길에 이르자 경비복을 입은 남자 둘이 앞쪽으로 걸어가는 모습이 보였다." : beat.dialogue;
+            case CROSS_OUT_HELP_END -> passageCompanion()
+                    ? "민우와 도식은 가까운 건물 처마 밑에 멈추었다. 두 사람 중에 믿을 만한 경비가 있을지는 아직 모른다. 다가가기 전에 그들이 어디로 가는지 살펴보기로 했다." : beat.dialogue;
+            case CROSS_OUT_LATE -> passageCompanion()
+                    ? "민우와 도식이 어느 길로 갈지 고민하는 사이 남자의 등불이 오른쪽 모퉁이 너머로 사라졌다." : beat.dialogue;
+            case CROSS_IN_KEEPER -> passageCompanion()
+                    ? "큰 통로 쪽에서 발소리가 들렸다. 회색 옷 남자가 되돌아와 오른쪽 통로로 들어갔다. 민우와 도식은 기둥 뒤에서 남자가 멀어지기를 기다렸다." : beat.dialogue;
+            case CROSS_IN_TRACE -> passageCompanion()
+                    ? "민우와 도식은 짐꾼과 간격을 두고 따라가 계단 아래 벽 가까이에서 멈췄다. 짐꾼은 계단 위 평평한 바닥에 보따리를 내려놓고 회색 옷 남자에게 나무패를 보여 주었다." : beat.dialogue;
+            case CROSS_IN_TRACE_END -> hasWoodPass()
+                    ? "올라가는 사람은 패를 보여 주고 오른쪽 방으로 짐을 나르는구나. 나도 나무패가 하나 있지만, 돌아올 때도 확인한다니 조심해야겠어." : beat.dialogue;
+            case CROSS_IN_ROOM -> passageCompanion()
+                    ? "민우와 도식은 짐꾼이 계단으로 올라가자 왼쪽 방문 앞으로 다가갔다. 도식이 계단 쪽을 살피는 동안 민우가 문고리를 조심스럽게 당겨 보았지만 문은 잠겨 있었다." : beat.dialogue;
+            case CROSS_IN_LATE -> passageCompanion()
+                    ? "민우와 도식이 움직이지 못하는 사이 짐꾼의 발소리가 계단 위로 멀어졌다. 큰 통로 쪽에서도 새로운 발소리가 들려 둘은 기둥 뒤에 그대로 숨었다." : beat.dialogue;
             case ANVIL_APPROACH -> holdChoice == HoldChoice.RELEASE
                     ? "민우와 도식은 안쪽 통로 입구를 지나 굽은 길을 따라갔다. 왼쪽의 열린 나무문에서 망치 소리가 들렸다. 둘은 바로 옆에 문 없는 작은 빈방을 발견해 안쪽으로 몸을 숨겼다."
                     : beat.dialogue;
@@ -11086,6 +11275,8 @@ final class OpeningStory {
             };
         }
         if (riverChoice != RiverChoice.UNRECORDED) return Beat.RIVER_CHOICE;
+        if (crossChoice != CrossChoice.UNRECORDED)
+            return outletChoice == OutletChoice.EXIT ? Beat.CROSS_OUT_PICK : Beat.CROSS_IN_PICK;
         if (trustChoice != TrustChoice.UNRECORDED)
             return outletChoice == OutletChoice.EXIT ? Beat.TRUST_OUT_PICK : Beat.TRUST_IN_PICK;
         if (passageChoice != PassageChoice.UNRECORDED)
@@ -11121,6 +11312,11 @@ final class OpeningStory {
     boolean rewindChoice() {
         Beat target = previousChoice();
         if (target == null) return false;
+        if (target.isCrossChoice()) {
+            crossChoice = CrossChoice.UNRECORDED;
+            beat = target;
+            return true;
+        }
         if (target.isTrustChoice()) {
             trustChoice = TrustChoice.UNRECORDED;
             beat = target;
@@ -11261,6 +11457,7 @@ final class OpeningStory {
         outletChoice = OutletChoice.UNRECORDED;
         passageChoice = PassageChoice.UNRECORDED;
         trustChoice = TrustChoice.UNRECORDED;
+        crossChoice = CrossChoice.UNRECORDED;
         crossedUnseen = false;
     }
 }

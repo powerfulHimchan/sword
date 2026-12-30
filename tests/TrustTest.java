@@ -63,7 +63,7 @@ final class TrustTest {
                         && copy.outletChoice == s.outletChoice && copy.hasWoodPass() == s.hasWoodPass()
                         && copy.currentCut() == cut && copy.dialogue().equals(line);
                 restores++;
-                if (b.isEnding()) break;
+                if (b.isScene32End()) break;
                 if (b == pick) {
                     assert s.trustChoice == TrustChoice.UNRECORDED && !s.hasWoodPass();
                     assert TrustChoice.RISK.labelFor(s).contains(exterior ? "만복" : "나무패");
@@ -94,7 +94,7 @@ final class TrustTest {
                 case RISK -> TRUST_IN_RISK_END; case CAUTION -> TRUST_IN_CAUTION_END;
                 case TIMEOUT -> TRUST_IN_LATE_END; default -> throw new AssertionError();
             });
-            assert s.beat.next(s) == s.beat;
+            assert !s.beat.isEnding() && s.beat.next(s).isCrossScene();
             OpeningStory back = OpeningRoutesTest.resume(s);
             assert back.previousChoice() == pick && back.rewindChoice() && back.beat == pick;
             assert back.trustChoice == TrustChoice.UNRECORDED && !back.hasWoodPass()
@@ -104,6 +104,7 @@ final class TrustTest {
             assert back.rewindChoice() && back.beat == OUTLET_PICK && back.outletChoice == OutletChoice.UNRECORDED;
             assert back.anvilChoice == previous.anvilChoice && back.cargoChoice == previous.cargoChoice
                     && back.holdChoice == previous.holdChoice && back.roadChoice == previous.roadChoice;
+            CrossTest.from(s);
             s.restart();
             assert s.trustChoice == TrustChoice.UNRECORDED && !s.hasWoodPass()
                     && s.passageChoice == PassageChoice.UNRECORDED && s.outletChoice == OutletChoice.UNRECORDED;
@@ -140,6 +141,7 @@ final class TrustTest {
             previews++;
         }
         assert previews == 729;
+        CrossTest.verify();
         System.out.printf("PASS scene 32: %d scene-31 entries, %d outcomes, %d restored beats, %d distinct beats, %d previews%n",
                 starts, endings, restores, all.size(), previews);
     }
