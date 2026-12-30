@@ -56,7 +56,7 @@ final class AnvilTest {
                         && copy.cargoChoice == s.cargoChoice && copy.anvilChoice == s.anvilChoice
                         && copy.dialogue().equals(line) && copy.currentCut() == cut;
                 restores++;
-                if (b.isEnding()) break;
+                if (b.isScene29End()) break;
                 if (b == ANVIL_PICK) {
                     s.chooseAnvil(answer);
                     s.chooseAnvil(AnvilChoice.TIMEOUT);
@@ -82,7 +82,8 @@ final class AnvilTest {
                 case TIMEOUT -> ANVIL_TIMEOUT_END;
                 default -> throw new AssertionError();
             };
-            assert s.beat.next(s) == s.beat;
+            assert !s.beat.isEnding() && s.beat.next(s).isOutletScene();
+            OutletTest.from(s);
             assert s.currentCut() == (answer == AnvilChoice.TIMEOUT ? (rescued ? Cut.ANVIL_CLOSED_PAIR : Cut.ANVIL_CLOSED)
                     : rescued ? Cut.ANVIL_PAIR : Cut.ANVIL_HALL);
             OpeningStory back = OpeningRoutesTest.resume(s);
@@ -129,6 +130,7 @@ final class AnvilTest {
                 }
             }
         }
+        OutletTest.verify();
         System.out.printf("PASS scene 29: %d scene-28 entries, %d outcomes, %d restore checks, %d distinct beats, 27 preview combinations%n",
                 starts, endings, restores, all.size());
     }

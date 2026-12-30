@@ -398,6 +398,29 @@ final class OpeningStory {
         }
     }
 
+    // Scene 30: preserve the actual outside/inside split and whether Dosik was sent for help.
+    enum OutletChoice {
+        UNRECORDED(null, null),
+        EXIT("밖으로 나가 도움을 청한다.", Beat.OUTLET_EXIT),
+        STAY("안쪽에 남아 갇힌 사람들을 더 찾아본다.", Beat.OUTLET_STAY_PLAN),
+        TIMEOUT(null, Beat.OUTLET_LATE);
+
+        final String label;
+        final Beat result;
+        OutletChoice(String label, Beat result) {
+            this.label = label;
+            this.result = result;
+        }
+        String labelFor(OpeningStory story) {
+            if (story.holdChoice != HoldChoice.RELEASE) return label;
+            return switch (this) {
+                case EXIT -> "도식과 함께 밖으로 나가 도움을 청한다.";
+                case STAY -> "도식을 먼저 보내고 안쪽에 남는다.";
+                default -> label;
+            };
+        }
+    }
+
     enum LiftOutcome { PENDING, OPEN, BROKEN }
     enum StruggleOutcome { PENDING, FREE, HELD }
 
@@ -409,6 +432,7 @@ final class OpeningStory {
         CARGO_PORTER("보따리를 든 남자", null),
         CARGO_CONTACT("문 안의 남자", null),
         ANVIL_KEEPER("작업실의 남자", null),
+        OUTLET_KEEPER("출입문 앞의 남자", null),
         HOLD_KEEPER("낯선 남자", null),
         ROAD_ESCORT("수레를 끄는 남자", null),
         ROAD_KEEPER("문 앞의 남자", null),
@@ -1105,6 +1129,16 @@ final class OpeningStory {
         ANVIL_LISTEN("anvil-listen.webp", "작업대 앞으로 돌아온 감시자와 손을 멈추고 듣는 만복"),
         ANVIL_CLOSED("anvil-closed.webp", "민우가 작업실 옆 빈방에 숨고 같은 나무문이 닫힌 통로"),
         ANVIL_CLOSED_PAIR("anvil-closed-pair.webp", "민우와 도식이 함께 빈방 안쪽에 숨어 있고 옆 작업실 문이 닫힌 통로"),
+        OUTLET_OPEN("outlet-solo.webp", "왼쪽 옆 통로에 숨은 민우와 바깥 마당으로 열린 큰 출입문, 오른쪽 지하 통로"),
+        OUTLET_PAIR("outlet-pair.webp", "민우와 도식이 왼쪽 옆 통로에 숨고 문 앞 남자가 바깥을 바라보는 모습"),
+        OUTLET_CLEAR("outlet-clear.webp", "민우가 숨어 있는 동안 문 앞의 남자가 바깥 짐꾼에게 다가간 모습"),
+        OUTLET_CLEAR_PAIR("outlet-clear-pair.webp", "민우와 도식이 숨어 있고 출입문 앞의 길이 잠시 비어 있는 모습"),
+        OUTLET_DOSIK_GO("outlet-dosik-go.webp", "민우만 왼쪽에 남고 도식이 열린 출입문을 지나 마당으로 향하는 모습"),
+        OUTLET_STAY("outlet-stay.webp", "닫힌 큰 문과 오른쪽 지하 통로로 걸어가는 남자, 왼쪽에 홀로 숨은 민우"),
+        OUTLET_LATE("outlet-late.webp", "큰 출입문은 닫혀 있고 오른쪽 통로 입구의 남자가 왼편을 돌아보는 모습"),
+        OUTLET_LATE_PAIR("outlet-late-pair.webp", "닫힌 큰 출입문 앞 남자를 피해 왼쪽 옆 통로에 함께 숨은 민우와 도식"),
+        OUTLET_YARD("outlet-yard.webp", "비 내리는 낯선 마당의 낮은 돌담 뒤에 혼자 숨은 민우"),
+        OUTLET_YARD_PAIR("outlet-yard-pair.webp", "비 내리는 낯선 마당의 낮은 돌담 뒤에 함께 숨은 민우와 도식"),
         RIVER_TITLE("river-title.webp", "비 내리는 강 건너 숲에서 새어 나오는 작은 불빛"),
         RIVER_ALLEY("river-alley.webp", "강가로 열린 골목 끝에 멈춰 선 민우"),
         RIVER_HAT("river-hat.webp", "돌계단 위 물웅덩이에 떨어진 밀짚모자"),
@@ -7123,7 +7157,35 @@ final class OpeningStory {
         ANVIL_REPLY(ChapterThreeAnvil.ANVIL_REPLY),
         ANVIL_LISTEN_END(ChapterThreeAnvil.ANVIL_LISTEN_END),
         ANVIL_LATE(ChapterThreeAnvil.ANVIL_LATE),
-        ANVIL_TIMEOUT_END(ChapterThreeAnvil.ANVIL_TIMEOUT_END);
+        ANVIL_TIMEOUT_END(ChapterThreeAnvil.ANVIL_TIMEOUT_END),
+
+        // 3장 A · 30. 열려 있는 출구
+        OUTLET_AFTER_TALK(ChapterThreeOutlet.OUTLET_AFTER_TALK),
+        OUTLET_AFTER_LISTEN(ChapterThreeOutlet.OUTLET_AFTER_LISTEN),
+        OUTLET_AFTER_TIMEOUT(ChapterThreeOutlet.OUTLET_AFTER_TIMEOUT),
+        OUTLET_TELL_TALK(ChapterThreeOutlet.OUTLET_TELL_TALK),
+        OUTLET_TELL_LISTEN(ChapterThreeOutlet.OUTLET_TELL_LISTEN),
+        OUTLET_TELL_TIMEOUT(ChapterThreeOutlet.OUTLET_TELL_TIMEOUT),
+        OUTLET_LEAVE(ChapterThreeOutlet.OUTLET_LEAVE),
+        OUTLET_SEE(ChapterThreeOutlet.OUTLET_SEE),
+        OUTLET_RECOGNIZE(ChapterThreeOutlet.OUTLET_RECOGNIZE),
+        OUTLET_PARCELS(ChapterThreeOutlet.OUTLET_PARCELS),
+        OUTLET_ORDER(ChapterThreeOutlet.OUTLET_ORDER),
+        OUTLET_CLEAR(ChapterThreeOutlet.OUTLET_CLEAR),
+        OUTLET_PICK(ChapterThreeOutlet.OUTLET_PICK),
+        OUTLET_EXIT(ChapterThreeOutlet.OUTLET_EXIT),
+        OUTLET_SHUT_SOUND(ChapterThreeOutlet.OUTLET_SHUT_SOUND),
+        OUTLET_DOSIK_YARD(ChapterThreeOutlet.OUTLET_DOSIK_YARD),
+        OUTLET_EXIT_END(ChapterThreeOutlet.OUTLET_EXIT_END),
+        OUTLET_STAY_PLAN(ChapterThreeOutlet.OUTLET_STAY_PLAN),
+        OUTLET_SEND(ChapterThreeOutlet.OUTLET_SEND),
+        OUTLET_AGREE(ChapterThreeOutlet.OUTLET_AGREE),
+        OUTLET_DOSIK_PASS(ChapterThreeOutlet.OUTLET_DOSIK_PASS),
+        OUTLET_GATE_SHUT(ChapterThreeOutlet.OUTLET_GATE_SHUT),
+        OUTLET_STAY_END(ChapterThreeOutlet.OUTLET_STAY_END),
+        OUTLET_LATE(ChapterThreeOutlet.OUTLET_LATE),
+        OUTLET_ALERT(ChapterThreeOutlet.OUTLET_ALERT),
+        OUTLET_TIMEOUT_END(ChapterThreeOutlet.OUTLET_TIMEOUT_END);
 
         final Cut cut;
         final Speaker speaker;
@@ -7139,6 +7201,10 @@ final class OpeningStory {
         }
 
         Beat(Whistle line) {
+            this(line.cut, line.speaker, line.expression, line.dialogue);
+        }
+
+        Beat(ChapterThreeOutlet line) {
             this(line.cut, line.speaker, line.expression, line.dialogue);
         }
 
@@ -7516,6 +7582,15 @@ final class OpeningStory {
                 case ANVIL_TELL_FOLLOW, ANVIL_TELL_INSPECT, ANVIL_TELL_LATE -> ANVIL_TOGETHER;
                 case ANVIL_HAMMER -> story.cargoChoice == CargoChoice.FOLLOW ? ANVIL_HINT_FOLLOW : ANVIL_HINT_OTHER;
                 case ANVIL_HINT_FOLLOW, ANVIL_HINT_OTHER -> ANVIL_APPROACH;
+                case ANVIL_TALK_END -> OUTLET_AFTER_TALK;
+                case ANVIL_LISTEN_END -> OUTLET_AFTER_LISTEN;
+                case ANVIL_TIMEOUT_END -> OUTLET_AFTER_TIMEOUT;
+                case OUTLET_AFTER_TALK -> story.holdChoice == HoldChoice.RELEASE ? OUTLET_TELL_TALK : OUTLET_LEAVE;
+                case OUTLET_AFTER_LISTEN -> story.holdChoice == HoldChoice.RELEASE ? OUTLET_TELL_LISTEN : OUTLET_LEAVE;
+                case OUTLET_AFTER_TIMEOUT -> story.holdChoice == HoldChoice.RELEASE ? OUTLET_TELL_TIMEOUT : OUTLET_LEAVE;
+                case OUTLET_TELL_TALK, OUTLET_TELL_LISTEN, OUTLET_TELL_TIMEOUT -> OUTLET_LEAVE;
+                case OUTLET_SHUT_SOUND -> story.holdChoice == HoldChoice.RELEASE ? OUTLET_DOSIK_YARD : OUTLET_EXIT_END;
+                case OUTLET_STAY_PLAN -> story.holdChoice == HoldChoice.RELEASE ? OUTLET_SEND : OUTLET_GATE_SHUT;
                 default -> isEnding() || hasChoices() || action() != null ? this : ORDER[ordinal() + 1];
             };
         }
@@ -7590,7 +7665,7 @@ final class OpeningStory {
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
                     || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == OUTLET_PICK || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
         }
 
         int timeLimitMs() {
@@ -7598,7 +7673,7 @@ final class OpeningStory {
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
                         FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
-                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, CARGO_PICK, ANVIL_PICK, RIVER_CHOICE,
+                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, CARGO_PICK, ANVIL_PICK, OUTLET_PICK, RIVER_CHOICE,
                         SODAM_CHOICE, REED_CHOICE, PIER_CHOICE -> 5_000;
                 default -> 0;
             };
@@ -7606,7 +7681,7 @@ final class OpeningStory {
 
         boolean isEnding() {
             return switch (this) {
-                case MASK_END, SEEN_END, ANVIL_TALK_END, ANVIL_LISTEN_END, ANVIL_TIMEOUT_END -> true;
+                case MASK_END, SEEN_END, OUTLET_EXIT_END, OUTLET_STAY_END, OUTLET_TIMEOUT_END -> true;
                 case THREAD_UP, THREAD_BLOCK, BEACON_EXPOSED, BEACON_HILL, REPORT_GO, CHASE_SIGNAL,
                         DIVE_FAR, DIVE_CHASE, SHED_WATCH, SHED_LOST, SKIFF_FLOOD, WORK_ANGRY,
                         RUSE_GUARD, LOOP_LAND, LOOP_SPLIT, LOOP_WAIT, LOOP_BLOCK, LOOP_LOCATION,
@@ -7625,7 +7700,7 @@ final class OpeningStory {
         }
 
         boolean isRoadChapter() {
-            return this == ROAD_END || isBetween(ROAD_HALT, ANVIL_TIMEOUT_END);
+            return this == ROAD_END || isBetween(ROAD_HALT, OUTLET_TIMEOUT_END);
         }
 
         boolean isScene26End() {
@@ -7638,6 +7713,14 @@ final class OpeningStory {
 
         boolean isScene28End() {
             return this == CARGO_FOLLOW_END || this == CARGO_INSPECT_END || this == CARGO_TIMEOUT_END;
+        }
+
+        boolean isScene29End() {
+            return this == ANVIL_TALK_END || this == ANVIL_LISTEN_END || this == ANVIL_TIMEOUT_END;
+        }
+
+        boolean isOutletScene() {
+            return isBetween(OUTLET_AFTER_TALK, OUTLET_TIMEOUT_END);
         }
 
         boolean isAnvilScene() {
@@ -9669,9 +9752,54 @@ final class OpeningStory {
         }
     }
 
+    /** Scene 30. The first confirmed outside exit; previous knowledge and people stay distinct. */
+    private enum ChapterThreeOutlet {
+        OUTLET_AFTER_TALK(Cut.ANVIL_HALL, "만복은 민우가 찾아왔다는 사실을 알게 됐다. 민우는 약속한 대로 밖으로 나갈 길을 찾기로 했다."),
+        OUTLET_AFTER_LISTEN(Cut.ANVIL_HALL, "민우는 새벽 종이 울리기 전에 짐이 먼저 나간다는 말을 떠올렸다. 짐이 나가는 길을 찾으면 밖으로 나갈 방법이 있을지도 몰랐다."),
+        OUTLET_AFTER_TIMEOUT(Cut.ANVIL_CLOSED, "작업실 문이 닫혀 다시 만복에게 다가가기 어려워졌다. 민우는 다른 곳을 먼저 살펴보기로 했다."),
+        OUTLET_TELL_TALK(Cut.ANVIL_HALL, Speaker.MINU, Expression.TENSE, "저 안에 만복 아저씨가 계세요. 시간을 벌어 주실 테니 밖에 나가 도움을 불러 달라고 하셨어요."),
+        OUTLET_TELL_LISTEN(Cut.ANVIL_HALL, Speaker.MINU, Expression.TENSE, "만복 아저씨가 저 안에 계세요. 새벽 종이 울리기 전에 짐부터 나간다고 했어요. 그 길을 찾아봐요."),
+        OUTLET_TELL_TIMEOUT(Cut.ANVIL_CLOSED, Speaker.MINU, Expression.TENSE, "만복 아저씨가 저 안에 계신 건 봤어요. 하지만 문이 닫혀서 말을 걸지 못했어요."),
+        OUTLET_LEAVE(Cut.OUTLET_OPEN, "민우는 빈방에서 나와 작업실 앞을 지나 통로를 더 걸어갔다. 빗소리가 가까워지자 왼쪽 옆 통로의 어두운 곳으로 몸을 숨겼다."),
+        OUTLET_SEE(Cut.OUTLET_OPEN, "넓은 길 끝에 두 짝짜리 큰 나무문이 열려 있었다. 문 너머로 빗속의 마당이 보였다. 오른쪽에도 어두운 지하 통로가 이어져 있었다."),
+        OUTLET_RECOGNIZE(Cut.OUTLET_OPEN, Speaker.MINU, Expression.TENSE, "드디어 밖으로 나가는 길이야. 여기서 나가면 도움을 청할 수 있겠어."),
+        OUTLET_PARCELS(Cut.OUTLET_OPEN, "큰 문 바깥에서 두 사람이 작은 보따리를 하나씩 들고 걸어갔다. 문 앞에는 회색 옷의 남자가 그들을 바라보고 있었다."),
+        OUTLET_ORDER(Cut.OUTLET_OPEN, Speaker.OUTLET_KEEPER, Expression.NEUTRAL, "먼저 가. 나는 이 문을 닫고 아래쪽을 확인하고 올게."),
+        OUTLET_CLEAR(Cut.OUTLET_CLEAR, "남자가 마당 쪽으로 걸어 나가 짐꾼들을 불렀다. 그 순간 열린 문 앞의 길이 잠시 비었다."),
+        OUTLET_PICK(Cut.OUTLET_CLEAR, "지금 나가면 밖에서 도움을 청할 수 있다. 안쪽에 남으면 갇힌 사람들을 더 찾아볼 수 있지만 문이 닫혀 지금 나갈 기회를 놓친다."),
+        OUTLET_EXIT(Cut.OUTLET_YARD, "남자가 짐꾼들 쪽을 바라보는 동안 민우는 열린 문을 지나 빗속 마당으로 나왔다. 가까운 낮은 돌담 뒤에 몸을 숨겼다."),
+        OUTLET_SHUT_SOUND(Cut.OUTLET_YARD, "뒤에서 무거운 나무문이 닫히는 소리가 들렸다. 앞쪽의 짐꾼들은 건물 사이의 골목으로 멀어져 갔다."),
+        OUTLET_DOSIK_YARD(Cut.OUTLET_YARD, Speaker.DOSIK, Expression.TENSE, "밖에 나오긴 했네요. 그런데 여기가 어디인지 모르겠어요."),
+        OUTLET_EXIT_END(Cut.OUTLET_YARD, Speaker.MINU, Expression.TENSE, "이 마당이 마을 어디쯤인지는 아직 모르겠어. 먼저 바깥 길을 찾아 대장님께 알려야 해."),
+        OUTLET_STAY_PLAN(Cut.OUTLET_CLEAR, Speaker.MINU, Expression.TENSE, "문이 닫히면 다시 돌아오기 어려울 수도 있어. 남아 있는 사람들의 위치를 조금이라도 더 알아둬야 해."),
+        OUTLET_SEND(Cut.OUTLET_CLEAR, Speaker.MINU, Expression.TENSE, "도식 씨는 밖으로 나가 형서 대장님을 찾아 주세요. 지하 작업실에 만복 아저씨가 계신다고 전해 주세요."),
+        OUTLET_AGREE(Cut.OUTLET_CLEAR, Speaker.DOSIK, Expression.TENSE, "알겠어요. 대장님을 찾아볼게요. 꼭 조심하세요."),
+        OUTLET_DOSIK_PASS(Cut.OUTLET_DOSIK_GO, "민우가 문 앞이 빈 것을 확인하고 손짓했다. 도식은 왼쪽 문짝을 따라 마당으로 빠져나갔다. 민우는 옆 통로에 남았다."),
+        OUTLET_GATE_SHUT(Cut.OUTLET_STAY, "문 앞의 남자가 돌아와 양쪽 나무문을 닫았다. 그는 오른쪽 지하 통로로 발길을 돌렸다."),
+        OUTLET_STAY_END(Cut.OUTLET_STAY, Speaker.MINU, Expression.TENSE, "이쪽 출구는 닫혔어. 이제 오른쪽으로 간 남자가 어디로 향하는지 확인해 봐야 해."),
+        OUTLET_LATE(Cut.OUTLET_LATE, "민우가 망설이는 사이 남자가 돌아와 큰 문을 닫았다. 오른쪽으로 몇 걸음 옮기던 남자가 멈춰 서서 왼쪽 통로 쪽을 돌아봤다."),
+        OUTLET_ALERT(Cut.OUTLET_LATE, Speaker.OUTLET_KEEPER, Expression.TENSE, "거기 뭐가 있나?"),
+        OUTLET_TIMEOUT_END(Cut.OUTLET_LATE, Speaker.MINU, Expression.TENSE, "문이 닫혔고 남자도 안에 남았어. 지금 움직이면 들킬 것 같아. 기회를 다시 기다려야 해.");
+
+        final Cut cut;
+        final Speaker speaker;
+        final Expression expression;
+        final String dialogue;
+        ChapterThreeOutlet(Cut cut, String dialogue) {
+            this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue);
+        }
+        ChapterThreeOutlet(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+            this.cut = cut;
+            this.speaker = speaker;
+            this.expression = expression;
+            this.dialogue = dialogue;
+        }
+    }
+
     HoldChoice holdChoice = HoldChoice.UNRECORDED;
     CargoChoice cargoChoice = CargoChoice.UNRECORDED;
     AnvilChoice anvilChoice = AnvilChoice.UNRECORDED;
+    OutletChoice outletChoice = OutletChoice.UNRECORDED;
     SignalChoice signalChoice = SignalChoice.UNRECORDED;
     StruggleOutcome struggleOutcome = StruggleOutcome.PENDING;
     EntryChoice entryChoice = EntryChoice.UNRECORDED;
@@ -9924,6 +10052,19 @@ final class OpeningStory {
             throw new IllegalStateException("Anvil preview missed route");
     }
 
+    void previewOutlet(RoadChoice road, HoldChoice hold, CargoChoice cargo, AnvilChoice anvil) {
+        if (anvil == AnvilChoice.UNRECORDED) throw new IllegalArgumentException();
+        previewAnvil(road, hold, cargo);
+        for (int i = 0; i < 100 && !beat.isOutletScene(); i++) {
+            Beat prior = beat;
+            if (beat == Beat.ANVIL_PICK) chooseAnvil(anvil);
+            else beat = beat.next(this);
+            if (beat == prior) throw new IllegalStateException("Outlet preview stuck: " + prior);
+        }
+        if (!beat.isOutletScene() || anvilChoice != anvil || cargoChoice != cargo
+                || holdChoice != hold || roadChoice != road) throw new IllegalStateException("Outlet preview missed route");
+    }
+
     void previewLanding(LandingSample sample) {
         restart();
         repair = Repair.GRIP;
@@ -10047,6 +10188,15 @@ final class OpeningStory {
                 || roadChoice == RoadChoice.UNRECORDED || holdChoice == HoldChoice.UNRECORDED
                 || cargoChoice == CargoChoice.UNRECORDED || choice == AnvilChoice.UNRECORDED) return;
         anvilChoice = choice;
+        beat = choice.result;
+    }
+
+    void chooseOutlet(OutletChoice choice) {
+        if (beat != Beat.OUTLET_PICK || exitChoice != ExitChoice.CART
+                || roadChoice == RoadChoice.UNRECORDED || holdChoice == HoldChoice.UNRECORDED
+                || cargoChoice == CargoChoice.UNRECORDED || anvilChoice == AnvilChoice.UNRECORDED
+                || choice == OutletChoice.UNRECORDED) return;
+        outletChoice = choice;
         beat = choice.result;
     }
 
@@ -10246,6 +10396,14 @@ final class OpeningStory {
                 || beat == Beat.ANVIL_HINT_FOLLOW || beat == Beat.ANVIL_HINT_OTHER)) return Cut.CARGO_REFUGE;
         if (holdChoice == HoldChoice.RELEASE && beat.cut == Cut.ANVIL_HALL) return Cut.ANVIL_PAIR;
         if (holdChoice == HoldChoice.RELEASE && beat.cut == Cut.ANVIL_CLOSED) return Cut.ANVIL_CLOSED_PAIR;
+        if (holdChoice == HoldChoice.RELEASE) {
+            // Dosik is in the side passage until he leaves, or accompanies Minu outside.
+            // OUTLET_DOSIK_GO and OUTLET_STAY explicitly show the separation; no pair replacement.
+            if (beat.cut == Cut.OUTLET_OPEN) return Cut.OUTLET_PAIR;
+            if (beat.cut == Cut.OUTLET_CLEAR) return Cut.OUTLET_CLEAR_PAIR;
+            if (beat.cut == Cut.OUTLET_LATE) return Cut.OUTLET_LATE_PAIR;
+            if (beat.cut == Cut.OUTLET_YARD) return Cut.OUTLET_YARD_PAIR;
+        }
         // Preserve damage, location and possessions when different paths share a beat.
         return switch (beat.cut) {
             case WITNESS_PASS -> porterKeptBundle() ? beat.cut : Cut.WITNESS_PASS_EMPTY;
@@ -10351,7 +10509,7 @@ final class OpeningStory {
                     PEEK_WHO, BLADE_THINK, STUB_DAY, STUB_INK, STUB_DOUBT, STUB_GONE, STUB_WHO,
                     SLICE_THINK, SLICE_TRAIL, SLICE_LOST, SILL_NAME, SILL_JOB, SILL_FEAR,
                     HIDE_THINK, FIGHT_PAPER, TAIL_AGAIN, RUN_SAFE, LOST_PAIR, CELLAR_FLOWER,
-                    CELLAR_UNFINISHED, ROAD_WORRY, ROAD_CAPTAIN, ROAD_KEY_CHECK, ROAD_FOLLOW_END, ROAD_LISTEN_END, ROAD_MISSED_END, HOLD_WHO, HOLD_TIMEOUT_END, CARGO_WATCH_THINK, CARGO_LATE_THINK, CARGO_FOLLOW_END, CARGO_UNIFORM, CARGO_TIMEOUT_END, ANVIL_HINT_FOLLOW, ANVIL_HINT_OTHER, ANVIL_RECOGNIZE, ANVIL_TALK_END, ANVIL_TIMEOUT_END, MASK_KNOW, PURSUIT_KNOW, PURSUIT_LOST, PURSUIT_RECOGNIZE,
+                    CELLAR_UNFINISHED, ROAD_WORRY, ROAD_CAPTAIN, ROAD_KEY_CHECK, ROAD_FOLLOW_END, ROAD_LISTEN_END, ROAD_MISSED_END, HOLD_WHO, HOLD_TIMEOUT_END, CARGO_WATCH_THINK, CARGO_LATE_THINK, CARGO_FOLLOW_END, CARGO_UNIFORM, CARGO_TIMEOUT_END, ANVIL_HINT_FOLLOW, ANVIL_HINT_OTHER, ANVIL_RECOGNIZE, ANVIL_TALK_END, ANVIL_TIMEOUT_END, OUTLET_RECOGNIZE, OUTLET_EXIT_END, OUTLET_STAY_PLAN, OUTLET_STAY_END, OUTLET_TIMEOUT_END, MASK_KNOW, PURSUIT_KNOW, PURSUIT_LOST, PURSUIT_RECOGNIZE,
                     PURSUIT_MANBOK, BANK_TREE, BANK_FOREST, BANK_SAVED, BANK_ADRIFT, BANK_WHEEL,
                     MAT_UNSURE -> TextKind.THOUGHT;
             default -> TextKind.DIALOGUE;
@@ -10378,6 +10536,36 @@ final class OpeningStory {
                     : beat.dialogue;
             case ANVIL_LATE -> holdChoice == HoldChoice.RELEASE
                     ? "민우가 망설이는 사이 남자가 안쪽 방에서 돌아왔다. 민우는 도식이 기다리는 옆 빈방으로 물러났고 남자는 문을 닫아 버렸다."
+                    : beat.dialogue;
+            case OUTLET_LEAVE -> holdChoice == HoldChoice.RELEASE
+                    ? "민우와 도식은 빈방에서 나와 작업실 앞을 지나 통로를 더 걸어갔다. 빗소리가 가까워지자 왼쪽 옆 통로 안쪽에 함께 숨었다."
+                    : beat.dialogue;
+            case OUTLET_PICK -> holdChoice == HoldChoice.RELEASE
+                    ? "지금 도식과 함께 나가 도움을 청할 수도 있다. 도식만 먼저 보내면 민우는 안에 남은 사람들을 더 살펴볼 수 있지만 지금 함께 나갈 기회를 놓친다."
+                    : beat.dialogue;
+            case OUTLET_EXIT -> holdChoice == HoldChoice.RELEASE
+                    ? "남자가 짐꾼들 쪽을 바라보는 동안 민우와 도식은 열린 문을 지나 빗속 마당으로 나왔다. 가까운 낮은 돌담 뒤에 함께 숨었다."
+                    : beat.dialogue;
+            case OUTLET_STAY_PLAN -> {
+                if (holdChoice == HoldChoice.RELEASE)
+                    yield "도식 씨가 밖으로 나가 도움을 청하면 나는 안에 남은 사람들을 더 찾아볼 수 있어. 문이 닫히기 전에 도식 씨를 먼저 보내야 해.";
+                if (anvilChoice == AnvilChoice.TALK)
+                    yield "아저씨는 도움을 불러 달라고 하셨지만 다시 들어오지 못할 수도 있어. 남은 사람들의 위치를 조금이라도 더 알아둬야 해.";
+                if (holdChoice == HoldChoice.WATCH)
+                    yield "아까 다른 방으로 끌려간 사람도 구하지 못했어. 이 문이 닫히면 돌아오기 어려울 테니 먼저 더 살펴봐야겠어.";
+                yield beat.dialogue;
+            }
+            case OUTLET_GATE_SHUT -> holdChoice == HoldChoice.RELEASE
+                    ? "도식이 마당으로 나가는 것을 확인했다. 남자가 돌아와 양쪽 나무문을 닫고 오른쪽 지하 통로로 걸어갔다."
+                    : beat.dialogue;
+            case OUTLET_STAY_END -> holdChoice == HoldChoice.RELEASE
+                    ? "도식 씨는 밖으로 나갔어. 도움을 찾아 주면 좋겠어. 나는 오른쪽으로 간 남자가 어디로 향하는지 확인해야 해."
+                    : beat.dialogue;
+            case OUTLET_LATE -> holdChoice == HoldChoice.RELEASE
+                    ? "두 사람이 움직일 틈을 놓친 사이 남자가 돌아와 큰 문을 닫았다. 오른쪽으로 몇 걸음 옮기던 남자가 왼편을 돌아봤다."
+                    : beat.dialogue;
+            case OUTLET_TIMEOUT_END -> holdChoice == HoldChoice.RELEASE
+                    ? "도식 씨도 나도 아직 안에 있어. 남자가 멀어질 때까지 움직이지 말고 기다려야 해."
                     : beat.dialogue;
             // A saved boat is still at the original pier, not at the fishermen's landing.
             case FERRY_LATE -> canCrossByBoat()
@@ -10529,6 +10717,7 @@ final class OpeningStory {
             };
         }
         if (riverChoice != RiverChoice.UNRECORDED) return Beat.RIVER_CHOICE;
+        if (outletChoice != OutletChoice.UNRECORDED) return Beat.OUTLET_PICK;
         if (anvilChoice != AnvilChoice.UNRECORDED) return Beat.ANVIL_PICK;
         if (cargoChoice != CargoChoice.UNRECORDED) return Beat.CARGO_PICK;
         if (holdChoice != HoldChoice.UNRECORDED) return Beat.HOLD_PICK;
@@ -10559,6 +10748,11 @@ final class OpeningStory {
     boolean rewindChoice() {
         Beat target = previousChoice();
         if (target == null) return false;
+        if (target == Beat.OUTLET_PICK) {
+            outletChoice = OutletChoice.UNRECORDED;
+            beat = target;
+            return true;
+        }
         if (target == Beat.ANVIL_PICK) {
             anvilChoice = AnvilChoice.UNRECORDED;
             beat = target;
@@ -10681,6 +10875,7 @@ final class OpeningStory {
         holdChoice = HoldChoice.UNRECORDED;
         cargoChoice = CargoChoice.UNRECORDED;
         anvilChoice = AnvilChoice.UNRECORDED;
+        outletChoice = OutletChoice.UNRECORDED;
         crossedUnseen = false;
     }
 }
