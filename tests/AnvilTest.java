@@ -35,6 +35,8 @@ final class AnvilTest {
                 if (line.contains("도식") || cut == Cut.ANVIL_PAIR || cut == Cut.ANVIL_CLOSED_PAIR || cut == Cut.CARGO_REFUGE
                         || b.speaker == Speaker.DOSIK) assert rescued : b;
                 if (b.cut == Cut.ANVIL_HALL) assert cut == (rescued ? Cut.ANVIL_PAIR : Cut.ANVIL_HALL);
+                if (b == ANVIL_APPROACH || b == ANVIL_PEER || b == ANVIL_RETURN
+                        || b == ANVIL_LISTEN_END || b == ANVIL_LATE) assert line.contains("빈방") : b;
                 if (b.cut == Cut.ANVIL_CLOSED) assert cut == (rescued ? Cut.ANVIL_CLOSED_PAIR : Cut.ANVIL_CLOSED);
                 if (line.contains("작업실에 남겨")) assert previous.cargoChoice == CargoChoice.FOLLOW : b;
                 if (line.contains("경비대 옷")) assert previous.cargoChoice == CargoChoice.INSPECT : b;

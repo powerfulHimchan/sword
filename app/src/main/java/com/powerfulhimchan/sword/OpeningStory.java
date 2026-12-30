@@ -1097,14 +1097,14 @@ final class OpeningStory {
         CARGO_EMPTY("cargo-empty.webp", "짐꾼이 떠난 뒤 왼쪽 기둥과 닫힌 상자가 남은 빈 짐 보관 공간"),
         CARGO_OPEN("cargo-open.webp", "뚜껑을 들어 올려 상자 안의 접힌 경비대 옷을 확인하는 민우"),
         CARGO_LATE("cargo-late.webp", "안쪽 아치에서 다른 짐꾼이 들어와 상자를 향하는 모습"),
-        ANVIL_HALL("anvil-hall.webp", "왼쪽 작업실 문이 열려 있는 통로의 돌기둥 뒤에 숨은 민우"),
-        ANVIL_PAIR("anvil-pair.webp", "작업실 앞 같은 돌기둥 뒤에 함께 숨은 민우와 도식"),
+        ANVIL_HALL("anvil-hall.webp", "작업실 옆 아치형 입구가 있는 빈방 안쪽에 숨은 민우"),
+        ANVIL_PAIR("anvil-pair.webp", "작업실 옆 문 없는 작은 빈방 안쪽에 함께 숨은 민우와 도식"),
         ANVIL_WORK("anvil-work.webp", "열린 작업실 문으로 보이는 모루 앞의 만복과 감시자"),
         ANVIL_ALONE("anvil-alone.webp", "감시자가 안쪽 방으로 잠시 들어가 만복만 남은 작업실"),
         ANVIL_SIGNAL("anvil-signal.webp", "작업실로 들어온 민우와 연장을 내려놓고 속삭이는 만복"),
         ANVIL_LISTEN("anvil-listen.webp", "작업대 앞으로 돌아온 감시자와 손을 멈추고 듣는 만복"),
-        ANVIL_CLOSED("anvil-closed.webp", "민우가 기둥 뒤에 숨고 왼쪽 작업실의 같은 나무문이 닫힌 통로"),
-        ANVIL_CLOSED_PAIR("anvil-closed-pair.webp", "민우와 도식이 함께 기둥 뒤에 숨어 있고 작업실 문이 닫힌 통로"),
+        ANVIL_CLOSED("anvil-closed.webp", "민우가 작업실 옆 빈방에 숨고 같은 나무문이 닫힌 통로"),
+        ANVIL_CLOSED_PAIR("anvil-closed-pair.webp", "민우와 도식이 함께 빈방 안쪽에 숨어 있고 옆 작업실 문이 닫힌 통로"),
         RIVER_TITLE("river-title.webp", "비 내리는 강 건너 숲에서 새어 나오는 작은 불빛"),
         RIVER_ALLEY("river-alley.webp", "강가로 열린 골목 끝에 멈춰 선 민우"),
         RIVER_HAT("river-hat.webp", "돌계단 위 물웅덩이에 떨어진 밀짚모자"),
@@ -9630,8 +9630,8 @@ final class OpeningStory {
         ANVIL_HAMMER(Cut.CARGO_EMPTY, "안쪽 아치 너머에서 쇠를 두드리는 듯한 소리가 일정한 간격으로 들려왔다."),
         ANVIL_HINT_FOLLOW(Cut.CARGO_EMPTY, Speaker.MINU, Expression.TENSE, "아까 대장장이를 작업실에 남겨 둔다고 했지. 소리가 나는 곳이 그 작업실일까?"),
         ANVIL_HINT_OTHER(Cut.CARGO_EMPTY, Speaker.MINU, Expression.TENSE, "망치질 소리 같은데. 혹시 만복 아저씨가 저쪽에 계실까?"),
-        ANVIL_APPROACH(Cut.ANVIL_HALL, "민우는 안쪽 아치를 지나 굽은 길을 따라갔다. 왼쪽의 열린 나무문 안에서 불빛과 망치 소리가 새어 나왔다."),
-        ANVIL_PEER(Cut.ANVIL_WORK, "민우는 돌기둥 뒤에서 문 가까이로 살금살금 다가갔다. 열린 문짝 뒤에서 안을 엿보니 한 사람이 모루 앞에 서 있었다."),
+        ANVIL_APPROACH(Cut.ANVIL_HALL, "민우는 안쪽 아치를 지나 굽은 길을 따라갔다. 왼쪽의 열린 나무문에서 망치 소리가 들렸다. 민우는 바로 옆에 문 없는 작은 빈방을 발견해 안쪽으로 몸을 숨겼다."),
+        ANVIL_PEER(Cut.ANVIL_WORK, "민우는 빈방을 나와 벽을 끼고 옆 작업실 문으로 살금살금 다가갔다. 열린 문짝 뒤에서 안을 엿보니 한 사람이 모루 앞에 서 있었다."),
         ANVIL_RECOGNIZE(Cut.ANVIL_WORK, Speaker.MINU, Expression.SURPRISED, "만복 아저씨!"),
         ANVIL_HANDS(Cut.ANVIL_WORK, "만복의 두 손은 풀려 있었지만, 작업대 곁에 서 있는 남자가 그를 지켜보고 있었다."),
         ANVIL_GUARD(Cut.ANVIL_WORK, Speaker.ANVIL_KEEPER, Expression.NEUTRAL, "잠깐 가져올 게 있어. 계속 해. 자리 뜨지 말고."),
@@ -9644,14 +9644,14 @@ final class OpeningStory {
         ANVIL_WARN(Cut.ANVIL_SIGNAL, Speaker.MANBOK, Expression.TENSE, "저 사람들이 수시로 드나든다. 내가 사라지면 이곳에 갇힌 다른 사람들도 위험해질 거야."),
         ANVIL_DELAY(Cut.ANVIL_SIGNAL, Speaker.MANBOK, Expression.TENSE, "내가 일을 늦춰 시간을 벌어 볼게. 너는 밖으로 나가서 대장님께 이곳을 알려 다오."),
         ANVIL_PROMISE(Cut.ANVIL_SIGNAL, Speaker.MINU, Expression.TENSE, "네. 꼭 돌아올게요."),
-        ANVIL_RETURN(Cut.ANVIL_HALL, "안쪽 방에서 발소리가 들렸다. 민우는 얼른 문 밖으로 나와 돌기둥 뒤에 다시 몸을 숨겼다."),
+        ANVIL_RETURN(Cut.ANVIL_HALL, "안쪽 방에서 발소리가 들렸다. 민우는 얼른 문 밖으로 나와 옆 빈방 안쪽에 다시 숨었다."),
         ANVIL_TALK_END(Cut.ANVIL_HALL, Speaker.MINU, Expression.TENSE, "아저씨는 내가 찾아온 걸 아셔. 당장 모시고 나오지는 못했지만 약속대로 도움을 불러야 해."),
         ANVIL_LISTEN(Cut.ANVIL_LISTEN, "민우가 문짝 뒤에 숨어 기다리자 남자가 안쪽 방에서 돌아왔다. 작은 나무 상자를 작업대에 놓고 만복을 향했다."),
         ANVIL_DEADLINE(Cut.ANVIL_LISTEN, Speaker.ANVIL_KEEPER, Expression.NEUTRAL, "새벽 종이 울리기 전까지 맡긴 일을 끝내. 짐부터 올려 보내야 하니까."),
         ANVIL_PEOPLE(Cut.ANVIL_LISTEN, Speaker.MANBOK, Expression.TENSE, "나와 여기 갇힌 다른 사람들은 어떻게 되는 거요?"),
         ANVIL_REPLY(Cut.ANVIL_LISTEN, Speaker.ANVIL_KEEPER, Expression.NEUTRAL, "너희는 위에서 다시 부를 때까지 여기 있어."),
-        ANVIL_LISTEN_END(Cut.ANVIL_HALL, "민우는 다시 돌기둥 뒤로 물러났다. 새벽 종이 울리기 전에 짐이 먼저 나간다는 사실을 확인했다. 만복은 민우가 왔다는 것을 아직 몰랐다."),
-        ANVIL_LATE(Cut.ANVIL_CLOSED, "민우가 망설이는 사이 남자가 안쪽 방에서 돌아왔다. 민우는 돌기둥 뒤로 물러났고, 남자는 열린 문을 닫아 버렸다."),
+        ANVIL_LISTEN_END(Cut.ANVIL_HALL, "민우는 다시 옆 빈방으로 물러났다. 새벽 종이 울리기 전에 짐이 먼저 나간다는 사실을 확인했다. 만복은 민우가 왔다는 것을 아직 몰랐다."),
+        ANVIL_LATE(Cut.ANVIL_CLOSED, "민우가 망설이는 사이 남자가 안쪽 방에서 돌아왔다. 민우는 옆 빈방으로 물러났고 남자는 열린 문을 닫아 버렸다."),
         ANVIL_TIMEOUT_END(Cut.ANVIL_CLOSED, Speaker.MINU, Expression.TENSE, "만복 아저씨가 여기 계신 건 확인했지만 말을 걸지 못했어. 다시 기회를 찾아야 해.");
 
         final Cut cut;
@@ -10365,19 +10365,19 @@ final class OpeningStory {
     String dialogue() {
         return switch (beat) {
             case ANVIL_APPROACH -> holdChoice == HoldChoice.RELEASE
-                    ? "민우와 도식은 안쪽 아치를 지나 굽은 길을 따라갔다. 왼쪽의 열린 나무문 안에서 불빛과 망치 소리가 새어 나왔다."
+                    ? "민우와 도식은 안쪽 아치를 지나 굽은 길을 따라갔다. 왼쪽의 열린 나무문에서 망치 소리가 들렸다. 둘은 바로 옆에 문 없는 작은 빈방을 발견해 안쪽으로 몸을 숨겼다."
                     : beat.dialogue;
             case ANVIL_PEER -> holdChoice == HoldChoice.RELEASE
-                    ? "도식에게 기둥 뒤에서 잠시 기다리라고 손짓한 민우는 문 가까이 다가갔다. 열린 문짝 뒤에서 안을 엿보니 한 사람이 모루 앞에 서 있었다."
+                    ? "도식에게 빈방 안쪽에서 기다리라고 손짓한 민우는 벽을 끼고 옆 작업실 문으로 다가갔다. 열린 문짝 뒤에서 안을 엿보니 한 사람이 모루 앞에 서 있었다."
                     : beat.dialogue;
             case ANVIL_RETURN -> holdChoice == HoldChoice.RELEASE
-                    ? "안쪽 방에서 발소리가 들렸다. 민우는 얼른 문 밖으로 나와 도식이 기다리는 돌기둥 뒤에 몸을 숨겼다."
+                    ? "안쪽 방에서 발소리가 들렸다. 민우는 얼른 문 밖으로 나와 도식이 기다리는 옆 빈방 안쪽에 다시 숨었다."
                     : beat.dialogue;
             case ANVIL_LISTEN_END -> holdChoice == HoldChoice.RELEASE
-                    ? "민우는 도식이 기다리는 돌기둥 뒤로 물러났다. 새벽 종이 울리기 전에 짐이 먼저 나간다는 사실을 확인했다. 만복은 민우가 왔다는 것을 아직 몰랐다."
+                    ? "민우는 도식이 기다리는 옆 빈방으로 물러났다. 새벽 종이 울리기 전에 짐이 먼저 나간다는 사실을 확인했다. 만복은 민우가 왔다는 것을 아직 몰랐다."
                     : beat.dialogue;
             case ANVIL_LATE -> holdChoice == HoldChoice.RELEASE
-                    ? "민우가 망설이는 사이 남자가 안쪽 방에서 돌아왔다. 민우는 도식이 기다리는 기둥 뒤로 물러났고, 남자는 문을 닫아 버렸다."
+                    ? "민우가 망설이는 사이 남자가 안쪽 방에서 돌아왔다. 민우는 도식이 기다리는 옆 빈방으로 물러났고 남자는 문을 닫아 버렸다."
                     : beat.dialogue;
             // A saved boat is still at the original pier, not at the fishermen's landing.
             case FERRY_LATE -> canCrossByBoat()
