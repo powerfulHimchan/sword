@@ -8333,7 +8333,7 @@ final class OpeningStory {
         LAMP_LATE(Cut.RECORD_LAMP, Speaker.PRISONER, Expression.NEUTRAL, "조금만 늦게 오지 그랬어."),
 
         // 18-7. 창문에서만 보이는 한 장.
-        PAGE_PEEK(Cut.RECORD_PEEK, "나무 덧문 사이로 희미한 등불이 새어 나왔다. 민우가 창문 틈으로 안쪽을 들여다봤다."),
+        PAGE_PEEK(Cut.RECORD_PEEK, "나무 덧문 아래 틈으로 희미한 등불이 새어 나왔다. 민우가 창문 틈으로 안쪽을 들여다봤다."),
         PAGE_POINT(Cut.RECORD_DESK, "검은 외투의 남자가 책상 위에 펼쳐진 장부를 손가락으로 짚었다. 옆에 선 대원이 등잔을 가까이 가져갔다."),
         PAGE_FOUND(Cut.RECORD_DESK, Speaker.PRISONER, Expression.NEUTRAL, "여기 있네."),
         PAGE_SURE(Cut.RECORD_DESK, Speaker.RIGHT_GUARD, Expression.TENSE, "확실해?"),

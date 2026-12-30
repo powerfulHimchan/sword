@@ -34,7 +34,7 @@ anvil-pair.webp	1.30000	-0.16903	0.04872
 anvil-signal.webp	1.12000	0.00000	0.01272
 anvil-work.webp	1.12000	0.00000	0.01272
 approach-door.webp	1.12891	0.05047	-0.01900
-approach-window.webp	1.17799	0.10114	-0.03649
+approach-window.webp	1.14756	0.02741	-0.00898
 arrival.webp	1.02500	0.00000	0.00000
 back-alleys-1.webp	1.03012	0.00000	0.00000
 back-alleys-3.webp	1.09583	0.00000	0.00000
@@ -281,7 +281,7 @@ cellar-pull.webp	1.29018	-0.05899	0.01943
 cellar-rack.webp	1.30000	-0.07482	0.02142
 cellar-raid.webp	1.30000	-0.15487	0.04828
 cellar-register.webp	1.00000	0.00000	0.00000
-cellar-room.webp	1.30000	-0.08638	0.02812
+cellar-room.webp	0.98182	0.00000	0.00000
 cellar-run.webp	1.12000	0.00000	0.00000
 cellar-ruts.webp	1.12000	0.00000	0.01248
 cellar-shadow.webp	1.12000	0.00000	0.00000
@@ -320,7 +320,7 @@ cross-lantern.webp	1.15720	-0.13205	0.03470
 cross-last-tag.webp	1.00568	0.00000	0.01907
 cross-market.webp	1.21986	-0.08832	0.03498
 cross-porter.webp	1.03012	0.00000	0.01931
-cross-right.webp	1.30000	-0.14421	0.03393
+cross-right.webp	1.26685	-0.13324	0.03710
 crowd-store.webp	1.17799	0.05503	-0.01986
 dawn-bridge.webp	1.26685	-0.02315	0.00572
 dawn-captain.webp	1.27934	-0.10831	0.03568
@@ -491,9 +491,9 @@ ember-glance.webp	1.30000	0.04678	-0.01413
 ember-grip.webp	1.06000	0.04616	-0.02009
 ember-handover.webp	1.15293	0.10286	-0.03792
 ember-hands.webp	1.20417	0.04922	-0.01737
-ember-leave.webp	1.02479	0.09325	-0.03401
+ember-leave.webp	1.14756	0.02741	-0.00898
 ember-locked.webp	1.30000	-0.00041	0.00013
-ember-open.webp	1.17799	0.00808	-0.00291
+ember-open.webp	1.21770	-0.01682	0.00587
 ember-panel.webp	1.00000	0.00000	0.00000
 ember-parry.webp	1.05400	0.02528	-0.01071
 ember-pass.webp	1.11727	0.01646	-0.00626
@@ -502,8 +502,8 @@ ember-raise-key.webp	1.00112	0.00000	0.00000
 ember-rip.webp	1.30000	0.06216	-0.01950
 ember-row.webp	0.98804	0.00000	0.00000
 ember-safe.webp	0.98000	-0.00386	0.00136
-ember-shout.webp	1.05400	0.05055	-0.01586
-ember-shutter.webp	1.11987	0.05261	-0.01712
+ember-shout.webp	1.14756	0.02741	-0.00898
+ember-shutter.webp	1.14756	0.02741	-0.00898
 ember-smoke.webp	0.99771	0.11868	-0.04003
 ember-table.webp	1.17799	0.01225	-0.00442
 ember-take.webp	1.30000	0.06141	-0.01686
@@ -522,7 +522,7 @@ entry-duel.webp	1.19093	0.08331	-0.02973
 entry-empty.webp	1.01512	0.00000	0.00000
 entry-enter.webp	1.23153	0.11460	-0.03955
 entry-face.webp	1.27500	0.02857	-0.00952
-entry-flee.webp	0.98000	0.09553	-0.02960
+entry-flee.webp	0.98000	0.01620	-0.00585
 entry-help.webp	1.15293	0.09089	-0.03351
 entry-hide.webp	1.19800	0.04821	-0.01399
 entry-ink.webp	1.00000	0.00000	0.00000
@@ -947,12 +947,12 @@ record-escape.webp	1.06000	0.04611	-0.02043
 record-exit.webp	1.02479	0.08353	-0.02555
 record-fall.webp	1.30000	0.01153	-0.00348
 record-free.webp	1.17799	0.04875	-0.01759
-record-hide.webp	1.15720	0.01939	-0.00654
+record-hide.webp	1.14756	0.02741	-0.00898
 record-keys.webp	1.00000	0.00000	0.00000
 record-lamp.webp	1.04625	0.00000	0.00000
 record-note.webp	1.00000	0.00000	0.00000
 record-page.webp	1.00000	0.00000	0.00000
-record-peek.webp	1.26685	0.04253	-0.01301
+record-peek.webp	1.14756	0.02741	-0.00898
 record-plan.webp	1.00568	0.00000	0.00000
 record-pouch.webp	1.13813	0.12176	-0.03963
 record-read.webp	1.03912	0.08269	-0.03081
@@ -1350,7 +1350,7 @@ witness-read.webp	1.13813	-0.00746	0.00275
 witness-release.webp	1.21770	-0.04765	0.01663
 witness-rest.webp	1.10237	0.08452	-0.02884
 witness-scorched.webp	1.13813	0.08986	-0.03312
-witness-secret.webp	1.14079	-0.08868	0.03304
+witness-secret.webp	0.98182	0.00000	0.00000
 witness-shame.webp	1.17714	0.09573	-0.03229
 witness-shelf.webp	1.30000	0.04073	-0.01134
 witness-show.webp	1.11987	0.07236	-0.02327
