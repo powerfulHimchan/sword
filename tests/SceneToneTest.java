@@ -58,7 +58,7 @@ public final class SceneToneTest {
         assert frames >= 5;
         for (String[] pair : new String[][]{
                 {"list-jaei", "list-jaei-hurt"}, {"paper-desk", "paper-desk-hurt"},
-                {"pass-lantern", "pass-lantern-hurt"}, {"river-meeting", "river-meeting-bundle"}, {"dawn-captain", "dawn-injured"}, {"road-gate", "road-fork"}, {"road-fork", "road-side"}, {"call-trial-1", "call-trial-2"}, {"call-trial-2", "call-trial-3"}, {"gone-hide-1", "gone-hide-2"}, {"gone-hide-3", "gone-hide-4"}, {"gone-hide-5", "gone-hide-6"}}) {
+                {"pass-lantern", "pass-lantern-hurt"}, {"river-meeting", "river-meeting-bundle"}, {"dawn-captain", "dawn-injured"}, {"road-gate", "road-fork"}, {"road-fork", "road-side"}, {"hold-hall", "hold-cell"}, {"hold-hall", "hold-release"}, {"hold-hall", "hold-escape"}, {"hold-hall", "hold-guard"}, {"hold-hall", "hold-escort"}, {"hold-hall", "hold-suspect"}, {"call-trial-1", "call-trial-2"}, {"call-trial-2", "call-trial-3"}, {"gone-hide-1", "gone-hide-2"}, {"gone-hide-3", "gone-hide-4"}, {"gone-hide-5", "gone-hide-6"}}) {
             assert assets.contains(pair[0] + ".webp") && assets.contains(pair[1] + ".webp");
             assert Arrays.equals(tone.grade(pair[0] + ".webp").matrix(),
                     tone.grade(pair[1] + ".webp").matrix()) : Arrays.toString(pair);

@@ -53,6 +53,7 @@ import static com.powerfulhimchan.sword.OpeningStory.CellarChoice;
 import static com.powerfulhimchan.sword.OpeningStory.LiftOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.ExitChoice;
 import static com.powerfulhimchan.sword.OpeningStory.RoadChoice;
+import static com.powerfulhimchan.sword.OpeningStory.HoldChoice;
 import static com.powerfulhimchan.sword.OpeningStory.SignalChoice;
 import static com.powerfulhimchan.sword.OpeningStory.StruggleOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.EmberOutcome;
@@ -94,6 +95,7 @@ public final class MainActivity extends Activity {
     private static final String LIFT_OUTCOME = "chapter_2_lift_outcome";
     private static final String EXIT_CHOICE = "chapter_2_exit_choice";
     private static final String ROAD_CHOICE = "chapter_3a_road_choice";
+    private static final String HOLD_CHOICE = "chapter_3a_hold_choice";
     private static final String SIGNAL_CHOICE = "chapter_2_signal_choice";
     private static final String STRUGGLE_OUTCOME = "chapter_2_struggle_outcome";
     private static final String ENTRY_CHOICE = "chapter_2_entry_choice";
@@ -215,6 +217,7 @@ public final class MainActivity extends Activity {
         story.liftOutcome = LiftOutcome.valueOf(save.getString(LIFT_OUTCOME, LiftOutcome.PENDING.name()));
         story.exitChoice = ExitChoice.valueOf(save.getString(EXIT_CHOICE, ExitChoice.UNRECORDED.name()));
         story.roadChoice = RoadChoice.valueOf(save.getString(ROAD_CHOICE, RoadChoice.UNRECORDED.name()));
+        story.holdChoice = HoldChoice.valueOf(save.getString(HOLD_CHOICE, HoldChoice.UNRECORDED.name()));
         story.signalChoice = SignalChoice.valueOf(save.getString(SIGNAL_CHOICE, SignalChoice.UNRECORDED.name()));
         story.struggleOutcome = StruggleOutcome.valueOf(save.getString(STRUGGLE_OUTCOME, StruggleOutcome.PENDING.name()));
         story.entryChoice = EntryChoice.valueOf(save.getString(ENTRY_CHOICE, EntryChoice.UNRECORDED.name()));
@@ -534,6 +537,8 @@ public final class MainActivity extends Activity {
                 chooseExit(ExitChoice.TIMEOUT);
             } else if (story.beat == Beat.ROAD_PICK) {
                 chooseRoad(RoadChoice.TIMEOUT);
+            } else if (story.beat == Beat.HOLD_PICK) {
+                chooseHold(HoldChoice.TIMEOUT);
             } else if (story.beat == Beat.HUSH_CHOICE) {
                 chooseSignal(SignalChoice.TIMEOUT);
             } else if (story.beat.isEntryChoice()) {
@@ -637,6 +642,12 @@ public final class MainActivity extends Activity {
         commitBeat();
     }
 
+    private void chooseHold(HoldChoice choice) {
+        if (!resumed || story.beat != Beat.HOLD_PICK || timer == null) return;
+        story.chooseHold(timer.expired(SystemClock.elapsedRealtime()) ? HoldChoice.TIMEOUT : choice);
+        commitBeat();
+    }
+
     private void chooseSignal(SignalChoice choice) {
         if (!resumed || story.beat != Beat.HUSH_CHOICE) return;
         story.chooseSignal(timer.expired(SystemClock.elapsedRealtime()) ? SignalChoice.TIMEOUT : choice);
@@ -735,6 +746,7 @@ public final class MainActivity extends Activity {
                 .putString(LIFT_OUTCOME, story.liftOutcome.name())
                 .putString(EXIT_CHOICE, story.exitChoice.name())
                 .putString(ROAD_CHOICE, story.roadChoice.name())
+                .putString(HOLD_CHOICE, story.holdChoice.name())
                 .putString(SIGNAL_CHOICE, story.signalChoice.name())
                 .putString(STRUGGLE_OUTCOME, story.struggleOutcome.name())
                 .putString(ENTRY_CHOICE, story.entryChoice.name())
@@ -840,14 +852,17 @@ public final class MainActivity extends Activity {
                 "19-A  대장간 뒷문", "19-B  큰 나무 아래 오두막", "19-C  열쇠를 망가뜨린 뒤",
                 "19-C  열쇠 조작 실패", "19-D  선착장에서의 탈출"};
         String[] roadShortcuts = {"26-A  닫히는 문 · 미완성 열쇠 있음", "26-A  닫히는 문 · 미완성 열쇠 없음"};
-        int roadCount = roadShortcuts.length;
+        String[] holdShortcuts = {"27-A  닫힌 방 · 수레 추적", "27-A  닫힌 방 · 샛길에서 들은 단서", "27-A  닫힌 방 · 시간 초과"};
+        int holdCount = holdShortcuts.length;
+        int roadCount = holdCount + roadShortcuts.length;
         int dawnCount = roadCount + BeforeDawn.SHORTCUTS.length;
         int callCount = dawnCount + RollCall.SHORTCUTS.length;
         int recent = callCount + Erased.SHORTCUTS.length;
         int count = recent + Returned.SHORTCUTS.length;
         int latest = count + DoNotAnswer.SHORTCUTS.length;
         String[] names = new String[latest + shortcuts.length + samples.length];
-        System.arraycopy(roadShortcuts, 0, names, 0, roadCount);
+        System.arraycopy(holdShortcuts, 0, names, 0, holdCount);
+        System.arraycopy(roadShortcuts, 0, names, holdCount, roadCount - holdCount);
         System.arraycopy(BeforeDawn.SHORTCUTS, 0, names, roadCount, dawnCount - roadCount);
         System.arraycopy(RollCall.SHORTCUTS, 0, names, dawnCount, callCount - dawnCount);
         System.arraycopy(Erased.SHORTCUTS, 0, names, callCount, recent - callCount);
@@ -861,7 +876,12 @@ public final class MainActivity extends Activity {
                     if (!resumed) return;
                     second = null;
                     int older = index - latest;
-                    if (index < roadCount) story.previewRoad(index == 0);
+                    if (index < holdCount) story.previewHold(switch (index) {
+                        case 0 -> RoadChoice.FOLLOW;
+                        case 1 -> RoadChoice.LISTEN;
+                        default -> RoadChoice.TIMEOUT;
+                    });
+                    else if (index < roadCount) story.previewRoad(index == holdCount);
                     else if (index < dawnCount) second = BeforeDawn.preview(story, index - roadCount);
                     else if (index < callCount) second = RollCall.preview(story, index - dawnCount);
                     else if (index < recent) second = Erased.preview(story, index - callCount);
@@ -935,8 +955,7 @@ public final class MainActivity extends Activity {
             rainStream = 0;
         }
         int time = beat.isBeforeDawn() ? R.string.time_night : R.string.time_dawn;
-        chapter.setText(switch (beat) {
-            case ROAD_END, ROAD_HALT, ROAD_HIDE, ROAD_WORRY, ROAD_CAPTAIN, ROAD_OPEN_GATE, ROAD_ORDER, ROAD_LOCK, ROAD_MOVING, ROAD_BRANCH, ROAD_KEY_CHECK, ROAD_PICK, ROAD_FOLLOW, ROAD_CLOSED, ROAD_TURN_RIGHT, ROAD_FOLLOW_END, ROAD_SIDE, ROAD_SIDE_LOCK, ROAD_SIDE_PASS, ROAD_VENT, ROAD_HEARD, ROAD_LISTEN_END, ROAD_MISSED, ROAD_MISSED_HIDE, ROAD_MISSED_END -> "3장 A · 땅속에 숨겨진 길";
+        chapter.setText(beat.isRoadChapter() ? "3장 A · 땅속에 숨겨진 길" : switch (beat) {
             case MASK_END, SEEN_END -> "3장 B · 경비대의 또 다른 얼굴";
             default -> beat.isRiverChapter() ? "2장 · 강 건너편의 불빛"
                     : beat.isWarehouseChapter() ? "2장 · 불길 속의 창고"
@@ -1383,6 +1402,10 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.ROAD_PICK) {
             for (RoadChoice choice : RoadChoice.values()) {
                 if (choice.label != null) addButton(choice.label, true, () -> chooseRoad(choice));
+            }
+        } else if (beat == Beat.HOLD_PICK) {
+            for (HoldChoice choice : HoldChoice.values()) {
+                if (choice.label != null) addButton(choice.label, true, () -> chooseHold(choice));
             }
         } else if (beat == Beat.HUSH_CHOICE) {
             for (SignalChoice choice : SignalChoice.values()) {

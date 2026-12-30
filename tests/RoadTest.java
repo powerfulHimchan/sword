@@ -36,7 +36,7 @@ final class RoadTest {
                 assert copy.beat == b && copy.roadChoice == s.roadChoice;
                 assert copy.currentCut() == s.currentCut() && copy.dialogue().equals(s.dialogue());
                 restores++;
-                if (b.isEnding()) break;
+                if (b.isScene26End()) break;
                 if (b == ROAD_PICK) {
                     s.chooseRoad(answer);
                     s.chooseRoad(RoadChoice.TIMEOUT);
@@ -54,7 +54,8 @@ final class RoadTest {
             assert path.contains(ROAD_TURN_RIGHT) == (answer == RoadChoice.FOLLOW);
             assert path.contains(ROAD_HEARD) == (answer == RoadChoice.LISTEN);
             assert path.contains(ROAD_MISSED_HIDE) == (answer == RoadChoice.TIMEOUT);
-            assert s.beat.next(s) == s.beat;
+            assert !s.beat.isEnding() && s.beat.next(s).isHoldScene();
+            HoldTest.from(s);
             OpeningStory back = OpeningRoutesTest.resume(s);
             assert back.previousChoice() == ROAD_PICK && back.rewindChoice();
             assert back.beat == ROAD_PICK && back.roadChoice == RoadChoice.UNRECORDED;
@@ -92,6 +93,7 @@ final class RoadTest {
             assert preview.rewindChoice() && preview.beat == EXIT_CHOICE;
             assert preview.rewindChoice() && preview.beat == CELLAR_CHOICE;
         }
+        HoldTest.verify();
         System.out.printf("PASS scene 26: %d 2A cart contexts, %d results, %d restore checks, %d beats; no other-route knowledge, rewind%n", starts,endings,restores,all.size());
     }
 }
