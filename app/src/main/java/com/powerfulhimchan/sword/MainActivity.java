@@ -58,6 +58,7 @@ import static com.powerfulhimchan.sword.OpeningStory.CargoChoice;
 import static com.powerfulhimchan.sword.OpeningStory.AnvilChoice;
 import static com.powerfulhimchan.sword.OpeningStory.OutletChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PassageChoice;
+import static com.powerfulhimchan.sword.OpeningStory.TrustChoice;
 import static com.powerfulhimchan.sword.OpeningStory.SignalChoice;
 import static com.powerfulhimchan.sword.OpeningStory.StruggleOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.EmberOutcome;
@@ -104,6 +105,7 @@ public final class MainActivity extends Activity {
     private static final String ANVIL_CHOICE = "chapter_3a_anvil_choice";
     private static final String OUTLET_CHOICE = "chapter_3a_outlet_choice";
     private static final String PASSAGE_CHOICE = "chapter_3a_passage_choice";
+    private static final String TRUST_CHOICE = "chapter_3a_trust_choice";
     private static final String SIGNAL_CHOICE = "chapter_2_signal_choice";
     private static final String STRUGGLE_OUTCOME = "chapter_2_struggle_outcome";
     private static final String ENTRY_CHOICE = "chapter_2_entry_choice";
@@ -230,6 +232,7 @@ public final class MainActivity extends Activity {
         story.anvilChoice = AnvilChoice.valueOf(save.getString(ANVIL_CHOICE, AnvilChoice.UNRECORDED.name()));
         story.outletChoice = OutletChoice.valueOf(save.getString(OUTLET_CHOICE, OutletChoice.UNRECORDED.name()));
         story.passageChoice = PassageChoice.valueOf(save.getString(PASSAGE_CHOICE, PassageChoice.UNRECORDED.name()));
+        story.trustChoice = TrustChoice.valueOf(save.getString(TRUST_CHOICE, TrustChoice.UNRECORDED.name()));
         story.signalChoice = SignalChoice.valueOf(save.getString(SIGNAL_CHOICE, SignalChoice.UNRECORDED.name()));
         story.struggleOutcome = StruggleOutcome.valueOf(save.getString(STRUGGLE_OUTCOME, StruggleOutcome.PENDING.name()));
         story.entryChoice = EntryChoice.valueOf(save.getString(ENTRY_CHOICE, EntryChoice.UNRECORDED.name()));
@@ -555,6 +558,8 @@ public final class MainActivity extends Activity {
                 chooseCargo(CargoChoice.TIMEOUT);
             } else if (story.beat == Beat.ANVIL_PICK) {
                 chooseAnvil(AnvilChoice.TIMEOUT);
+            } else if (story.beat.isTrustChoice()) {
+                chooseTrust(TrustChoice.TIMEOUT);
             } else if (story.beat.isPassageChoice()) {
                 choosePassage(PassageChoice.TIMEOUT);
             } else if (story.beat == Beat.OUTLET_PICK) {
@@ -680,6 +685,12 @@ public final class MainActivity extends Activity {
         commitBeat();
     }
 
+    private void chooseTrust(TrustChoice choice) {
+        if (!resumed || !story.beat.isTrustChoice() || timer == null) return;
+        story.chooseTrust(timer.expired(SystemClock.elapsedRealtime()) ? TrustChoice.TIMEOUT : choice);
+        commitBeat();
+    }
+
     private void choosePassage(PassageChoice choice) {
         if (!resumed || !story.beat.isPassageChoice() || timer == null) return;
         story.choosePassage(timer.expired(SystemClock.elapsedRealtime()) ? PassageChoice.TIMEOUT : choice);
@@ -795,6 +806,7 @@ public final class MainActivity extends Activity {
                 .putString(ANVIL_CHOICE, story.anvilChoice.name())
                 .putString(OUTLET_CHOICE, story.outletChoice.name())
                 .putString(PASSAGE_CHOICE, story.passageChoice.name())
+                .putString(TRUST_CHOICE, story.trustChoice.name())
                 .putString(SIGNAL_CHOICE, story.signalChoice.name())
                 .putString(STRUGGLE_OUTCOME, story.struggleOutcome.name())
                 .putString(ENTRY_CHOICE, story.entryChoice.name())
@@ -907,7 +919,11 @@ public final class MainActivity extends Activity {
         String[] passageShortcuts = {"31-A  갈라진 길 · 바깥 / 도식 동행", "31-A  갈라진 길 · 바깥 / 단독",
                 "31-A  갈라진 길 · 지하 잔류", "31-A  갈라진 길 · 시간 초과 / 도식 동행",
                 "31-A  갈라진 길 · 시간 초과 / 단독"};
-        int passageCount = passageShortcuts.length;
+        String[] trustShortcuts = {"32-A 짧은 기회 · 바깥 / 짐 단서 / 도식 동행", "32-A 짧은 기회 · 바깥 / 길만 나옴",
+                "32-A 짧은 기회 · 바깥 / 시간 초과", "32-A 짧은 기회 · 지하 / 계단 확인 / 단독",
+                "32-A 짧은 기회 · 지하 / 감방 확인 / 도식 동행", "32-A 짧은 기회 · 지하 / 시간 초과"};
+        int trustCount = trustShortcuts.length;
+        int passageCount = trustCount + passageShortcuts.length;
         int outletCount = passageCount + outletShortcuts.length;
         int anvilCount = outletCount + anvilShortcuts.length;
         int cargoCount = anvilCount + cargoShortcuts.length;
@@ -919,7 +935,8 @@ public final class MainActivity extends Activity {
         int count = recent + Returned.SHORTCUTS.length;
         int latest = count + DoNotAnswer.SHORTCUTS.length;
         String[] names = new String[latest + shortcuts.length + samples.length];
-        System.arraycopy(passageShortcuts, 0, names, 0, passageCount);
+        System.arraycopy(trustShortcuts, 0, names, 0, trustCount);
+        System.arraycopy(passageShortcuts, 0, names, trustCount, passageCount - trustCount);
         System.arraycopy(outletShortcuts, 0, names, passageCount, outletCount - passageCount);
         System.arraycopy(anvilShortcuts, 0, names, outletCount, anvilCount - outletCount);
         System.arraycopy(cargoShortcuts, 0, names, anvilCount, cargoCount - anvilCount);
@@ -938,10 +955,19 @@ public final class MainActivity extends Activity {
                     if (!resumed) return;
                     second = null;
                     int older = index - latest;
-                    if (index < passageCount) story.previewPassage(RoadChoice.FOLLOW,
-                            index == 0 || index == 2 || index == 3 ? HoldChoice.RELEASE : HoldChoice.WATCH,
+                    if (index < trustCount) story.previewTrust(RoadChoice.FOLLOW,
+                            index == 0 || index == 3 || index == 4 ? HoldChoice.RELEASE : HoldChoice.WATCH,
                             CargoChoice.FOLLOW, AnvilChoice.TALK,
-                            index < 2 ? OutletChoice.EXIT : index == 2 ? OutletChoice.STAY : OutletChoice.TIMEOUT);
+                            index < 3 ? OutletChoice.EXIT : index == 3 ? OutletChoice.STAY : OutletChoice.TIMEOUT,
+                            switch (index % 3) {
+                                case 0 -> PassageChoice.TRACE;
+                                case 1 -> PassageChoice.CHECK;
+                                default -> PassageChoice.TIMEOUT;
+                            });
+                    else if (index < passageCount) story.previewPassage(RoadChoice.FOLLOW,
+                            index - trustCount == 0 || index - trustCount == 2 || index - trustCount == 3 ? HoldChoice.RELEASE : HoldChoice.WATCH,
+                            CargoChoice.FOLLOW, AnvilChoice.TALK,
+                            index - trustCount < 2 ? OutletChoice.EXIT : index - trustCount == 2 ? OutletChoice.STAY : OutletChoice.TIMEOUT);
                     else if (index < outletCount) story.previewOutlet(RoadChoice.FOLLOW,
                             switch (index - passageCount) {
                                 case 0 -> HoldChoice.RELEASE;
@@ -1512,6 +1538,11 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.ANVIL_PICK) {
             for (AnvilChoice choice : AnvilChoice.values()) {
                 if (choice.label != null) addButton(choice.label, true, () -> chooseAnvil(choice));
+            }
+        } else if (beat.isTrustChoice()) {
+            for (TrustChoice choice : TrustChoice.values()) {
+                String label = choice.labelFor(story);
+                if (label != null) addButton(label, true, () -> chooseTrust(choice));
             }
         } else if (beat.isPassageChoice()) {
             for (PassageChoice choice : PassageChoice.values()) {

@@ -54,7 +54,7 @@ final class PassageTest {
                 assert copy.beat == b && copy.passageChoice == s.passageChoice
                         && copy.outletChoice == s.outletChoice && copy.currentCut() == cut && copy.dialogue().equals(line);
                 restores++;
-                if (b.isEnding()) break;
+                if (b.isScene31End()) break;
                 if (b == pick) {
                     assert s.passageChoice == PassageChoice.UNRECORDED;
                     assert PassageChoice.TRACE.labelFor(s).contains(exterior ? "짐꾼" : "계단");
@@ -78,13 +78,14 @@ final class PassageTest {
                 case TRACE -> PASSAGE_IN_TRACE_END; case CHECK -> PASSAGE_IN_CELL_END;
                 case TIMEOUT -> PASSAGE_IN_LATE_END; default -> throw new AssertionError();
             });
-            assert s.beat.next(s) == s.beat;
+            assert !s.beat.isEnding() && s.beat.next(s).isTrustScene();
             OpeningStory back = OpeningRoutesTest.resume(s);
             assert back.previousChoice() == pick && back.rewindChoice() && back.beat == pick;
             assert back.passageChoice == PassageChoice.UNRECORDED && back.outletChoice == previous.outletChoice;
             assert back.rewindChoice() && back.beat == OUTLET_PICK && back.outletChoice == OutletChoice.UNRECORDED;
             assert back.anvilChoice == previous.anvilChoice && back.cargoChoice == previous.cargoChoice
                     && back.holdChoice == previous.holdChoice && back.roadChoice == previous.roadChoice;
+            TrustTest.from(s);
             s.restart();
             assert s.passageChoice == PassageChoice.UNRECORDED && s.outletChoice == OutletChoice.UNRECORDED;
             all.addAll(path);
@@ -118,6 +119,7 @@ final class PassageTest {
             previews++;
         }
         assert previews == 243;
+        TrustTest.verify();
         System.out.printf("PASS scene 31: %d scene-30 entries, %d outcomes, %d restored beats, %d distinct beats, %d previews%n",
                 starts, endings, restores, all.size(), previews);
     }
