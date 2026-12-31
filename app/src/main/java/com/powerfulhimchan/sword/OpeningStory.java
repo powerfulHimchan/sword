@@ -563,7 +563,7 @@ final class OpeningStory {
                 case TRANSFER_CART_PICK -> this == ADVANCE ? "보따리 안을 확인한다." : "등불 든 남자를 따라간다.";
                 case TRANSFER_NOTE_PICK -> this == ADVANCE ? "떨어진 종이를 줍는다." : "사복 남자를 따라간다.";
                 case TRANSFER_OFFICE_PICK -> this == ADVANCE ? "상자를 든 일꾼을 따라간다." : "작은 방의 기록을 살핀다.";
-                case TRANSFER_ESCORT_PICK -> this == ADVANCE ? "노인을 옆방으로 부축한다." : "모습을 숨기고 행선지를 확인한다.";
+                case TRANSFER_ESCORT_PICK -> this == ADVANCE ? "노인을 옆 창고로 부축한다." : "모습을 숨기고 행선지를 확인한다.";
                 default -> throw new IllegalStateException("Missing transfer prompt");
             };
         }
@@ -1492,8 +1492,8 @@ final class OpeningStory {
         TURN_CELL_FOLLOW("turn-cell-follow.webp", "두 사람이 부축하며 통로를 따라 이동하는 모습"),
         TURN_CELL_ROOM("turn-cell-room.webp", "사람들이 떠나고 열린 쇠창살 안쪽"),
         TURN_CELL_LOCK("turn-cell-lock.webp", "방문을 다시 잠근 남자"),
-        TRANSFER_CART_YARD("transfer-cart-yard.webp", "짐을 내려놓는 옆 마당과 옆문"),
-        TRANSFER_CART_CLOTHES("transfer-cart-clothes.webp", "펼친 보따리 안에 든 옷과 신발"),
+        TRANSFER_CART_YARD("transfer-cart-yard.webp", "보따리를 실은 수레가 멈춘 옆 마당과 옆문"),
+        TRANSFER_CART_CLOTHES("transfer-cart-clothes.webp", "수레 위에서 펼친 보따리 안의 옷과 신발"),
         TRANSFER_CART_GATE("transfer-cart-gate.webp", "옆문으로 향하는 등불 든 남자"),
         TRANSFER_CART_EMPTY("transfer-cart-empty.webp", "짐이 사라진 마당과 빈 수레"),
         TRANSFER_NOTE_FALL("transfer-note-fall.webp", "길에 떨어진 접힌 종이와 사복 남자"),
@@ -1504,11 +1504,11 @@ final class OpeningStory {
         TRANSFER_OFFICE_RECORD("transfer-office-record.webp", "작은 방에 펼쳐진 수량 기록"),
         TRANSFER_OFFICE_STAIR("transfer-office-stair.webp", "옆 통로 끝의 돌계단과 일꾼"),
         TRANSFER_OFFICE_CLOSED("transfer-office-closed.webp", "닫힌 오른쪽 작업방과 빈 통로"),
-        TRANSFER_ESCORT_PAUSE("transfer-escort-pause.webp", "큰 문 앞에서 멈춘 두 남자와 옆 빈 방"),
-        TRANSFER_ESCORT_WHISPER("transfer-escort-whisper.webp", "노인을 부축하며 빈 방 쪽을 보는 갈색 옷 남자"),
-        TRANSFER_ESCORT_REST("transfer-escort-rest.webp", "빈 방 의자에서 쉬는 노인"),
+        TRANSFER_ESCORT_PAUSE("transfer-escort-pause.webp", "큰 문 앞에서 멈춘 두 남자와 옆쪽 작은 창고 입구"),
+        TRANSFER_ESCORT_WHISPER("transfer-escort-whisper.webp", "노인을 부축하며 작은 창고 쪽을 보는 갈색 옷 남자"),
+        TRANSFER_ESCORT_REST("transfer-escort-rest.webp", "작은 창고 안쪽의 의자에서 쉬는 노인"),
         TRANSFER_ESCORT_GATE("transfer-escort-gate.webp", "문 너머로 이동하는 두 남자와 열쇠 든 남자"),
-        TRANSFER_ESCORT_EMPTY("transfer-escort-empty.webp", "닫힌 큰 문과 비어 있는 옆방");
+        TRANSFER_ESCORT_EMPTY("transfer-escort-empty.webp", "닫힌 큰 문과 옆쪽 작은 창고 입구");
 
         final String asset;
         final String description;
@@ -10635,9 +10635,9 @@ final class OpeningStory {
         TRANSFER_CART_FOLLOW(Cut.TURN_CART_FOLLOW, "민우는 보따리 두 개를 실은 수레와 등불을 따라 골목 굽이를 돌았다. 앞쪽에 담으로 둘러싸인 마당이 나타났다."),
         TRANSFER_CART_PEEK(Cut.TURN_CART_CLOSED, "민우는 닫힌 창고 뒷문에서 물러났다. 수레가 향한 곳은 놓쳤지만, 골목 너머에서 바퀴가 덜컹거리는 소리가 들렸다. 소리가 난 쪽으로 걸음을 옮겼다."),
         TRANSFER_CART_LATE(Cut.TURN_CART_CLOSED, "민우는 뒷마당 입구를 떠나 바퀴 소리가 나는 골목으로 걸어갔다. 어떤 수레인지 확인하려고 모퉁이를 돌았다."),
-        TRANSFER_CART_YARD(Cut.TRANSFER_CART_YARD, "골목 굽이 너머 마당에 아까 본 수레와 보따리 두 개가 있었다. 회색 옷 수레꾼은 보따리 하나를 창고 처마 아래 받침에 내려놓고 매듭을 풀기 시작했다. 등불 든 남자는 오른쪽 문으로 향했다."),
+        TRANSFER_CART_YARD(Cut.TRANSFER_CART_YARD, "골목 굽이 너머 마당에 아까 본 수레와 보따리 두 개가 있었다. 회색 옷 수레꾼은 수레를 멈춰 보따리 두 개를 그대로 실어 둔 채, 가까운 보따리의 매듭을 풀기 시작했다. 등불 든 남자는 오른쪽 문으로 향했다."),
         TRANSFER_CART_PICK(Cut.TRANSFER_CART_YARD, "지금 남으면 보따리 안을 볼 수 있지만 등불 든 남자를 놓친다. 반대로 남자를 따라가면 마당에서 어디로 이어지는지 확인할 수 있지만 보따리를 풀 때 볼 수 없다."),
-        TRANSFER_CART_CONTENT(Cut.TRANSFER_CART_CLOTHES, "민우는 마당 입구에 남았다. 수레꾼이 펼친 천 안에는 접힌 겉옷 여러 벌과 신발 두 켤레가 있었다. 옷과 신발이 누구 것인지는 알 수 없었다."),
+        TRANSFER_CART_CONTENT(Cut.TRANSFER_CART_CLOTHES, "민우는 마당 입구에 남았다. 수레꾼이 수레 위에서 펼친 보따리 안에는 접힌 겉옷 여러 벌과 신발 두 켤레가 있었다. 옷과 신발이 누구 것인지는 알 수 없었다."),
         TRANSFER_CART_CONTENT_END(Cut.TRANSFER_CART_CLOTHES, "민우는 수레꾼이 천을 여미기 전에 담 뒤로 물러날 준비를 했다. 짐의 일부가 옷과 신발이라는 사실을 기억했다. 등불 든 남자가 간 곳은 확인하지 못했다."),
         TRANSFER_CART_GATE(Cut.TRANSFER_CART_GATE, "민우는 담을 따라 걸어 등불 든 남자를 쫓았다. 남자가 오른쪽 나무문을 지나자 뒤로 좁은 골목이 이어져 있는 것이 보였다."),
         TRANSFER_CART_GATE_END(Cut.TRANSFER_CART_GATE, "민우는 문 밖에 멈췄다. 마당의 옆문에서 이어지는 길을 확인했지만 안쪽 짐의 정체는 확인하지 못했다. 아직 남자의 목적지에 도착하지 않았다."),
@@ -10667,12 +10667,12 @@ final class OpeningStory {
         TRANSFER_ESCORT_FOLLOW(Cut.TURN_CELL_FOLLOW, "민우는 두 남자를 데리고 가는 열쇠 든 남자의 뒤를 따랐다. 세 사람은 계단에 이르기 전에 오른쪽 옆 통로로 꺾었다."),
         TRANSFER_ESCORT_INSPECT(Cut.TURN_CELL_ROOM, "민우는 방 밖으로 물러나 기둥 뒤에 숨었다. 잠시 뒤 열쇠 든 남자가 돌아와 방문을 잠근 뒤 옆 통로로 걸어갔다. 민우는 그쪽으로 따라갔다."),
         TRANSFER_ESCORT_LATE(Cut.TURN_CELL_LOCK, "방을 잠근 남자가 기둥을 지나 계단 가까운 오른쪽 옆 통로로 걸어갔다. 민우는 거리를 두고 다시 뒤를 따랐다."),
-        TRANSFER_ESCORT_PAUSE(Cut.TRANSFER_ESCORT_PAUSE, "옆 통로 끝 넓어진 곳에서 아까 나온 두 남자가 걸음을 멈추고 있었다. 열쇠 든 남자는 앞쪽의 큰 나무문을 두드리러 먼저 갔다. 오른쪽에는 문짝 없는 작은 빈 방과 긴 의자가 있었다."),
-        TRANSFER_ESCORT_WHISPER(Cut.TRANSFER_ESCORT_WHISPER, "갈색 옷 남자가 노인을 오른쪽 빈 방 쪽으로 돌려 세웠다. 민우가 모서리 가까이 다가가자 남자는 민우를 발견하고 뒤돌아 아주 작게 속삭였다."),
-        TRANSFER_ESCORT_REQUEST(Cut.TRANSFER_ESCORT_WHISPER, Speaker.TRANSFER_CAPTIVE, Expression.TENSE, "이분은 더 걸으면 쓰러질 겁니다. 옆방에 좀 숨겨 주시겠습니까? 저는 앞쪽으로 가서 시간을 벌겠습니다."),
-        TRANSFER_ESCORT_PICK(Cut.TRANSFER_ESCORT_WHISPER, "지금 노인을 옆방으로 부축하면 당장 쉬게 할 수 있지만 열쇠 든 남자가 데려가려던 곳은 놓친다. 계속 지켜보면 행선지를 확인할 기회는 남지만 노인을 돕지는 못한다."),
-        TRANSFER_ESCORT_AID(Cut.TRANSFER_ESCORT_REST, "열쇠 든 남자가 나무문 쪽을 보는 사이 민우는 노인의 팔을 부축해 바로 옆 빈 방의 의자에 앉혔다. 갈색 옷 남자는 혼자 문 쪽으로 걸어가 주의를 끌었다."),
-        TRANSFER_ESCORT_AID_END(Cut.TRANSFER_ESCORT_REST, "노인은 숨을 고르고 있다. 민우는 빈 방 안에 남았다. 아직 밖으로 나간 것도, 노인이 안전해진 것도 아니다. 갈색 옷 남자가 어떻게 되었는지는 보이지 않는다."),
+        TRANSFER_ESCORT_PAUSE(Cut.TRANSFER_ESCORT_PAUSE, "옆 통로 끝 넓어진 곳에서 아까 나온 두 남자가 걸음을 멈추고 있었다. 열쇠 든 남자는 앞쪽의 큰 나무문을 두드리러 먼저 갔다. 오른쪽에는 문이 열려 있는 작은 창고 입구가 있었다. 입구 너머로 방이 안쪽 깊이 이어져 있었지만 복도에서는 그 안쪽이 가려져 보이지 않았다."),
+        TRANSFER_ESCORT_WHISPER(Cut.TRANSFER_ESCORT_WHISPER, "갈색 옷 남자가 노인을 오른쪽 작은 창고 입구 쪽으로 돌려 세웠다. 민우가 모서리 가까이 다가가자 남자는 민우를 발견하고 뒤돌아 아주 작게 속삭였다."),
+        TRANSFER_ESCORT_REQUEST(Cut.TRANSFER_ESCORT_WHISPER, Speaker.TRANSFER_CAPTIVE, Expression.TENSE, "이분은 더 걸으면 쓰러질 겁니다. 저 작은 창고 안에 좀 숨겨 주시겠습니까? 저는 앞쪽으로 가서 시간을 벌겠습니다."),
+        TRANSFER_ESCORT_PICK(Cut.TRANSFER_ESCORT_WHISPER, "지금 노인을 작은 창고 안쪽으로 부축하면 잠시 숨어 쉴 수 있지만 열쇠 든 남자가 데려가려던 곳은 놓친다. 계속 지켜보면 행선지를 확인할 기회는 남지만 노인을 돕지는 못한다."),
+        TRANSFER_ESCORT_AID(Cut.TRANSFER_ESCORT_REST, "열쇠 든 남자가 나무문 쪽을 보는 사이 민우는 노인의 팔을 부축해 옆 창고로 들어갔다. 안쪽 벽을 따라 놓인 긴 나무 의자에 노인을 앉혔다. 문을 조금 당겨 복도에서 안쪽이 보이지 않게 했다. 갈색 옷 남자는 혼자 문 쪽으로 걸어가 주의를 끌었다."),
+        TRANSFER_ESCORT_AID_END(Cut.TRANSFER_ESCORT_REST, "노인은 숨을 고르고 있다. 민우는 창고 안쪽에 남았다. 아직 밖으로 나간 것도, 노인이 안전해진 것도 아니다. 갈색 옷 남자가 어떻게 되었는지는 보이지 않는다."),
         TRANSFER_ESCORT_GATE(Cut.TRANSFER_ESCORT_GATE, "민우는 지금은 모습을 드러내지 않기로 했다. 갈색 옷 남자가 다시 노인을 부축했고, 문이 열리자 열쇠 든 남자가 둘을 안쪽으로 데려갔다."),
         TRANSFER_ESCORT_GATE_END(Cut.TRANSFER_ESCORT_GATE, "민우는 세 사람이 들어간 문의 위치를 기억하며 문 바깥쪽 벽으로 움직였다. 두 사람을 구한 것은 아니다. 문 안쪽이 어디로 이어지는지도 아직 알 수 없다."),
         TRANSFER_ESCORT_LATE_END(Cut.TRANSFER_ESCORT_EMPTY, "민우가 망설이는 사이 세 사람이 문 너머로 사라지고 문이 닫혔다. 민우는 멀리 모서리 뒤에 남았다. 노인을 돕지 못했고 뒤따라갈 기회도 놓쳤다.");
@@ -11662,7 +11662,7 @@ final class OpeningStory {
             case TRANSFER_CART_FOLLOW -> passageCompanion() ? "민우와 도식은 보따리 두 개를 실은 수레와 등불을 따라 골목 굽이를 돌았다. 앞쪽에 담으로 둘러싸인 마당이 나타났다." : beat.dialogue;
             case TRANSFER_CART_PEEK -> passageCompanion() ? "민우와 도식은 닫힌 창고 뒷문에서 물러났다. 골목 너머에서 바퀴가 덜컹거리는 소리가 들리자 소리가 난 쪽으로 걸었다." : beat.dialogue;
             case TRANSFER_CART_LATE -> passageCompanion() ? "민우와 도식은 뒷마당 입구를 떠나 바퀴 소리가 나는 골목으로 걸어갔다. 어떤 수레인지 확인하려고 모퉁이를 돌았다." : beat.dialogue;
-            case TRANSFER_CART_CONTENT -> passageCompanion() ? "민우와 도식은 마당 입구에 남았다. 수레꾼이 펼친 천 안에는 접힌 겉옷 여러 벌과 신발 두 켤레가 있었다. 누구 것인지는 알 수 없었다." : beat.dialogue;
+            case TRANSFER_CART_CONTENT -> passageCompanion() ? "민우와 도식은 마당 입구에 남았다. 수레꾼이 수레 위에서 펼친 보따리 안에는 접힌 겉옷 여러 벌과 신발 두 켤레가 있었다. 누구 것인지는 알 수 없었다." : beat.dialogue;
             case TRANSFER_CART_CONTENT_END -> passageCompanion() ? "민우와 도식은 수레꾼이 천을 여미기 전에 담 뒤로 물러날 준비를 했다. 짐의 일부가 옷과 신발이라는 사실을 기억했다. 등불 든 남자가 간 곳은 확인하지 못했다." : beat.dialogue;
             case TRANSFER_CART_GATE -> passageCompanion() ? "민우와 도식은 담을 따라 걸어 등불 든 남자를 쫓았다. 남자가 오른쪽 나무문을 지나자 뒤로 좁은 골목이 이어져 있었다." : beat.dialogue;
             case TRANSFER_CART_GATE_END -> passageCompanion() ? "민우와 도식은 문 밖에 멈췄다. 마당의 옆문에서 이어지는 길은 확인했지만 안쪽 짐의 정체는 알 수 없었다." : beat.dialogue;
@@ -11689,8 +11689,8 @@ final class OpeningStory {
             case TRANSFER_ESCORT_FOLLOW -> passageCompanion() ? "민우와 도식은 세 사람의 뒤를 따랐다. 그들은 계단에 이르기 전에 오른쪽 옆 통로로 꺾었다." : beat.dialogue;
             case TRANSFER_ESCORT_INSPECT -> passageCompanion() ? "민우와 도식은 방 밖으로 물러나 기둥 뒤에 숨었다. 열쇠 든 남자가 돌아와 방문을 잠그고 옆 통로로 걸어가자 그 뒤를 따랐다." : beat.dialogue;
             case TRANSFER_ESCORT_LATE -> passageCompanion() ? "방을 잠근 남자가 계단 가까운 오른쪽 옆 통로로 걸어갔다. 민우와 도식은 거리를 두고 그 뒤를 따랐다." : beat.dialogue;
-            case TRANSFER_ESCORT_AID -> passageCompanion() ? "열쇠 든 남자가 나무문 쪽을 보는 사이 민우와 도식은 노인을 부축해 옆 빈 방의 의자에 앉혔다. 갈색 옷 남자는 혼자 문 쪽으로 걸어가 주의를 끌었다." : beat.dialogue;
-            case TRANSFER_ESCORT_AID_END -> passageCompanion() ? "노인은 숨을 고르고 있다. 민우와 도식은 빈 방 안에 남았다. 아직 안전한 탈출이 아니다. 갈색 옷 남자의 상황은 보이지 않는다." : beat.dialogue;
+            case TRANSFER_ESCORT_AID -> passageCompanion() ? "열쇠 든 남자가 나무문 쪽을 보는 사이 민우와 도식은 노인을 부축해 옆 창고로 들어가 안쪽 벽의 긴 나무 의자에 앉혔다. 민우는 문을 조금 당겨 복도에서 안쪽이 보이지 않게 했다. 갈색 옷 남자는 혼자 문 쪽으로 걸어가 주의를 끌었다." : beat.dialogue;
+            case TRANSFER_ESCORT_AID_END -> passageCompanion() ? "노인은 숨을 고르고 있다. 민우와 도식은 창고 안쪽에 남았다. 아직 안전한 탈출이 아니다. 갈색 옷 남자의 상황은 보이지 않는다." : beat.dialogue;
             case TRANSFER_ESCORT_GATE -> passageCompanion() ? "민우와 도식은 모습을 드러내지 않았다. 갈색 옷 남자가 다시 노인을 부축했고, 문이 열리자 열쇠 든 남자가 둘을 안쪽으로 데려갔다." : beat.dialogue;
             case TRANSFER_ESCORT_GATE_END -> passageCompanion() ? "민우와 도식은 세 사람이 들어간 문의 위치를 기억하며 바깥쪽 벽으로 움직였다. 두 사람을 구하지는 못했다." : beat.dialogue;
             case TRANSFER_ESCORT_LATE_END -> passageCompanion() ? "망설이는 사이 세 사람이 사라지고 문이 닫혔다. 민우와 도식은 모서리 뒤에 남았다. 노인을 돕거나 뒤따라가지 못했다." : beat.dialogue;

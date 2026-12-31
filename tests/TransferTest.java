@@ -55,6 +55,12 @@ final class TransferTest {
                 if (line.contains("종이를 받았던")) assert s.sawPostPaperHandoff() : line;
                 if (line.contains("보따리 안에는 접힌")) assert s.sawCartClothes() : line;
                 if (line.contains("의자에 앉혔다")) assert s.shelteredOlderMan() : line;
+                // Both bundles remain on the same cart; the hiding room is a real
+                // deeper space, with the seat screened from the corridor.
+                if (b == TRANSFER_CART_YARD) assert line.contains("수레") && line.contains("그대로 실어 둔 채") : line;
+                if (b == TRANSFER_CART_CONTENT) assert line.contains("수레 위에서 펼친") : line;
+                if (b == TRANSFER_ESCORT_PAUSE) assert line.contains("복도에서는 그 안쪽이 가려져") : line;
+                if (b == TRANSFER_ESCORT_AID) assert line.contains("안쪽 벽") && line.contains("문을 조금 당겨") && line.contains("나무 의자에") : line;
                 OpeningStory copy = OpeningRoutesTest.resume(s);
                 assert copy.transferChoice == s.transferChoice && copy.beat == b && copy.dialogue().equals(line)
                     && copy.currentCut() == s.currentCut() && copy.companionWaitingBelow()==s.companionWaitingBelow()
