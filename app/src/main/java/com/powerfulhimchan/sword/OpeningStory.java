@@ -1363,7 +1363,8 @@ final class OpeningStory {
         BEAM_FIVE("beam-five.webp", "등불을 가까이 내미는 남자"),
         GUARD_MEET("guard-meet.webp", "골목에서 만난 형서와 민우"),
         GUARD_ASK("guard-ask.webp", "대원 둘을 돌아보는 형서"),
-        GUARD_GO("guard-go.webp", "검 손잡이를 잡고 대장간으로 향하는 형서");
+        GUARD_GO("guard-go.webp", "검 손잡이를 잡고 대장간으로 향하는 형서"),
+        CELLAR_HATCH_CHOICE("cellar-hatch-choice.webp", "형서가 내려간 뒤 열린 계단 입구에서 손수건을 발견한 민우");
 
         final String asset;
         final String description;
@@ -8870,10 +8871,10 @@ final class OpeningStory {
         HOMECOMING_ODD(Cut.CELLAR_GREET, Speaker.HYEONGSEO, Expression.TENSE, "그래서 나도 그게 이상했는데……."),
         HOMECOMING_LOOK(Cut.CELLAR_GREET, Speaker.HYEONGSEO, Expression.TENSE, "일단 들어와 봐. 네가 확인해 줘야 할 게 있어."),
         HOMECOMING_DIRECT(Cut.CELLAR_ARRIVE, "형서와 민우는 부서진 문을 지나 대장간 안으로 들어갔다."),
-        HOMECOMING_KNOWN(Cut.CELLAR_ROOM, "대원의 말대로 쓰러진 선반 뒤 바닥에는 문이 열려 있었다. 민우가 문틈으로 계단을 내려다봤다."),
+        HOMECOMING_KNOWN(Cut.CELLAR_ROOM, "대원의 말대로 쓰러진 선반 뒤 바닥에는 문이 열려 있었다. 민우와 형서는 열린 덮개 옆으로 돌아가 계단 입구에서 아래를 살폈다."),
 
         // 23. 선반 뒤의 계단
-        CELLAR_ROOM(Cut.CELLAR_ROOM, "쓰러진 선반 뒤 바닥에 작은 문이 열려 있었다. 문 아래로 돌계단이 이어졌다."),
+        CELLAR_ROOM(Cut.CELLAR_ROOM, "쓰러진 선반 뒤 바닥에 작은 문이 열려 있었다. 두 사람은 덮개를 피해 계단 입구 쪽으로 다가갔다. 문 아래로 돌계단이 이어졌다."),
         CELLAR_DOOR(Cut.CELLAR_ROOM, Speaker.MINU, Expression.SURPRISED, "여기에 문이 있었다고요?"),
         CELLAR_SURPRISE(Cut.CELLAR_ROOM, Speaker.HYEONGSEO, Expression.SURPRISED, "너도 몰랐어?"),
         CELLAR_SHELF(Cut.CELLAR_ROOM, Speaker.MINU, Expression.NEUTRAL, "제가 여기서 일하기 시작했을 때부터 저 자리에 선반이 있었거든요."),
@@ -8889,8 +8890,8 @@ final class OpeningStory {
         CELLAR_LISTEN(Cut.CELLAR_ROOM, Speaker.HYEONGSEO, Expression.TENSE, "잠깐. 들었어?"),
         CELLAR_SOUND(Cut.CELLAR_ROOM, Speaker.MINU, Expression.TENSE, "네. 아래에 누가 있는 것 같아요."),
         CELLAR_STAY(Cut.CELLAR_ROOM, Speaker.HYEONGSEO, Expression.TENSE, "내가 먼저 내려갈게. 내 뒤에 바짝 붙어."),
-        CELLAR_RED(Cut.CELLAR_ROOM, "형서가 계단을 내려섰다. 뒤따르던 민우의 눈에 작업대 아래로 붉은 꽃무늬가 있는 천 조각이 삐져나온 것이 보였다."),
-        CELLAR_CHOICE(Cut.CELLAR_ROOM, "형서의 발소리가 멀어진다. 천을 꺼내 보려면 형서를 먼저 보내야 한다."),
+        CELLAR_RED(Cut.CELLAR_HATCH_CHOICE, "형서가 먼저 계단을 내려갔다. 민우가 계단 입구에서 따라가려던 순간, 옆 작업대 아래로 붉은 꽃무늬가 있는 천 조각이 삐져나온 것이 보였다."),
+        CELLAR_CHOICE(Cut.CELLAR_HATCH_CHOICE, "형서의 발소리가 멀어진다. 천을 꺼내 보려면 형서를 먼저 보내야 한다."),
         CELLAR_FOLLOW(Cut.CELLAR_DESCENT, "민우가 두 계단씩 뛰어 내려갔다. 등불이 닿는 끝에서 작은 그림자가 모퉁이를 돌았다."),
         CELLAR_STOP(Cut.CELLAR_SHADOW, Speaker.HYEONGSEO, Expression.ANGRY, "거기 서!"),
         CELLAR_CHASE(Cut.CELLAR_SHADOW, Speaker.MINU, Expression.TENSE, "대장님, 저 사람……."),
@@ -8902,7 +8903,7 @@ final class OpeningStory {
         CELLAR_UNFINISHED(Cut.CELLAR_BLANK, Speaker.MINU, Expression.TENSE, "이건 뭐지? 열쇠를 만들다가 만 건가?"),
         CELLAR_CALL(Cut.CELLAR_BLANK, Speaker.HYEONGSEO, Expression.TENSE, "민우야! 이리 와 봐!"),
         CELLAR_POCKET(Cut.CELLAR_BLANK, "민우는 쇳조각을 손수건에 싸서 품에 넣고 서둘러 내려갔다."),
-        CELLAR_LATE(Cut.CELLAR_ROOM, "아래에서 쿵 소리가 울렸다. 민우는 천 조각을 그대로 두고 어둠 속으로 뛰어들었다."),
+        CELLAR_LATE(Cut.CELLAR_HATCH_CHOICE, "아래에서 쿵 소리가 울렸다. 민우는 천 조각을 그대로 두고 어둠 속으로 뛰어들었다."),
         LIFT_CLOSE(Cut.CELLAR_GATE, "돌계단 끝, 통로를 가로막은 문 앞에 형서가 서 있었다."),
         LIFT_SHUT(Cut.CELLAR_GATE, Speaker.HYEONGSEO, Expression.TENSE, "방금 이 문이 내려왔어."),
         LIFT_HANDLES(Cut.CELLAR_GATE, Speaker.MINU, Expression.NEUTRAL, "옆에 있는 손잡이로 여는 것 같은데요."),

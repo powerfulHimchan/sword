@@ -485,6 +485,7 @@ final class Erased {
 
     private void son() {
         cut("gone-names-1");
+        tell("민우는 문을 조금 더 밀어 아이와 서로 얼굴을 볼 수 있게 했다.");
         say(MINU, "무슨 이름?");
         voice("아이", "민우요.");
         say(MINU, SURPRISED, "……그게 내 이름이야.");

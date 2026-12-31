@@ -36,6 +36,11 @@ final class CellarTest {
             if (b.speaker == Speaker.SEOJIN) assert path.contains(HIDDEN_REAL);
             assert b.hasChoices() == (b == CELLAR_CHOICE || b == EXIT_CHOICE);
             assert b.timeLimitMs() == (b.hasChoices() ? 5000 : 0);
+            // Once the captain has descended the floor hatch, only Minu is present.
+            if (b == CELLAR_RED || b == CELLAR_CHOICE || b == CELLAR_LATE)
+                assert s.currentCut() == Cut.CELLAR_HATCH_CHOICE : b;
+            if (b == CELLAR_ROOM || b == HOMECOMING_KNOWN || b == CELLAR_STAY)
+                assert s.currentCut() == Cut.CELLAR_ROOM : b;
             if (b == ROAD_END || b.isEnding()) break;
             if (b == CELLAR_CHOICE) {
                 s.chooseCellar(first);
