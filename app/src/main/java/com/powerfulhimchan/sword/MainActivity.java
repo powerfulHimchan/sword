@@ -60,6 +60,7 @@ import static com.powerfulhimchan.sword.OpeningStory.OutletChoice;
 import static com.powerfulhimchan.sword.OpeningStory.PassageChoice;
 import static com.powerfulhimchan.sword.OpeningStory.TrustChoice;
 import static com.powerfulhimchan.sword.OpeningStory.CrossChoice;
+import static com.powerfulhimchan.sword.OpeningStory.LeadChoice;
 import static com.powerfulhimchan.sword.OpeningStory.SignalChoice;
 import static com.powerfulhimchan.sword.OpeningStory.StruggleOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.EmberOutcome;
@@ -108,6 +109,7 @@ public final class MainActivity extends Activity {
     private static final String PASSAGE_CHOICE = "chapter_3a_passage_choice";
     private static final String TRUST_CHOICE = "chapter_3a_trust_choice";
     private static final String CROSS_CHOICE = "chapter_3a_cross_choice";
+    private static final String LEAD_CHOICE = "chapter_3a_lead_choice";
     private static final String SIGNAL_CHOICE = "chapter_2_signal_choice";
     private static final String STRUGGLE_OUTCOME = "chapter_2_struggle_outcome";
     private static final String ENTRY_CHOICE = "chapter_2_entry_choice";
@@ -236,6 +238,7 @@ public final class MainActivity extends Activity {
         story.passageChoice = PassageChoice.valueOf(save.getString(PASSAGE_CHOICE, PassageChoice.UNRECORDED.name()));
         story.trustChoice = TrustChoice.valueOf(save.getString(TRUST_CHOICE, TrustChoice.UNRECORDED.name()));
         story.crossChoice = CrossChoice.valueOf(save.getString(CROSS_CHOICE, CrossChoice.UNRECORDED.name()));
+        story.leadChoice = LeadChoice.valueOf(save.getString(LEAD_CHOICE, LeadChoice.UNRECORDED.name()));
         story.signalChoice = SignalChoice.valueOf(save.getString(SIGNAL_CHOICE, SignalChoice.UNRECORDED.name()));
         story.struggleOutcome = StruggleOutcome.valueOf(save.getString(STRUGGLE_OUTCOME, StruggleOutcome.PENDING.name()));
         story.entryChoice = EntryChoice.valueOf(save.getString(ENTRY_CHOICE, EntryChoice.UNRECORDED.name()));
@@ -561,6 +564,8 @@ public final class MainActivity extends Activity {
                 chooseCargo(CargoChoice.TIMEOUT);
             } else if (story.beat == Beat.ANVIL_PICK) {
                 chooseAnvil(AnvilChoice.TIMEOUT);
+            } else if (story.beat.isLeadChoice()) {
+                chooseLead(LeadChoice.TIMEOUT);
             } else if (story.beat.isCrossChoice()) {
                 chooseCross(CrossChoice.TIMEOUT);
             } else if (story.beat.isTrustChoice()) {
@@ -687,6 +692,12 @@ public final class MainActivity extends Activity {
     private void chooseAnvil(AnvilChoice choice) {
         if (!resumed || story.beat != Beat.ANVIL_PICK || timer == null) return;
         story.chooseAnvil(timer.expired(SystemClock.elapsedRealtime()) ? AnvilChoice.TIMEOUT : choice);
+        commitBeat();
+    }
+
+    private void chooseLead(LeadChoice choice) {
+        if (!resumed || !story.beat.isLeadChoice() || timer == null) return;
+        story.chooseLead(timer.expired(SystemClock.elapsedRealtime()) ? LeadChoice.TIMEOUT : choice);
         commitBeat();
     }
 
@@ -819,6 +830,7 @@ public final class MainActivity extends Activity {
                 .putString(PASSAGE_CHOICE, story.passageChoice.name())
                 .putString(TRUST_CHOICE, story.trustChoice.name())
                 .putString(CROSS_CHOICE, story.crossChoice.name())
+                .putString(LEAD_CHOICE, story.leadChoice.name())
                 .putString(SIGNAL_CHOICE, story.signalChoice.name())
                 .putString(STRUGGLE_OUTCOME, story.struggleOutcome.name())
                 .putString(ENTRY_CHOICE, story.entryChoice.name())
@@ -939,7 +951,12 @@ public final class MainActivity extends Activity {
                 "33-A 길목의 사람들 · 지하 / 나무패 있음 / 단독",
                 "33-A 길목의 사람들 · 지하 / 짐꾼 관찰 / 도식 동행",
                 "33-A 길목의 사람들 · 지하 / 나무패 없음 / 시간 초과"};
-        int crossCount = crossShortcuts.length;
+        String[] leadShortcuts = {"34-A 엇갈리는 발걸음 · 창고 추적 / 도식 동행",
+                "34-A 엇갈리는 발걸음 · 경비 관찰", "34-A 엇갈리는 발걸음 · 바깥 시간 초과",
+                "34-A 엇갈리는 발걸음 · 계단 확인 / 나무패", "34-A 엇갈리는 발걸음 · 왼쪽 방문 / 도식 동행",
+                "34-A 엇갈리는 발걸음 · 지하 시간 초과"};
+        int leadCount = leadShortcuts.length;
+        int crossCount = leadCount + crossShortcuts.length;
         int trustCount = crossCount + trustShortcuts.length;
         int passageCount = trustCount + passageShortcuts.length;
         int outletCount = passageCount + outletShortcuts.length;
@@ -953,7 +970,8 @@ public final class MainActivity extends Activity {
         int count = recent + Returned.SHORTCUTS.length;
         int latest = count + DoNotAnswer.SHORTCUTS.length;
         String[] names = new String[latest + shortcuts.length + samples.length];
-        System.arraycopy(crossShortcuts, 0, names, 0, crossCount);
+        System.arraycopy(leadShortcuts, 0, names, 0, leadCount);
+        System.arraycopy(crossShortcuts, 0, names, leadCount, crossShortcuts.length);
         System.arraycopy(trustShortcuts, 0, names, crossCount, trustShortcuts.length);
         System.arraycopy(passageShortcuts, 0, names, trustCount, passageCount - trustCount);
         System.arraycopy(outletShortcuts, 0, names, passageCount, outletCount - passageCount);
@@ -975,7 +993,8 @@ public final class MainActivity extends Activity {
                     second = null;
                     int older = index - latest;
                     int trustIndex = index - crossCount;
-                    if (index < crossCount) story.previewCross(RoadChoice.FOLLOW,
+                    int crossIndex = index - leadCount;
+                    if (index < leadCount) story.previewLead(RoadChoice.FOLLOW,
                             index == 0 || index == 4 ? HoldChoice.RELEASE : HoldChoice.WATCH,
                             CargoChoice.FOLLOW, AnvilChoice.TALK,
                             index < 3 ? OutletChoice.EXIT : index == 3 ? OutletChoice.STAY : OutletChoice.TIMEOUT,
@@ -985,6 +1004,25 @@ public final class MainActivity extends Activity {
                                 default -> PassageChoice.TIMEOUT;
                             },
                             switch (index % 3) {
+                                case 0 -> TrustChoice.RISK;
+                                case 1 -> TrustChoice.CAUTION;
+                                default -> TrustChoice.TIMEOUT;
+                            },
+                            switch (index % 3) {
+                                case 0 -> CrossChoice.TRACE;
+                                case 1 -> CrossChoice.SEEK;
+                                default -> CrossChoice.TIMEOUT;
+                            });
+                    else if (index < crossCount) story.previewCross(RoadChoice.FOLLOW,
+                            crossIndex == 0 || crossIndex == 4 ? HoldChoice.RELEASE : HoldChoice.WATCH,
+                            CargoChoice.FOLLOW, AnvilChoice.TALK,
+                            crossIndex < 3 ? OutletChoice.EXIT : crossIndex == 3 ? OutletChoice.STAY : OutletChoice.TIMEOUT,
+                            switch (crossIndex % 3) {
+                                case 0 -> PassageChoice.TRACE;
+                                case 1 -> PassageChoice.CHECK;
+                                default -> PassageChoice.TIMEOUT;
+                            },
+                            switch (crossIndex % 3) {
                                 case 0 -> TrustChoice.RISK;
                                 case 1 -> TrustChoice.CAUTION;
                                 default -> TrustChoice.TIMEOUT;
@@ -1572,6 +1610,11 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.ANVIL_PICK) {
             for (AnvilChoice choice : AnvilChoice.values()) {
                 if (choice.label != null) addButton(choice.label, true, () -> chooseAnvil(choice));
+            }
+        } else if (beat.isLeadChoice()) {
+            for (LeadChoice choice : LeadChoice.values()) {
+                String label = choice.labelFor(story);
+                if (label != null) addButton(label, true, () -> chooseLead(choice));
             }
         } else if (beat.isCrossChoice()) {
             for (CrossChoice choice : CrossChoice.values()) {

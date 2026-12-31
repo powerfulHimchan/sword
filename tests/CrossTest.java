@@ -77,7 +77,7 @@ final class CrossTest {
                             && copy.knowsRearCartOrder() == s.knowsRearCartOrder();
                     restores++;
                 }
-                if (b.isEnding()) break;
+                if (b.isScene33End()) break;
                 if (b == pick) {
                     assert s.crossChoice == CrossChoice.UNRECORDED;
                     assert CrossChoice.TRACE.labelFor(s).contains(exterior ? "오른쪽" : "계단");
@@ -102,7 +102,8 @@ final class CrossTest {
             assert path.contains(CROSS_IN_FROM_RISK) == (!exterior && previous.trustChoice == TrustChoice.RISK);
             assert path.contains(CROSS_IN_FROM_CAUTION) == (!exterior && previous.trustChoice == TrustChoice.CAUTION);
             assert path.contains(CROSS_IN_FROM_LATE) == (!exterior && previous.trustChoice == TrustChoice.TIMEOUT);
-            assert s.beat.next(s) == s.beat;
+            assert !s.beat.isEnding() && s.beat.next(s).isLeadScene();
+            LeadTest.from(s);
             if (distinct) {
                 OpeningStory back = OpeningRoutesTest.resume(s);
                 assert back.previousChoice() == pick && back.rewindChoice() && back.beat == pick;
@@ -146,6 +147,7 @@ final class CrossTest {
             previews++;
         }
         assert previews == 2187;
+        LeadTest.verify();
         System.out.printf("PASS scene 33: %d scene-32 histories, %d outcomes, %d contexts, %d restored beats, %d distinct beats, %d previews%n",
                 starts, endings, contexts.size(), restores, all.size(), previews);
     }
