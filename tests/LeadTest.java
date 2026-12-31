@@ -81,7 +81,7 @@ final class LeadTest {
                             && copy.knowsKeyHolderLocation() == s.knowsKeyHolderLocation();
                     restores++;
                 }
-                if (b.isEnding()) break;
+                if (b.isScene34End()) break;
                 if (b == pick) {
                     assert s.leadChoice == LeadChoice.UNRECORDED;
                     assert LeadChoice.ADVANCE.labelFor(s) != null && LeadChoice.ALTERNATE.labelFor(s) != null;
@@ -92,7 +92,7 @@ final class LeadTest {
                     assert s.leadChoice == answer && s.beat == answer.resultFor(s);
                 } else s.beat = b.next(s);
             }
-            assert path.contains(pick) && s.beat.next(s) == s.beat;
+            assert path.contains(pick) && s.beat.next(s).isTurnScene();
             Beat expected = switch (pick) {
                 case LEAD_CART_PICK -> switch(answer) {case ADVANCE -> LEAD_CART_REAR_END; case ALTERNATE -> LEAD_CART_YARD_END; case TIMEOUT -> LEAD_CART_LATE_END; default -> throw new AssertionError();};
                 case LEAD_GUARD_PICK -> switch(answer) {case ADVANCE -> LEAD_GUARD_ASK_END; case ALTERNATE -> LEAD_GUARD_FOLLOW_END; case TIMEOUT -> LEAD_GUARD_LATE_END; default -> throw new AssertionError();};
@@ -105,6 +105,7 @@ final class LeadTest {
             assert path.contains(LEAD_GUARD_LATE_START) == (outside && previous.crossChoice == CrossChoice.TIMEOUT);
             assert path.contains(LEAD_CELL_START) == (!outside && previous.crossChoice == CrossChoice.SEEK);
             assert path.contains(LEAD_CELL_LATE_START) == (!outside && previous.crossChoice == CrossChoice.TIMEOUT);
+            TurnTest.from(s, distinct);
             if (distinct) {
                 OpeningStory back = OpeningRoutesTest.resume(s);
                 assert back.previousChoice() == pick && back.rewindChoice() && back.beat == pick
@@ -152,6 +153,7 @@ final class LeadTest {
             previews++;
         }
         assert previews == 6561;
+        TurnTest.verify();
         System.out.printf("PASS scene 34: %d scene-33 histories, %d outcomes, %d contexts, %d restored beats, %d distinct beats, %d previews%n",
                 starts, endings, contexts.size(), restores, all.size(), previews);
     }

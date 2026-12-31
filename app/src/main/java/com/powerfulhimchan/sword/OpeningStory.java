@@ -530,6 +530,31 @@ final class OpeningStory {
         }
     }
 
+    enum TurnChoice {
+        UNRECORDED, ADVANCE, ALTERNATE, TIMEOUT;
+        String labelFor(OpeningStory s) {
+            if (this == UNRECORDED || this == TIMEOUT) return null;
+            return switch (s.turnPrompt()) {
+                case TURN_CART_PICK -> this == ADVANCE ? "짐을 실은 수레를 따라간다." : "열린 창고 안을 확인한다.";
+                case TURN_GUARD_PICK -> this == ADVANCE ? "경비에게 만복 아저씨의 일을 알린다." : "사복 남자가 오는 것을 지켜본다.";
+                case TURN_STAIR_PICK -> this == ADVANCE
+                        ? (s.hasWoodPass() ? "나무패를 보여 주고 짐방으로 올라간다." : "계단 위 남자에게 올라갈 수 있는지 묻는다.")
+                        : "왼쪽 방문 쪽으로 돌아간다.";
+                case TURN_CELL_PICK -> this == ADVANCE ? "끌려가는 두 사람을 따라간다." : "열린 방 안을 확인한다.";
+                default -> throw new IllegalStateException("Missing turn prompt");
+            };
+        }
+        Beat resultFor(OpeningStory s) {
+            return switch (s.turnPrompt()) {
+                case TURN_CART_PICK -> switch(this) {case ADVANCE -> Beat.TURN_CART_FOLLOW; case ALTERNATE -> Beat.TURN_CART_PEEK; case TIMEOUT -> Beat.TURN_CART_LATE_END; default -> throw new IllegalStateException();};
+                case TURN_GUARD_PICK -> switch(this) {case ADVANCE -> Beat.TURN_GUARD_REPORT; case ALTERNATE -> Beat.TURN_GUARD_PAPER; case TIMEOUT -> Beat.TURN_GUARD_LATE_END; default -> throw new IllegalStateException();};
+                case TURN_STAIR_PICK -> switch(this) {case ADVANCE -> Beat.TURN_STAIR_APPROACH; case ALTERNATE -> Beat.TURN_STAIR_BACK_END; case TIMEOUT -> Beat.TURN_STAIR_LATE_END; default -> throw new IllegalStateException();};
+                case TURN_CELL_PICK -> switch(this) {case ADVANCE -> Beat.TURN_CELL_FOLLOW; case ALTERNATE -> Beat.TURN_CELL_INSPECT; case TIMEOUT -> Beat.TURN_CELL_LATE_END; default -> throw new IllegalStateException();};
+                default -> throw new IllegalStateException("Missing turn prompt");
+            };
+        }
+    }
+
     enum LiftOutcome { PENDING, OPEN, BROKEN }
     enum StruggleOutcome { PENDING, FREE, HELD }
 
@@ -591,7 +616,7 @@ final class OpeningStory {
         OUTSIDE_VILLAGER("창고 앞 주민", "outside-villager.webp"),
         INSIDE_VILLAGER("창고 안 주민", "inside-villager.webp"),
         VILLAGER_MOTHER("아이를 안은 주민", "villager-mother.webp"),
-        LEAD_GUARD("등불 든 경비", null);
+        LEAD_GUARD("등불 든 경비", null), TURN_POST_GUARD("회색 두건 경비", null), TURN_KEEPER("회색 옷 남자", null);
 
         final String name;
         final String portraitSheet;
@@ -1427,7 +1452,23 @@ final class OpeningStory {
         LEAD_CELL_KEY("lead-cell-key.webp", "왼쪽 방문의 잠금을 풀려는 물동이를 든 남자"),
         LEAD_CELL_PEEK("lead-cell-peek.webp", "열린 방문 안쪽의 쇠창살과 두 사람"),
         LEAD_CELL_FOLLOW("lead-cell-follow.webp", "물동이를 놓고 옆 작업 통로로 돌아가는 남자"),
-        LEAD_CELL_EMPTY("lead-cell-empty.webp", "다시 잠긴 왼쪽 방문과 빈 통로");
+        LEAD_CELL_EMPTY("lead-cell-empty.webp", "다시 잠긴 왼쪽 방문과 빈 통로"),
+        TURN_CART_LOAD("turn-cart-load.webp", "뒷문 앞에 짐을 실은 손수레"),
+        TURN_CART_FOLLOW("turn-cart-follow.webp", "짐을 실은 손수레가 골목으로 떠나는 모습"),
+        TURN_CART_INSIDE("turn-cart-inside.webp", "열린 뒷문을 통해 보이는 짐터"),
+        TURN_CART_CLOSED("turn-cart-closed.webp", "다시 닫힌 창고 뒷문"),
+        TURN_GUARD_WAIT("turn-guard-wait.webp", "길가 초소 앞에 선 회색 두건 경비"),
+        TURN_GUARD_TALK("turn-guard-talk.webp", "초소 입구에서 말을 듣는 경비"),
+        TURN_GUARD_PAPER("turn-guard-paper.webp", "경비가 사복 남자에게 접은 종이를 건네는 모습"),
+        TURN_GUARD_FOLLOW("turn-guard-follow.webp", "굽은 큰길을 따라 떠나는 사복 남자"),
+        TURN_STAIR_WAIT("turn-stair-wait.webp", "계단 위에 선 회색 옷 남자"),
+        TURN_STAIR_ADMIT("turn-stair-admit.webp", "위쪽 짐방의 짐꾼과 회색 옷 남자"),
+        TURN_STAIR_BLOCK("turn-stair-block.webp", "계단 위에서 멈추라고 손짓하는 남자"),
+        TURN_STAIR_DOWN("turn-stair-down.webp", "왼쪽 방문과 계단이 있는 아래 통로"),
+        TURN_CELL_MOVE("turn-cell-move.webp", "열린 방문에서 나오는 두 사람과 열쇠를 가진 남자"),
+        TURN_CELL_FOLLOW("turn-cell-follow.webp", "두 사람이 부축하며 통로를 따라 이동하는 모습"),
+        TURN_CELL_ROOM("turn-cell-room.webp", "사람들이 떠나고 열린 쇠창살 안쪽"),
+        TURN_CELL_LOCK("turn-cell-lock.webp", "방문을 다시 잠근 남자");
 
         final String asset;
         final String description;
@@ -7465,7 +7506,51 @@ final class OpeningStory {
         LEAD_CELL_FOLLOW(ChapterThreeLead.LEAD_CELL_FOLLOW),
         LEAD_CELL_FOLLOW_END(ChapterThreeLead.LEAD_CELL_FOLLOW_END),
         LEAD_CELL_LATE(ChapterThreeLead.LEAD_CELL_LATE),
-        LEAD_CELL_LATE_END(ChapterThreeLead.LEAD_CELL_LATE_END);
+        LEAD_CELL_LATE_END(ChapterThreeLead.LEAD_CELL_LATE_END),
+        TURN_CART_REAR(ChapterThreeTurn.TURN_CART_REAR),
+        TURN_CART_YARD(ChapterThreeTurn.TURN_CART_YARD),
+        TURN_CART_LATE(ChapterThreeTurn.TURN_CART_LATE),
+        TURN_CART_LOAD(ChapterThreeTurn.TURN_CART_LOAD),
+        TURN_CART_PICK(ChapterThreeTurn.TURN_CART_PICK),
+        TURN_CART_FOLLOW(ChapterThreeTurn.TURN_CART_FOLLOW),
+        TURN_CART_FOLLOW_END(ChapterThreeTurn.TURN_CART_FOLLOW_END),
+        TURN_CART_PEEK(ChapterThreeTurn.TURN_CART_PEEK),
+        TURN_CART_PEEK_END(ChapterThreeTurn.TURN_CART_PEEK_END),
+        TURN_CART_LATE_END(ChapterThreeTurn.TURN_CART_LATE_END),
+        TURN_GUARD_ASK(ChapterThreeTurn.TURN_GUARD_ASK),
+        TURN_GUARD_FOLLOW(ChapterThreeTurn.TURN_GUARD_FOLLOW),
+        TURN_GUARD_LATE(ChapterThreeTurn.TURN_GUARD_LATE),
+        TURN_GUARD_WAIT(ChapterThreeTurn.TURN_GUARD_WAIT),
+        TURN_GUARD_PICK(ChapterThreeTurn.TURN_GUARD_PICK),
+        TURN_GUARD_REPORT(ChapterThreeTurn.TURN_GUARD_REPORT),
+        TURN_GUARD_REPLY(ChapterThreeTurn.TURN_GUARD_REPLY),
+        TURN_GUARD_REPORT_END(ChapterThreeTurn.TURN_GUARD_REPORT_END),
+        TURN_GUARD_PAPER(ChapterThreeTurn.TURN_GUARD_PAPER),
+        TURN_GUARD_PAPER_END(ChapterThreeTurn.TURN_GUARD_PAPER_END),
+        TURN_GUARD_LATE_END(ChapterThreeTurn.TURN_GUARD_LATE_END),
+        TURN_STAIR_PEEK(ChapterThreeTurn.TURN_STAIR_PEEK),
+        TURN_STAIR_BACK(ChapterThreeTurn.TURN_STAIR_BACK),
+        TURN_STAIR_LATE(ChapterThreeTurn.TURN_STAIR_LATE),
+        TURN_STAIR_WAIT(ChapterThreeTurn.TURN_STAIR_WAIT),
+        TURN_STAIR_PICK(ChapterThreeTurn.TURN_STAIR_PICK),
+        TURN_STAIR_APPROACH(ChapterThreeTurn.TURN_STAIR_APPROACH),
+        TURN_STAIR_ADMIT(ChapterThreeTurn.TURN_STAIR_ADMIT),
+        TURN_STAIR_ORDER(ChapterThreeTurn.TURN_STAIR_ORDER),
+        TURN_STAIR_ADMIT_END(ChapterThreeTurn.TURN_STAIR_ADMIT_END),
+        TURN_STAIR_DENY(ChapterThreeTurn.TURN_STAIR_DENY),
+        TURN_STAIR_DENY_END(ChapterThreeTurn.TURN_STAIR_DENY_END),
+        TURN_STAIR_BACK_END(ChapterThreeTurn.TURN_STAIR_BACK_END),
+        TURN_STAIR_LATE_END(ChapterThreeTurn.TURN_STAIR_LATE_END),
+        TURN_CELL_PEEK(ChapterThreeTurn.TURN_CELL_PEEK),
+        TURN_CELL_BACK(ChapterThreeTurn.TURN_CELL_BACK),
+        TURN_CELL_LATE(ChapterThreeTurn.TURN_CELL_LATE),
+        TURN_CELL_MOVE(ChapterThreeTurn.TURN_CELL_MOVE),
+        TURN_CELL_PICK(ChapterThreeTurn.TURN_CELL_PICK),
+        TURN_CELL_FOLLOW(ChapterThreeTurn.TURN_CELL_FOLLOW),
+        TURN_CELL_FOLLOW_END(ChapterThreeTurn.TURN_CELL_FOLLOW_END),
+        TURN_CELL_INSPECT(ChapterThreeTurn.TURN_CELL_INSPECT),
+        TURN_CELL_INSPECT_END(ChapterThreeTurn.TURN_CELL_INSPECT_END),
+        TURN_CELL_LATE_END(ChapterThreeTurn.TURN_CELL_LATE_END);
 
         final Cut cut;
         final Speaker speaker;
@@ -7483,6 +7568,8 @@ final class OpeningStory {
         Beat(Whistle line) {
             this(line.cut, line.speaker, line.expression, line.dialogue);
         }
+
+        Beat(ChapterThreeTurn line) { this(line.cut, line.speaker, line.expression, line.dialogue); }
 
         Beat(ChapterThreeLead line) {
             this(line.cut, line.speaker, line.expression, line.dialogue);
@@ -7921,6 +8008,23 @@ final class OpeningStory {
                 case CROSS_IN_LATE_END -> LEAD_CELL_LATE_START;
                 case LEAD_GUARD_START -> LEAD_GUARD_PICK;
                 case LEAD_CELL_START -> LEAD_CELL_KEY;
+                case LEAD_CART_REAR_END -> TURN_CART_REAR;
+                case LEAD_CART_YARD_END -> TURN_CART_YARD;
+                case LEAD_CART_LATE_END -> TURN_CART_LATE;
+                case LEAD_GUARD_ASK_END -> TURN_GUARD_ASK;
+                case LEAD_GUARD_FOLLOW_END -> TURN_GUARD_FOLLOW;
+                case LEAD_GUARD_LATE_END -> TURN_GUARD_LATE;
+                case LEAD_STAIR_PEEK_END -> TURN_STAIR_PEEK;
+                case LEAD_STAIR_BACK_END -> TURN_STAIR_BACK;
+                case LEAD_STAIR_LATE_END -> TURN_STAIR_LATE;
+                case LEAD_CELL_PEEK_END -> TURN_CELL_PEEK;
+                case LEAD_CELL_FOLLOW_END -> TURN_CELL_BACK;
+                case LEAD_CELL_LATE_END -> TURN_CELL_LATE;
+                case TURN_CART_REAR, TURN_CART_YARD -> TURN_CART_LOAD;
+                case TURN_GUARD_ASK, TURN_GUARD_FOLLOW -> TURN_GUARD_WAIT;
+                case TURN_STAIR_PEEK, TURN_STAIR_BACK -> TURN_STAIR_WAIT;
+                case TURN_CELL_PEEK, TURN_CELL_BACK -> TURN_CELL_MOVE;
+                case TURN_STAIR_APPROACH -> story.hasWoodPass() ? TURN_STAIR_ADMIT : TURN_STAIR_DENY;
                 default -> isEnding() || hasChoices() || action() != null ? this : ORDER[ordinal() + 1];
             };
         }
@@ -7995,7 +8099,7 @@ final class OpeningStory {
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
                     || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == OUTLET_PICK || this == PASSAGE_YARD_PICK || this == PASSAGE_IN_PICK || isTrustChoice() || isCrossChoice() || isLeadChoice() || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == OUTLET_PICK || this == PASSAGE_YARD_PICK || this == PASSAGE_IN_PICK || isTrustChoice() || isCrossChoice() || isLeadChoice() || isTurnChoice() || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
         }
 
         int timeLimitMs() {
@@ -8003,7 +8107,7 @@ final class OpeningStory {
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
                         FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
-                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, CARGO_PICK, ANVIL_PICK, OUTLET_PICK, PASSAGE_YARD_PICK, PASSAGE_IN_PICK, TRUST_OUT_PICK, TRUST_IN_PICK, CROSS_OUT_PICK, CROSS_IN_PICK, LEAD_CART_PICK, LEAD_GUARD_PICK, LEAD_STAIR_PICK, LEAD_CELL_PICK, RIVER_CHOICE,
+                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, CARGO_PICK, ANVIL_PICK, OUTLET_PICK, PASSAGE_YARD_PICK, PASSAGE_IN_PICK, TRUST_OUT_PICK, TRUST_IN_PICK, CROSS_OUT_PICK, CROSS_IN_PICK, LEAD_CART_PICK, LEAD_GUARD_PICK, LEAD_STAIR_PICK, LEAD_CELL_PICK, TURN_CART_PICK, TURN_GUARD_PICK, TURN_STAIR_PICK, TURN_CELL_PICK, RIVER_CHOICE,
                         SODAM_CHOICE, REED_CHOICE, PIER_CHOICE -> 5_000;
                 default -> 0;
             };
@@ -8011,10 +8115,7 @@ final class OpeningStory {
 
         boolean isEnding() {
             return switch (this) {
-                case MASK_END, SEEN_END, LEAD_CART_REAR_END, LEAD_CART_YARD_END, LEAD_CART_LATE_END,
-                        LEAD_GUARD_ASK_END, LEAD_GUARD_FOLLOW_END, LEAD_GUARD_LATE_END,
-                        LEAD_STAIR_PEEK_END, LEAD_STAIR_BACK_END, LEAD_STAIR_LATE_END,
-                        LEAD_CELL_PEEK_END, LEAD_CELL_FOLLOW_END, LEAD_CELL_LATE_END -> true;
+                case MASK_END, SEEN_END, TURN_CART_FOLLOW_END, TURN_CART_PEEK_END, TURN_CART_LATE_END, TURN_GUARD_REPORT_END, TURN_GUARD_PAPER_END, TURN_GUARD_LATE_END, TURN_STAIR_ADMIT_END, TURN_STAIR_DENY_END, TURN_STAIR_BACK_END, TURN_STAIR_LATE_END, TURN_CELL_FOLLOW_END, TURN_CELL_INSPECT_END, TURN_CELL_LATE_END -> true;
                 case THREAD_UP, THREAD_BLOCK, BEACON_EXPOSED, BEACON_HILL, REPORT_GO, CHASE_SIGNAL,
                         DIVE_FAR, DIVE_CHASE, SHED_WATCH, SHED_LOST, SKIFF_FLOOD, WORK_ANGRY,
                         RUSE_GUARD, LOOP_LAND, LOOP_SPLIT, LOOP_WAIT, LOOP_BLOCK, LOOP_LOCATION,
@@ -8033,7 +8134,7 @@ final class OpeningStory {
         }
 
         boolean isRoadChapter() {
-            return this == ROAD_END || isBetween(ROAD_HALT, LEAD_CELL_LATE_END);
+            return this == ROAD_END || isBetween(ROAD_HALT, TURN_CELL_LATE_END);
         }
 
         boolean isScene26End() {
@@ -8071,6 +8172,9 @@ final class OpeningStory {
                     || this == CROSS_IN_TRACE_END || this == CROSS_IN_ROOM_END || this == CROSS_IN_LATE_END;
         }
 
+        boolean isScene34End() { return switch (this) { case LEAD_CART_REAR_END, LEAD_CART_YARD_END, LEAD_CART_LATE_END, LEAD_GUARD_ASK_END, LEAD_GUARD_FOLLOW_END, LEAD_GUARD_LATE_END, LEAD_STAIR_PEEK_END, LEAD_STAIR_BACK_END, LEAD_STAIR_LATE_END, LEAD_CELL_PEEK_END, LEAD_CELL_FOLLOW_END, LEAD_CELL_LATE_END -> true; default -> false; }; }
+        boolean isTurnScene() { return isBetween(TURN_CART_REAR, TURN_CELL_LATE_END); }
+        boolean isTurnChoice() { return this == TURN_CART_PICK || this == TURN_GUARD_PICK || this == TURN_STAIR_PICK || this == TURN_CELL_PICK; }
         boolean isLeadScene() { return isBetween(LEAD_CART_START, LEAD_CELL_LATE_END); }
         boolean isLeadChoice() { return this == LEAD_CART_PICK || this == LEAD_GUARD_PICK
                 || this == LEAD_STAIR_PICK || this == LEAD_CELL_PICK; }
@@ -10359,6 +10463,60 @@ final class OpeningStory {
         }
     }
 
+    private enum ChapterThreeTurn {
+        TURN_CART_REAR(Cut.LEAD_CART_REAR, "뒷마당 입구에서 기다리던 민우는 바퀴 소리를 들었다. 바퀴 소리가 가까워지자 갈색 옷 남자가 문에 걸린 막대 쪽으로 손을 뻗었다."),
+        TURN_CART_YARD(Cut.LEAD_CART_YARD, "민우는 마당 밖에서 수레꾼이 움직이기를 기다렸다. 수레가 아까의 창고 쪽으로 출발하면 벽을 따라 뒤쫓기로 했다."),
+        TURN_CART_LATE(Cut.LEAD_CART_EMPTY, "창고 앞에 머물던 민우는 빈 수레가 골목을 지나가는 것을 보았다. 수레를 따라 모퉁이를 돌아가자 창고 뒤쪽 큰 문이 보였다."),
+        TURN_CART_LOAD(Cut.TURN_CART_LOAD, "수레가 창고 뒤쪽 큰 문 앞에 도착했다. 갈색 옷 남자가 문을 열어 주고 안에서 꺼낸 보따리 두 개를 수레에 실었다. 등불 든 남자가 앞장서고 수레꾼이 수레를 끌기 시작했다. 갈색 옷 남자는 아직 뒷문을 닫지 않았다."),
+        TURN_CART_PICK(Cut.TURN_CART_LOAD, "수레는 곧 골목 너머로 사라진다. 뒤따라가면 짐의 행선지를 확인할 수 있지만 열린 창고는 놓친다. 남으면 잠시 열린 문 안쪽을 살필 수 있다."),
+        TURN_CART_FOLLOW(Cut.TURN_CART_FOLLOW, "민우는 수레를 뒤따랐다. 두 보따리를 실은 수레와 등불이 창고를 떠나 골목 안쪽으로 움직였다."),
+        TURN_CART_FOLLOW_END(Cut.TURN_CART_FOLLOW, "민우는 수레와 거리를 유지했다. 이제 이동 중인 짐을 계속 추적할 수 있지만 창고 안에 무엇이 남았는지는 모른다."),
+        TURN_CART_PEEK(Cut.TURN_CART_INSIDE, "수레가 떠난 뒤 갈색 옷 남자가 창고 안쪽으로 깊숙이 들어가 보이지 않게 되었다. 민우는 문 밖에서 안을 들여다보았다. 짐을 놓던 받침과 다른 상자들이 남아 있었다."),
+        TURN_CART_PEEK_END(Cut.TURN_CART_CLOSED, "남자가 돌아와 문을 닫기 전에 민우는 벽 뒤로 물러났다. 짐을 임시로 모으는 창고라는 점은 확인했지만 수레가 어디로 갔는지는 놓쳤다."),
+        TURN_CART_LATE_END(Cut.TURN_CART_CLOSED, "망설이는 사이 수레는 떠났고 갈색 옷 남자가 뒷문에 막대를 다시 걸었다. 민우는 뒷마당 입구에 남았다."),
+        TURN_GUARD_ASK(Cut.LEAD_GUARD_EMPTY, "민우는 경비가 알려 준 대로 큰길의 오른쪽 굽이 직전 왼쪽 초소로 걸어갔다."),
+        TURN_GUARD_FOLLOW(Cut.LEAD_GUARD_POST, "민우는 맞은편 처마에서 경비가 들어갔던 초소를 계속 지켜보았다."),
+        TURN_GUARD_LATE(Cut.LEAD_GUARD_EMPTY, "민우는 큰길을 조금 더 걷다가 왼쪽 건물 문 위의 등불 아래에서 인기척이 들리는 것을 알아차렸다."),
+        TURN_GUARD_WAIT(Cut.TURN_GUARD_WAIT, "회색 두건을 쓴 경비가 문밖에 나와 길을 살폈다. 멀리서 사복 차림 남자가 초소 쪽으로 오고 있었다."),
+        TURN_GUARD_PICK(Cut.TURN_GUARD_WAIT, "지금 경비에게 만복 아저씨의 일을 말하면 도움을 요청할 수 있지만 얼굴과 찾는 사람의 이름을 알리게 된다. 처마 아래에 남아 사복 남자가 왜 오는지 지켜볼 수도 있다."),
+        TURN_GUARD_REPORT(Cut.TURN_GUARD_TALK, "민우는 문 앞까지 다가가 대장장이 만복 아저씨가 사라졌다고 알리고 도움을 요청했다. 경비는 이야기를 듣고 잠깐 생각했다."),
+        TURN_GUARD_REPLY(Cut.TURN_GUARD_TALK, Speaker.TURN_POST_GUARD, Expression.NEUTRAL, "지금은 초소를 비울 수 없네. 교대가 오면 알리겠으니 잠시 여기서 기다려 주게."),
+        TURN_GUARD_REPORT_END(Cut.TURN_GUARD_WAIT, "민우는 초소 앞 처마 쪽으로 물러났다. 경비에게 만복의 이름을 알렸지만 아직 도움을 받거나 형서의 위치를 확인한 것은 아니다."),
+        TURN_GUARD_PAPER(Cut.TURN_GUARD_PAPER, "민우는 맞은편에 남았다. 사복 남자가 도착하자 경비는 접힌 종이를 건넸다. 남자는 종이를 챙기고 큰길 굽은 쪽으로 걸어갔다."),
+        TURN_GUARD_PAPER_END(Cut.TURN_GUARD_FOLLOW, "민우는 사복 남자가 걷는 방향으로 조금 움직였다. 종이의 내용은 보지 못했지만 초소에서 종이가 전달됐다는 사실과 남자의 이동 방향은 확인했다."),
+        TURN_GUARD_LATE_END(Cut.LEAD_GUARD_EMPTY, "민우가 결정을 내리지 못하는 사이 경비는 초소 안으로 들어갔고 사복 남자는 굽은 길을 지나 사라졌다. 민우는 초소 맞은편에 남았다."),
+        TURN_STAIR_PEEK(Cut.LEAD_STAIR_KEEPER, "아래 통로에 물러난 민우는 계단 위를 다시 살폈다. 짐방에서 회색 옷 남자가 나와 계단 쪽에 섰다."),
+        TURN_STAIR_BACK(Cut.LEAD_STAIR_RETURN, "민우는 물동이 든 남자가 왼쪽 문으로 향하는 것을 보고 그를 피하려 계단 아래쪽 벽으로 되돌아갔다."),
+        TURN_STAIR_LATE(Cut.LEAD_STAIR_KEEPER, "통로 모서리에서 잠시 기다리던 민우는 계단 위를 살폈다. 회색 옷 남자가 아직 그 자리에 있었다."),
+        TURN_STAIR_WAIT(Cut.TURN_STAIR_WAIT, Speaker.TURN_KEEPER, Expression.NEUTRAL, "아래에 있나? 짐방에 일손이 필요하다. 나무패 있는 사람만 올라와."),
+        TURN_STAIR_PICK(Cut.TURN_STAIR_WAIT, "계단 위로 가면 짐이 어디로 옮겨지는지 확인할 기회가 있지만 검문을 받아야 한다. 아래 통로로 물러나면 얼굴을 드러내지 않고 왼쪽 방 쪽을 확인할 수 있다."),
+        TURN_STAIR_APPROACH(Cut.TURN_STAIR_WAIT, "민우는 계단 아래에서 남자에게 말을 걸었다."),
+        TURN_STAIR_ADMIT(Cut.TURN_STAIR_ADMIT, "남자는 민우가 계단을 오르자 나무패를 확인하고 돌려주었다. 민우는 계단을 올라 오른쪽 짐방으로 들어갔다. 짐꾼이 상자 위 보따리 곁에 서 있었다."),
+        TURN_STAIR_ORDER(Cut.TURN_STAIR_ADMIT, Speaker.TURN_KEEPER, Expression.NEUTRAL, "이것도 아침 전에 위쪽 마당으로 옮겨. 수레에 실어야 하니까."),
+        TURN_STAIR_ADMIT_END(Cut.TURN_STAIR_ADMIT, "민우는 지시를 듣고 보따리 곁에 멈췄다. 위쪽 마당에서 짐을 수레에 싣는다는 사실을 확인했다. 아직 마당으로 나가거나 사람을 구한 것은 아니다."),
+        TURN_STAIR_DENY(Cut.TURN_STAIR_BLOCK, "민우에게 나무패가 없다는 것을 확인한 남자는 고개를 저었다. 나무패 없이 올라오지 말라고 했다."),
+        TURN_STAIR_DENY_END(Cut.TURN_STAIR_DOWN, "민우는 계단 아래로 물러나 왼쪽 방문 쪽 통로로 돌아갔다. 남자가 민우의 얼굴을 보았으니 다시 올라갈 때는 조심해야 한다."),
+        TURN_STAIR_BACK_END(Cut.TURN_STAIR_DOWN, "민우는 계단 쪽에 모습을 드러내지 않고 기둥을 끼고 왼쪽 방문이 있는 통로로 돌아갔다. 위쪽 짐방에 들어갈 기회는 놓쳤다."),
+        TURN_STAIR_LATE_END(Cut.TURN_STAIR_DOWN, "남자가 짐방으로 돌아간 뒤 민우는 계단 아래 벽에서 왼쪽 방문 쪽으로 조심히 물러났다. 이번에는 검문을 받지 않았다."),
+        TURN_CELL_PEEK(Cut.LEAD_CELL_EMPTY, "민우는 기둥 뒤에서 닫힌 방문을 다시 지켜보았다. 잠시 뒤 물동이를 갖다 주었던 남자의 발소리가 가까워졌다."),
+        TURN_CELL_BACK(Cut.LEAD_CELL_FOLLOW, "옆방에 들어갔던 남자가 다시 나왔다. 민우는 그를 따라 왼쪽 방문이 있는 통로의 기둥 뒤까지 되돌아왔다."),
+        TURN_CELL_LATE(Cut.LEAD_CELL_EMPTY, "민우는 기둥 뒤에서 기다렸다. 큰 통로 쪽 발소리가 들리더니 남자가 다시 방문 쪽으로 오는 소리가 들렸다."),
+        TURN_CELL_MOVE(Cut.TURN_CELL_MOVE, "남자가 방문과 안쪽 쇠창살 문을 열었다. 두 남자가 걸어 나왔는데, 갈색 옷 남자가 회색빛 옷 남자의 팔을 부축하고 있었다. 열쇠를 가진 남자는 두 남자가 나오기를 기다렸다."),
+        TURN_CELL_PICK(Cut.TURN_CELL_MOVE, "두 사람이 어디로 끌려가는지 따라가면 열린 방을 놓친다. 반대로 비어 있는 방에 들어가면 안쪽 구조를 확인할 수 있지만 두 사람은 멀어진다."),
+        TURN_CELL_FOLLOW(Cut.TURN_CELL_FOLLOW, "민우는 셋이 통로를 따라 움직이는 것을 보고 거리를 두고 뒤따랐다. 부축받는 남자는 걸음이 느렸다."),
+        TURN_CELL_FOLLOW_END(Cut.TURN_CELL_FOLLOW, "세 사람이 통로 안쪽을 향해 갔다. 민우는 두 남자를 놓치지 않으려고 걸음을 옮겼다. 아직 신원이나 최종 목적지는 확인하지 못했다."),
+        TURN_CELL_INSPECT(Cut.TURN_CELL_ROOM, "셋이 멀어지자 민우는 열린 방문으로 들어갔다. 안쪽에는 쇠창살 문 하나와 벽을 따라 놓인 긴 의자, 탁자 위 물동이가 있었다. 쇠창살 안쪽에는 남은 사람이 보이지 않았다."),
+        TURN_CELL_INSPECT_END(Cut.TURN_CELL_ROOM, "민우는 방 안의 구조를 기억했다. 남자가 돌아오기 전에 문 밖으로 물러나야 한다. 두 사람이 향한 방향은 알지만 뒤따라가지는 못했다."),
+        TURN_CELL_LATE_END(Cut.TURN_CELL_LOCK, "민우가 망설이는 사이 끌려가던 두 남자는 통로 너머로 멀어졌다. 열쇠를 가진 남자가 홀로 돌아와 방문을 다시 잠갔다. 민우는 기둥 뒤에 남았다.");
+        final Cut cut; final Speaker speaker; final Expression expression; final String dialogue;
+        ChapterThreeTurn(Cut cut, String dialogue) {
+            this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue);
+        }
+        ChapterThreeTurn(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+            this.cut = cut; this.speaker = speaker; this.expression = expression; this.dialogue = dialogue;
+        }
+    }
+
     HoldChoice holdChoice = HoldChoice.UNRECORDED;
     CargoChoice cargoChoice = CargoChoice.UNRECORDED;
     AnvilChoice anvilChoice = AnvilChoice.UNRECORDED;
@@ -10367,6 +10525,7 @@ final class OpeningStory {
     TrustChoice trustChoice = TrustChoice.UNRECORDED;
     CrossChoice crossChoice = CrossChoice.UNRECORDED;
     LeadChoice leadChoice = LeadChoice.UNRECORDED;
+    TurnChoice turnChoice = TurnChoice.UNRECORDED;
     SignalChoice signalChoice = SignalChoice.UNRECORDED;
     StruggleOutcome struggleOutcome = StruggleOutcome.PENDING;
     EntryChoice entryChoice = EntryChoice.UNRECORDED;
@@ -10691,6 +10850,17 @@ final class OpeningStory {
             throw new IllegalStateException("Lead preview missed route");
     }
 
+    void previewTurn(RoadChoice road, HoldChoice hold, CargoChoice cargo, AnvilChoice anvil,
+            OutletChoice outlet, PassageChoice passage, TrustChoice trust, CrossChoice cross, LeadChoice lead) {
+        previewLead(road, hold, cargo, anvil, outlet, passage, trust, cross);
+        for (int i=0; i<100 && !beat.isTurnScene(); i++) {
+            Beat prior = beat;
+            if (beat.isLeadChoice()) chooseLead(lead); else beat = beat.next(this);
+            if (prior == beat) throw new IllegalStateException("Turn preview stuck " + beat);
+        }
+        if (!beat.isTurnScene() || leadChoice != lead || turnChoice != TurnChoice.UNRECORDED) throw new IllegalStateException("Turn preview missed");
+    }
+
     void previewLanding(LandingSample sample) {
         restart();
         repair = Repair.GRIP;
@@ -10866,6 +11036,33 @@ final class OpeningStory {
         leadChoice = choice;
         beat = choice.resultFor(this);
     }
+
+    Beat turnPrompt() {
+        return switch (leadPrompt()) {
+            case LEAD_CART_PICK -> Beat.TURN_CART_PICK;
+            case LEAD_GUARD_PICK -> Beat.TURN_GUARD_PICK;
+            case LEAD_STAIR_PICK -> Beat.TURN_STAIR_PICK;
+            case LEAD_CELL_PICK -> Beat.TURN_CELL_PICK;
+            default -> throw new IllegalStateException();
+        };
+    }
+    void chooseTurn(TurnChoice choice) {
+        if (!beat.isTurnChoice() || leadChoice == LeadChoice.UNRECORDED || turnChoice != TurnChoice.UNRECORDED
+                || choice == TurnChoice.UNRECORDED || beat != turnPrompt()) return;
+        turnChoice = choice; beat = choice.resultFor(this);
+    }
+    boolean sawLoadedCart() { return outletChoice == OutletChoice.EXIT && crossChoice == CrossChoice.TRACE && beat.ordinal() >= Beat.TURN_CART_LOAD.ordinal(); }
+    boolean sawEscortedMen() { return outletChoice != OutletChoice.EXIT && outletChoice != OutletChoice.UNRECORDED && crossChoice != CrossChoice.TRACE && beat.ordinal() >= Beat.TURN_CELL_MOVE.ordinal(); }
+    boolean companionWaitingBelow() { return passageCompanion() && enteredUpperStore(); }
+    boolean followsLoadedCart() { return turnChoice == TurnChoice.ADVANCE && outletChoice == OutletChoice.EXIT && crossChoice == CrossChoice.TRACE && beat.ordinal() >= Beat.TURN_CART_FOLLOW.ordinal(); }
+    boolean sawCargoStaging() { return turnChoice == TurnChoice.ALTERNATE && outletChoice == OutletChoice.EXIT && crossChoice == CrossChoice.TRACE && beat.ordinal() >= Beat.TURN_CART_PEEK.ordinal(); }
+    boolean reportedManbokToPost() { return turnChoice == TurnChoice.ADVANCE && outletChoice == OutletChoice.EXIT && crossChoice != CrossChoice.TRACE && beat.ordinal() >= Beat.TURN_GUARD_REPORT.ordinal(); }
+    boolean sawPostPaperHandoff() { return turnChoice == TurnChoice.ALTERNATE && outletChoice == OutletChoice.EXIT && crossChoice != CrossChoice.TRACE && beat.ordinal() >= Beat.TURN_GUARD_PAPER.ordinal(); }
+    boolean enteredUpperStore() { return turnChoice == TurnChoice.ADVANCE && outletChoice != OutletChoice.EXIT && crossChoice == CrossChoice.TRACE && hasWoodPass() && beat.ordinal() >= Beat.TURN_STAIR_ADMIT.ordinal(); }
+    boolean knowsUpperYardLoading() { return enteredUpperStore() && beat.ordinal() >= Beat.TURN_STAIR_ORDER.ordinal(); }
+    boolean keeperSawMinu() { return turnChoice == TurnChoice.ADVANCE && outletChoice != OutletChoice.EXIT && crossChoice == CrossChoice.TRACE && beat.ordinal() >= Beat.TURN_STAIR_APPROACH.ordinal(); }
+    boolean followsEscortedMen() { return turnChoice == TurnChoice.ADVANCE && outletChoice != OutletChoice.EXIT && crossChoice != CrossChoice.TRACE && beat.ordinal() >= Beat.TURN_CELL_FOLLOW.ordinal(); }
+    boolean checkedEmptyCell() { return turnChoice == TurnChoice.ALTERNATE && outletChoice != OutletChoice.EXIT && crossChoice != CrossChoice.TRACE && beat.ordinal() >= Beat.TURN_CELL_INSPECT.ordinal(); }
 
     // New evidence only exists after the relevant observation, not at the prompt.
     boolean knowsRearDoorLocation() {
@@ -11253,6 +11450,39 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            case TURN_CART_REAR -> passageCompanion() ? "뒷마당 입구에서 기다리던 민우와 도식은 바퀴 소리를 들었다. 바퀴 소리가 가까워지자 갈색 옷 남자가 문에 걸린 막대 쪽으로 손을 뻗었다." : beat.dialogue;
+            case TURN_CART_YARD -> passageCompanion() ? "민우와 도식은 마당 밖에서 수레꾼이 움직이기를 기다렸다. 수레가 아까의 창고 쪽으로 출발하면 벽을 따라 뒤쫓기로 했다." : beat.dialogue;
+            case TURN_CART_LATE -> passageCompanion() ? "창고 앞에 머물던 민우와 도식은 빈 수레가 골목을 지나가는 것을 보았다. 수레를 따라 모퉁이를 돌아가자 창고 뒤쪽 큰 문이 보였다." : beat.dialogue;
+            case TURN_CART_FOLLOW -> passageCompanion() ? "민우와 도식은 수레를 뒤따랐다. 두 보따리를 실은 수레와 등불이 창고를 떠나 골목 안쪽으로 움직였다." : beat.dialogue;
+            case TURN_CART_FOLLOW_END -> passageCompanion() ? "민우와 도식은 수레와 거리를 유지했다. 이제 이동 중인 짐을 계속 추적할 수 있지만 창고 안에 무엇이 남았는지는 모른다." : beat.dialogue;
+            case TURN_CART_PEEK -> passageCompanion() ? "수레가 떠난 뒤 갈색 옷 남자가 창고 안쪽으로 깊숙이 들어가 보이지 않게 되었다. 민우와 도식은 문 밖에서 안을 들여다보았다. 짐을 놓던 받침과 다른 상자들이 남아 있었다." : beat.dialogue;
+            case TURN_CART_PEEK_END -> passageCompanion() ? "남자가 돌아와 문을 닫기 전에 민우와 도식은 벽 뒤로 물러났다. 짐을 임시로 모으는 창고라는 점은 확인했지만 수레가 어디로 갔는지는 놓쳤다." : beat.dialogue;
+            case TURN_CART_LATE_END -> passageCompanion() ? "망설이는 사이 수레는 떠났고 갈색 옷 남자가 뒷문에 막대를 다시 걸었다. 민우와 도식은 뒷마당 입구에 남았다." : beat.dialogue;
+            case TURN_GUARD_ASK -> passageCompanion() ? "민우와 도식은 경비가 알려 준 대로 큰길의 오른쪽 굽이 직전 왼쪽 초소로 걸어갔다." : beat.dialogue;
+            case TURN_GUARD_FOLLOW -> passageCompanion() ? "민우와 도식은 맞은편 처마에서 경비가 들어갔던 초소를 계속 지켜보았다." : beat.dialogue;
+            case TURN_GUARD_LATE -> passageCompanion() ? "민우와 도식은 큰길을 조금 더 걷다가 왼쪽 건물 문 위의 등불 아래에서 인기척이 들리는 것을 알아차렸다." : beat.dialogue;
+            case TURN_GUARD_REPORT -> passageCompanion() ? "민우는 도식을 처마 밑에 남겨 두고 경비에게 다가가 대장장이 만복 아저씨가 사라졌다고 알렸다." : beat.dialogue;
+            case TURN_GUARD_REPORT_END -> passageCompanion() ? "민우는 도식이 기다리는 초소 앞 처마 쪽으로 물러났다. 경비에게 만복의 이름을 알렸지만 아직 도움을 받지 못했다." : beat.dialogue;
+            case TURN_GUARD_PAPER -> passageCompanion() ? "민우와 도식은 맞은편에 남았다. 사복 남자가 도착하자 경비는 접힌 종이를 건넸다. 남자는 종이를 챙기고 큰길 굽은 쪽으로 걸어갔다." : beat.dialogue;
+            case TURN_GUARD_PAPER_END -> passageCompanion() ? "민우와 도식은 사복 남자가 걷는 방향으로 조금 움직였다. 종이의 내용은 보지 못했지만 초소에서 종이가 전달됐다는 사실과 남자의 이동 방향은 확인했다." : beat.dialogue;
+            case TURN_GUARD_LATE_END -> passageCompanion() ? "민우가 결정을 내리지 못하는 사이 경비는 초소 안으로 들어갔고 사복 남자는 굽은 길을 지나 사라졌다. 민우와 도식은 초소 맞은편에 남았다." : beat.dialogue;
+            case TURN_STAIR_PEEK -> passageCompanion() ? "아래 통로에 물러난 민우와 도식은 계단 위를 다시 살폈다. 짐방에서 회색 옷 남자가 나와 계단 쪽에 섰다." : beat.dialogue;
+            case TURN_STAIR_BACK -> passageCompanion() ? "민우와 도식은 물동이 든 남자가 왼쪽 문으로 향하는 것을 보고 그를 피하려 계단 아래쪽 벽으로 되돌아갔다." : beat.dialogue;
+            case TURN_STAIR_LATE -> passageCompanion() ? "통로 모서리에서 잠시 기다리던 민우와 도식은 계단 위를 살폈다. 회색 옷 남자가 아직 그 자리에 있었다." : beat.dialogue;
+            case TURN_STAIR_APPROACH -> passageCompanion() ? "민우는 도식에게 아래 기둥 뒤에서 기다리라고 손짓하고 계단 아래에서 남자에게 말을 걸었다." : beat.dialogue;
+            case TURN_STAIR_ADMIT -> passageCompanion() ? "남자는 민우가 계단을 오르자 나무패를 확인하고 돌려주었다. 민우만 계단을 올라 오른쪽 짐방으로 들어갔다. 도식은 아래 기둥 뒤에서 기다리고 있다." : beat.dialogue;
+            case TURN_STAIR_ADMIT_END -> passageCompanion() ? "민우는 지시를 듣고 보따리 곁에 멈췄다. 위쪽 마당에서 짐을 수레에 싣는다는 사실을 확인했다. 도식은 아래에 있어 민우 곁에는 없다." : beat.dialogue;
+            case TURN_STAIR_DENY_END -> passageCompanion() ? "민우는 계단 아래의 도식에게 돌아와 함께 왼쪽 방문 쪽 통로로 물러났다. 남자가 민우의 얼굴을 보았으니 다시 올라갈 때는 조심해야 한다." : beat.dialogue;
+            case TURN_STAIR_BACK_END -> passageCompanion() ? "민우와 도식은 계단 쪽에 모습을 드러내지 않고 기둥을 끼고 왼쪽 방문이 있는 통로로 돌아갔다. 위쪽 짐방에 들어갈 기회는 놓쳤다." : beat.dialogue;
+            case TURN_STAIR_LATE_END -> passageCompanion() ? "남자가 짐방으로 돌아간 뒤 민우와 도식은 계단 아래 벽에서 왼쪽 방문 쪽으로 조심히 물러났다. 이번에는 검문을 받지 않았다." : beat.dialogue;
+            case TURN_CELL_PEEK -> passageCompanion() ? "민우와 도식은 기둥 뒤에서 닫힌 방문을 다시 지켜보았다. 잠시 뒤 물동이를 갖다 주었던 남자의 발소리가 가까워졌다." : beat.dialogue;
+            case TURN_CELL_BACK -> passageCompanion() ? "옆방에 들어갔던 남자가 다시 나왔다. 민우와 도식은 그를 따라 왼쪽 방문이 있는 통로의 기둥 뒤까지 되돌아왔다." : beat.dialogue;
+            case TURN_CELL_LATE -> passageCompanion() ? "민우와 도식은 기둥 뒤에서 기다렸다. 큰 통로 쪽 발소리가 들리더니 남자가 다시 방문 쪽으로 오는 소리가 들렸다." : beat.dialogue;
+            case TURN_CELL_FOLLOW -> passageCompanion() ? "민우와 도식은 셋이 통로를 따라 움직이는 것을 보고 거리를 두고 뒤따랐다. 부축받는 남자는 걸음이 느렸다." : beat.dialogue;
+            case TURN_CELL_FOLLOW_END -> passageCompanion() ? "세 사람이 통로 안쪽을 향해 갔다. 민우와 도식은 두 남자를 놓치지 않으려고 걸음을 옮겼다. 아직 신원이나 최종 목적지는 확인하지 못했다." : beat.dialogue;
+            case TURN_CELL_INSPECT -> passageCompanion() ? "셋이 멀어지자 민우와 도식은 열린 방문으로 들어갔다. 안쪽에는 쇠창살 문 하나와 벽을 따라 놓인 긴 의자, 탁자 위 물동이가 있었다. 쇠창살 안쪽에는 남은 사람이 보이지 않았다." : beat.dialogue;
+            case TURN_CELL_INSPECT_END -> passageCompanion() ? "민우와 도식은 방 안의 구조를 기억했다. 남자가 돌아오기 전에 문 밖으로 물러나야 한다. 두 사람이 향한 방향은 알지만 뒤따라가지는 못했다." : beat.dialogue;
+            case TURN_CELL_LATE_END -> passageCompanion() ? "민우가 망설이는 사이 끌려가던 두 남자는 통로 너머로 멀어졌다. 열쇠를 가진 남자가 홀로 돌아와 방문을 다시 잠갔다. 민우와 도식은 기둥 뒤에 남았다." : beat.dialogue;
             case LEAD_CART_REAR -> passageCompanion()
                     ? "민우와 도식은 갈색 옷 남자가 돌아간 모퉁이를 조심히 돌아 창고 뒷마당이 보이는 벽 가까이에 멈췄다. 남자는 물건을 들일 만한 큰 나무문 앞에서 잠시 멈췄다." : beat.dialogue;
             case LEAD_CART_REAR_END -> passageCompanion()
@@ -11583,6 +11813,7 @@ final class OpeningStory {
             };
         }
         if (riverChoice != RiverChoice.UNRECORDED) return Beat.RIVER_CHOICE;
+        if (turnChoice != TurnChoice.UNRECORDED) return turnPrompt();
         if (leadChoice != LeadChoice.UNRECORDED) return leadPrompt();
         if (crossChoice != CrossChoice.UNRECORDED)
             return outletChoice == OutletChoice.EXIT ? Beat.CROSS_OUT_PICK : Beat.CROSS_IN_PICK;
@@ -11621,6 +11852,7 @@ final class OpeningStory {
     boolean rewindChoice() {
         Beat target = previousChoice();
         if (target == null) return false;
+        if (target.isTurnChoice()) { turnChoice = TurnChoice.UNRECORDED; beat = target; return true; }
         if (target.isLeadChoice()) {
             leadChoice = LeadChoice.UNRECORDED;
             beat = target;
@@ -11773,6 +12005,7 @@ final class OpeningStory {
         trustChoice = TrustChoice.UNRECORDED;
         crossChoice = CrossChoice.UNRECORDED;
         leadChoice = LeadChoice.UNRECORDED;
+        turnChoice = TurnChoice.UNRECORDED;
         crossedUnseen = false;
     }
 }
