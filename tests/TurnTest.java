@@ -58,7 +58,7 @@ final class TurnTest {
                         && copy.currentCut() == s.currentCut() && copy.companionWaitingBelow() == s.companionWaitingBelow();
                     restored++;
                 }
-                if (b.isEnding()) break;
+                if (b.isScene35End()) break;
                 if (b == pick) {
                     assert s.turnChoice == TurnChoice.UNRECORDED;
                     assert TurnChoice.ADVANCE.labelFor(s) != null && TurnChoice.ALTERNATE.labelFor(s)!=null
@@ -68,7 +68,8 @@ final class TurnTest {
                     assert s.turnChoice == answer && s.beat == answer.resultFor(s);
                 } else s.beat = b.next(s);
             }
-            assert saw(seen,pick) && s.beat.next(s)==s.beat;
+            assert saw(seen,pick) && !s.beat.isEnding() && s.beat.next(s).isTransferScene();
+            if (distinct) TransferTest.from(s);
             if (pick == TURN_STAIR_PICK && answer == TurnChoice.ADVANCE)
                 assert s.beat == (has ? TURN_STAIR_ADMIT_END : TURN_STAIR_DENY_END);
             assert s.turnChoice == answer;
@@ -100,6 +101,7 @@ final class TurnTest {
             assert s.previousChoice()==s.leadPrompt();
             previews++;
         }
+        TransferTest.verify();
         System.out.printf("PASS scene 35: %d prior histories, %d outcomes, %d restores, %d beats, %d previews%n",starts,outcomes,restored,reached.size(),previews);
     }
 }

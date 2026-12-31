@@ -46,6 +46,7 @@ public final class OpeningRoutesTest {
         copy.crossChoice = CrossChoice.valueOf(s.crossChoice.name());
         copy.leadChoice = LeadChoice.valueOf(s.leadChoice.name());
         copy.turnChoice = TurnChoice.valueOf(s.turnChoice.name());
+        copy.transferChoice = TransferChoice.valueOf(s.transferChoice.name());
         copy.signalChoice = s.signalChoice;
         copy.struggleOutcome = s.struggleOutcome;
         copy.entryChoice = s.entryChoice;

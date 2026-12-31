@@ -63,6 +63,13 @@ public final class SceneToneTest {
             assert Arrays.equals(tone.grade(pair[0] + ".webp").matrix(),
                     tone.grade(pair[1] + ".webp").matrix()) : Arrays.toString(pair);
         }
+        for (String asset : assets) {
+            String base = asset.startsWith("transfer-cart-") ? "cross-right.webp"
+                    : asset.startsWith("transfer-note-") ? "cross-market.webp"
+                    : asset.startsWith("transfer-office-") ? "cargo-follow.webp"
+                    : asset.startsWith("transfer-escort-") ? "passage-hall.webp" : null;
+            if (base != null) assert Arrays.equals(tone.grade(asset).matrix(), tone.grade(base).matrix()) : asset;
+        }
         assert tone.grade("unknown.webp").identity();
         System.out.printf("PASS %d artwork grades (%d corrected), preserved evidence, matched repair variants and %d haul frames%n", assets.size(), changed, frames);
     }
