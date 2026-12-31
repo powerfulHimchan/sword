@@ -1,0 +1,14 @@
+# Chapter 3A streets — passable routes and visible bends
+Base main 0be1cda327120f6e68a0a24c7a92a836db0d3433. User correctly noticed that scene 34's supposed continuing large road looked like a dead end because a wooden wall closed its distant vanishing point.
+
+## Corrections
+- Four reported cuts `lead-guard-pause`, `lead-guard-ask`, `lead-guard-post`, `lead-guard-empty` and the immediately preceding `cross-market`: the large road continues around a shallow right-hand bend, with uninterrupted stone paving and both curbs leading around it. No transverse wall, gate or fence blocking travel. The same near patrol post, doorway open/closed conditions and street architecture are kept in each view.
+- Corrected the same misleading transverse wall in the other nearby storage-lane sequence `cross-right`, `lead-cart-split`, `lead-cart-empty`. This separate narrow lane remains straight with an open receding route beyond the front storage door. The worker's front-to-rear movement and the lantern man's opposite route remain unchanged.
+- `passage-street` is **not** the same road: it approaches the actual T-junction described in scenes 31–32. Kept the fence ahead, but clarified the open paved ways on both sides, with side curbs curving outward. This agrees with `trust-neighbor`, `cross-lantern` and `cross-empty`, which legitimately show the nearer T-junction. No unnecessary changes to those paintings.
+- Matched guard lantern and sword sides to the original scene 33 rear view: left-hand lantern and left-hip sheaths across the rear and front views, allowing enough physical space so the lantern does not pass through the scabbard. Patrol post left pivot and free-edge ring remain consistent; worker storage right pivot is intact. No floating feet, body-wall intersections or extra people.
+- Guard dialogue now specifies the patrol post on the left **just before the main road bends right**, not at a road end. Adjacent narration and companion versions match. Branch facts, choices, timer, locations and save names remain unchanged.
+
+## QA
+Reviewed all nine exported replacements at original dimensions with before/after comparisons; confirmed the actual walkable paving path around bends/at the T, constant-width roads in perspective, near architecture, correct door hardware, weapon placement, lanterns, limbs and ground contact. Updated calibration only for affected scene groups. Full asset decode: 1,391. Android resources link, Java 17/D8 pass. Scene-34 regression checks include explicit bend-related dialogue. Physical handset playback not performed.
+
+For future cuts, trace both curb lines and the usable surface to the next walkable location. A dark vanishing point is permissible; a visible wall across a road is not unless the scene explicitly requires a junction, closed gate or dead end. For a T-junction, clearly show both exits in the same view; do not imply straight travel through an obstruction.

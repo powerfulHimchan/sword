@@ -57,6 +57,8 @@ final class LeadTest {
                     Cut cut = s.currentCut();
                     assert line != null && !line.isBlank() && cut != null;
                     if (line.contains("도식")) assert companion : b;
+                    if (b == LEAD_GUARD_REPLY) assert line.contains("오른쪽으로 굽는 곳 왼쪽 초소");
+                    if (b == LEAD_GUARD_FOLLOW) assert line.contains("오른쪽으로 굽기 직전") && line.contains("굽은 길");
                     if (line.contains("아까 수레") || line.contains("수레 지시")) assert outside && trace : b;
                     if (line.contains("문 너머 목소리")) assert previous.crossChoice == CrossChoice.SEEK && !outside : b;
                     if (line.contains("대장장이는 짐을")) assert b == LEAD_STAIR_ORDER && trace && !outside : b;

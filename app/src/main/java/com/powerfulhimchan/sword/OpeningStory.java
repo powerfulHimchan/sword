@@ -1418,7 +1418,7 @@ final class OpeningStory {
         LEAD_CART_EMPTY("lead-cart-empty.webp", "두 남자가 떠난 뒤 닫힌 창고 앞 골목"),
         LEAD_GUARD_PAUSE("lead-guard-pause.webp", "큰길에서 잠시 걸음을 멈춘 두 경비"),
         LEAD_GUARD_ASK("lead-guard-ask.webp", "큰길 방향을 알려 주는 등불 든 경비"),
-        LEAD_GUARD_POST("lead-guard-post.webp", "큰길 끝 작은 초소로 들어가는 경비"),
+        LEAD_GUARD_POST("lead-guard-post.webp", "큰길이 굽는 곳 왼쪽의 작은 초소로 들어가는 경비"),
         LEAD_GUARD_EMPTY("lead-guard-empty.webp", "경비들이 사라진 뒤의 큰길"),
         LEAD_STAIR_CLEAR("lead-stair-clear.webp", "오른쪽 방으로 들어가는 짐꾼과 회색 옷 남자"),
         LEAD_STAIR_STORE("lead-stair-store.webp", "계단 위 오른쪽 방에 보따리를 내려놓는 두 남자"),
@@ -10210,7 +10210,7 @@ final class OpeningStory {
 
     private enum ChapterThreeTrust {
         TRUST_OUT_FROM_TRACE(Cut.PASSAGE_DELIVERY, "짐꾼들과 문 안 남자의 이야기가 이어지는 동안 민우는 조용히 벽을 따라 물러났다. 마당 건너편의 작은 문으로 돌아가기로 했다."),
-        TRUST_OUT_FROM_CHECK(Cut.PASSAGE_STREET, "민우는 작은 문을 나온 뒤 낯선 골목을 따라 앞으로 걸어갔다. 골목 끝에 나무 담이 보였다."),
+        TRUST_OUT_FROM_CHECK(Cut.PASSAGE_STREET, "민우는 작은 문을 나온 뒤 낯선 골목을 따라 앞으로 걸어갔다. 앞쪽에 나무 담이 보였다. 담 앞에서 길은 왼쪽과 오른쪽으로 이어지는 듯했다."),
         TRUST_OUT_FROM_LATE(Cut.PASSAGE_YARD_EMPTY, "오른쪽 배달 문이 닫힌 것을 확인한 민우는 마당 왼쪽의 작은 문으로 향했다."),
         TRUST_OUT_GATE(Cut.PASSAGE_STREET, "작은 문을 통과해 나무 건물 사이의 바깥 골목으로 들어섰다. 골목 끝까지 조심스레 걸어갔다."),
         TRUST_OUT_SEE(Cut.TRUST_NEIGHBOR, "골목 끝은 양옆으로 갈리는 길이었다. 바로 앞 오른쪽 집에서 한 여인이 문을 닫으려다 빗속의 민우를 발견했다."),
@@ -10317,11 +10317,11 @@ final class OpeningStory {
         LEAD_GUARD_PICK(Cut.LEAD_GUARD_PAUSE, "두 사람이 곧 다시 걸어갈 모양이다. 직접 말을 걸면 도움을 얻을 수도 있지만 민우가 이 근처에 왔다는 것이 알려진다. 몰래 따라가면 당장 도움을 청할 기회를 놓친다."),
         LEAD_GUARD_ASK(Cut.LEAD_GUARD_ASK, "민우는 숨었던 처마 아래에서 나와 등불 든 경비 쪽으로 다가갔다. 다른 경비는 먼저 큰길을 따라 걸어갔다."),
         LEAD_GUARD_QUESTION(Cut.LEAD_GUARD_ASK, Speaker.MINU, Expression.TENSE, "저기요. 혹시 경비대장님을 어디서 뵐 수 있을까요?"),
-        LEAD_GUARD_REPLY(Cut.LEAD_GUARD_ASK, Speaker.LEAD_GUARD, Expression.NEUTRAL, "대장님이 어디 계신지는 나도 모르겠다. 큰길 끝 왼쪽 초소에 오늘 책임자가 있거든. 거기서 물어 봐."),
+        LEAD_GUARD_REPLY(Cut.LEAD_GUARD_ASK, Speaker.LEAD_GUARD, Expression.NEUTRAL, "대장님이 어디 계신지는 나도 모르겠다. 큰길이 오른쪽으로 굽는 곳 왼쪽 초소에 오늘 책임자가 있거든. 거기서 물어 봐."),
         LEAD_GUARD_ASK_END(Cut.LEAD_GUARD_ASK, "민우는 고개를 끄덕이고 물러났다. 경비가 가리킨 방향은 알았지만, 만복의 일은 말하지 않았다. 그곳의 책임자가 믿을 만한 사람인지는 아직 모른다."),
-        LEAD_GUARD_FOLLOW(Cut.LEAD_GUARD_POST, "민우는 처마 밑을 따라 거리를 두고 두 경비를 뒤따랐다. 큰길 끝에서 등불 든 경비가 왼쪽의 작은 초소로 들어가고 다른 경비는 길을 따라 더 멀어졌다."),
+        LEAD_GUARD_FOLLOW(Cut.LEAD_GUARD_POST, "민우는 처마 밑을 따라 거리를 두고 두 경비를 뒤따랐다. 큰길이 오른쪽으로 굽기 직전, 등불 든 경비가 왼쪽의 작은 초소로 들어갔다. 다른 경비는 굽은 길을 따라 더 멀어졌다."),
         LEAD_GUARD_FOLLOW_END(Cut.LEAD_GUARD_POST, "민우는 맞은편 처마 밑에 멈춰 초소의 위치를 기억했다. 안에 누가 있는지, 도움을 받을 수 있는지는 확인하지 못했다."),
-        LEAD_GUARD_LATE(Cut.LEAD_GUARD_EMPTY, "잠깐 망설인 사이 두 경비는 큰길 끝 모퉁이 너머로 사라졌다."),
+        LEAD_GUARD_LATE(Cut.LEAD_GUARD_EMPTY, "잠깐 망설인 사이 두 경비는 큰길이 오른쪽으로 굽는 모퉁이 너머로 사라졌다."),
         LEAD_GUARD_LATE_END(Cut.LEAD_GUARD_EMPTY, "민우는 큰길 굽은 곳에 머물렀다. 누구에게 말을 걸어야 할지는 찾지 못했다."),
         LEAD_STAIR_START(Cut.LEAD_STAIR_CLEAR, "회색 옷 남자가 오른쪽 방을 가리켰다. 짐꾼이 보따리를 다시 들고 들어가자 그도 뒤따라 들어갔다. 잠깐 계단 위에 아무도 보이지 않았다."),
         LEAD_STAIR_PICK(Cut.LEAD_STAIR_CLEAR, "두 사람이 방 안에 있는 동안 계단을 오를 수 있겠다. 하지만 돌아오기 전에 숨을 곳을 찾지 못하면 들킬 위험이 있다. 지금 아래 통로로 물러나면 오른쪽 방에서 무슨 일이 일어나는지 놓친다."),
@@ -11272,7 +11272,7 @@ final class OpeningStory {
             case LEAD_GUARD_ASK_END -> passageCompanion()
                     ? "민우는 고개를 끄덕이고 도식과 함께 물러났다. 경비가 가리킨 방향은 알았지만, 만복의 일은 말하지 않았다. 그곳의 책임자가 믿을 만한 사람인지는 아직 모른다." : beat.dialogue;
             case LEAD_GUARD_FOLLOW -> passageCompanion()
-                    ? "민우와 도식은 처마 밑을 따라 거리를 두고 두 경비를 뒤따랐다. 큰길 끝에서 등불 든 경비가 왼쪽의 작은 초소로 들어가고 다른 경비는 길을 따라 더 멀어졌다." : beat.dialogue;
+                    ? "민우와 도식은 처마 밑을 따라 거리를 두고 두 경비를 뒤따랐다. 큰길이 오른쪽으로 굽기 직전, 등불 든 경비가 왼쪽의 작은 초소로 들어갔다. 다른 경비는 굽은 길을 따라 더 멀어졌다." : beat.dialogue;
             case LEAD_GUARD_FOLLOW_END -> passageCompanion()
                     ? "민우와 도식은 맞은편 처마 밑에 멈춰 초소의 위치를 기억했다. 안에 누가 있는지, 도움을 받을 수 있는지는 확인하지 못했다." : beat.dialogue;
             case LEAD_GUARD_LATE_END -> passageCompanion()
@@ -11399,7 +11399,7 @@ final class OpeningStory {
             case TRUST_OUT_FROM_TRACE -> passageCompanion()
                     ? "남자들의 이야기가 이어지는 동안 민우와 도식은 벽을 따라 조용히 물러났다. 마당 건너편의 작은 문으로 돌아가기로 했다." : beat.dialogue;
             case TRUST_OUT_FROM_CHECK -> passageCompanion()
-                    ? "민우와 도식은 작은 문을 나온 뒤 낯선 골목을 따라 앞으로 걸어갔다. 골목 끝에 나무 담이 보였다." : beat.dialogue;
+                    ? "민우와 도식은 작은 문을 나온 뒤 낯선 골목을 따라 앞으로 걸어갔다. 앞쪽에 나무 담이 보였다. 담 앞에서 길은 왼쪽과 오른쪽으로 이어지는 듯했다." : beat.dialogue;
             case TRUST_OUT_FROM_LATE -> passageCompanion()
                     ? "오른쪽 배달 문이 닫힌 것을 확인한 민우와 도식은 마당 왼쪽의 작은 문으로 향했다." : beat.dialogue;
             case TRUST_OUT_GATE -> passageCompanion()
