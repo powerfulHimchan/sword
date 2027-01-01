@@ -51,6 +51,7 @@ public final class OpeningRoutesTest {
         copy.finaleChoice = FinaleChoice.valueOf(s.finaleChoice.name());
         copy.entranceChoice = EntranceChoice.valueOf(s.entranceChoice.name());
         copy.guardWatchChoice = GuardWatchChoice.valueOf(s.guardWatchChoice.name());
+        copy.guardScoutChoice = GuardScoutChoice.valueOf(s.guardScoutChoice.name());
         copy.signalChoice = s.signalChoice;
         copy.struggleOutcome = s.struggleOutcome;
         copy.entryChoice = s.entryChoice;

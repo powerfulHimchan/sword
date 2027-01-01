@@ -55,7 +55,7 @@ final class GuardWatchTest {
                     && restored.stoppedByGuard()==s.stoppedByGuard();
                 assert restored.seojinBeyondGate()==s.seojinBeyondGate() && restored.minuBeyondGate()==s.minuBeyondGate();
                 restores++;
-                if(b.isEnding()) break;
+                if(b.isGuardWatchEnd()) break;
                 if(b==prompt) {
                     assert GuardWatchChoice.ADVANCE.labelFor(s)!=null && GuardWatchChoice.CAUTION.labelFor(s)!=null;
                     s.chooseGuardWatch(answer); s.chooseGuardWatch(GuardWatchChoice.TIMEOUT);
@@ -75,7 +75,8 @@ final class GuardWatchTest {
             assert s.stoppedByGuard()==(disguise && answer==GuardWatchChoice.TIMEOUT);
             assert s.seojinBeyondGate()==!disguise;
             assert s.minuBeyondGate()==(!disguise && answer!=GuardWatchChoice.CAUTION);
-            assert s.beat.next(s)==s.beat;
+            assert !s.beat.isEnding() && s.beat.next(s).isGuardScoutScene();
+            GuardScoutTest.from(s);
             OpeningStory redo=OpeningRoutesTest.resume(s);
             assert redo.previousChoice()==prompt && redo.rewindChoice() && redo.beat==prompt;
             assert redo.guardWatchChoice==GuardWatchChoice.UNRECORDED && redo.entranceChoice==old.entranceChoice;
@@ -105,6 +106,7 @@ final class GuardWatchTest {
                 assert s.cellarChoice==(key?CellarChoice.CLOTH:CellarChoice.FOLLOW);
                 previews++;
             }
+        GuardScoutTest.verify();
         System.out.printf("PASS 27-B: %d real entrance outcomes, %d results, %d restores, %d beats, %d cuts, %d previews%n",starts,results,restores,visited.size(),cuts.size(),previews);
     }
 }

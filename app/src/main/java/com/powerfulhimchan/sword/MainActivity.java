@@ -67,6 +67,7 @@ import static com.powerfulhimchan.sword.OpeningStory.DepartChoice;
 import static com.powerfulhimchan.sword.OpeningStory.FinaleChoice;
 import static com.powerfulhimchan.sword.OpeningStory.EntranceChoice;
 import static com.powerfulhimchan.sword.OpeningStory.GuardWatchChoice;
+import static com.powerfulhimchan.sword.OpeningStory.GuardScoutChoice;
 import static com.powerfulhimchan.sword.OpeningStory.SignalChoice;
 import static com.powerfulhimchan.sword.OpeningStory.StruggleOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.EmberOutcome;
@@ -120,6 +121,7 @@ public final class MainActivity extends Activity {
     private static final String FINALE_CHOICE = "chapter_3a_finale_choice";
     private static final String ENTRANCE_CHOICE = "chapter_3b_entrance_choice";
     private static final String GUARD_WATCH_CHOICE = "chapter_3b_watch_choice";
+    private static final String GUARD_SCOUT_CHOICE = "chapter_3b_scout_choice";
     private static final String TURN_CHOICE = "chapter_3a_turn_choice";
     private static final String LEAD_CHOICE = "chapter_3a_lead_choice";
     private static final String SIGNAL_CHOICE = "chapter_2_signal_choice";
@@ -256,6 +258,7 @@ public final class MainActivity extends Activity {
         story.finaleChoice = FinaleChoice.valueOf(save.getString(FINALE_CHOICE, FinaleChoice.UNRECORDED.name()));
         story.entranceChoice = EntranceChoice.valueOf(save.getString(ENTRANCE_CHOICE, EntranceChoice.UNRECORDED.name()));
         story.guardWatchChoice = GuardWatchChoice.valueOf(save.getString(GUARD_WATCH_CHOICE, GuardWatchChoice.UNRECORDED.name()));
+        story.guardScoutChoice = GuardScoutChoice.valueOf(save.getString(GUARD_SCOUT_CHOICE, GuardScoutChoice.UNRECORDED.name()));
         story.turnChoice = TurnChoice.valueOf(save.getString(TURN_CHOICE, TurnChoice.UNRECORDED.name()));
         story.signalChoice = SignalChoice.valueOf(save.getString(SIGNAL_CHOICE, SignalChoice.UNRECORDED.name()));
         story.struggleOutcome = StruggleOutcome.valueOf(save.getString(STRUGGLE_OUTCOME, StruggleOutcome.PENDING.name()));
@@ -582,6 +585,8 @@ public final class MainActivity extends Activity {
                 chooseCargo(CargoChoice.TIMEOUT);
             } else if (story.beat == Beat.ANVIL_PICK) {
                 chooseAnvil(AnvilChoice.TIMEOUT);
+            } else if (story.beat.isGuardScoutChoice()) {
+                chooseGuardScout(GuardScoutChoice.TIMEOUT);
             } else if (story.beat.isGuardWatchChoice()) {
                 chooseGuardWatch(GuardWatchChoice.TIMEOUT);
             } else if (story.beat.isEntranceChoice()) {
@@ -722,6 +727,12 @@ public final class MainActivity extends Activity {
     private void chooseAnvil(AnvilChoice choice) {
         if (!resumed || story.beat != Beat.ANVIL_PICK || timer == null) return;
         story.chooseAnvil(timer.expired(SystemClock.elapsedRealtime()) ? AnvilChoice.TIMEOUT : choice);
+        commitBeat();
+    }
+
+    private void chooseGuardScout(GuardScoutChoice choice) {
+        if (!resumed || !story.beat.isGuardScoutChoice() || timer == null) return;
+        story.chooseGuardScout(timer.expired(SystemClock.elapsedRealtime()) ? GuardScoutChoice.TIMEOUT : choice);
         commitBeat();
     }
 
@@ -903,6 +914,7 @@ public final class MainActivity extends Activity {
                 .putString(FINALE_CHOICE, story.finaleChoice.name())
                 .putString(ENTRANCE_CHOICE, story.entranceChoice.name())
                 .putString(GUARD_WATCH_CHOICE, story.guardWatchChoice.name())
+                .putString(GUARD_SCOUT_CHOICE, story.guardScoutChoice.name())
                 .putString(SIGNAL_CHOICE, story.signalChoice.name())
                 .putString(STRUGGLE_OUTCOME, story.struggleOutcome.name())
                 .putString(ENTRY_CHOICE, story.entryChoice.name())
@@ -1089,15 +1101,36 @@ public final class MainActivity extends Activity {
                 "27-B 갈림길의 기다림 · 노출 / 부서진 문 / 열쇠 남김",
                 "27-B 갈림길의 기다림 · 노출 / 부서진 문 / 열쇠 확보",
                 "27-B 갈림길의 기다림 · 노출 / 부서진 문 / 시간 초과"};
-        String[] allNames = new String[watchShortcuts.length + entranceShortcuts.length + names.length];
-        System.arraycopy(watchShortcuts, 0, allNames, 0, watchShortcuts.length);
-        System.arraycopy(entranceShortcuts, 0, allNames, watchShortcuts.length, entranceShortcuts.length);
-        System.arraycopy(names, 0, allNames, watchShortcuts.length + entranceShortcuts.length, names.length);
+        String[] scoutShortcuts = {"28-B 문 너머의 종이 · 위장 / 남자 추적",
+                "28-B 문 너머의 종이 · 위장 / 벤치 대기",
+                "28-B 문 너머의 종이 · 위장 / 경비 질문",
+                "28-B 문 너머의 종이 · 노출 / 올린 문 / 두 아이 건넘",
+                "28-B 문 너머의 종이 · 노출 / 올린 문 / 민우 남음",
+                "28-B 문 너머의 종이 · 노출 / 올린 문 / 시간 초과",
+                "28-B 문 너머의 종이 · 노출 / 부서진 문 / 두 아이 건넘",
+                "28-B 문 너머의 종이 · 노출 / 부서진 문 / 민우 남음",
+                "28-B 문 너머의 종이 · 노출 / 부서진 문 / 시간 초과"};
+        String[] allNames = new String[scoutShortcuts.length + watchShortcuts.length + entranceShortcuts.length + names.length];
+        System.arraycopy(scoutShortcuts, 0, allNames, 0, scoutShortcuts.length);
+        System.arraycopy(watchShortcuts, 0, allNames, scoutShortcuts.length, watchShortcuts.length);
+        System.arraycopy(entranceShortcuts, 0, allNames, scoutShortcuts.length + watchShortcuts.length, entranceShortcuts.length);
+        System.arraycopy(names, 0, allNames, scoutShortcuts.length + watchShortcuts.length + entranceShortcuts.length, names.length);
         new android.app.AlertDialog.Builder(this)
                 .setTitle("선택하면 테스트 앱의 진행 기록이 바뀝니다")
                 .setItems(allNames, (dialog, index) -> {
                     if (!resumed) return;
                     second = null;
+                    if (index < scoutShortcuts.length) {
+                        story.previewGuardScout(index % 2 == 0, index < 3 ? ExitChoice.DISGUISE : ExitChoice.TIMEOUT,
+                                EntranceChoice.CAUTION,index < 6,
+                                switch(index % 3) {
+                                    case 0 -> GuardWatchChoice.ADVANCE;
+                                    case 1 -> GuardWatchChoice.CAUTION;
+                                    default -> GuardWatchChoice.TIMEOUT;
+                                });
+                        nextTapAt=0; commitBeat(); return;
+                    }
+                    index -= scoutShortcuts.length;
                     if (index < watchShortcuts.length) {
                         story.previewGuardWatch(index % 2 == 0, index < 3 ? ExitChoice.DISGUISE : ExitChoice.TIMEOUT,
                                 switch (index % 3) {
@@ -1763,6 +1796,11 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.ANVIL_PICK) {
             for (AnvilChoice choice : AnvilChoice.values()) {
                 if (choice.label != null) addButton(choice.label, true, () -> chooseAnvil(choice));
+            }
+        } else if (beat.isGuardScoutChoice()) {
+            for (GuardScoutChoice choice : GuardScoutChoice.values()) {
+                String label = choice.labelFor(story);
+                if (label != null) addButton(label, true, () -> chooseGuardScout(choice));
             }
         } else if (beat.isGuardWatchChoice()) {
             for (GuardWatchChoice choice : GuardWatchChoice.values()) {

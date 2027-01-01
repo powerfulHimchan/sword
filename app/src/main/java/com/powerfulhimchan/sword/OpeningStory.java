@@ -685,6 +685,49 @@ final class OpeningStory {
         }
     }
 
+    enum GuardScoutChoice {
+        UNRECORDED, ADVANCE, CAUTION, TIMEOUT;
+        String labelFor(OpeningStory s) {
+            if (this==UNRECORDED || this==TIMEOUT) return null;
+            return switch(s.guardScoutPrompt()) {
+                case BSCOUT_TRACE_PICK -> this==ADVANCE ? "열린 문틈으로 방 안을 살핀다." : "더 위험해지기 전에 벤치로 돌아간다.";
+                case BSCOUT_BENCH_PICK -> this==ADVANCE ? "남자가 여기서 기다리라고 했다고 답한다." : "민우라고 이름을 밝히고 열쇠 만드는 일을 했다고 답한다.";
+                case BSCOUT_PAIR_PICK -> this==ADVANCE ? "서진과 함께 계단을 올라간다." : "계단 아래에서 형서를 기다린다.";
+                case BSCOUT_REAR_PICK -> this==ADVANCE ? "문을 넘어 서진과 함께 계단을 올라간다." : "서진에게 먼저 계단을 올라가 도움을 청하도록 한다.";
+                default -> throw new IllegalStateException("Missing chapter 3B scout prompt");
+            };
+        }
+        Beat resultFor(OpeningStory s) {
+            return switch(s.guardScoutPrompt()) {
+                case BSCOUT_TRACE_PICK -> switch(this) {
+                    case ADVANCE -> Beat.BSCOUT_TRACE_PEEK;
+                    case CAUTION -> Beat.BSCOUT_TRACE_RETREAT;
+                    case TIMEOUT -> Beat.BSCOUT_TRACE_MISSED;
+                    default -> throw new IllegalStateException();
+                };
+                case BSCOUT_BENCH_PICK -> switch(this) {
+                    case ADVANCE -> Beat.BSCOUT_BENCH_DIRECT;
+                    case CAUTION -> Beat.BSCOUT_BENCH_NAME;
+                    case TIMEOUT -> Beat.BSCOUT_BENCH_SILENT;
+                    default -> throw new IllegalStateException();
+                };
+                case BSCOUT_PAIR_PICK -> switch(this) {
+                    case ADVANCE -> Beat.BSCOUT_PAIR_UP;
+                    case CAUTION -> Beat.BSCOUT_PAIR_WAIT;
+                    case TIMEOUT -> Beat.BSCOUT_PAIR_LATE;
+                    default -> throw new IllegalStateException();
+                };
+                case BSCOUT_REAR_PICK -> switch(this) {
+                    case ADVANCE -> Beat.BSCOUT_REAR_CROSS;
+                    case CAUTION -> Beat.BSCOUT_REAR_SEND;
+                    case TIMEOUT -> Beat.BSCOUT_REAR_LATE;
+                    default -> throw new IllegalStateException();
+                };
+                default -> throw new IllegalStateException("Missing chapter 3B scout prompt");
+            };
+        }
+    }
+
     enum ChapterFourPath {
         UNDECIDED(""), RESCUE("4장 A · 사람을 구할 길"), TRACE("4장 B · 숨겨진 목적지");
         final String title;
@@ -1688,7 +1731,22 @@ final class OpeningStory {
         BWATCH_SEEN_BROKEN("bwatch-seen-broken.webp", "아래쪽 널빤지를 뜯어낸 문 앞의 세 사람"),
         BWATCH_SEEN_BROKEN_PASS("bwatch-seen-broken-pass.webp", "문 아래 틈으로 기어서 지나가는 서진"),
         BWATCH_SEEN_BROKEN_PAIR("bwatch-seen-broken-pair.webp", "문 아래 틈을 지나 계단 쪽에서 숨을 고르는 두 아이"),
-        BWATCH_SEEN_BROKEN_STAY("bwatch-seen-broken-stay.webp", "서진을 먼저 보내고 문 아래 틈 곁에 남은 민우와 형서");
+        BWATCH_SEEN_BROKEN_STAY("bwatch-seen-broken-stay.webp", "서진을 먼저 보내고 문 아래 틈 곁에 남은 민우와 형서"),
+        BSCOUT_TRACE_OPEN("bscout-trace-open.webp", "기둥 뒤에서 지켜보는 민우와 방 안으로 들어가는 경비"),
+        BSCOUT_TRACE_PEEK("bscout-trace-peek.webp", "열린 방문 너머 탁자에서 접은 종이를 건네는 남자"),
+        BSCOUT_TRACE_RETREAT("bscout-trace-retreat.webp", "두 통로 사이의 벤치로 돌아온 민우"),
+        BSCOUT_TRACE_CLOSED("bscout-trace-closed.webp", "닫힌 방문을 지키는 경비와 기둥 뒤에 숨은 민우"),
+        BSCOUT_BENCH_TALK("bscout-bench-talk.webp", "삼거리 벤치 앞에서 경비대원 한 명과 마주 선 민우"),
+        BSCOUT_BENCH_ESCORT("bscout-bench-escort.webp", "왼쪽 통로로 향하는 경비대원을 따라가는 민우"),
+        BSCOUT_BENCH_RIGHT("bscout-bench-right.webp", "경비대원이 가리킨 오른쪽 통로와 민우"),
+        BSCOUT_BENCH_WAIT("bscout-bench-wait.webp", "벤치 앞에서 의심하는 경비대원과 민우"),
+        BSCOUT_STAIRS_UP("bscout-stairs-up.webp", "돌계단을 함께 올라가는 민우와 서진"),
+        BSCOUT_STAIRS_HATCH("bscout-stairs-hatch.webp", "열린 바닥문 아래까지 올라온 두 아이"),
+        BSCOUT_PAIR_OPEN_WAIT("bscout-pair-open-wait.webp", "받쳐 올린 문 반대편 벽 곁에서 기다리는 두 아이"),
+        BSCOUT_PAIR_BROKEN_WAIT("bscout-pair-broken-wait.webp", "뜯어낸 문 아래 틈에서 떨어져 벽 곁에 기다리는 두 아이"),
+        BSCOUT_REAR_OPEN_SEND("bscout-rear-open-send.webp", "서진이 반대편 계단으로 올라가고 민우와 형서는 문 안쪽에 남은 모습"),
+        BSCOUT_REAR_BROKEN_SEND("bscout-rear-broken-send.webp", "부서진 문 틈 너머 계단을 올라가는 서진과 그쪽을 살피는 두 사람"),
+        BSCOUT_STAIRS_HATCH_COLLECTED("bscout-stairs-hatch-collected.webp", "손수건을 챙겨 빈 작업대 아래와 열린 바닥문 아래의 두 아이");
 
         final String asset;
         final String description;
@@ -7987,7 +8045,53 @@ final class OpeningStory {
         BWATCH_SEEN_STAY_END,
         BWATCH_SEEN_TIMEOUT,
         BWATCH_SEEN_LATE_PASS,
-        BWATCH_SEEN_LATE_END;
+        BWATCH_SEEN_LATE_END,
+        BSCOUT_TRACE_FROM,
+        BSCOUT_TRACE_OPEN,
+        BSCOUT_TRACE_PICK,
+        BSCOUT_TRACE_PEEK,
+        BSCOUT_TRACE_PAPER,
+        BSCOUT_TRACE_PAPER_REPLY,
+        BSCOUT_TRACE_PEEK_END,
+        BSCOUT_TRACE_RETREAT,
+        BSCOUT_TRACE_RETREAT_END,
+        BSCOUT_TRACE_MISSED,
+        BSCOUT_TRACE_MISSED_END,
+        BSCOUT_BENCH_FROM_STAY,
+        BSCOUT_BENCH_FROM_STOP,
+        BSCOUT_BENCH_QUESTION,
+        BSCOUT_BENCH_PICK,
+        BSCOUT_BENCH_DIRECT,
+        BSCOUT_BENCH_ESCORT,
+        BSCOUT_BENCH_ESCORT_END,
+        BSCOUT_BENCH_NAME,
+        BSCOUT_BENCH_NAME_REPLY,
+        BSCOUT_BENCH_RIGHT_END,
+        BSCOUT_BENCH_SILENT,
+        BSCOUT_BENCH_WAIT_END,
+        BSCOUT_PAIR_START,
+        BSCOUT_PAIR_HELP,
+        BSCOUT_PAIR_PICK,
+        BSCOUT_PAIR_UP,
+        BSCOUT_PAIR_UP_END,
+        BSCOUT_PAIR_WAIT,
+        BSCOUT_PAIR_WAIT_END,
+        BSCOUT_PAIR_LATE,
+        BSCOUT_PAIR_LATE_UP,
+        BSCOUT_PAIR_LATE_END,
+        BSCOUT_REAR_START,
+        BSCOUT_REAR_HELP,
+        BSCOUT_REAR_PICK,
+        BSCOUT_REAR_CROSS,
+        BSCOUT_REAR_UP,
+        BSCOUT_REAR_UP_END,
+        BSCOUT_REAR_SEND,
+        BSCOUT_REAR_SEND_REPLY,
+        BSCOUT_REAR_SEND_END,
+        BSCOUT_REAR_LATE,
+        BSCOUT_REAR_LATE_CROSS,
+        BSCOUT_REAR_LATE_UP,
+        BSCOUT_REAR_LATE_END;
 
         final Cut cut;
         final Speaker speaker;
@@ -8007,6 +8111,9 @@ final class OpeningStory {
                 this.cut=line.cut; this.speaker=line.speaker; this.expression=line.expression; this.dialogue=line.dialogue;
             } else if (name().startsWith("BWATCH_")) {
                 ChapterThreeBWatch line = ChapterThreeBWatch.valueOf(name());
+                this.cut=line.cut; this.speaker=line.speaker; this.expression=line.expression; this.dialogue=line.dialogue;
+            } else if (name().startsWith("BSCOUT_")) {
+                ChapterThreeBScout line = ChapterThreeBScout.valueOf(name());
                 this.cut=line.cut; this.speaker=line.speaker; this.expression=line.expression; this.dialogue=line.dialogue;
             } else {
                 ChapterOne line = ChapterOne.valueOf(name());
@@ -8406,6 +8513,12 @@ final class OpeningStory {
                 case BENTRY_MASK_WAIT_END -> BWATCH_MASK_OUTSIDE;
                 case BENTRY_SEEN_LEAVE_END, BENTRY_SEEN_TAKE_END, BENTRY_SEEN_LATE_END -> BWATCH_SEEN_ARRIVE;
                 case BWATCH_MASK_POCKET -> BWATCH_MASK_DOWN;
+                case BWATCH_MASK_TRACE_END -> BSCOUT_TRACE_FROM;
+                case BWATCH_MASK_STAY_END -> BSCOUT_BENCH_FROM_STAY;
+                case BWATCH_MASK_LATE_END -> BSCOUT_BENCH_FROM_STOP;
+                case BWATCH_SEEN_JOIN_END, BWATCH_SEEN_LATE_END -> BSCOUT_PAIR_START;
+                case BWATCH_SEEN_STAY_END -> BSCOUT_REAR_START;
+                case BSCOUT_BENCH_FROM_STAY -> BSCOUT_BENCH_QUESTION;
                 case ROAD_BRANCH -> story.cellarChoice == CellarChoice.CLOTH ? ROAD_KEY_CHECK : ROAD_PICK;
                 // Old scene-26 checkpoint saves now continue at the correct physical entrance.
                 case ROAD_FOLLOW_END -> HOLD_RAMP;
@@ -8618,11 +8731,11 @@ final class OpeningStory {
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
                     || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == OUTLET_PICK || this == PASSAGE_YARD_PICK || this == PASSAGE_IN_PICK || isTrustChoice() || isCrossChoice() || isLeadChoice() || isTurnChoice() || isTransferChoice() || isDepartChoice() || isFinaleChoice() || isEntranceChoice() || isGuardWatchChoice() || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == OUTLET_PICK || this == PASSAGE_YARD_PICK || this == PASSAGE_IN_PICK || isTrustChoice() || isCrossChoice() || isLeadChoice() || isTurnChoice() || isTransferChoice() || isDepartChoice() || isFinaleChoice() || isEntranceChoice() || isGuardWatchChoice() || isGuardScoutChoice() || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
         }
 
         int timeLimitMs() {
-            if (isLandingChoice() || isWhistleChoice() || isEntranceChoice() || isGuardWatchChoice()) return 5_000;
+            if (isLandingChoice() || isWhistleChoice() || isEntranceChoice() || isGuardWatchChoice() || isGuardScoutChoice()) return 5_000;
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
                         FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
@@ -8634,7 +8747,7 @@ final class OpeningStory {
 
         boolean isEnding() {
             return switch (this) {
-                case BWATCH_MASK_TRACE_END, BWATCH_MASK_STAY_END, BWATCH_MASK_LATE_END, BWATCH_SEEN_JOIN_END, BWATCH_SEEN_STAY_END, BWATCH_SEEN_LATE_END, FINALE_CART_AID_END, FINALE_CART_TRACE_END, FINALE_CART_LATE_END, FINALE_NOTE_AID_END, FINALE_NOTE_TRACE_END, FINALE_NOTE_LATE_END, FINALE_OFFICE_AID_END, FINALE_OFFICE_TRACE_END, FINALE_OFFICE_LATE_END, FINALE_ELDER_AID_END, FINALE_ELDER_TRACE_END, FINALE_ELDER_LATE_END, FINALE_GATE_AID_END, FINALE_GATE_TRACE_END, FINALE_GATE_LATE_END -> true;
+                case BSCOUT_TRACE_PEEK_END, BSCOUT_TRACE_RETREAT_END, BSCOUT_TRACE_MISSED_END, BSCOUT_BENCH_ESCORT_END, BSCOUT_BENCH_RIGHT_END, BSCOUT_BENCH_WAIT_END, BSCOUT_PAIR_UP_END, BSCOUT_PAIR_WAIT_END, BSCOUT_PAIR_LATE_END, BSCOUT_REAR_UP_END, BSCOUT_REAR_SEND_END, BSCOUT_REAR_LATE_END, FINALE_CART_AID_END, FINALE_CART_TRACE_END, FINALE_CART_LATE_END, FINALE_NOTE_AID_END, FINALE_NOTE_TRACE_END, FINALE_NOTE_LATE_END, FINALE_OFFICE_AID_END, FINALE_OFFICE_TRACE_END, FINALE_OFFICE_LATE_END, FINALE_ELDER_AID_END, FINALE_ELDER_TRACE_END, FINALE_ELDER_LATE_END, FINALE_GATE_AID_END, FINALE_GATE_TRACE_END, FINALE_GATE_LATE_END -> true;
                 case THREAD_UP, THREAD_BLOCK, BEACON_EXPOSED, BEACON_HILL, REPORT_GO, CHASE_SIGNAL,
                         DIVE_FAR, DIVE_CHASE, SHED_WATCH, SHED_LOST, SKIFF_FLOOD, WORK_ANGRY,
                         RUSE_GUARD, LOOP_LAND, LOOP_SPLIT, LOOP_WAIT, LOOP_BLOCK, LOOP_LOCATION,
@@ -8657,7 +8770,7 @@ final class OpeningStory {
         }
 
         boolean isGuardChapter() {
-            return this == MASK_END || this == SEEN_END || isBetween(BENTRY_MASK_OPEN, BWATCH_SEEN_LATE_END);
+            return this == MASK_END || this == SEEN_END || isBetween(BENTRY_MASK_OPEN, BSCOUT_REAR_LATE_END);
         }
         boolean isEntranceScene() { return isBetween(BENTRY_MASK_OPEN, BENTRY_SEEN_LATE_END); }
         boolean isEntranceChoice() { return this == BENTRY_MASK_PICK || this == BENTRY_SEEN_PICK; }
@@ -8668,6 +8781,16 @@ final class OpeningStory {
         }; }
         boolean isGuardWatchScene() { return isBetween(BWATCH_MASK_POCKET, BWATCH_SEEN_LATE_END); }
         boolean isGuardWatchChoice() { return this == BWATCH_MASK_PICK || this == BWATCH_SEEN_PICK; }
+        boolean isGuardWatchEnd() { return switch(this) {
+            case BWATCH_MASK_TRACE_END, BWATCH_MASK_STAY_END, BWATCH_MASK_LATE_END,
+                    BWATCH_SEEN_JOIN_END, BWATCH_SEEN_STAY_END, BWATCH_SEEN_LATE_END -> true;
+            default -> false;
+        }; }
+        boolean isGuardScoutScene() { return isBetween(BSCOUT_TRACE_FROM, BSCOUT_REAR_LATE_END); }
+        boolean isGuardScoutChoice() { return switch(this) {
+            case BSCOUT_TRACE_PICK,BSCOUT_BENCH_PICK,BSCOUT_PAIR_PICK,BSCOUT_REAR_PICK -> true;
+            default -> false;
+        }; }
 
         boolean isScene26End() {
             return this == ROAD_FOLLOW_END || this == ROAD_LISTEN_END || this == ROAD_MISSED_END;
@@ -11317,6 +11440,61 @@ final class OpeningStory {
         }
     }
 
+    private enum ChapterThreeBScout {
+        BSCOUT_TRACE_FROM(Cut.BWATCH_MASK_TRACE, "민우가 기둥 뒤에서 기다리던 때였다. 방문 안에서 경비를 부르는 소리가 들렸다."),
+        BSCOUT_TRACE_OPEN(Cut.BSCOUT_TRACE_OPEN, "문을 지키던 대원이 열린 문턱을 넘어 방 안으로 들어갔다. 문은 아직 열린 채였다."),
+        BSCOUT_TRACE_PICK(Cut.BSCOUT_TRACE_OPEN, "방 앞이 비었다. 조금 더 가까이 가면 방 안을 확인할 수 있지만 대원이 곧 돌아올 수 있다. 지금 벤치로 돌아가면 남자가 시킨 자리를 비웠다는 사실을 숨기기 쉽지만 방 안에서 하는 일은 알 수 없다."),
+        BSCOUT_TRACE_PEEK(Cut.BSCOUT_TRACE_PEEK, "민우는 기둥에서 문 건너편 벽 쪽으로 조용히 다가갔다. 열린 문틈 너머로 탁자가 보였다."),
+        BSCOUT_TRACE_PAPER(Cut.BSCOUT_TRACE_PEEK, "등불을 들고 들어갔던 남자가 접은 종이 한 장을 경비대원에게 건넸다. 대원이 종이를 받아 들었다."),
+        BSCOUT_TRACE_PAPER_REPLY(Cut.BSCOUT_TRACE_PEEK, Speaker.WATCHMAN, Expression.NEUTRAL, "이건 제가 전달하겠습니다."),
+        BSCOUT_TRACE_PEEK_END(Cut.BSCOUT_TRACE_PEEK, "민우는 남자가 경비대원에게 종이를 건네는 것을 확인했다. 아직 종이에 적힌 내용이나 받을 사람은 알 수 없다. 더 가까이 가면 들킬 것 같아 문 건너편 벽에 머물렀다."),
+        BSCOUT_TRACE_RETREAT(Cut.BSCOUT_TRACE_RETREAT, "민우는 왼쪽 통로를 왔던 방향으로 되돌아가 갈림길의 벤치에 앉았다. 두 통로는 비어 있었다."),
+        BSCOUT_TRACE_RETREAT_END(Cut.BSCOUT_TRACE_RETREAT, "남자가 여기로 돌아올 때까지 기다리기로 했다. 어느 방에 들어갔는지는 알고 있지만 방 안에서 한 일은 보지 못했다."),
+        BSCOUT_TRACE_MISSED(Cut.BSCOUT_TRACE_CLOSED, "망설이는 사이 경비대원이 다시 나왔다. 대원이 문을 닫고 그 앞에 섰다."),
+        BSCOUT_TRACE_MISSED_END(Cut.BSCOUT_TRACE_CLOSED, "민우는 기둥 뒤에 몸을 숨긴 채 기다렸다. 방문 안을 확인할 기회를 놓쳤고 지금 다가가면 경비에게 보일 것이다."),
+        BSCOUT_BENCH_FROM_STAY(Cut.BWATCH_MASK_STAY, "계단 쪽으로 지나가던 대원 한 명이 문득 발걸음을 멈추고 벤치 쪽으로 돌아섰다. 다른 대원은 계단 쪽으로 먼저 걸어갔다."),
+        BSCOUT_BENCH_FROM_STOP(Cut.BWATCH_MASK_STOP, "민우에게 물었던 대원은 대답을 기다렸다. 뒤에 있던 다른 대원은 계단 쪽으로 먼저 걸어갔다."),
+        BSCOUT_BENCH_QUESTION(Cut.BSCOUT_BENCH_TALK, Speaker.WATCHMAN, Expression.TENSE, "이곳에서 기다리는 애가 있었나? 누가 여기 있으라고 했지?"),
+        BSCOUT_BENCH_PICK(Cut.BSCOUT_BENCH_TALK, "남자가 기다리라고 했다는 사실만 말하면 대원이 그 말을 확인하려 들 수 있다. 열쇠를 만드는 일을 했다고 이름까지 밝히면 이곳에서 일하는 아이로 받아들일 수도 있지만 누군가 실제 서진의 얼굴을 알고 있다면 위험하다."),
+        BSCOUT_BENCH_DIRECT(Cut.BSCOUT_BENCH_TALK, Speaker.MINU, Expression.TENSE, "아까 등불을 들고 계시던 분이 여기서 기다리라고 하셨어요."),
+        BSCOUT_BENCH_ESCORT(Cut.BSCOUT_BENCH_TALK, Speaker.WATCHMAN, Expression.TENSE, "그래? 그럼 나랑 가 보자. 정말 기다리라고 한 건지 물어봐야겠군."),
+        BSCOUT_BENCH_ESCORT_END(Cut.BSCOUT_BENCH_ESCORT, "대원이 왼쪽 통로로 걸음을 옮겼다. 민우는 그 뒤를 따라갔다. 아직 등불 든 남자를 다시 만나지는 못했다."),
+        BSCOUT_BENCH_NAME(Cut.BSCOUT_BENCH_TALK, Speaker.MINU, Expression.TENSE, "민우라고 합니다. 여기서 열쇠 만드는 일을 했어요."),
+        BSCOUT_BENCH_NAME_REPLY(Cut.BSCOUT_BENCH_RIGHT, Speaker.WATCHMAN, Expression.NEUTRAL, "민우? 그 이름은 들었어. 오른쪽 통로 대기실에서 기다려. 담당자가 확인할 거야."),
+        BSCOUT_BENCH_RIGHT_END(Cut.BSCOUT_BENCH_RIGHT, "대원은 오른쪽 통로를 가리켰다. 민우는 대기실이 어느 쪽에 있는지 알게 됐다. 아직 담당자를 만나거나 그 방으로 들어가지는 않았다."),
+        BSCOUT_BENCH_SILENT(Cut.BSCOUT_BENCH_WAIT, Speaker.WATCHMAN, Expression.ANGRY, "왜 대답을 안 해? 움직이지 마."),
+        BSCOUT_BENCH_WAIT_END(Cut.BSCOUT_BENCH_WAIT, "대원은 벤치 옆에 남아 민우를 지켜봤다. 민우는 더 이상 혼자 움직일 수 없어 대답할 기회를 찾아야 했다."),
+        BSCOUT_PAIR_START(Cut.BWATCH_SEEN_OPEN_PAIR, "문을 넘어온 민우와 서진은 계단 아래에서 뒤쪽 통로를 살폈다. 형서는 문 건너편에 남아 있었다."),
+        BSCOUT_PAIR_HELP(Cut.BWATCH_SEEN_OPEN_PAIR, Speaker.HYEONGSEO, Expression.TENSE, "민우야, 서진이 데리고 위로 올라가. 대장간에 대원들이 있는지 확인해 줘. 이 아이는 모르는 사람한테 맡기지 말고."),
+        BSCOUT_PAIR_PICK(Cut.BWATCH_SEEN_OPEN_PAIR, "함께 계단을 올라가면 서진을 혼자 두지 않고 도움을 구할 수 있다. 하지만 형서는 문 건너에 남는다. 아이와 계단 아래 벽 곁에 머물러 형서를 기다리면 위에 도움을 청할 시간은 줄어든다."),
+        BSCOUT_PAIR_UP(Cut.BSCOUT_STAIRS_UP, "민우는 서진과 함께 계단을 올라가기 시작했다. 형서는 아직 문 반대편에 있었다."),
+        BSCOUT_PAIR_UP_END(Cut.BSCOUT_STAIRS_HATCH, "열린 바닥문 가까이에서 민우가 서진을 앞질러 위쪽을 살폈다. 두 아이는 바닥문 바로 아래에서 멈췄다. 아직 대장간 안으로 올라서지는 않았다."),
+        BSCOUT_PAIR_WAIT(Cut.BSCOUT_PAIR_OPEN_WAIT, "민우는 서진과 문 앞에서 조금 떨어진 계단 아래 벽 곁으로 물러나 형서를 기다렸다. 문 아래의 통과할 자리는 비워 두었다."),
+        BSCOUT_PAIR_WAIT_END(Cut.BSCOUT_PAIR_OPEN_WAIT, "형서가 이쪽을 향해 몇 걸음 다가왔지만 아직 문을 넘어오지 않았다. 두 아이는 벽 곁에서 기다렸다. 도움을 청하러 위로 올라가지는 못했다."),
+        BSCOUT_PAIR_LATE(Cut.BWATCH_SEEN_OPEN_PAIR, Speaker.HYEONGSEO, Expression.ANGRY, "지금이라도 올라가! 여기서 기다리면 더 위험해!"),
+        BSCOUT_PAIR_LATE_UP(Cut.BSCOUT_STAIRS_UP, "서진이 먼저 계단을 올랐다. 민우가 뒤따랐다. 망설이는 사이 형서와 떨어진 시간은 더 길어졌다."),
+        BSCOUT_PAIR_LATE_END(Cut.BSCOUT_STAIRS_HATCH, "열린 바닥문 가까이에서 민우가 서진을 앞질러 위를 살폈다. 두 아이는 문 바로 아래서 멈췄다. 형서가 문을 넘어왔는지는 아직 확인하지 못했다."),
+        BSCOUT_REAR_START(Cut.BWATCH_SEEN_OPEN_STAY, "민우와 형서는 대장간 쪽 통로에 남아 있었고 서진은 문 너머 계단 아래에서 두 사람을 기다렸다."),
+        BSCOUT_REAR_HELP(Cut.BWATCH_SEEN_OPEN_STAY, Speaker.HYEONGSEO, Expression.TENSE, "민우야, 서진이 혼자 있어. 먼저 건너가서 같이 위로 올라가."),
+        BSCOUT_REAR_PICK(Cut.BWATCH_SEEN_OPEN_STAY, "민우까지 건너가면 서진을 데리고 함께 도움을 구할 수 있지만 형서는 혼자 남는다. 서진에게 계단 위까지만 먼저 가서 도움을 청하도록 하면 민우는 형서 곁에 남을 수 있지만 아이가 혼자 움직여야 한다."),
+        BSCOUT_REAR_CROSS(Cut.BWATCH_SEEN_OPEN_PAIR, "민우는 몸을 숙여 문 아래를 완전히 통과했다. 반대편에서 기다리던 서진에게 다가갔다. 형서는 아직 통로에 남았다."),
+        BSCOUT_REAR_UP(Cut.BSCOUT_STAIRS_UP, "민우와 서진은 함께 돌계단을 올랐다."),
+        BSCOUT_REAR_UP_END(Cut.BSCOUT_STAIRS_HATCH, "열린 바닥문 가까이에서 민우가 서진을 앞질러 위를 살폈다. 두 아이는 문 바로 아래에 이르렀지만 위쪽에 누가 있는지 아직 보이지 않았다."),
+        BSCOUT_REAR_SEND(Cut.BWATCH_SEEN_OPEN_STAY, Speaker.MINU, Expression.TENSE, "서진아, 계단 위에 열린 바닥문이 있을 거야. 거기까지만 가서 대원을 불러 줄래? 아무나 따라가면 안 돼."),
+        BSCOUT_REAR_SEND_REPLY(Cut.BWATCH_SEEN_OPEN_STAY, Speaker.SEOJIN, Expression.TENSE, "네. 위까지 올라가 볼게요."),
+        BSCOUT_REAR_SEND_END(Cut.BSCOUT_REAR_OPEN_SEND, "서진이 혼자 계단을 올라가기 시작했다. 민우와 형서는 여전히 대장간 쪽 통로에 남아 있다. 서진이 위에 도착했는지는 아직 알 수 없다."),
+        BSCOUT_REAR_LATE(Cut.BWATCH_SEEN_OPEN_STAY, Speaker.HYEONGSEO, Expression.ANGRY, "민우야, 지금이라도 건너! 아이를 혼자 두지 마!"),
+        BSCOUT_REAR_LATE_CROSS(Cut.BWATCH_SEEN_OPEN_PAIR, "민우가 뒤늦게 몸을 숙여 문 아래를 완전히 통과하고 기다리던 서진에게 다가갔다. 형서는 아직 넘어오지 못했다."),
+        BSCOUT_REAR_LATE_UP(Cut.BSCOUT_STAIRS_UP, "민우는 서진과 함께 계단을 올라갔다. 머뭇거리는 동안 뒤쪽 상황은 더 급해졌다."),
+        BSCOUT_REAR_LATE_END(Cut.BSCOUT_STAIRS_HATCH, "열린 바닥문 가까이에서 민우가 서진을 앞질러 위를 살폈다. 두 아이는 문 바로 아래에서 숨을 골랐다. 위에 누가 있는지, 형서가 뒤따라왔는지는 아직 알 수 없다.");
+        final Cut cut; final Speaker speaker; final Expression expression; final String dialogue;
+        ChapterThreeBScout(Cut cut, String dialogue) { this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue); }
+        ChapterThreeBScout(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+            this.cut=cut; this.speaker=speaker; this.expression=expression; this.dialogue=dialogue;
+        }
+    }
+
+    GuardScoutChoice guardScoutChoice = GuardScoutChoice.UNRECORDED;
     GuardWatchChoice guardWatchChoice = GuardWatchChoice.UNRECORDED;
     EntranceChoice entranceChoice = EntranceChoice.UNRECORDED;
     HoldChoice holdChoice = HoldChoice.UNRECORDED;
@@ -11567,6 +11745,18 @@ final class OpeningStory {
             if (beat==prior) throw new IllegalStateException("3B watch preview stuck "+beat);
         }
         if (!beat.isGuardWatchScene() || entranceChoice!=entry) throw new IllegalStateException("3B watch preview missed route");
+    }
+
+    void previewGuardScout(boolean collectKey, ExitChoice route, EntranceChoice entry,
+            boolean liftOpen, GuardWatchChoice watch) {
+        previewGuardWatch(collectKey,route,entry,liftOpen);
+        for (int i=0; i<100 && !beat.isGuardScoutScene(); i++) {
+            Beat prior=beat;
+            if (beat.isGuardWatchChoice()) chooseGuardWatch(watch); else beat=beat.next(this);
+            if (prior==beat) throw new IllegalStateException("3B scout preview stuck "+beat);
+        }
+        if (!beat.isGuardScoutScene() || guardWatchChoice!=watch)
+            throw new IllegalStateException("3B scout preview missed route");
     }
 
     // Replay the actual scene 26 track for each 27 shortcut; no invented knowledge.
@@ -11934,15 +12124,15 @@ final class OpeningStory {
     }
     boolean receivedArmoryOrder() {
         return exitChoice==ExitChoice.DISGUISE && entranceChoice==EntranceChoice.ADVANCE
-                && (beat.isBetween(Beat.BENTRY_MASK_ORDER, Beat.BENTRY_MASK_END) || beat.isGuardWatchScene());
+                && (beat.isBetween(Beat.BENTRY_MASK_ORDER, Beat.BENTRY_MASK_END) || beat.isGuardWatchScene() || beat.isGuardScoutScene());
     }
     boolean overheardShiftFragment() {
         return exitChoice==ExitChoice.DISGUISE && entranceChoice==EntranceChoice.CAUTION
-                && (beat.isBetween(Beat.BENTRY_MASK_FRAGMENT, Beat.BENTRY_MASK_WAIT_END) || beat.isGuardWatchScene());
+                && (beat.isBetween(Beat.BENTRY_MASK_FRAGMENT, Beat.BENTRY_MASK_WAIT_END) || beat.isGuardWatchScene() || beat.isGuardScoutScene());
     }
     boolean recoveredArmoryCopy() {
         return exitChoice==ExitChoice.TIMEOUT && entranceChoice==EntranceChoice.CAUTION
-                && (beat.isBetween(Beat.BENTRY_SEEN_CARRY, Beat.BENTRY_SEEN_TAKE_END) || beat.isGuardWatchScene());
+                && (beat.isBetween(Beat.BENTRY_SEEN_CARRY, Beat.BENTRY_SEEN_TAKE_END) || beat.isGuardWatchScene() || beat.isGuardScoutScene());
     }
     boolean entryDelayed() {
         return entranceChoice==EntranceChoice.TIMEOUT
@@ -11964,17 +12154,18 @@ final class OpeningStory {
     }
     boolean knowsMessengerRoom() {
         return exitChoice==ExitChoice.DISGUISE && guardWatchChoice==GuardWatchChoice.ADVANCE
-                && beat.isBetween(Beat.BWATCH_MASK_TRACE_DOOR,Beat.BWATCH_MASK_TRACE_END);
+                && (beat.isBetween(Beat.BWATCH_MASK_TRACE_DOOR,Beat.BWATCH_MASK_TRACE_END) || beat.isGuardScoutScene());
     }
     boolean heardShiftRoster() {
         return exitChoice==ExitChoice.DISGUISE && guardWatchChoice==GuardWatchChoice.CAUTION
-                && beat.isBetween(Beat.BWATCH_MASK_GUARDS_REPLY,Beat.BWATCH_MASK_STAY_END);
+                && (beat.isBetween(Beat.BWATCH_MASK_GUARDS_REPLY,Beat.BWATCH_MASK_STAY_END) || beat.isGuardScoutScene());
     }
     boolean stoppedByGuard() {
         return exitChoice==ExitChoice.DISGUISE && guardWatchChoice==GuardWatchChoice.TIMEOUT
-                && beat.isBetween(Beat.BWATCH_MASK_LATE,Beat.BWATCH_MASK_LATE_END);
+                && (beat.isBetween(Beat.BWATCH_MASK_LATE,Beat.BWATCH_MASK_LATE_END) || beat.isGuardScoutScene());
     }
     boolean seojinBeyondGate() {
+        if (exitChoice==ExitChoice.TIMEOUT && beat.isGuardScoutScene()) return true;
         return exitChoice==ExitChoice.TIMEOUT && switch(guardWatchChoice) {
             case ADVANCE -> beat.isBetween(Beat.BWATCH_SEEN_JOIN,Beat.BWATCH_SEEN_JOIN_END);
             case CAUTION -> beat.isBetween(Beat.BWATCH_SEEN_STAY,Beat.BWATCH_SEEN_STAY_END);
@@ -11983,12 +12174,54 @@ final class OpeningStory {
         };
     }
     boolean minuBeyondGate() {
+        if (exitChoice==ExitChoice.TIMEOUT && beat.isGuardScoutScene()) {
+            if (guardWatchChoice!=GuardWatchChoice.CAUTION) return true;
+            return guardScoutChoice==GuardScoutChoice.ADVANCE && beat.isBetween(Beat.BSCOUT_REAR_CROSS,Beat.BSCOUT_REAR_UP_END)
+                    || guardScoutChoice==GuardScoutChoice.TIMEOUT && beat.isBetween(Beat.BSCOUT_REAR_LATE_CROSS,Beat.BSCOUT_REAR_LATE_END);
+        }
         return exitChoice==ExitChoice.TIMEOUT && switch(guardWatchChoice) {
             case ADVANCE -> beat.isBetween(Beat.BWATCH_SEEN_JOIN,Beat.BWATCH_SEEN_JOIN_END);
             case TIMEOUT -> beat==Beat.BWATCH_SEEN_LATE_END;
             default -> false;
         };
     }
+
+    Beat guardScoutPrompt() {
+        if (exitChoice==ExitChoice.DISGUISE)
+            return guardWatchChoice==GuardWatchChoice.ADVANCE ? Beat.BSCOUT_TRACE_PICK : Beat.BSCOUT_BENCH_PICK;
+        if (exitChoice==ExitChoice.TIMEOUT)
+            return guardWatchChoice==GuardWatchChoice.CAUTION ? Beat.BSCOUT_REAR_PICK : Beat.BSCOUT_PAIR_PICK;
+        throw new IllegalStateException("Not on chapter 3B");
+    }
+    void chooseGuardScout(GuardScoutChoice choice) {
+        if (!beat.isGuardScoutChoice() || guardWatchChoice==GuardWatchChoice.UNRECORDED
+                || guardScoutChoice!=GuardScoutChoice.UNRECORDED || choice==GuardScoutChoice.UNRECORDED
+                || beat!=guardScoutPrompt()) return;
+        guardScoutChoice=choice; beat=choice.resultFor(this);
+    }
+    boolean sawPaperHandoff() {
+        return exitChoice==ExitChoice.DISGUISE && guardWatchChoice==GuardWatchChoice.ADVANCE
+                && guardScoutChoice==GuardScoutChoice.ADVANCE
+                && beat.isBetween(Beat.BSCOUT_TRACE_PAPER,Beat.BSCOUT_TRACE_PEEK_END);
+    }
+    boolean guardCheckingMessenger() {
+        return exitChoice==ExitChoice.DISGUISE && guardWatchChoice!=GuardWatchChoice.ADVANCE
+                && guardScoutChoice==GuardScoutChoice.ADVANCE && beat==Beat.BSCOUT_BENCH_ESCORT_END;
+    }
+    boolean knowsWaitingRoomDirection() {
+        return exitChoice==ExitChoice.DISGUISE && guardWatchChoice!=GuardWatchChoice.ADVANCE
+                && guardScoutChoice==GuardScoutChoice.CAUTION && beat.isBetween(Beat.BSCOUT_BENCH_NAME_REPLY,Beat.BSCOUT_BENCH_RIGHT_END);
+    }
+    boolean guardWatchingMinu() {
+        return exitChoice==ExitChoice.DISGUISE && guardWatchChoice!=GuardWatchChoice.ADVANCE
+                && guardScoutChoice==GuardScoutChoice.TIMEOUT && beat==Beat.BSCOUT_BENCH_WAIT_END;
+    }
+    boolean bothAtHatch() {
+        return beat==Beat.BSCOUT_PAIR_UP_END || beat==Beat.BSCOUT_PAIR_LATE_END
+                || beat==Beat.BSCOUT_REAR_UP_END || beat==Beat.BSCOUT_REAR_LATE_END;
+    }
+    boolean seojinClimbingAlone() { return beat==Beat.BSCOUT_REAR_SEND_END; }
+    boolean waitingAtGate() { return beat==Beat.BSCOUT_PAIR_WAIT_END; }
 
     Beat finalePrompt() {
         return switch(departPrompt()) {
@@ -12358,12 +12591,16 @@ final class OpeningStory {
     }
 
     Cut currentCut() {
-        if (beat.isGuardWatchScene() && exitChoice==ExitChoice.TIMEOUT && liftOutcome==LiftOutcome.BROKEN)
+        if (beat.cut==Cut.BSCOUT_STAIRS_HATCH && cellarChoice==CellarChoice.CLOTH)
+            return Cut.BSCOUT_STAIRS_HATCH_COLLECTED;
+        if ((beat.isGuardWatchScene() || beat.isGuardScoutScene()) && exitChoice==ExitChoice.TIMEOUT && liftOutcome==LiftOutcome.BROKEN)
             return switch(beat.cut) {
                 case BWATCH_SEEN_OPEN -> Cut.BWATCH_SEEN_BROKEN;
                 case BWATCH_SEEN_OPEN_PASS -> Cut.BWATCH_SEEN_BROKEN_PASS;
                 case BWATCH_SEEN_OPEN_PAIR -> Cut.BWATCH_SEEN_BROKEN_PAIR;
                 case BWATCH_SEEN_OPEN_STAY -> Cut.BWATCH_SEEN_BROKEN_STAY;
+                case BSCOUT_PAIR_OPEN_WAIT -> Cut.BSCOUT_PAIR_BROKEN_WAIT;
+                case BSCOUT_REAR_OPEN_SEND -> Cut.BSCOUT_REAR_BROKEN_SEND;
                 default -> beat.cut;
             };
         if (beat == Beat.CROSS_IN_KEEPER) return hasWoodPass() ? Cut.TRUST_TAG_ONE : Cut.TRUST_TAG_EMPTY;
@@ -12502,6 +12739,14 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            case BSCOUT_PAIR_START -> guardWatchChoice==GuardWatchChoice.TIMEOUT
+                    ? "먼저 문을 넘어온 민우와 서진은 계단 아래에서 뒤를 살폈다. 망설인 탓에 추격자의 발소리가 더 가까웠고 형서는 아직 문 건너에 있었다."
+                    : beat.dialogue;
+            case BSCOUT_REAR_CROSS, BSCOUT_REAR_LATE_CROSS -> liftOutcome==LiftOutcome.BROKEN
+                    ? (beat==Beat.BSCOUT_REAR_LATE_CROSS
+                        ? "민우가 뒤늦게 엎드려 뜯어낸 문 아래 틈을 완전히 통과했다. 기다리던 서진 곁으로 갔다. 형서는 아직 넘어오지 못했다."
+                        : "민우는 엎드려 뜯어낸 문 아래 틈을 완전히 통과했다. 기다리던 서진에게 다가갔다. 형서는 아직 통로에 남았다.")
+                    : beat.dialogue;
             case BWATCH_SEEN_ARRIVE -> entryDelayed()
                     ? "세 사람은 왔던 통로를 되짚어 계단 아래의 큰 문에 이르렀다. 이미 멀지 않은 곳에서 추격자의 발소리가 들렸다."
                     : beat.dialogue;
@@ -12982,6 +13227,7 @@ final class OpeningStory {
             };
         }
         if (riverChoice != RiverChoice.UNRECORDED) return Beat.RIVER_CHOICE;
+        if (guardScoutChoice != GuardScoutChoice.UNRECORDED) return guardScoutPrompt();
         if (guardWatchChoice != GuardWatchChoice.UNRECORDED) return guardWatchPrompt();
         if (entranceChoice != EntranceChoice.UNRECORDED) return entrancePrompt();
         if (finaleChoice != FinaleChoice.UNRECORDED) return finalePrompt();
@@ -13026,6 +13272,7 @@ final class OpeningStory {
     boolean rewindChoice() {
         Beat target = previousChoice();
         if (target == null) return false;
+        if (target.isGuardScoutChoice()) { guardScoutChoice = GuardScoutChoice.UNRECORDED; beat = target; return true; }
         if (target.isGuardWatchChoice()) { guardWatchChoice = GuardWatchChoice.UNRECORDED; beat = target; return true; }
         if (target.isEntranceChoice()) { entranceChoice = EntranceChoice.UNRECORDED; beat = target; return true; }
         if (target.isFinaleChoice()) { finaleChoice = FinaleChoice.UNRECORDED; beat = target; return true; }
@@ -13190,6 +13437,7 @@ final class OpeningStory {
         finaleChoice = FinaleChoice.UNRECORDED;
         entranceChoice = EntranceChoice.UNRECORDED;
         guardWatchChoice = GuardWatchChoice.UNRECORDED;
+        guardScoutChoice = GuardScoutChoice.UNRECORDED;
         crossedUnseen = false;
     }
 }
