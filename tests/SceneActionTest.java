@@ -120,6 +120,8 @@ public final class SceneActionTest {
                 assert hammer.result() == (time >= 544 && time <= 1056 ? SUCCESS : FAILURE) : at;
             }
         }
+        assert !SceneAction.Print.TORN_HEEL.mirrored;
+        assert SceneAction.Print.TORN_RIGHT.mirrored;
         for (SceneAction.Print print : SceneAction.Print.values()) {
             SceneAction track = new SceneAction(TRACK, 0, 0);
             track.inspect(print);

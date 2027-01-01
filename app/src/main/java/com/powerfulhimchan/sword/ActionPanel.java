@@ -363,9 +363,9 @@ final class ActionPanel extends LinearLayout {
                 case LEAVES, LIGHTS, DIVE, FILING, KNOT, TRAIL, KEY, MANIFEST, SEARCH, STAMP, LEDGER, SHUTTER, ESCAPE -> throw new IllegalStateException("Use the illustration");
                 case SUPPORT -> "부축하기, 길게 누르기";
                 case TRACK -> switch (print) {
-                    case INTACT -> "온전한 발자국";
-                    case TORN_HEEL -> "뒤꿈치 오른쪽이 파인 발자국";
-                    case TORN_LEFT -> "뒤꿈치 왼쪽이 파인 발자국";
+                    case INTACT -> "온전한 왼발 자국";
+                    case TORN_HEEL -> "뒤꿈치 왼쪽이 비어 있는 왼발 자국";
+                    case TORN_RIGHT -> "뒤꿈치 오른쪽이 비어 있는 오른발 자국";
                 };
             });
             setOnClickListener(v -> {

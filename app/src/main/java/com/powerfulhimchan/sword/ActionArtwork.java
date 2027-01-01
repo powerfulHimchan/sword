@@ -328,23 +328,26 @@ final class ActionArtwork {
             line(c, 187, 49, 211, 25, 0xffd89283, 5);
         }
         c.translate(118, 140);
-        c.scale(print == Print.TORN_LEFT ? -1.18f : 1.18f, 1.18f);
+        c.scale(print.mirrored ? -1.18f : 1.18f, 1.18f);
         path.rewind();
+        // Left sole pointing up: medial toe and recessed arch on the right.
         path.moveTo(-30, 22);
-        path.cubicTo(-55, -28, -42, -87, 4, -87);
-        path.cubicTo(51, -87, 54, -30, 29, 22);
+        path.cubicTo(-39, -8, -49, -73, -10, -84);
+        path.cubicTo(12, -91, 42, -82, 43, -53);
+        path.cubicTo(42, -21, 18, -4, 27, 22);
         path.close();
         path.moveTo(-29, 29);
         path.lineTo(29, 29);
+        path.lineTo(29, 78);
+        path.quadTo(29, 85, 21, 85);
         if (print == Print.INTACT) {
-            path.lineTo(29, 78);
-            path.quadTo(29, 85, 21, 85);
+            path.lineTo(-21, 85);
+            path.quadTo(-29, 85, -29, 78);
         } else {
-            path.lineTo(29, 60);
-            path.lineTo(5, 85);
+            // Missing triangular lower-left corner; mirror only for the right-foot distractor.
+            path.lineTo(-5, 85);
+            path.lineTo(-29, 60);
         }
-        path.lineTo(-21, 85);
-        path.quadTo(-29, 85, -29, 78);
         path.close();
         paint(right ? 0xffffda8e : 0xffdeac72, 0);
         c.drawPath(path, ink);

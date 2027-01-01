@@ -51,7 +51,15 @@ final class SceneAction {
     private int elapsedMs;
     private Passenger wrongRow;
 
-    enum Print { INTACT, TORN_HEEL, TORN_LEFT }
+    // Unlike the story beats, the selected footprint is transient and is not saved.
+    // TORN_HEEL remains the correct choice in the same slot; the opposite-foot distractor
+    // now represents a right shoe because the recurring clue is the left heel.
+    enum Print {
+        INTACT(false), TORN_HEEL(false), TORN_RIGHT(true);
+
+        final boolean mirrored;
+        Print(boolean mirrored) { this.mirrored = mirrored; }
+    }
 
     // Integer units keep the result independent of the display refresh rate.
     static final int FULL = 100_000;
