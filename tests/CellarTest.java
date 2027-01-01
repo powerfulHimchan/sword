@@ -41,7 +41,7 @@ final class CellarTest {
                 assert s.currentCut() == Cut.CELLAR_HATCH_CHOICE : b;
             if (b == CELLAR_ROOM || b == HOMECOMING_KNOWN || b == CELLAR_STAY)
                 assert s.currentCut() == Cut.CELLAR_ROOM : b;
-            if (b == ROAD_END || b.isEnding()) break;
+            if (b == ROAD_END || b == MASK_END || b == SEEN_END) break;
             if (b == CELLAR_CHOICE) {
                 s.chooseCellar(first);
                 s.chooseCellar(CellarChoice.TIMEOUT);
@@ -87,7 +87,10 @@ final class CellarTest {
         if (last == ExitChoice.CART) {
             assert !s.beat.isEnding() && s.beat.next(s) == ROAD_HALT;
             RoadTest.from(s);
-        } else assert s.beat.isEnding() && s.beat.next(s) == s.beat;
+        } else {
+            assert !s.beat.isEnding() && s.beat.next(s).isEntranceScene();
+            EntranceTest.from(s);
+        }
         assert path.stream().filter(Beat::isTitle).count() == 1;
         OpeningStory redo = OpeningRoutesTest.resume(s);
         assert redo.rewindChoice() && redo.beat == EXIT_CHOICE;
@@ -146,6 +149,7 @@ final class CellarTest {
         assert missing.isEmpty() : missing;
         assert routes == 26 * 3 * 2 * 3 : routes;
         RoadTest.verify();
+        EntranceTest.verify();
         System.out.println("PASS " + routes + " continuations, " + visited.size()
                 + " beats, alternating levers, search, clues, titles, saves and rewind");
     }

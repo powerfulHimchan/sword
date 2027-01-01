@@ -82,7 +82,7 @@ final class HoldTest {
             assert back.rewindChoice() && back.beat == ROAD_PICK && back.roadChoice == RoadChoice.UNRECORDED;
             assert back.rewindChoice() && back.beat == EXIT_CHOICE && back.exitChoice == ExitChoice.UNRECORDED;
             back.chooseExit(ExitChoice.TIMEOUT);
-            while (!back.beat.isEnding()) {
+            while (back.beat != SEEN_END) {
                 assert !back.beat.isRoadChapter();
                 back.beat = back.beat.next(back);
             }

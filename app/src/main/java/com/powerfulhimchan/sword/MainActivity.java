@@ -65,6 +65,7 @@ import static com.powerfulhimchan.sword.OpeningStory.TurnChoice;
 import static com.powerfulhimchan.sword.OpeningStory.TransferChoice;
 import static com.powerfulhimchan.sword.OpeningStory.DepartChoice;
 import static com.powerfulhimchan.sword.OpeningStory.FinaleChoice;
+import static com.powerfulhimchan.sword.OpeningStory.EntranceChoice;
 import static com.powerfulhimchan.sword.OpeningStory.SignalChoice;
 import static com.powerfulhimchan.sword.OpeningStory.StruggleOutcome;
 import static com.powerfulhimchan.sword.OpeningStory.EmberOutcome;
@@ -116,6 +117,7 @@ public final class MainActivity extends Activity {
     private static final String TRANSFER_CHOICE = "chapter_3a_transfer_choice";
     private static final String DEPART_CHOICE = "chapter_3a_depart_choice";
     private static final String FINALE_CHOICE = "chapter_3a_finale_choice";
+    private static final String ENTRANCE_CHOICE = "chapter_3b_entrance_choice";
     private static final String TURN_CHOICE = "chapter_3a_turn_choice";
     private static final String LEAD_CHOICE = "chapter_3a_lead_choice";
     private static final String SIGNAL_CHOICE = "chapter_2_signal_choice";
@@ -250,6 +252,7 @@ public final class MainActivity extends Activity {
         story.transferChoice = TransferChoice.valueOf(save.getString(TRANSFER_CHOICE, TransferChoice.UNRECORDED.name()));
         story.departChoice = DepartChoice.valueOf(save.getString(DEPART_CHOICE, DepartChoice.UNRECORDED.name()));
         story.finaleChoice = FinaleChoice.valueOf(save.getString(FINALE_CHOICE, FinaleChoice.UNRECORDED.name()));
+        story.entranceChoice = EntranceChoice.valueOf(save.getString(ENTRANCE_CHOICE, EntranceChoice.UNRECORDED.name()));
         story.turnChoice = TurnChoice.valueOf(save.getString(TURN_CHOICE, TurnChoice.UNRECORDED.name()));
         story.signalChoice = SignalChoice.valueOf(save.getString(SIGNAL_CHOICE, SignalChoice.UNRECORDED.name()));
         story.struggleOutcome = StruggleOutcome.valueOf(save.getString(STRUGGLE_OUTCOME, StruggleOutcome.PENDING.name()));
@@ -576,6 +579,8 @@ public final class MainActivity extends Activity {
                 chooseCargo(CargoChoice.TIMEOUT);
             } else if (story.beat == Beat.ANVIL_PICK) {
                 chooseAnvil(AnvilChoice.TIMEOUT);
+            } else if (story.beat.isEntranceChoice()) {
+                chooseEntrance(EntranceChoice.TIMEOUT);
             } else if (story.beat.isFinaleChoice()) {
                 chooseFinale(FinaleChoice.TIMEOUT);
             } else if (story.beat.isDepartChoice()) {
@@ -712,6 +717,12 @@ public final class MainActivity extends Activity {
     private void chooseAnvil(AnvilChoice choice) {
         if (!resumed || story.beat != Beat.ANVIL_PICK || timer == null) return;
         story.chooseAnvil(timer.expired(SystemClock.elapsedRealtime()) ? AnvilChoice.TIMEOUT : choice);
+        commitBeat();
+    }
+
+    private void chooseEntrance(EntranceChoice choice) {
+        if (!resumed || !story.beat.isEntranceChoice() || timer == null) return;
+        story.chooseEntrance(timer.expired(SystemClock.elapsedRealtime()) ? EntranceChoice.TIMEOUT : choice);
         commitBeat();
     }
 
@@ -879,6 +890,7 @@ public final class MainActivity extends Activity {
                 .putString(TRANSFER_CHOICE, story.transferChoice.name())
                 .putString(DEPART_CHOICE, story.departChoice.name())
                 .putString(FINALE_CHOICE, story.finaleChoice.name())
+                .putString(ENTRANCE_CHOICE, story.entranceChoice.name())
                 .putString(SIGNAL_CHOICE, story.signalChoice.name())
                 .putString(STRUGGLE_OUTCOME, story.struggleOutcome.name())
                 .putString(ENTRY_CHOICE, story.entryChoice.name())
@@ -962,7 +974,7 @@ public final class MainActivity extends Activity {
         } else if (second == null && SecondMinu.continues(story.beat)) {
             second = new SecondMinu(story);
             commitBeat();
-        } else if (story.beat.isRoadChapter() && story.beat.isEnding()) {
+        } else if ((story.beat.isRoadChapter() || story.beat.isGuardChapter()) && story.beat.isEnding()) {
             // The next scene is not implemented yet. Preserve the checkpoint.
             return;
         } else if (story.beat.isEnding()) {
@@ -1014,6 +1026,10 @@ public final class MainActivity extends Activity {
                 "38-A 사람을 구할 길 · 계단 위", "38-A 사람을 구할 길 · 옆 방", "38-A 사람을 구할 길 · 닫힌 계단",
                 "38-A 사람을 구할 길 · 노인 이동", "38-A 사람을 구할 길 · 노인 대화", "38-A 사람을 구할 길 · 노인 대기",
                 "38-A 사람을 구할 길 · 큰 문 안", "38-A 사람을 구할 길 · 큰 문 밖", "38-A 사람을 구할 길 · 큰 문 놓침"};
+        String[] entranceShortcuts = {"26-B 닫힌 문 너머 · 위장 / 미완성 열쇠 있음",
+                "26-B 닫힌 문 너머 · 위장 / 미완성 열쇠 없음",
+                "26-B 닫힌 문 너머 · 노출 / 미완성 열쇠 있음",
+                "26-B 닫힌 문 너머 · 노출 / 미완성 열쇠 없음"};
         int finaleCount=finaleShortcuts.length;
         int departCount = finaleCount + departShortcuts.length;
         int transferCount = departCount + transferShortcuts.length;
@@ -1053,11 +1069,19 @@ public final class MainActivity extends Activity {
         System.arraycopy(DoNotAnswer.SHORTCUTS, 0, names, count, latest - count);
         System.arraycopy(shortcuts, 0, names, latest, shortcuts.length);
         for (int i = 0; i < samples.length; i++) names[latest + shortcuts.length + i] = "18  " + samples[i].label;
+        String[] allNames = new String[entranceShortcuts.length + names.length];
+        System.arraycopy(entranceShortcuts, 0, allNames, 0, entranceShortcuts.length);
+        System.arraycopy(names, 0, allNames, entranceShortcuts.length, names.length);
         new android.app.AlertDialog.Builder(this)
                 .setTitle("선택하면 테스트 앱의 진행 기록이 바뀝니다")
-                .setItems(names, (dialog, index) -> {
+                .setItems(allNames, (dialog, index) -> {
                     if (!resumed) return;
                     second = null;
+                    if (index < entranceShortcuts.length) {
+                        story.previewEntrance(index % 2 == 0, index < 2 ? ExitChoice.DISGUISE : ExitChoice.TIMEOUT);
+                        nextTapAt=0; commitBeat(); return;
+                    }
+                    index -= entranceShortcuts.length;
                     int older = index - latest;
                     int trustIndex = index - crossCount;
                     int crossIndex = index - leadCount;
@@ -1249,8 +1273,7 @@ public final class MainActivity extends Activity {
             rainStream = 0;
         }
         int time = beat.isBeforeDawn() ? R.string.time_night : R.string.time_dawn;
-        chapter.setText(beat.isFinaleScene() && beat.isEnding() ? "3장 A 완료 · 다음 " + (story.chapterFourPath()==OpeningStory.ChapterFourPath.TRACE ? "4장 B" : "4장 A") : beat.isRoadChapter() ? "3장 A · 땅속에 숨겨진 길" : switch (beat) {
-            case MASK_END, SEEN_END -> "3장 B · 경비대의 또 다른 얼굴";
+        chapter.setText(beat.isFinaleScene() && beat.isEnding() ? "3장 A 완료 · 다음 " + (story.chapterFourPath()==OpeningStory.ChapterFourPath.TRACE ? "4장 B" : "4장 A") : beat.isRoadChapter() ? "3장 A · 땅속에 숨겨진 길" : beat.isGuardChapter() ? "3장 B · 경비대의 또 다른 얼굴" : switch (beat) {
             default -> beat.isRiverChapter() ? "2장 · 강 건너편의 불빛"
                     : beat.isWarehouseChapter() ? "2장 · 불길 속의 창고"
                     : beat.isPrologue() ? getString(R.string.prologue_title)
@@ -1341,7 +1364,7 @@ public final class MainActivity extends Activity {
         message.setText(dialogue.substring(currentPageStart(), end).trim());
 
         boolean ending = second == null ? story.beat.isEnding() && !SecondMinu.continues(story.beat) : second.in25() && second.finished();
-        boolean checkpoint = second == null && story.beat.isRoadChapter() && ending && !more;
+        boolean checkpoint = second == null && (story.beat.isRoadChapter() || story.beat.isGuardChapter()) && ending && !more;
         String label = checkpoint ? (story.beat.isFinaleScene() ? story.chapterFourPath().title + " 준비 중" : "다음 장면 준비 중")
                 : ending && !more ? "첫 장면 다시 보기" : "계속  ›";
         if (actions.getChildCount() == 1 && actions.getChildAt(0) instanceof Button && actions.getChildAt(0).getTag() == null) {
@@ -1709,6 +1732,11 @@ public final class MainActivity extends Activity {
         } else if (beat == Beat.ANVIL_PICK) {
             for (AnvilChoice choice : AnvilChoice.values()) {
                 if (choice.label != null) addButton(choice.label, true, () -> chooseAnvil(choice));
+            }
+        } else if (beat.isEntranceChoice()) {
+            for (EntranceChoice choice : EntranceChoice.values()) {
+                String label = choice.labelFor(story);
+                if (label != null) addButton(label, true, () -> chooseEntrance(choice));
             }
         } else if (beat.isFinaleChoice()) {
             for (FinaleChoice choice : FinaleChoice.values()) {

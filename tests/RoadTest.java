@@ -64,7 +64,7 @@ final class RoadTest {
             assert back.rewindChoice() && back.beat == EXIT_CHOICE;
             assert back.exitChoice == ExitChoice.UNRECORDED;
             back.chooseExit(ExitChoice.DISGUISE);
-            while (!back.beat.isEnding()) {
+            while (back.beat != MASK_END) {
                 assert !back.beat.isRoadChapter();
                 back.beat = back.beat.next(back);
             }
@@ -82,7 +82,7 @@ final class RoadTest {
         EnumSet<Beat> missing = EnumSet.range(ROAD_HALT, ROAD_MISSED_END);
         missing.removeAll(all);
         assert missing.isEmpty() : missing;
-        assert MASK_END.isEnding() && SEEN_END.isEnding();
+        assert !MASK_END.isEnding() && !SEEN_END.isEnding();
         for (boolean key : new boolean[]{true, false}) {
             OpeningStory preview = new OpeningStory(PROLOGUE_RIVER, Repair.NONE, PostChoice.UNRECORDED,
                     DikeChoice.UNRECORDED, StorehouseChoice.UNRECORDED);
