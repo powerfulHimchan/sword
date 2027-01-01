@@ -245,7 +245,7 @@ final class Erased {
                 ask("바퀴 자국이 흐려진다. 여기서 설명하다간 길을 놓친다.", "바퀴 자국을 따라간다.", "문지기에게 수레 이야기를 한다.");
                 branch(0, Path.TRAIL, "cart-trace-shore", "흙 자국은 계단이 없는 강 쪽 길로 이어졌다.");
                 branch(1, Path.WITNESS, "loan-road-9", "문지기가 문 안쪽으로 달려갔다. “교대하러 온 사람들부터 확인해!”");
-                branch(2, Path.LATE, "loan-road-9", "빗물이 고인 길 위로 발자국이 뒤섞였다.");
+                branch(2, Path.LATE, "loan-road-9", "빗물이 길 위의 흐릿한 바퀴 흙 자국마저 씻어 내렸다.");
                 return;
             }
             voice("수레 안의 목소리", "대장님한테 전해 줘. 무기 창고에 우리 애들이 갇혀 있다고…….");
@@ -275,7 +275,7 @@ final class Erased {
         else tell("골목 끝에서 누군가 벽을 짚고 비틀거리며 걸어갔다.");
         ask("빗장이 움직인다. 물러서면 문을 여는 사람의 얼굴을 볼 수 없다.", "문 옆에 붙어 안쪽을 살핀다.", "골목 끝의 사람을 따라간다.");
         branch(0, Path.COVER, "smith-stairs", "문이 열렸다. 선반 뒤 계단에서 다급한 목소리가 들렸다. “벽에 구멍이 있어!”");
-        branch(1, Path.TRAIL, "gone-shore-4", "골목을 돌자 젖은 발자국이 강 쪽으로 이어졌다.");
+        branch(1, Path.TRAIL, "gone-shore-4", "골목을 돌자 강 쪽에서 서두르는 발소리가 들렸다. 민우는 그 소리를 따라갔다.");
         branch(2, Path.LATE, "gone-shore-9", "문이 벌어졌다. “거기 누구야!”");
     }
 

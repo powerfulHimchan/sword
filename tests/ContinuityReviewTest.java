@@ -106,7 +106,9 @@ public final class ContinuityReviewTest {
         assert at(SIGNAL_HEEL).currentCut() == Cut.SIGNAL_HEEL_STONE;
         assert at(SIGNAL_PRINT).currentCut() == Cut.SIGNAL_HEEL_STONE;
         assert at(SIGNAL_RECALL).currentCut() == Cut.TRACK_HEEL;
-        assert at(SIGNAL_HEEL).dialogue().contains("진흙");
+        assert at(SIGNAL_HEEL).dialogue().contains("젖은 흙") && !at(SIGNAL_HEEL).dialogue().contains("돌바닥에");
+        assert at(SIGNAL_HEEL).dialogue().contains("방금") && at(SIGNAL_HEEL).dialogue().contains("뒤꿈치 오른쪽");
+        assert at(CELLAR_ASH).dialogue().contains("재가 발에 쓸려");
         assert at(LIFT_BOARD).currentCut() == Cut.CELLAR_GATE;
         assert at(LIFT_CRAWL).currentCut() == Cut.CELLAR_BREAK;
         assert at(CELLAR_HEEL).dialogue().contains("같아요"); // matching pattern, not proof of identity

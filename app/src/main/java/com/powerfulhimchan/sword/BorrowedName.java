@@ -462,7 +462,7 @@ final class BorrowedName {
             if (together) say(SODAM, "오빠, 방금 목소리…… 한 번만 더 들어 봐요.");
             ask("발소리가 문에서 멀어진다. 소리 내서 부르면 아이가 돌아올 수도 있지만 남자에게도 들린다.");
             option(Outcome.CALL, "문틈으로 아이를 부른다.", "loan-detail-7", "“거기 누구예요?” 아이가 돌아왔다. 무거운 발소리도 함께였다.");
-            option(Outcome.RETURN, "담장을 돌아 다른 입구를 찾는다.", alley, "담장 끝으로 돌아가자 다른 문이 보였다. 작은 발자국이 그 앞에서 끊겼다.");
+            option(Outcome.RETURN, "담장을 돌아 다른 입구를 찾는다.", alley, "담장 끝으로 돌아가자 다른 문이 보였다. 앞쪽에서 들리던 가벼운 발소리가 그 문 가까이에서 멎었다.");
             late(Outcome.TOO_LATE, "loan-detail-7", "망치 소리가 다시 울렸다. 벽 너머로 아무 말도 들리지 않았다.");
             return;
         }

@@ -728,7 +728,7 @@ final class DoNotAnswer {
             else say(MINU, "쉿. 발소리가 들려. 문에서 조금 떨어져 있어.");
             voice("아이", "저희 말고도 또 왔어요. 아까 큰 나무에서 한 명 더 데려왔어요.");
         } else {
-            tell(entry == RETURN ? "작은 발자국이 끊긴 문 너머로 기침 소리가 났다." : "같은 자리에서 다시 짧은 기침이 났다.");
+            tell(entry == RETURN ? "가벼운 발소리가 멎었던 문 너머로 기침 소리가 났다." : "같은 자리에서 다시 짧은 기침이 났다.");
         }
         // A rescue at the shed gave the men time to move the sibling. On other
         // paths a familiar cough alone cannot identify a child behind a door.
@@ -764,6 +764,6 @@ final class DoNotAnswer {
                         : "민우가 모퉁이에서 소리쳤다. “이쪽이에요!” 남자가 문에서 멀어졌다.");
         option(End.WAIT, "몸을 숨기고 문이 열리길 기다린다.", "loan-detail-7",
                 "달칵. 문이 열리기 직전 남자가 말했다. “먼저 이름부터 확인하자. 부르면 대답해.”");
-        late(End.DISCOVERED, "echo-lane-7", "등불이 젖은 땅을 훑었다. “누구 발자국이지?” 남자가 고개를 돌렸다.");
+        late(End.DISCOVERED, "echo-lane-7", "등불이 민우가 숨은 쪽을 훑었다. “거기 누구야?” 남자가 고개를 돌렸다.");
     }
 }
