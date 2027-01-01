@@ -656,6 +656,35 @@ final class OpeningStory {
         }
     }
 
+    enum GuardWatchChoice {
+        UNRECORDED, ADVANCE, CAUTION, TIMEOUT;
+        String labelFor(OpeningStory s) {
+            if (this == UNRECORDED || this == TIMEOUT) return null;
+            return switch (s.guardWatchPrompt()) {
+                case BWATCH_MASK_PICK -> this == ADVANCE ? "등불 든 남자를 몰래 뒤따른다." : "벤치에 남아 대원들의 대화를 듣는다.";
+                case BWATCH_SEEN_PICK -> this == ADVANCE ? "서진과 함께 문을 넘어간다." : "서진을 먼저 보내고 형서 곁에 남는다.";
+                default -> throw new IllegalStateException("Missing chapter 3B watch prompt");
+            };
+        }
+        Beat resultFor(OpeningStory s) {
+            return switch (s.guardWatchPrompt()) {
+                case BWATCH_MASK_PICK -> switch(this) {
+                    case ADVANCE -> Beat.BWATCH_MASK_TRACE;
+                    case CAUTION -> Beat.BWATCH_MASK_STAY;
+                    case TIMEOUT -> Beat.BWATCH_MASK_LATE;
+                    default -> throw new IllegalStateException();
+                };
+                case BWATCH_SEEN_PICK -> switch(this) {
+                    case ADVANCE -> Beat.BWATCH_SEEN_SEND;
+                    case CAUTION -> Beat.BWATCH_SEEN_CHILD_ONLY;
+                    case TIMEOUT -> Beat.BWATCH_SEEN_TIMEOUT;
+                    default -> throw new IllegalStateException();
+                };
+                default -> throw new IllegalStateException("Missing chapter 3B watch prompt");
+            };
+        }
+    }
+
     enum ChapterFourPath {
         UNDECIDED(""), RESCUE("4장 A · 사람을 구할 길"), TRACE("4장 B · 숨겨진 목적지");
         final String title;
@@ -1645,7 +1674,21 @@ final class OpeningStory {
         BENTRY_MASK_INSIDE("bentry-mask-inside.webp", "방 안쪽의 탁자와 가림막 앞에 기다리는 두 사람"),
         BENTRY_SEEN_GUARD("bentry-seen-guard.webp", "문을 막고 두 아이를 지키는 형서"),
         BENTRY_SEEN_MOVE("bentry-seen-move.webp", "대장간 뒤쪽 통로로 함께 물러나는 세 사람"),
-        BENTRY_SEEN_HALL("bentry-seen-hall.webp", "왔던 지하 통로로 물러나는 민우와 서진, 형서");
+        BENTRY_SEEN_HALL("bentry-seen-hall.webp", "왔던 지하 통로로 물러나는 민우와 서진, 형서"),
+        BWATCH_MASK_POCKET("bwatch-mask-pocket.webp", "가림막 앞에서 열쇠를 품에 넣고 자리를 떠나는 남자"),
+        BWATCH_MASK_EXIT("bwatch-mask-exit.webp", "경비대 깃발 아래 계단에서 내려가는 두 사람"),
+        BWATCH_MASK_JUNCTION("bwatch-mask-junction.webp", "벤치가 놓인 지하 삼거리와 서로 다른 방향의 사람들"),
+        BWATCH_MASK_TRACE("bwatch-mask-trace.webp", "기둥 뒤에서 열린 방 문과 앞서가는 남자를 살피는 민우"),
+        BWATCH_MASK_STAY("bwatch-mask-stay.webp", "벤치에 앉아 지나가는 두 경비대원을 살피는 민우"),
+        BWATCH_MASK_STOP("bwatch-mask-stop.webp", "삼거리의 벤치 앞에서 민우에게 말을 거는 경비"),
+        BWATCH_SEEN_OPEN("bwatch-seen-open.webp", "받쳐 올린 문 앞에 도착한 세 사람"),
+        BWATCH_SEEN_OPEN_PASS("bwatch-seen-open-pass.webp", "나무로 받친 문 아래를 몸을 숙여 지나가는 서진"),
+        BWATCH_SEEN_OPEN_PAIR("bwatch-seen-open-pair.webp", "문을 넘어 계단 쪽에 먼저 도착한 두 아이"),
+        BWATCH_SEEN_OPEN_STAY("bwatch-seen-open-stay.webp", "서진은 문 너머에 있고 민우와 형서가 안쪽 통로에 남은 모습"),
+        BWATCH_SEEN_BROKEN("bwatch-seen-broken.webp", "아래쪽 널빤지를 뜯어낸 문 앞의 세 사람"),
+        BWATCH_SEEN_BROKEN_PASS("bwatch-seen-broken-pass.webp", "문 아래 틈으로 기어서 지나가는 서진"),
+        BWATCH_SEEN_BROKEN_PAIR("bwatch-seen-broken-pair.webp", "문 아래 틈을 지나 계단 쪽에서 숨을 고르는 두 아이"),
+        BWATCH_SEEN_BROKEN_STAY("bwatch-seen-broken-stay.webp", "서진을 먼저 보내고 문 아래 틈 곁에 남은 민우와 형서");
 
         final String asset;
         final String description;
@@ -7914,7 +7957,37 @@ final class OpeningStory {
         BENTRY_SEEN_TAKE_END,
         BENTRY_SEEN_ORDER,
         BENTRY_SEEN_LATE,
-        BENTRY_SEEN_LATE_END;
+        BENTRY_SEEN_LATE_END,
+        BWATCH_MASK_POCKET,
+        BWATCH_MASK_OUTSIDE,
+        BWATCH_MASK_DOWN,
+        BWATCH_MASK_JUNCTION,
+        BWATCH_MASK_INSTRUCT,
+        BWATCH_MASK_PICK,
+        BWATCH_MASK_TRACE,
+        BWATCH_MASK_TRACE_DOOR,
+        BWATCH_MASK_TRACE_END,
+        BWATCH_MASK_STAY,
+        BWATCH_MASK_GUARDS_INFO,
+        BWATCH_MASK_GUARDS_REPLY,
+        BWATCH_MASK_STAY_END,
+        BWATCH_MASK_LATE,
+        BWATCH_MASK_LATE_ASK,
+        BWATCH_MASK_LATE_END,
+        BWATCH_SEEN_ARRIVE,
+        BWATCH_SEEN_GATE,
+        BWATCH_SEEN_COMMAND,
+        BWATCH_SEEN_PICK,
+        BWATCH_SEEN_SEND,
+        BWATCH_SEEN_SEND_REPLY,
+        BWATCH_SEEN_JOIN,
+        BWATCH_SEEN_JOIN_END,
+        BWATCH_SEEN_CHILD_ONLY,
+        BWATCH_SEEN_STAY,
+        BWATCH_SEEN_STAY_END,
+        BWATCH_SEEN_TIMEOUT,
+        BWATCH_SEEN_LATE_PASS,
+        BWATCH_SEEN_LATE_END;
 
         final Cut cut;
         final Speaker speaker;
@@ -7931,6 +8004,9 @@ final class OpeningStory {
                 this.cut=line.cut; this.speaker=line.speaker; this.expression=line.expression; this.dialogue=line.dialogue;
             } else if (name().startsWith("BENTRY_")) {
                 ChapterThreeBEntry line = ChapterThreeBEntry.valueOf(name());
+                this.cut=line.cut; this.speaker=line.speaker; this.expression=line.expression; this.dialogue=line.dialogue;
+            } else if (name().startsWith("BWATCH_")) {
+                ChapterThreeBWatch line = ChapterThreeBWatch.valueOf(name());
                 this.cut=line.cut; this.speaker=line.speaker; this.expression=line.expression; this.dialogue=line.dialogue;
             } else {
                 ChapterOne line = ChapterOne.valueOf(name());
@@ -8326,6 +8402,10 @@ final class OpeningStory {
                 case ROAD_END -> ROAD_HALT;
                 case MASK_END -> BENTRY_MASK_OPEN;
                 case SEEN_END -> BENTRY_SEEN_STAND;
+                case BENTRY_MASK_END, BENTRY_MASK_LATE_END -> BWATCH_MASK_POCKET;
+                case BENTRY_MASK_WAIT_END -> BWATCH_MASK_OUTSIDE;
+                case BENTRY_SEEN_LEAVE_END, BENTRY_SEEN_TAKE_END, BENTRY_SEEN_LATE_END -> BWATCH_SEEN_ARRIVE;
+                case BWATCH_MASK_POCKET -> BWATCH_MASK_DOWN;
                 case ROAD_BRANCH -> story.cellarChoice == CellarChoice.CLOTH ? ROAD_KEY_CHECK : ROAD_PICK;
                 // Old scene-26 checkpoint saves now continue at the correct physical entrance.
                 case ROAD_FOLLOW_END -> HOLD_RAMP;
@@ -8538,11 +8618,11 @@ final class OpeningStory {
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
                     || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == OUTLET_PICK || this == PASSAGE_YARD_PICK || this == PASSAGE_IN_PICK || isTrustChoice() || isCrossChoice() || isLeadChoice() || isTurnChoice() || isTransferChoice() || isDepartChoice() || isFinaleChoice() || isEntranceChoice() || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == OUTLET_PICK || this == PASSAGE_YARD_PICK || this == PASSAGE_IN_PICK || isTrustChoice() || isCrossChoice() || isLeadChoice() || isTurnChoice() || isTransferChoice() || isDepartChoice() || isFinaleChoice() || isEntranceChoice() || isGuardWatchChoice() || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
         }
 
         int timeLimitMs() {
-            if (isLandingChoice() || isWhistleChoice() || isEntranceChoice()) return 5_000;
+            if (isLandingChoice() || isWhistleChoice() || isEntranceChoice() || isGuardWatchChoice()) return 5_000;
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
                         FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
@@ -8554,7 +8634,7 @@ final class OpeningStory {
 
         boolean isEnding() {
             return switch (this) {
-                case BENTRY_MASK_END, BENTRY_MASK_WAIT_END, BENTRY_MASK_LATE_END, BENTRY_SEEN_LEAVE_END, BENTRY_SEEN_TAKE_END, BENTRY_SEEN_LATE_END, FINALE_CART_AID_END, FINALE_CART_TRACE_END, FINALE_CART_LATE_END, FINALE_NOTE_AID_END, FINALE_NOTE_TRACE_END, FINALE_NOTE_LATE_END, FINALE_OFFICE_AID_END, FINALE_OFFICE_TRACE_END, FINALE_OFFICE_LATE_END, FINALE_ELDER_AID_END, FINALE_ELDER_TRACE_END, FINALE_ELDER_LATE_END, FINALE_GATE_AID_END, FINALE_GATE_TRACE_END, FINALE_GATE_LATE_END -> true;
+                case BWATCH_MASK_TRACE_END, BWATCH_MASK_STAY_END, BWATCH_MASK_LATE_END, BWATCH_SEEN_JOIN_END, BWATCH_SEEN_STAY_END, BWATCH_SEEN_LATE_END, FINALE_CART_AID_END, FINALE_CART_TRACE_END, FINALE_CART_LATE_END, FINALE_NOTE_AID_END, FINALE_NOTE_TRACE_END, FINALE_NOTE_LATE_END, FINALE_OFFICE_AID_END, FINALE_OFFICE_TRACE_END, FINALE_OFFICE_LATE_END, FINALE_ELDER_AID_END, FINALE_ELDER_TRACE_END, FINALE_ELDER_LATE_END, FINALE_GATE_AID_END, FINALE_GATE_TRACE_END, FINALE_GATE_LATE_END -> true;
                 case THREAD_UP, THREAD_BLOCK, BEACON_EXPOSED, BEACON_HILL, REPORT_GO, CHASE_SIGNAL,
                         DIVE_FAR, DIVE_CHASE, SHED_WATCH, SHED_LOST, SKIFF_FLOOD, WORK_ANGRY,
                         RUSE_GUARD, LOOP_LAND, LOOP_SPLIT, LOOP_WAIT, LOOP_BLOCK, LOOP_LOCATION,
@@ -8577,10 +8657,17 @@ final class OpeningStory {
         }
 
         boolean isGuardChapter() {
-            return this == MASK_END || this == SEEN_END || isBetween(BENTRY_MASK_OPEN, BENTRY_SEEN_LATE_END);
+            return this == MASK_END || this == SEEN_END || isBetween(BENTRY_MASK_OPEN, BWATCH_SEEN_LATE_END);
         }
         boolean isEntranceScene() { return isBetween(BENTRY_MASK_OPEN, BENTRY_SEEN_LATE_END); }
         boolean isEntranceChoice() { return this == BENTRY_MASK_PICK || this == BENTRY_SEEN_PICK; }
+        boolean isGuardEntranceEnd() { return switch(this) {
+            case BENTRY_MASK_END, BENTRY_MASK_WAIT_END, BENTRY_MASK_LATE_END,
+                    BENTRY_SEEN_LEAVE_END, BENTRY_SEEN_TAKE_END, BENTRY_SEEN_LATE_END -> true;
+            default -> false;
+        }; }
+        boolean isGuardWatchScene() { return isBetween(BWATCH_MASK_POCKET, BWATCH_SEEN_LATE_END); }
+        boolean isGuardWatchChoice() { return this == BWATCH_MASK_PICK || this == BWATCH_SEEN_PICK; }
 
         boolean isScene26End() {
             return this == ROAD_FOLLOW_END || this == ROAD_LISTEN_END || this == ROAD_MISSED_END;
@@ -11192,6 +11279,45 @@ final class OpeningStory {
         }
     }
 
+    private enum ChapterThreeBWatch {
+        BWATCH_MASK_POCKET(Cut.BWATCH_MASK_POCKET, "남자가 작은 복제 열쇠를 품 안에 넣었다. 가림막 너머에서는 더 이상 말소리가 들리지 않았다. 남자가 탁자 위 등불을 챙기자 민우도 그를 따라 들어왔던 문 쪽으로 향했다."),
+        BWATCH_MASK_OUTSIDE(Cut.BWATCH_MASK_EXIT, "문밖에서 기다리던 민우 앞에 등불 든 남자가 다시 나타났다. 남자는 문을 닫은 뒤 계단 아래를 가리켰다. 방 안에서 열쇠를 어떻게 했는지는 확인하지 못했다."),
+        BWATCH_MASK_DOWN(Cut.BWATCH_MASK_EXIT, "남자는 민우를 데리고 닫힌 문 앞의 돌계단을 내려갔다."),
+        BWATCH_MASK_JUNCTION(Cut.BWATCH_MASK_JUNCTION, "계단을 내려가 통로를 조금 더 걸으니 벽을 사이에 두고 왼쪽과 오른쪽으로 길이 갈렸다. 맞은편 벽에는 나무 벤치 하나가 놓여 있었다."),
+        BWATCH_MASK_INSTRUCT(Cut.BWATCH_MASK_JUNCTION, Speaker.MESSENGER, Expression.NEUTRAL, "여기서 기다려. 내가 돌아오기 전까지 딴 데 가지 말고."),
+        BWATCH_MASK_PICK(Cut.BWATCH_MASK_JUNCTION, "남자가 왼쪽 통로로 향했다. 오른쪽에서는 경비대원 두 명이 다가오고 있었다. 남자를 몰래 따라가면 어느 방에 들어가는지 확인할 수 있지만 자리를 비웠다는 사실이 들킬 수 있다. 벤치에 남으면 대원들의 말을 들을 기회는 있지만 남자의 행방은 놓치게 된다."),
+        BWATCH_MASK_TRACE(Cut.BWATCH_MASK_TRACE, "민우는 남자가 모퉁이를 돌아갈 때까지 기다렸다가 왼쪽 통로로 들어섰다. 기둥 뒤에서 몸을 숨기고 남자의 앞쪽을 살폈다."),
+        BWATCH_MASK_TRACE_DOOR(Cut.BWATCH_MASK_TRACE, "남자가 복도 끝 오른편 방문 앞에서 멈췄다. 문을 지키던 경비대원 한 명이 그를 보고 문을 열어 주었다."),
+        BWATCH_MASK_TRACE_END(Cut.BWATCH_MASK_TRACE, "민우는 남자가 그 방문으로 들어가는 것을 확인했다. 방 안에 무엇이 있는지는 아직 보지 못했다. 경비가 문밖에 남아 있어 기둥 뒤에서 기다렸다."),
+        BWATCH_MASK_STAY(Cut.BWATCH_MASK_STAY, "민우는 나무 벤치에 앉아 고개를 숙였다. 오른쪽 통로에서 나온 두 경비대원이 계단 쪽으로 걸어오며 이야기를 나눴다."),
+        BWATCH_MASK_GUARDS_INFO(Cut.BWATCH_MASK_STAY, Speaker.LEFT_GUARD, Expression.NEUTRAL, "새 교대 명단은 어디서 받아?"),
+        BWATCH_MASK_GUARDS_REPLY(Cut.BWATCH_MASK_STAY, Speaker.RIGHT_GUARD, Expression.NEUTRAL, "아래쪽 방에서 받으면 돼. 올라가기 전에 들러."),
+        BWATCH_MASK_STAY_END(Cut.BWATCH_MASK_STAY, "두 대원은 벤치 앞을 지나 계단 쪽으로 걸어갔다. 민우는 교대 명단을 받는 방이 아래쪽에 있다는 것을 알았다. 등불 든 남자는 이미 시야에서 사라졌다."),
+        BWATCH_MASK_LATE(Cut.BWATCH_MASK_STOP, "민우가 망설이는 사이 왼쪽 통로의 남자는 사라졌다. 오른쪽에서 온 대원 한 명이 벤치 앞에 멈춰 섰다."),
+        BWATCH_MASK_LATE_ASK(Cut.BWATCH_MASK_STOP, Speaker.WATCHMAN, Expression.TENSE, "너, 여기서 뭐 하는 거지?"),
+        BWATCH_MASK_LATE_END(Cut.BWATCH_MASK_STOP, "민우는 대원이 자신을 빤히 보고 있는 것을 느꼈다. 아직 정체가 드러난 것은 아니지만 대답을 해야 한다."),
+        BWATCH_SEEN_ARRIVE(Cut.BWATCH_SEEN_OPEN, "세 사람은 왔던 통로를 되짚어 계단 아래의 큰 문에 이르렀다. 뒤쪽에서는 여전히 발소리가 들렸다."),
+        BWATCH_SEEN_GATE(Cut.BWATCH_SEEN_OPEN, "조금 전 형서가 문을 받쳐 둔 나무토막이 그대로 있었다. 문 아래로 몸을 숙이면 계단 쪽으로 되돌아갈 수 있었다."),
+        BWATCH_SEEN_COMMAND(Cut.BWATCH_SEEN_OPEN, Speaker.HYEONGSEO, Expression.TENSE, "서진아, 너부터 건너. 민우야, 아이를 데리고 먼저 가도 돼. 나는 뒤에서 따라갈게."),
+        BWATCH_SEEN_PICK(Cut.BWATCH_SEEN_OPEN, "서진은 먼저 문을 지나야 한다. 민우도 곧바로 따라가면 아이와 함께 계단 쪽으로 움직일 수 있지만 형서 혼자 뒤에 남는다. 서진만 보내고 형서 곁에 남으면 대장을 혼자 두지 않아도 되지만 아이는 저쪽에서 기다려야 하고 추격자와의 거리도 줄어든다."),
+        BWATCH_SEEN_SEND(Cut.BWATCH_SEEN_OPEN_PASS, "민우는 서진에게 먼저 문 아래를 지나가라고 했다. 서진은 몸을 깊이 숙여 반대편으로 넘어가기 시작했다."),
+        BWATCH_SEEN_SEND_REPLY(Cut.BWATCH_SEEN_OPEN_PASS, Speaker.HYEONGSEO, Expression.TENSE, "그래, 민우도 어서 따라가!"),
+        BWATCH_SEEN_JOIN(Cut.BWATCH_SEEN_OPEN_PAIR, "서진이 문을 완전히 지난 뒤 민우도 몸을 숙여 문 아래를 통과했다. 두 아이가 계단 쪽 바닥에서 형서를 향해 돌아봤다."),
+        BWATCH_SEEN_JOIN_END(Cut.BWATCH_SEEN_OPEN_PAIR, "형서는 아직 문 건너 대장간 쪽 통로에 남아 있었다. 두 아이는 계단 아래에서 그녀가 따라오기를 기다렸다. 아직 지상에 도착하지 않았다."),
+        BWATCH_SEEN_CHILD_ONLY(Cut.BWATCH_SEEN_OPEN_PASS, "서진이 먼저 몸을 숙여 문 아래를 통과하기 시작했다. 민우는 바로 뒤따르지 않고 문 곁에서 기다렸다."),
+        BWATCH_SEEN_STAY(Cut.BWATCH_SEEN_OPEN_STAY, Speaker.MINU, Expression.TENSE, "서진아, 계단 아래에서 잠깐만 기다려. 대장님, 저도 남을게요."),
+        BWATCH_SEEN_STAY_END(Cut.BWATCH_SEEN_OPEN_STAY, "형서와 민우는 문을 넘지 않았다. 서진은 반대편 계단 아래에서 기다렸다. 대장간 쪽 통로의 발소리가 가까워졌다."),
+        BWATCH_SEEN_TIMEOUT(Cut.BWATCH_SEEN_OPEN, Speaker.HYEONGSEO, Expression.ANGRY, "민우야, 서둘러! 아이부터 데리고 건너!"),
+        BWATCH_SEEN_LATE_PASS(Cut.BWATCH_SEEN_OPEN_PASS, "민우가 뒤늦게 서진을 문 아래로 보냈다. 아이가 먼저 몸을 숙여 지나가는 동안 민우는 길이 비기를 기다렸다."),
+        BWATCH_SEEN_LATE_END(Cut.BWATCH_SEEN_OPEN_PAIR, "민우도 문을 완전히 통과했다. 두 아이는 계단 아래에서 멈췄고 형서는 아직 반대편에 있다. 망설인 사이 뒤에서 들리던 발소리가 더 가까워졌다.");
+        final Cut cut; final Speaker speaker; final Expression expression; final String dialogue;
+        ChapterThreeBWatch(Cut cut, String dialogue) { this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue); }
+        ChapterThreeBWatch(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+            this.cut=cut; this.speaker=speaker; this.expression=expression; this.dialogue=dialogue;
+        }
+    }
+
+    GuardWatchChoice guardWatchChoice = GuardWatchChoice.UNRECORDED;
     EntranceChoice entranceChoice = EntranceChoice.UNRECORDED;
     HoldChoice holdChoice = HoldChoice.UNRECORDED;
     CargoChoice cargoChoice = CargoChoice.UNRECORDED;
@@ -11375,7 +11501,8 @@ final class OpeningStory {
     }
 
     // Playtest shortcut replays an actual 2A route instead of fabricating a save.
-    void previewRoad(boolean collectKey) {
+    void previewRoad(boolean collectKey) { previewRoad(collectKey,true); }
+    private void previewRoad(boolean collectKey, boolean liftOpen) {
         restart();
         for (int i = 0; i < 5000 && beat != Beat.ROAD_HALT; i++) {
             Beat current = beat;
@@ -11408,7 +11535,7 @@ final class OpeningStory {
                 case CELLAR_CHOICE -> chooseCellar(collectKey ? CellarChoice.CLOTH : CellarChoice.FOLLOW);
                 case EXIT_CHOICE -> chooseExit(ExitChoice.CART);
                 default -> {
-                    if (current.action() != null) finishAction(current, true);
+                    if (current.action() != null) finishAction(current, (current != Beat.LIFT_TEST && current != Beat.LIFT_SORE) || liftOpen);
                     else beat = current.next(this);
                 }
             }
@@ -11418,9 +11545,10 @@ final class OpeningStory {
     }
 
     // Replay the same actual 2A story, then choose the alternative 3B route.
-    void previewEntrance(boolean collectKey, ExitChoice route) {
+    void previewEntrance(boolean collectKey, ExitChoice route) { previewEntrance(collectKey,route,true); }
+    private void previewEntrance(boolean collectKey, ExitChoice route, boolean liftOpen) {
         if (route != ExitChoice.DISGUISE && route != ExitChoice.TIMEOUT) throw new IllegalArgumentException();
-        previewRoad(collectKey);
+        previewRoad(collectKey,liftOpen);
         if (!rewindChoice() || beat != Beat.EXIT_CHOICE) throw new IllegalStateException("Missing 2A choice");
         chooseExit(route);
         for (int i=0; i<100 && !beat.isEntranceScene(); i++) {
@@ -11428,6 +11556,17 @@ final class OpeningStory {
             if (beat==prior) throw new IllegalStateException("3B preview stuck "+beat);
         }
         if (!beat.isEntranceScene()) throw new IllegalStateException("3B preview missed route");
+    }
+
+    // Replay from a real 2A start and apply the entrance decision.
+    void previewGuardWatch(boolean collectKey, ExitChoice route, EntranceChoice entry, boolean liftOpen) {
+        previewEntrance(collectKey,route,liftOpen);
+        for (int i=0; i<100 && !beat.isGuardWatchScene(); i++) {
+            Beat prior=beat;
+            if (beat.isEntranceChoice()) chooseEntrance(entry); else beat=beat.next(this);
+            if (beat==prior) throw new IllegalStateException("3B watch preview stuck "+beat);
+        }
+        if (!beat.isGuardWatchScene() || entranceChoice!=entry) throw new IllegalStateException("3B watch preview missed route");
     }
 
     // Replay the actual scene 26 track for each 27 shortcut; no invented knowledge.
@@ -11795,19 +11934,60 @@ final class OpeningStory {
     }
     boolean receivedArmoryOrder() {
         return exitChoice==ExitChoice.DISGUISE && entranceChoice==EntranceChoice.ADVANCE
-                && beat.isBetween(Beat.BENTRY_MASK_ORDER, Beat.BENTRY_MASK_END);
+                && (beat.isBetween(Beat.BENTRY_MASK_ORDER, Beat.BENTRY_MASK_END) || beat.isGuardWatchScene());
     }
     boolean overheardShiftFragment() {
         return exitChoice==ExitChoice.DISGUISE && entranceChoice==EntranceChoice.CAUTION
-                && beat.isBetween(Beat.BENTRY_MASK_FRAGMENT, Beat.BENTRY_MASK_WAIT_END);
+                && (beat.isBetween(Beat.BENTRY_MASK_FRAGMENT, Beat.BENTRY_MASK_WAIT_END) || beat.isGuardWatchScene());
     }
     boolean recoveredArmoryCopy() {
         return exitChoice==ExitChoice.TIMEOUT && entranceChoice==EntranceChoice.CAUTION
-                && beat.isBetween(Beat.BENTRY_SEEN_CARRY, Beat.BENTRY_SEEN_TAKE_END);
+                && (beat.isBetween(Beat.BENTRY_SEEN_CARRY, Beat.BENTRY_SEEN_TAKE_END) || beat.isGuardWatchScene());
     }
     boolean entryDelayed() {
         return entranceChoice==EntranceChoice.TIMEOUT
                 || (exitChoice==ExitChoice.TIMEOUT && entranceChoice==EntranceChoice.CAUTION);
+    }
+
+    Beat guardWatchPrompt() {
+        return switch(exitChoice) {
+            case DISGUISE -> Beat.BWATCH_MASK_PICK;
+            case TIMEOUT -> Beat.BWATCH_SEEN_PICK;
+            default -> throw new IllegalStateException("Not on chapter 3B");
+        };
+    }
+    void chooseGuardWatch(GuardWatchChoice choice) {
+        if (!beat.isGuardWatchChoice() || entranceChoice==EntranceChoice.UNRECORDED
+                || guardWatchChoice!=GuardWatchChoice.UNRECORDED || choice==GuardWatchChoice.UNRECORDED
+                || beat!=guardWatchPrompt()) return;
+        guardWatchChoice=choice; beat=choice.resultFor(this);
+    }
+    boolean knowsMessengerRoom() {
+        return exitChoice==ExitChoice.DISGUISE && guardWatchChoice==GuardWatchChoice.ADVANCE
+                && beat.isBetween(Beat.BWATCH_MASK_TRACE_DOOR,Beat.BWATCH_MASK_TRACE_END);
+    }
+    boolean heardShiftRoster() {
+        return exitChoice==ExitChoice.DISGUISE && guardWatchChoice==GuardWatchChoice.CAUTION
+                && beat.isBetween(Beat.BWATCH_MASK_GUARDS_REPLY,Beat.BWATCH_MASK_STAY_END);
+    }
+    boolean stoppedByGuard() {
+        return exitChoice==ExitChoice.DISGUISE && guardWatchChoice==GuardWatchChoice.TIMEOUT
+                && beat.isBetween(Beat.BWATCH_MASK_LATE,Beat.BWATCH_MASK_LATE_END);
+    }
+    boolean seojinBeyondGate() {
+        return exitChoice==ExitChoice.TIMEOUT && switch(guardWatchChoice) {
+            case ADVANCE -> beat.isBetween(Beat.BWATCH_SEEN_JOIN,Beat.BWATCH_SEEN_JOIN_END);
+            case CAUTION -> beat.isBetween(Beat.BWATCH_SEEN_STAY,Beat.BWATCH_SEEN_STAY_END);
+            case TIMEOUT -> beat==Beat.BWATCH_SEEN_LATE_END;
+            default -> false;
+        };
+    }
+    boolean minuBeyondGate() {
+        return exitChoice==ExitChoice.TIMEOUT && switch(guardWatchChoice) {
+            case ADVANCE -> beat.isBetween(Beat.BWATCH_SEEN_JOIN,Beat.BWATCH_SEEN_JOIN_END);
+            case TIMEOUT -> beat==Beat.BWATCH_SEEN_LATE_END;
+            default -> false;
+        };
     }
 
     Beat finalePrompt() {
@@ -12178,6 +12358,14 @@ final class OpeningStory {
     }
 
     Cut currentCut() {
+        if (beat.isGuardWatchScene() && exitChoice==ExitChoice.TIMEOUT && liftOutcome==LiftOutcome.BROKEN)
+            return switch(beat.cut) {
+                case BWATCH_SEEN_OPEN -> Cut.BWATCH_SEEN_BROKEN;
+                case BWATCH_SEEN_OPEN_PASS -> Cut.BWATCH_SEEN_BROKEN_PASS;
+                case BWATCH_SEEN_OPEN_PAIR -> Cut.BWATCH_SEEN_BROKEN_PAIR;
+                case BWATCH_SEEN_OPEN_STAY -> Cut.BWATCH_SEEN_BROKEN_STAY;
+                default -> beat.cut;
+            };
         if (beat == Beat.CROSS_IN_KEEPER) return hasWoodPass() ? Cut.TRUST_TAG_ONE : Cut.TRUST_TAG_EMPTY;
         if (beat.isBetween(Beat.HOMECOMING_RAGE, Beat.HOMECOMING_LUCK)
                 && struggleOutcome == StruggleOutcome.HELD) {
@@ -12314,6 +12502,27 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            case BWATCH_SEEN_ARRIVE -> entryDelayed()
+                    ? "세 사람은 왔던 통로를 되짚어 계단 아래의 큰 문에 이르렀다. 이미 멀지 않은 곳에서 추격자의 발소리가 들렸다."
+                    : beat.dialogue;
+            case BWATCH_SEEN_GATE -> liftOutcome==LiftOutcome.BROKEN
+                    ? "아까 문 아래의 썩은 널빤지를 뜯어낸 틈이 그대로 남아 있었다. 한 사람씩 엎드려 기어가야 계단 쪽으로 돌아갈 수 있다."
+                    : beat.dialogue;
+            case BWATCH_SEEN_SEND -> liftOutcome==LiftOutcome.BROKEN
+                    ? "민우는 서진에게 먼저 문 아래 틈으로 기어가라고 했다. 서진이 엎드려 좁은 틈을 통과하기 시작했다."
+                    : beat.dialogue;
+            case BWATCH_SEEN_CHILD_ONLY -> liftOutcome==LiftOutcome.BROKEN
+                    ? "서진이 먼저 엎드려 문 아래 틈을 통과하기 시작했다. 민우는 바로 뒤따르지 않고 문 곁에서 기다렸다."
+                    : beat.dialogue;
+            case BWATCH_SEEN_JOIN -> liftOutcome==LiftOutcome.BROKEN
+                    ? "서진이 틈을 완전히 통과한 뒤 민우도 엎드려 기어 나갔다. 두 아이는 계단 쪽 바닥에서 형서를 향해 돌아봤다."
+                    : beat.dialogue;
+            case BWATCH_SEEN_LATE_PASS -> liftOutcome==LiftOutcome.BROKEN
+                    ? "민우가 뒤늦게 서진을 문 아래 틈으로 보냈다. 서진이 먼저 기어가는 동안 민우는 길이 비기를 기다렸다."
+                    : beat.dialogue;
+            case BWATCH_MASK_INSTRUCT -> entranceChoice==EntranceChoice.CAUTION
+                    ? "물은 나중에. 여기서 기다려. 내가 돌아오기 전까지 딴 데 가지 말고."
+                    : beat.dialogue;
             case LIFT_HURT -> struggleOutcome == StruggleOutcome.HELD ? "괜찮아? 아까 다친 손목이 더 아프진 않아?" : beat.dialogue;
             case DEPART_CART_PICK -> passageCompanion() ? "수레꾼은 오른쪽 문으로, 등불 든 남자는 왼쪽 초소로 향한다. 도식은 이곳에서 붙잡혀 있었으니 따로 움직이다 들키면 위험하다. 두 사람은 한쪽만 함께 따라가기로 했다." : beat.dialogue;
             case FINALE_CART_PICK -> passageCompanion() ? "두 사람이 문 안으로 들어가려 한다. 도식까지 혼자 경비에게 보내기는 위험하다. 함께 왼쪽 초소에 알리면 추적할 기회를 놓치고, 직접 쫓으면 경비의 도움을 기대하기 어렵다." : beat.dialogue;
@@ -12773,6 +12982,7 @@ final class OpeningStory {
             };
         }
         if (riverChoice != RiverChoice.UNRECORDED) return Beat.RIVER_CHOICE;
+        if (guardWatchChoice != GuardWatchChoice.UNRECORDED) return guardWatchPrompt();
         if (entranceChoice != EntranceChoice.UNRECORDED) return entrancePrompt();
         if (finaleChoice != FinaleChoice.UNRECORDED) return finalePrompt();
         if (departChoice != DepartChoice.UNRECORDED) return departPrompt();
@@ -12816,6 +13026,7 @@ final class OpeningStory {
     boolean rewindChoice() {
         Beat target = previousChoice();
         if (target == null) return false;
+        if (target.isGuardWatchChoice()) { guardWatchChoice = GuardWatchChoice.UNRECORDED; beat = target; return true; }
         if (target.isEntranceChoice()) { entranceChoice = EntranceChoice.UNRECORDED; beat = target; return true; }
         if (target.isFinaleChoice()) { finaleChoice = FinaleChoice.UNRECORDED; beat = target; return true; }
         if (target.isDepartChoice()) { departChoice = DepartChoice.UNRECORDED; beat = target; return true; }
@@ -12978,6 +13189,7 @@ final class OpeningStory {
         departChoice = DepartChoice.UNRECORDED;
         finaleChoice = FinaleChoice.UNRECORDED;
         entranceChoice = EntranceChoice.UNRECORDED;
+        guardWatchChoice = GuardWatchChoice.UNRECORDED;
         crossedUnseen = false;
     }
 }

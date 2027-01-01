@@ -42,7 +42,7 @@ final class EntranceTest {
                     && restored.overheardShiftFragment()==s.overheardShiftFragment()
                     && restored.entryDelayed()==s.entryDelayed();
                 restores++;
-                if (b.isEnding()) break;
+                if (b.isGuardEntranceEnd()) break;
                 if (b==prompt) {
                     assert EntranceChoice.ADVANCE.labelFor(s)!=null && EntranceChoice.CAUTION.labelFor(s)!=null;
                     s.chooseEntrance(answer); s.chooseEntrance(EntranceChoice.TIMEOUT);
@@ -61,7 +61,8 @@ final class EntranceTest {
             assert s.overheardShiftFragment()==(disguised && answer==EntranceChoice.CAUTION);
             assert s.recoveredArmoryCopy()==(!disguised && answer==EntranceChoice.CAUTION);
             assert s.entryDelayed()==(answer==EntranceChoice.TIMEOUT || (!disguised && answer==EntranceChoice.CAUTION));
-            assert s.beat.next(s)==s.beat;
+            assert !s.beat.isEnding() && s.beat.next(s).isGuardWatchScene();
+            GuardWatchTest.from(s);
             OpeningStory redo=OpeningRoutesTest.resume(s);
             assert redo.previousChoice()==prompt && redo.rewindChoice() && redo.beat==prompt;
             assert redo.entranceChoice==EntranceChoice.UNRECORDED && redo.exitChoice==old.exitChoice;
@@ -83,6 +84,7 @@ final class EntranceTest {
             assert s.beat==(route==ExitChoice.DISGUISE?BENTRY_MASK_OPEN:BENTRY_SEEN_STAND);
             assert s.cellarChoice==(key?CellarChoice.CLOTH:CellarChoice.FOLLOW) && s.exitChoice==route;
         }
+        GuardWatchTest.verify();
         System.out.printf("PASS 26-B: %d actual 2A histories, %d results, %d restores, %d beats; branch knowledge and rewind%n",starts,results,restores,visited.size());
     }
 }
