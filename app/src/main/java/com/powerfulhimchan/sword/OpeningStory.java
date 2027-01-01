@@ -1545,7 +1545,7 @@ final class OpeningStory {
         DEPART_NOTE_ASK("depart-note-ask.webp", "가게 처마 아래에서 이야기하는 상인"),
         DEPART_NOTE_FOLLOW("depart-note-follow.webp", "큰길 끝 마당 입구로 향하는 푸른 옷 남자"),
         DEPART_NOTE_EMPTY("depart-note-empty.webp", "상인도 푸른 옷 남자도 보이지 않는 길"),
-        DEPART_OFFICE_FORK("depart-office-fork.webp", "바깥까지 이어지는 계단과 왼쪽 통로"),
+        DEPART_OFFICE_FORK("depart-office-fork.webp", "평평한 계단 앞 공간에서 직각으로 갈라지는 왼쪽 통로와 바깥 출구"),
         DEPART_OFFICE_UP("depart-office-up.webp", "계단 위의 열린 바깥 출구와 마당"),
         DEPART_OFFICE_SIDE("depart-office-side.webp", "계단 옆 통로 끝 열려 있는 작은 방"),
         DEPART_OFFICE_SHUT("depart-office-shut.webp", "계단 위 닫힌 문과 왼쪽 통로"),
@@ -10828,11 +10828,11 @@ final class OpeningStory {
         DEPART_OFFICE_FOLLOW(Cut.TRANSFER_OFFICE_STAIR, "민우는 계단 아래에서 상자를 든 일꾼이 올라가는 모습을 지켜보았다. 계단 위로 바깥의 푸른 빛이 보였다."),
         DEPART_OFFICE_READ(Cut.TRANSFER_OFFICE_RECORD, "민우는 기록방 밖으로 물러나 오른쪽 작업 통로를 따라 조심히 걸었다. 앞쪽에서 상자를 든 일꾼이 계단을 오르는 모습이 새로 보였다."),
         DEPART_OFFICE_LATE(Cut.TRANSFER_OFFICE_CLOSED, "문이 닫힌 기록방 앞을 피해 민우는 기둥 뒤에서 통로 안쪽으로 걸었다. 상자를 든 일꾼이 앞쪽 계단을 오르는 모습이 다시 눈에 들어왔다."),
-        DEPART_OFFICE_MEET(Cut.DEPART_OFFICE_FORK, "계단 아래에서 한 걸음 물러서자 위쪽 출구와 계단 왼편으로 이어지는 별도의 통로가 함께 보였다. 그쪽에서 누군가 낮게 말하는 소리가 났다. “여기서 기다리십시오. 곧 부르러 옵니다.”"),
+        DEPART_OFFICE_MEET(Cut.DEPART_OFFICE_FORK, "민우는 계단 앞의 넓고 평평한 공간까지 몇 걸음 물러섰다. 정면은 바깥으로 올라가는 돌계단이었고, 계단에 이르기 전 왼쪽 벽에는 직각으로 꺾이는 별도의 통로가 있었다. 그쪽에서 누군가 낮게 말하는 소리가 났다. “여기서 기다리십시오. 곧 부르러 옵니다.”"),
         DEPART_OFFICE_PICK(Cut.DEPART_OFFICE_FORK, "계단 위가 닫히기 전에 올라가면 새로운 출구를 확인할 수 있다. 옆 통로로 가면 목소리의 주인을 확인할 기회가 있지만 바깥으로 나가는 문이 닫힐 수 있다."),
         DEPART_OFFICE_UP(Cut.DEPART_OFFICE_UP, "민우는 일꾼이 사라진 뒤 돌계단을 조심스럽게 올라갔다. 위쪽 열린 문 너머로 빗속 마당이 보였다."),
         DEPART_OFFICE_UP_END(Cut.DEPART_OFFICE_UP, "민우는 문턱까지 몇 계단을 남겨 두고 멈췄다. 밖으로 나갈 수 있는 길과 마당을 확인했다. 아직 마당으로 들어가거나 목소리의 주인을 알아낸 것은 아니다."),
-        DEPART_OFFICE_SIDE(Cut.DEPART_OFFICE_SIDE, "민우는 계단을 오르지 않고 왼쪽 통로로 들어갔다. 끝쪽으로 열린 방과 탁자가 보였다. 목소리는 그 너머에서 들린 듯했다."),
+        DEPART_OFFICE_SIDE(Cut.DEPART_OFFICE_SIDE, "민우는 계단을 오르지 않고 평평한 공간에서 왼쪽으로 돌았다. 통로를 따라 걸으니 끝쪽의 열린 방과 탁자가 보였다. 목소리는 그 너머에서 들린 듯했다."),
         DEPART_OFFICE_SIDE_END(Cut.DEPART_OFFICE_SIDE, "민우는 방 안쪽을 살피기 위해 입구 가까이에서 멈췄다. 목소리의 주인은 아직 보이지 않았다. 계단 위 마당이 어떤 곳인지는 직접 확인하지 못했다."),
         DEPART_OFFICE_LATE_END(Cut.DEPART_OFFICE_SHUT, "일꾼이 올라간 뒤 계단 위 문이 닫혔다. 옆 통로의 말소리도 사라졌다. 민우는 아래에 남았다."),
         DEPART_ELDER_START(Cut.DEPART_ESCORT_ELDER, "창고 안에서 노인의 숨이 조금 고르게 돌아왔다. 멀리 큰 문 쪽에서 문이 닫히는 소리가 들렸다. 민우는 낮은 목소리로 어떻게 여기 오게 됐는지 물었다."),
@@ -11895,7 +11895,7 @@ final class OpeningStory {
             case DEPART_OFFICE_READ -> passageCompanion() ? "민우와 도식은 기록방 밖으로 물러나 통로를 따라 걸었다. 앞쪽에 상자를 든 일꾼과 계단이 보였다." : beat.dialogue;
             case DEPART_OFFICE_LATE -> passageCompanion() ? "민우와 도식은 닫힌 방을 피해 기둥 뒤에서 통로 안쪽으로 걸었다. 앞쪽에 상자를 든 일꾼과 계단이 보였다." : beat.dialogue;
             case DEPART_OFFICE_UP -> passageCompanion() ? "민우와 도식은 일꾼이 사라진 뒤 계단을 올라갔다. 열린 문 너머로 빗속 마당이 보였다." : beat.dialogue;
-            case DEPART_OFFICE_SIDE -> passageCompanion() ? "민우와 도식은 계단 대신 왼쪽 통로로 들어갔다. 열린 방과 탁자가 보였다." : beat.dialogue;
+            case DEPART_OFFICE_SIDE -> passageCompanion() ? "민우와 도식은 계단 앞 평평한 공간에서 왼쪽으로 돌아 통로를 따라 걸었다. 끝쪽의 열린 방과 탁자가 보였다." : beat.dialogue;
             case DEPART_OFFICE_LATE_END -> passageCompanion() ? "일꾼이 올라간 뒤 계단 위 문이 닫혔다. 옆 통로의 말소리도 사라졌다. 민우와 도식은 아래에 남았다." : beat.dialogue;
             case DEPART_ELDER_MOVE -> passageCompanion() ? "민우와 도식은 복도가 비어 있는 것을 확인한 뒤 노인이 일어설 수 있도록 양쪽에서 팔을 받쳤다." : beat.dialogue;
             case DEPART_ELDER_LATE_END -> passageCompanion() ? "복도에서 발소리가 들렸다. 민우와 도식은 노인 곁에 몸을 낮춘 채 기다렸다." : beat.dialogue;
