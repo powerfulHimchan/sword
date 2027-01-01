@@ -57,6 +57,9 @@ final class FinaleTest {
                 if(b==FINALE_ELDER_MEET || b==FINALE_ELDER_TELL || b==FINALE_ELDER_OFFER) assert s.shelteredOlderMan();
                 if(b==FINALE_GATE_MEET || b==FINALE_GATE_TELL) assert !s.shelteredOlderMan();
                 if(b==FINALE_OFFICE_AID || b==FINALE_OFFICE_AID_REPLY) assert s.currentCut()==Cut.FINALE_OFFICE_TALK;
+                if(b==FINALE_ELDER_MOVE) assert s.currentCut()==Cut.DEPART_ESCORT_ELDER && s.movingElder();
+                if(b==FINALE_GATE_TRACE_END) assert s.currentCut()==Cut.ESCORT_GATE_INSIDE && s.enteredFinaleGate();
+
                 assert s.chapterFourPath()==(s.finaleChoice==FinaleChoice.UNRECORDED?ChapterFourPath.UNDECIDED:s.finaleChoice==FinaleChoice.TRACE?ChapterFourPath.TRACE:ChapterFourPath.RESCUE);
                 OpeningStory copy=OpeningRoutesTest.resume(s);
                 assert copy.beat==b && copy.finaleChoice==s.finaleChoice && copy.dialogue().equals(line) && copy.currentCut()==s.currentCut();

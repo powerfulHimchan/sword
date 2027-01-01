@@ -1605,7 +1605,11 @@ final class OpeningStory {
         FINALE_GATE_MEET("finale-gate-meet.webp", "큰 문을 통해 혼자 나온 갈색빛 옷 남자"),
         FINALE_GATE_TALK("finale-gate-talk.webp", "기둥 옆에서 속삭이는 갈색빛 옷 남자"),
         FINALE_GATE_AID("finale-gate-aid.webp", "아래로 되돌아가는 통로를 걷는 갈색빛 옷 남자"),
-        FINALE_GATE_TRACE("finale-gate-trace.webp", "큰 문 안쪽으로 이어지는 지하 통로");
+        FINALE_GATE_TRACE("finale-gate-trace.webp", "큰 문 안쪽으로 이어지는 지하 통로"),
+        SIGNAL_HEEL_STONE("signal-heel-stone.webp", "젖은 돌바닥에 묻은 뒤꿈치 오른쪽이 비어 있는 진흙 발자국"),
+        DEPART_ELDER_STANDING("depart-escort-elder-standing.webp", "작은 창고 입구의 문설주를 짚고 일어선 노인"),
+        ESCORT_GATE_INSIDE("depart-escort-inside.webp", "큰 문을 지난 뒤 바라본 비어 있는 긴 지하 통로"),
+        CELLAR_ARRIVE_PAIR("cellar-arrive-pair.webp", "민우와 형서가 두 경비 사이의 열린 대장간 문으로 들어가는 모습");
 
         final String asset;
         final String description;
@@ -3219,7 +3223,7 @@ final class OpeningStory {
                 "그런데 이쪽만 모양이 좀 이상하지 않아요?"),
         TRACK_TEST(Cut.TRACK_HEEL, "같은 발자국 찾기"),
         TRACK_FOUND(Cut.TRACK_HEEL,
-                "민우가 등불을 가까이 가져갔다. 오른발 자국의 뒤꿈치 한쪽이 삼각형 모양으로 비어 있었다."),
+                "형서가 등불을 낮추자 민우는 오른발 자국의 뒤꿈치 오른쪽이 삼각형 모양으로 비어 있는 것을 발견했다."),
         TRACK_HINT(Cut.TRACK_SEARCH,
                 "민우가 옆으로 이어진 자국을 따라가려 하자 형서가 걸음을 멈췄다."),
         TRACK_WRONG(Cut.TRACK_SEARCH, Speaker.HYEONGSEO, Expression.TENSE,
@@ -3630,8 +3634,8 @@ final class OpeningStory {
         SIGNAL_HIDE(Cut.SIGNAL_HIDE, "민우는 몸을 낮춘 채 창고 오른쪽에 쌓인 돌 뒤로 조심스럽게 이동했다."),
         SIGNAL_NEAR(Cut.SIGNAL_HIDE, Speaker.MINU, Expression.TENSE, "이쪽으로 오잖아…."),
 
-        SIGNAL_HEEL(Cut.TRACK_HEEL, "젖은 돌바닥에 찍힌 오른발 자국의 뒤꿈치 한쪽이 삼각형 모양으로 비어 있었다."),
-        SIGNAL_PRINT(Cut.TRACK_HEEL, Speaker.MINU, Expression.SURPRISED, "저 발자국…!"),
+        SIGNAL_HEEL(Cut.SIGNAL_HEEL_STONE, "젖은 돌바닥에 진흙이 묻은 오른발 자국이 남아 있었다. 뒤꿈치 오른쪽이 삼각형 모양으로 비어 있었다."),
+        SIGNAL_PRINT(Cut.SIGNAL_HEEL_STONE, Speaker.MINU, Expression.SURPRISED, "저 발자국…!"),
         SIGNAL_RECALL(Cut.TRACK_HEEL, "초소 앞에서 발견했던 발자국이 민우의 머릿속을 스쳤다."),
         SIGNAL_POST(Cut.SIGNAL_HIDE, Speaker.MINU, Expression.TENSE, "초소에 들어갔던 사람이 여기 있었어?"),
         SIGNAL_COAT(Cut.SIGNAL_STEPS, Speaker.MINU, Expression.NEUTRAL, "저 옷은 아까…."),
@@ -9435,7 +9439,7 @@ final class OpeningStory {
         HOMECOMING_REPORT(Cut.WITNESS_OUTSIDE, "대장간을 지키던 대원이 숨을 헐떡이며 초소 앞에 섰다."),
         HOMECOMING_GONE(Cut.WITNESS_OUTSIDE, Speaker.WATCHMAN, Expression.TENSE, "만복 어르신이 사라지셨습니다!"),
         HOMECOMING_DEPART(Cut.WITNESS_OUTSIDE, Speaker.HYEONGSEO, Expression.TENSE, "근처에 있는 대원들을 불러 모아. 민우야, 우린 대장간으로 가자."),
-        HOMECOMING_BOTH(Cut.CELLAR_ARRIVE, "두 사람은 대장간으로 달려가 부서진 문 안으로 들어갔다."),
+        HOMECOMING_BOTH(Cut.CELLAR_ARRIVE_PAIR, "두 사람은 대장간으로 달려가 부서진 문 안으로 들어갔다."),
         HOMECOMING_LIKE(Cut.WITNESS_HEIGHT, Speaker.MINU, Expression.SURPRISED, "그 아이가 저랑 그렇게 비슷했다고요?"),
         HOMECOMING_SAME(Cut.WITNESS_HEIGHT, Speaker.CHEOLYONG, Expression.TENSE, "그래. 처음엔 나도 너인 줄 알았으니까."),
         HOMECOMING_JAEI(Cut.CELLAR_ALERT, Speaker.JAEI, Expression.TENSE, "철용 아저씨! 민우 씨!"),
@@ -9477,7 +9481,7 @@ final class OpeningStory {
         HOMECOMING_POST(Cut.CELLAR_GREET, Speaker.MINU, Expression.TENSE, "문 앞에 경비대원이 있었잖아요."),
         HOMECOMING_ODD(Cut.CELLAR_GREET, Speaker.HYEONGSEO, Expression.TENSE, "그래서 나도 그게 이상했는데……."),
         HOMECOMING_LOOK(Cut.CELLAR_GREET, Speaker.HYEONGSEO, Expression.TENSE, "일단 들어와 봐. 네가 확인해 줘야 할 게 있어."),
-        HOMECOMING_DIRECT(Cut.CELLAR_ARRIVE, "형서와 민우는 부서진 문을 지나 대장간 안으로 들어갔다."),
+        HOMECOMING_DIRECT(Cut.CELLAR_ARRIVE_PAIR, "형서와 민우는 부서진 문을 지나 대장간 안으로 들어갔다."),
         HOMECOMING_KNOWN(Cut.CELLAR_ROOM, "대원의 말대로 쓰러진 선반 뒤 바닥에는 문이 열려 있었다. 민우와 형서는 열린 덮개 옆으로 돌아가 계단 입구에서 아래를 살폈다."),
 
         // 23. 선반 뒤의 계단
@@ -9489,7 +9493,7 @@ final class OpeningStory {
         CELLAR_ASH(Cut.CELLAR_ASH, "화덕에서 흩어진 재 위에 발자국이 겹쳐 있었다."),
         CELLAR_LOOK(Cut.CELLAR_ASH, Speaker.MINU, Expression.TENSE, "대장님, 여기 좀 보세요."),
         CELLAR_PRINT(Cut.CELLAR_ASH, Speaker.HYEONGSEO, Expression.NEUTRAL, "발자국이네."),
-        CELLAR_HEEL(Cut.CELLAR_ASH, Speaker.MINU, Expression.NEUTRAL, "이건 만복 아저씨 신발 자국이에요. 한쪽 뒤꿈치가 닳아서 제가 며칠 전에 덧대 드렸거든요."),
+        CELLAR_HEEL(Cut.CELLAR_ASH, Speaker.MINU, Expression.NEUTRAL, "만복 아저씨 신발 자국 같아요. 며칠 전에 제가 닳은 뒤꿈치에 가죽을 덧대 드렸는데, 바느질한 모양이 비슷해요."),
         CELLAR_NEXT(Cut.CELLAR_ASH, Speaker.HYEONGSEO, Expression.TENSE, "그 옆에 있는 건?"),
         CELLAR_NEW(Cut.CELLAR_ASH, Speaker.MINU, Expression.TENSE, "누구 건지는 모르겠어요. 저 문 앞에서부터 화덕 쪽으로 이어져요."),
         CELLAR_ENTER(Cut.CELLAR_ASH, Speaker.HYEONGSEO, Expression.TENSE, "누군가 저 문을 통해서 들어온 것 같아."),
@@ -9524,8 +9528,8 @@ final class OpeningStory {
         LIFT_DROP(Cut.CELLAR_GATE, "민우의 손이 미끄러졌다. 쿵! 문이 다시 바닥을 내리쳤다."),
         LIFT_SORRY(Cut.CELLAR_GATE, Speaker.MINU, Expression.TENSE, "죄송해요!"),
         LIFT_HURT(Cut.CELLAR_GATE, Speaker.HYEONGSEO, Expression.TENSE, "괜찮아. 손 다친 데는 없어?"),
-        LIFT_BOARD(Cut.CELLAR_BREAK, Speaker.MINU, Expression.NEUTRAL, "네. 그런데 저기, 문 아래쪽이 좀 썩은 것 같아요."),
-        LIFT_CRAWL(Cut.CELLAR_BREAK, "둘은 썩은 널빤지를 뜯어냈다. 한 사람이 겨우 기어갈 만한 틈이 생겼다."),
+        LIFT_BOARD(Cut.CELLAR_GATE, Speaker.MINU, Expression.NEUTRAL, "더 다친 곳은 없어요. 그런데 문 아래쪽 널빤지가 썩어서 철띠 고정 못까지 헐거워졌어요."),
+        LIFT_CRAWL(Cut.CELLAR_BREAK, "둘은 헐거운 아래 철띠를 비켜 놓고 썩은 널빤지 몇 장을 뜯어냈다. 아래쪽에 한 사람이 겨우 엎드려 지나갈 만한 틈이 생겼다."),
 
         // 24. 또 다른 민우
         HIDDEN_ROOM(Cut.CELLAR_FORGE, "통로 끝에는 오래된 모루와 화덕이 있었다. 화덕에는 불씨가 남아 있었고 작업대 위의 등불도 아직 켜져 있었다."),
@@ -10622,7 +10626,7 @@ final class OpeningStory {
         OUTLET_DOSIK_YARD(Cut.OUTLET_YARD, Speaker.DOSIK, Expression.TENSE, "밖에 나오긴 했네요. 그런데 여기가 어디인지 모르겠어요."),
         OUTLET_EXIT_END(Cut.OUTLET_YARD, Speaker.MINU, Expression.TENSE, "이 마당이 마을 어디쯤인지는 아직 모르겠어. 먼저 바깥 길을 찾아 대장님께 알려야 해."),
         OUTLET_STAY_PLAN(Cut.OUTLET_CLEAR, Speaker.MINU, Expression.TENSE, "문이 닫히면 다시 돌아오기 어려울 수도 있어. 남아 있는 사람들의 위치를 조금이라도 더 알아둬야 해."),
-        OUTLET_SEND(Cut.OUTLET_CLEAR, Speaker.MINU, Expression.TENSE, "도식 씨는 밖으로 나가 형서 대장님을 찾아 주세요. 지하 작업실에 만복 아저씨가 계신다고 전해 주세요."),
+        OUTLET_SEND(Cut.OUTLET_CLEAR, Speaker.MINU, Expression.TENSE, "도식 씨는 밖으로 나가 붉은 끈으로 머리를 묶은 형서 대장님을 찾아 주세요. 다른 대원들에게는 함부로 말하지 말고, 대장님께 지하 작업실에 만복 아저씨가 계신다고 전해 주세요."),
         OUTLET_AGREE(Cut.OUTLET_CLEAR, Speaker.DOSIK, Expression.TENSE, "알겠어요. 대장님을 찾아볼게요. 꼭 조심하세요."),
         OUTLET_DOSIK_PASS(Cut.OUTLET_DOSIK_GO, "민우가 문 앞이 빈 것을 확인하고 손짓했다. 도식은 왼쪽 문짝을 따라 마당으로 빠져나갔다. 민우는 옆 통로에 남았다."),
         OUTLET_GATE_SHUT(Cut.OUTLET_STAY, "문 앞의 남자가 돌아와 양쪽 나무문을 닫았다. 그는 오른쪽 지하 통로로 발길을 돌렸다."),
@@ -10953,7 +10957,7 @@ final class OpeningStory {
         DEPART_CART_MEET(Cut.DEPART_CART_FORK, "마당 입구에서 수레꾼과 등불 든 남자가 함께 나왔다. 두 사람은 민우가 있는 모퉁이를 지나 넓은 삼거리에 멈췄다. 빗소리 사이로 등불 든 남자의 말이 들렸다."),
         DEPART_CART_ORDER(Cut.DEPART_CART_FORK, Speaker.DEPART_LANTERN, Expression.NEUTRAL, "짐은 나중에 옮겨. 오늘 올라올 사람들을 먼저 준비해야 하니까."),
         DEPART_CART_PICK(Cut.DEPART_CART_FORK, "수레꾼은 삼거리 건너 오른쪽 문 쪽을, 등불 든 남자는 왼쪽 초소 쪽을 바라보았다. 민우는 둘 가운데 하나만 따라갈 수 있다. 누구를 준비한다는 말인지는 아직 알 수 없다."),
-        DEPART_CART_WORKER(Cut.DEPART_CART_WORKER, "민우는 빈손으로 삼거리를 건너 오른쪽 열린 문 쪽으로 향하는 수레꾼을 뒤따랐다."),
+        DEPART_CART_WORKER(Cut.DEPART_CART_WORKER, "수레를 두고 삼거리를 건너 오른쪽 열린 문 쪽으로 가는 수레꾼을 민우가 뒤따랐다."),
         DEPART_CART_WORKER_END(Cut.DEPART_CART_WORKER, "오른쪽 길의 나무문이 열려 있었다. 민우는 수레꾼이 그쪽으로 가는 것을 보고 길가에 멈췄다. 아직 문 안에 누가 있는지는 확인하지 못했다."),
         DEPART_CART_LANTERN(Cut.DEPART_CART_LANTERN, "민우는 삼거리 건너 왼쪽의 작은 길목 초소로 향하는 등불 든 남자를 따라갔다."),
         DEPART_CART_LANTERN_END(Cut.DEPART_CART_LANTERN, "남자는 초소가 보이는 쪽으로 멀어졌다. 민우는 아직 경비에게 다가가거나 남자의 목적을 확인하지 않았다."),
@@ -10961,7 +10965,7 @@ final class OpeningStory {
         DEPART_NOTE_READ(Cut.TRANSFER_NOTE_READ, "민우는 젖은 종이를 처마 밑에 그대로 두고 큰길 굽이를 따라 걸었다. 종이에 적힌 장소를 찾을 방법이 필요했다."),
         DEPART_NOTE_DOOR(Cut.TRANSFER_NOTE_DOOR, "민우는 사복 남자가 들어간 작은 문 밖에서 물러났다. 안쪽이 보이지 않아 일단 큰길을 따라 굽이 너머로 향했다."),
         DEPART_NOTE_LATE(Cut.TRANSFER_NOTE_EMPTY, "민우는 글씨가 번져 버린 종이를 두고 비어 있는 큰길을 따라 굽이 너머로 걸어갔다."),
-        DEPART_NOTE_MEET(Cut.DEPART_NOTE_WITNESS, "굽이를 돌자 처마 아래에 서 있던 상인이 가게 안쪽을 돌아보았다. 마침 짙은 푸른 옷의 남자가 그 앞을 지나 큰길 안쪽으로 빠르게 걸었다."),
+        DEPART_NOTE_MEET(Cut.DEPART_NOTE_WITNESS, "굽이를 돌자 짙은 푸른 옷의 남자가 상인 앞을 지나며 연신 뒤를 살폈다. 이 밤에 누군가를 피하는 듯한 모습에 민우는 발걸음을 늦췄다. 상인은 가게 안으로 들어갈 채비를 하고 있었다."),
         DEPART_NOTE_PICK(Cut.DEPART_NOTE_WITNESS, "상인에게 길을 물으면 주변 상황을 알아볼 수 있지만 그 사이 푸른 옷 남자를 놓친다. 푸른 옷 남자를 따라가면 어디로 향하는지 확인할 수 있지만 상인은 가게 안으로 들어가려 한다."),
         DEPART_NOTE_ASK(Cut.DEPART_NOTE_ASK, "민우는 처마 밑으로 다가가 상인에게 물었다."),
         DEPART_NOTE_QUESTION(Cut.DEPART_NOTE_ASK, Speaker.MINU, Expression.NEUTRAL, "밤중에 이쪽 길을 지나는 사람이 많았습니까?"),
@@ -10983,8 +10987,8 @@ final class OpeningStory {
         DEPART_ELDER_START(Cut.DEPART_ESCORT_ELDER, "창고 안에서 노인의 숨이 조금 고르게 돌아왔다. 멀리 큰 문 쪽에서 문이 닫히는 소리가 들렸다. 민우는 낮은 목소리로 어떻게 여기 오게 됐는지 물었다."),
         DEPART_ELDER_TELL(Cut.DEPART_ESCORT_ELDER, Speaker.DEPART_ELDER, Expression.SAD, "잡혀 온 뒤 내 이름을 물었소. 그 뒤로 자꾸 다른 이름으로 부르더군. 난 그런 사람이 아니오."),
         DEPART_ELDER_PICK(Cut.DEPART_ESCORT_ELDER, "노인은 잠깐 쉬었지만 아직 혼자 걷기 힘들어 보였다. 지금 부축해 왔던 통로 쪽으로 물러날 수도 있고, 이곳에 조금 더 숨으며 다른 사람들에 대해 물을 수도 있다. 시간이 지나면 복도에 사람이 돌아올 수 있다."),
-        DEPART_ELDER_MOVE(Cut.DEPART_ESCORT_RETREAT, "민우는 문 틈으로 복도가 비어 있는 것을 확인하고 노인에게 천천히 걸을 수 있겠는지 물었다. 노인이 고개를 끄덕이자 자리에서 일어나도록 팔을 받쳤다."),
-        DEPART_ELDER_MOVE_END(Cut.DEPART_ESCORT_RETREAT, "노인과 함께 창고 입구로 다가섰다. 이제 왔던 옆 통로로 돌아가려 한다. 노인은 여전히 부축이 필요하며 밖으로 탈출한 것은 아니다."),
+        DEPART_ELDER_MOVE(Cut.DEPART_ELDER_STANDING, "민우는 문 틈으로 복도가 비어 있는 것을 확인하고 노인의 팔을 받쳐 일으켰다. 노인은 입구까지 천천히 걸어와 문설주를 짚었다."),
+        DEPART_ELDER_MOVE_END(Cut.DEPART_ELDER_STANDING, "노인은 문설주를 짚은 채 숨을 골랐다. 민우는 곁에서 노인의 팔을 받쳐 왔던 옆 통로로 돌아갈 준비를 했다."),
         DEPART_ELDER_LISTEN(Cut.DEPART_ESCORT_ELDER, "민우는 노인 곁에 남아 아까 큰 문 너머에서 다른 사람을 본 적이 있는지 물었다."),
         DEPART_ELDER_REPLY(Cut.DEPART_ESCORT_ELDER, Speaker.DEPART_ELDER, Expression.TENSE, "문 앞에서 여러 사람의 말소리를 들었소. 안으로 들어가진 못했으니 누군지는 모르겠소."),
         DEPART_ELDER_LISTEN_END(Cut.DEPART_ESCORT_ELDER, "민우는 노인의 말을 기억했다. 창고 안에 노인과 함께 머문다. 갈색 옷 남자의 행방은 아직 확인하지 못했다."),
@@ -10994,7 +10998,7 @@ final class OpeningStory {
         DEPART_GATE_KEEPER(Cut.DEPART_ESCORT_KEEPER, "민우는 기둥 뒤로 물러나 몸을 숨겼다. 열쇠 든 남자는 열린 문을 등지고 아까 왔던 통로 쪽으로 걸어갔다. 그가 지나가자 발소리가 차츰 멀어졌다."),
         DEPART_GATE_PICK(Cut.DEPART_ESCORT_PASS, "큰 문이 잠시 열린 채 남았다. 지금 들어가면 두 남자가 향했던 통로를 확인할 수 있지만 안에서 다른 사람과 마주칠 수 있다. 왔던 길로 되돌아가면 위험을 줄일 수 있지만 문이 닫히기 전에 안쪽을 확인할 기회는 놓친다."),
         DEPART_GATE_ENTER(Cut.DEPART_ESCORT_PASS, "민우는 먼 쪽 발소리가 사라지기를 기다렸다가 열린 문으로 다가갔다. 문턱에 들어서자 나무 기둥이 이어지는 긴 통로가 나타났다."),
-        DEPART_GATE_ENTER_END(Cut.DEPART_ESCORT_PASS, "민우는 문턱을 막 넘어선 곳에서 통로를 살폈다. 두 남자나 최종 행선지는 아직 보이지 않는다."),
+        DEPART_GATE_ENTER_END(Cut.ESCORT_GATE_INSIDE, "민우는 문턱을 막 넘어선 곳에서 통로를 살폈다. 등불 너머로 길이 이어졌지만 두 남자의 모습은 보이지 않았다."),
         DEPART_GATE_BACK(Cut.DEPART_ESCORT_RETREAT, "민우는 안으로 들어가지 않고 열쇠 든 남자의 발소리가 멀어지기를 기다렸다. 뒤쪽에서 큰 문이 닫히는 소리가 났다. 모서리로 물러나 왔던 옆 통로로 되돌아갈 준비를 했다."),
         DEPART_GATE_BACK_END(Cut.DEPART_ESCORT_RETREAT, "민우는 아직 큰 문 바깥쪽에 있다. 두 남자가 어디로 갔는지는 확인하지 못했지만 경비와 마주치지 않고 물러날 기회가 남았다."),
         DEPART_GATE_LATE_END(Cut.TRANSFER_ESCORT_EMPTY, "잠시 뒤 안쪽에서 누군가 큰 문을 닫았다. 민우는 기둥 뒤에 남았다. 이번에도 안쪽 통로는 확인할 수 없었다.");
@@ -11016,13 +11020,13 @@ final class OpeningStory {
         FINALE_CART_GUARD(Cut.FINALE_CART_GUARD, Speaker.FINALE_FORK_GUARD, Expression.NEUTRAL, "그 문 안에 무슨 일이 있는지 나도 모르네. 다른 대원에게 알려야겠어. 내가 지금 자리를 비우긴 어려우니 잠깐 기다리게."),
         FINALE_CART_AID_END(Cut.FINALE_CART_GUARD, "민우는 도움을 청했지만 경비가 실제로 움직이는 것은 아직 보지 못했다. 두 사람이 문 안으로 사라졌으니 먼저 사람을 구할 방법을 찾기로 한다."),
         FINALE_CART_TRACE(Cut.FINALE_CART_TRACE, "민우는 오른쪽 문으로 향하는 두 남자를 놓치지 않으려 거리를 두고 따라갔다. 붙잡힌 듯한 남자는 여전히 걸음을 망설이고 있었다."),
-        FINALE_CART_TRACE_END(Cut.FINALE_CART_TRACE, "민우는 문턱 앞에 멈췄다. 안쪽 길로 들어가는 두 사람을 보았다. 이들이 어디로 데려가지는지 확인하기로 했다. 아직 경비에게 도움을 청하지 않았다."),
+        FINALE_CART_TRACE_END(Cut.FINALE_CART_TRACE, "민우는 문턱 앞에 멈췄다. 경비에게 알리는 대신 수레꾼이 그 남자를 어디로 데려가는지 알아보기로 했다."),
         FINALE_CART_LATE_END(Cut.FINALE_CART_EMPTY, "망설이는 사이 두 사람이 열린 문 너머로 멀어졌다. 민우는 삼거리에 남았다. 직접 쫓을 기회를 놓쳤으니 이제 사람을 구할 도움부터 찾아야 한다."),
         FINALE_NOTE_ASK(Cut.DEPART_NOTE_ASK, "민우는 상인이 알려 준 큰길 끝의 마당 쪽으로 걸었다. 굽이 너머에 열린 나무 출입구가 나타났다."),
         FINALE_NOTE_FOLLOW(Cut.DEPART_NOTE_FOLLOW, "민우는 푸른 옷 남자가 마당 출입구로 다가가는 것을 보며 조금 더 걸었다. 그때 문 옆에 다른 사람이 나타났다."),
         FINALE_NOTE_LATE(Cut.DEPART_NOTE_EMPTY, "민우는 비어 있는 큰길을 계속 걸었다. 앞쪽에 열린 나무 출입구가 나타났고 그쪽으로 걷는 푸른 옷 남자가 다시 눈에 들어왔다."),
         FINALE_NOTE_MEET(Cut.FINALE_NOTE_MEET, "푸른 옷 남자가 출입구 쪽으로 걸어가던 때, 가까운 처마 기둥 뒤에서 연갈색 옷의 젊은 남자가 모습을 드러냈다. 그는 민우를 보고 작은 목소리로 말을 걸었다."),
-        FINALE_NOTE_TELL(Cut.FINALE_NOTE_TALK, Speaker.FINALE_ROAD_WITNESS, Expression.TENSE, "저 안에서 제 이름이 아니라는데도 다른 이름을 외우라고 했어요. 문이 열려 있는 틈에 나왔습니다. 더 안으로 가면 안 됩니다."),
+        FINALE_NOTE_TELL(Cut.FINALE_NOTE_TALK, Speaker.FINALE_ROAD_WITNESS, Expression.TENSE, "저 안에서 제 이름을 말했는데도 다른 이름을 외우라고 했어요. 문이 열린 틈에 빠져나왔습니다. 더 안으로 들어가면 위험해요."),
         FINALE_NOTE_PICK(Cut.FINALE_NOTE_TALK, "남자는 겁에 질려 있지만 스스로 걸을 수 있다. 함께 경비를 찾으면 방금 들은 이야기를 직접 전할 수 있지만 푸른 옷 남자를 놓친다. 남자는 가까운 처마 안쪽에 잠시 머물 수도 있다. 푸른 옷 남자를 따라가면 마당 안쪽을 확인할 기회가 있지만 그를 혼자 두게 된다."),
         FINALE_NOTE_AID(Cut.FINALE_NOTE_AID, "민우는 젊은 남자에게 함께 왔던 큰길로 돌아가 도움을 구하자고 했다. 남자는 고개를 끄덕이고 길을 따라 걷기 시작했다."),
         FINALE_NOTE_AID_END(Cut.FINALE_NOTE_AID, "민우는 남자와 함께 큰길 굽이 쪽으로 되돌아간다. 마당 안의 사람을 구할 도움을 먼저 찾기로 했다. 아직 경비를 만나거나 그를 안전한 곳에 데려간 것은 아니다."),
@@ -11045,12 +11049,12 @@ final class OpeningStory {
         FINALE_OFFICE_TRACE(Cut.FINALE_OFFICE_TRACE, "민우는 방에 남은 사람에게 다가가지 않고 뒤편 열린 방문 쪽으로 조심히 움직였다. 종이를 든 남자는 그 너머 통로를 걷고 있었다."),
         FINALE_OFFICE_TRACE_END(Cut.FINALE_OFFICE_TRACE, "민우는 뒤편 문턱 가까이에서 멈췄다. 종이를 든 남자를 계속 따라가기로 했다. 종이 내용은 아직 읽지 못했으며 방 안의 남자도 구하지 못했다."),
         FINALE_OFFICE_LATE_END(Cut.FINALE_OFFICE_AID, "망설이는 사이 종이를 든 남자가 멀어졌다. 앉아 있던 사람도 일어나 왼쪽 통로로 향했다. 민우는 그에게 도움을 줄 기회를 찾기 위해 뒤를 따라갔다. 아직 말을 걸거나 구해 낸 것은 아니다."),
-        FINALE_ELDER_MOVE(Cut.DEPART_ESCORT_RETREAT, "노인을 부축해 창고 입구에 닿았을 때 큰 문 쪽에서 가벼운 발소리가 들렸다. 민우는 노인을 데리고 안으로 물러나 다시 의자에 앉혔다."),
+        FINALE_ELDER_MOVE(Cut.DEPART_ESCORT_ELDER, "노인을 부축해 창고 입구에 닿았을 때 큰 문 쪽에서 가벼운 발소리가 들렸다. 민우는 노인을 데리고 안으로 물러나 다시 의자에 앉혔다."),
         FINALE_ELDER_LISTEN(Cut.DEPART_ESCORT_ELDER, "민우는 노인 곁에 머물렀다. 창고 밖 큰 문 쪽에서 가까워지는 발소리가 들렸다."),
         FINALE_ELDER_LATE(Cut.DEPART_ESCORT_ELDER, "창고 안에 몸을 숨긴 민우는 가까워지는 발소리에 귀를 기울였다. 발소리는 작은 창고 앞에서 멈췄다."),
         FINALE_ELDER_MEET(Cut.FINALE_ELDER_MEET, "문 밖에서 낮은 목소리가 들렸다. “저입니다. 아까 부탁드렸던 사람입니다.” 민우가 조심히 문 틈을 살피자 갈색 옷 남자가 혼자 있었다. 문을 조금 열어 남자를 안으로 들였다."),
-        FINALE_ELDER_TELL(Cut.FINALE_ELDER_MEET, Speaker.TRANSFER_CAPTIVE, Expression.TENSE, "큰 문 안에 다른 사람들이 앉아 있었소. 열쇠 든 남자가 다른 일꾼을 부르러 잠시 자리를 비웠기에 돌아왔소. 그들을 어디로 데려가는지는 모르겠소."),
-        FINALE_ELDER_OFFER(Cut.FINALE_ELDER_MEET, Speaker.TRANSFER_CAPTIVE, Expression.NEUTRAL, "이분을 혼자 두고 갈 수는 없소. 함께 부축해 주시오. 저기 사람들을 알아보려는 거라면 제가 이분 곁에 남겠소."),
+        FINALE_ELDER_TELL(Cut.FINALE_ELDER_MEET, Speaker.TRANSFER_CAPTIVE, Expression.TENSE, "큰 문 안에 다른 사람들이 앉아 있었습니다. 열쇠를 든 남자가 다른 일꾼을 부르러 가기에 그 틈에 돌아왔어요. 그들을 어디로 데려가는지는 모르겠습니다."),
+        FINALE_ELDER_OFFER(Cut.FINALE_ELDER_MEET, Speaker.TRANSFER_CAPTIVE, Expression.NEUTRAL, "이분을 혼자 두고 갈 수는 없어요. 함께 부축해 주시겠습니까? 안쪽의 다른 사람들을 살피러 가신다면 제가 이분 곁에 남겠습니다."),
         FINALE_ELDER_PICK(Cut.FINALE_ELDER_MEET, "노인을 먼저 옮기려면 함께 힘을 합쳐야 한다. 그러면 큰 문 안쪽을 확인할 시간은 줄어든다. 갈색 옷 남자에게 노인을 잠시 맡기고 문 쪽으로 가면 다른 사람들을 구할 단서를 찾을 수도 있다."),
         FINALE_ELDER_AID(Cut.FINALE_ELDER_AID, "민우는 갈색 옷 남자와 함께 노인을 일으켰다. 남자가 노인의 팔을 받치고 민우도 곁에서 부축할 준비를 했다."),
         FINALE_ELDER_AID_END(Cut.FINALE_ELDER_AID, "노인이 쓰러지지 않도록 천천히 왔던 통로로 돌아갈 준비를 했다. 민우는 사람을 안전하게 옮길 길부터 찾기로 했다. 아직 창고 밖이나 지상으로 탈출하지는 않았다."),
@@ -11062,13 +11066,13 @@ final class OpeningStory {
         FINALE_GATE_BACK(Cut.DEPART_ESCORT_RETREAT, "민우는 큰 문 바깥쪽 모서리에서 왔던 통로로 돌아가려던 참이었다. 큰 문이 다시 열리는 소리가 나자 기둥 뒤에 몸을 숨겼다."),
         FINALE_GATE_LATE(Cut.TRANSFER_ESCORT_EMPTY, "민우는 닫힌 큰 문이 보이는 모서리 뒤에서 기다렸다. 잠시 뒤 문이 다시 열리는 소리가 들렸다."),
         FINALE_GATE_MEET(Cut.FINALE_GATE_MEET, "큰 문 안에서 갈색빛 옷을 입은 처음 보는 남자가 혼자 나왔다. 지금 복도에는 열쇠 든 남자가 보이지 않았다. 그는 기둥 곁의 민우를 발견하고 다가왔다."),
-        FINALE_GATE_TELL(Cut.FINALE_GATE_TALK, Speaker.FINALE_GATE_WITNESS, Expression.TENSE, "안쪽에서 저와 함께 잡혀 온 사람들이 있어요. 저는 문이 열린 틈에 빠져나왔습니다. 다시 들어가기는 무섭습니다."),
+        FINALE_GATE_TELL(Cut.FINALE_GATE_TALK, Speaker.FINALE_GATE_WITNESS, Expression.TENSE, "안쪽에 저와 함께 잡혀 온 사람들이 있어요. 저는 문이 열린 틈에 빠져나왔습니다. 다시 들어가기는 무섭습니다."),
         FINALE_GATE_PICK(Cut.FINALE_GATE_TALK, "남자는 스스로 걸을 수 있어 왔던 통로를 따라 함께 물러날 수 있다. 그러면 열린 큰 문 안을 확인할 기회를 놓친다. 남자를 비어 있는 작은 창고에 잠시 숨기고 문 안으로 들어가면 다른 사람들의 행선지를 확인할 기회가 있다."),
         FINALE_GATE_AID(Cut.FINALE_GATE_AID, "민우는 남자에게 함께 왔던 옆 통로로 돌아가자고 했다. 남자는 고개를 끄덕이고 조심스럽게 걸음을 옮겼다."),
         FINALE_GATE_AID_END(Cut.FINALE_GATE_AID, "민우는 남자와 함께 아래쪽 통로로 움직인다. 먼저 밖으로 나갈 길과 다른 사람을 데려올 방법을 찾기로 했다. 아직 실제 탈출에는 이르지 못했다."),
         FINALE_GATE_TRACE(Cut.FINALE_GATE_TALK, "민우는 남자에게 비어 있는 오른쪽 작은 창고 안에서 잠시 몸을 숨기라고 했다. 남자는 알겠다며 창고 쪽으로 조용히 들어갔다."),
         FINALE_GATE_TRACE_ENTER(Cut.FINALE_GATE_TRACE, "민우는 남자가 작은 창고 안으로 들어간 뒤 문을 조금 당겨 두었다. 큰 문으로 다가가 열린 문턱을 조심히 넘었다."),
-        FINALE_GATE_TRACE_END(Cut.FINALE_GATE_TRACE, "민우는 큰 문을 막 넘은 곳에서 멈췄다. 안쪽 사람들과 행선지를 확인하기로 했다. 창고의 남자가 안전해졌거나 다른 사람을 구한 것은 아니다."),
+        FINALE_GATE_TRACE_END(Cut.ESCORT_GATE_INSIDE, "민우는 큰 문을 지나 잠시 걸음을 멈췄다. 창고에 남겨 둔 남자가 걱정됐지만, 앞쪽 통로에서 다른 사람들이 어디로 끌려가는지 알아보기로 했다."),
         FINALE_GATE_LATE_END(Cut.DEPART_ESCORT_RETREAT, "망설이는 사이 안쪽에서 큰 문을 닫는 소리가 들렸다. 민우는 남자와 함께 모서리 뒤로 물러났다. 열린 문을 이용할 기회를 놓쳤으니 먼저 사람을 데리고 나갈 방법을 찾아야 한다.");
         final Cut cut; final Speaker speaker; final Expression expression; final String dialogue;
         ChapterThreeFinale(Cut cut, String dialogue) { this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue); }
@@ -12156,6 +12160,11 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            case LIFT_HURT -> struggleOutcome == StruggleOutcome.HELD ? "괜찮아? 아까 다친 손목이 더 아프진 않아?" : beat.dialogue;
+            case DEPART_CART_PICK -> passageCompanion() ? "수레꾼은 오른쪽 문으로, 등불 든 남자는 왼쪽 초소로 향한다. 도식은 이곳에서 붙잡혀 있었으니 따로 움직이다 들키면 위험하다. 두 사람은 한쪽만 함께 따라가기로 했다." : beat.dialogue;
+            case FINALE_CART_PICK -> passageCompanion() ? "두 사람이 문 안으로 들어가려 한다. 도식까지 혼자 경비에게 보내기는 위험하다. 함께 왼쪽 초소에 알리면 추적할 기회를 놓치고, 직접 쫓으면 경비의 도움을 기대하기 어렵다." : beat.dialogue;
+            case FINALE_NOTE_PICK -> passageCompanion() ? "젊은 남자는 겁에 질렸지만 걸을 수 있다. 도식도 이곳에서 잡혀 있었으니 따로 움직이기는 위험하다. 함께 도움을 구하러 가면 푸른 옷 남자를 놓치고, 젊은 남자를 처마 안에 숨겨 두고 따라가면 안쪽을 살필 기회가 있다." : beat.dialogue;
+            case TRANSFER_CART_PICK -> passageCompanion() ? "도식과 떨어졌다가 붙잡히면 다시 찾기 어렵다. 두 사람은 함께 움직이기로 했다. 남아서 보따리를 확인하면 등불 든 남자를 놓치고, 반대로 따라가면 보따리 안을 볼 기회를 놓친다." : beat.dialogue;
             case FINALE_CART_WORKER -> passageCompanion() ? "민우와 도식은 수레꾼이 오른쪽 문 안으로 사라지는 것을 보았다. 잠시 뒤 문 앞에서 큰 목소리가 들리자 그쪽을 살폈다." : beat.dialogue;
             case FINALE_CART_LANTERN -> passageCompanion() ? "민우와 도식은 왼쪽 초소 가까이에서 기다렸다. 삼거리 건너 오른쪽 문 앞의 큰 목소리에 몸을 돌렸다." : beat.dialogue;
             case FINALE_CART_LATE -> passageCompanion() ? "민우와 도식은 삼거리에서 주변을 살폈다. 오른쪽 문 쪽의 목소리에 그쪽으로 몇 걸음 다가갔다." : beat.dialogue;
@@ -12189,7 +12198,7 @@ final class OpeningStory {
             case DEPART_CART_CONTENT -> passageCompanion() ? "민우와 도식은 천을 여미는 수레꾼에게 들키지 않도록 마당 입구에서 담 바깥으로 물러나 골목 모퉁이까지 걸었다." : beat.dialogue;
             case DEPART_CART_GATE -> passageCompanion() ? "민우와 도식은 옆문 너머를 확인한 남자가 돌아오자 담을 따라 왔던 마당 입구로 되돌아갔다." : beat.dialogue;
             case DEPART_CART_LATE -> passageCompanion() ? "민우와 도식은 입구 밖 골목 모퉁이로 물러나 잠시 기다렸다. 안쪽에서 말소리가 들렸다." : beat.dialogue;
-            case DEPART_CART_WORKER -> passageCompanion() ? "민우와 도식은 삼거리를 건너 오른쪽 열린 문 쪽으로 향하는 수레꾼을 뒤따랐다." : beat.dialogue;
+            case DEPART_CART_WORKER -> passageCompanion() ? "민우와 도식은 수레를 두고 삼거리를 건너 오른쪽 열린 문으로 향하는 수레꾼을 뒤따랐다." : beat.dialogue;
             case DEPART_CART_LANTERN -> passageCompanion() ? "민우와 도식은 삼거리 건너 왼쪽의 작은 길목 초소로 향하는 등불 든 남자를 따라갔다." : beat.dialogue;
             case DEPART_CART_LATE_END -> passageCompanion() ? "민우와 도식은 비어 있는 갈림길에 남았다. 사람을 먼저 준비한다는 말만 들었을 뿐이다." : beat.dialogue;
             case DEPART_NOTE_READ -> passageCompanion() ? "민우와 도식은 젖은 종이를 두고 큰길 굽이를 따라 걸었다. 종이에 적힌 장소를 찾을 방법을 생각했다." : beat.dialogue;
@@ -12203,7 +12212,7 @@ final class OpeningStory {
             case DEPART_OFFICE_UP -> passageCompanion() ? "민우와 도식은 일꾼이 사라진 뒤 계단을 올라갔다. 열린 문 너머로 빗속 마당이 보였다." : beat.dialogue;
             case DEPART_OFFICE_SIDE -> passageCompanion() ? "민우와 도식은 계단 앞 평평한 공간에서 왼쪽으로 돌아 통로를 따라 걸었다. 끝쪽의 열린 방과 탁자가 보였다." : beat.dialogue;
             case DEPART_OFFICE_LATE_END -> passageCompanion() ? "일꾼이 올라간 뒤 계단 위 문이 닫혔다. 옆 통로의 말소리도 사라졌다. 민우와 도식은 아래에 남았다." : beat.dialogue;
-            case DEPART_ELDER_MOVE -> passageCompanion() ? "민우와 도식은 복도가 비어 있는 것을 확인한 뒤 노인이 일어설 수 있도록 양쪽에서 팔을 받쳤다." : beat.dialogue;
+            case DEPART_ELDER_MOVE -> passageCompanion() ? "민우와 도식은 복도가 비어 있는 것을 확인하고 노인의 팔을 양쪽에서 받쳤다. 노인은 입구까지 가까스로 걸어와 문설주를 짚었다." : beat.dialogue;
             case DEPART_ELDER_LATE_END -> passageCompanion() ? "복도에서 발소리가 들렸다. 민우와 도식은 노인 곁에 몸을 낮춘 채 기다렸다." : beat.dialogue;
             case DEPART_GATE_WAIT -> passageCompanion() ? "민우와 도식은 큰 문 옆 벽에서 기다렸다. 잠시 뒤 열쇠 든 남자가 혼자 돌아왔다." : beat.dialogue;
             case DEPART_GATE_LATE -> passageCompanion() ? "민우와 도식은 모서리 뒤에서 기다렸다. 잠시 뒤 큰 문이 다시 열리고 열쇠 든 남자가 혼자 나왔다." : beat.dialogue;

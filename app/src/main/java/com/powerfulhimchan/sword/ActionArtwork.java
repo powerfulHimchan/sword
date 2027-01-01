@@ -349,11 +349,15 @@ final class ActionArtwork {
         paint(right ? 0xffffda8e : 0xffdeac72, 0);
         c.drawPath(path, ink);
         c.clipPath(path);
-        for (int y = -72; y <= 4; y += 19) {
-            line(c, -44, y, 0, y+12, 0x30482c24, 4);
-            line(c, 0, y+12, 44, y, 0x30482c24, 4);
+        // A traditional stitched sole, not a modern molded rubber zigzag tread.
+        // The intact and mirrored heel silhouettes remain the actual clues.
+        for (int y = -66; y <= 6; y += 18) {
+            line(c, -30, y, -24, y, 0x50482c24, 3);
+            line(c, 24, y, 30, y, 0x50482c24, 3);
         }
-        for (int y = 44; y <= 76; y += 16) line(c, -35, y, 34, y, 0x30482c24, 4);
+        for (int x = -18; x <= 18; x += 12) {
+            line(c, x, 77, x, 82, 0x50482c24, 3);
+        }
         c.restore();
     }
 }

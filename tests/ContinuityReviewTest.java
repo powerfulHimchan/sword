@@ -101,6 +101,35 @@ public final class ContinuityReviewTest {
         for (Beat b : new Beat[]{COPY_TEST, COPY_FULL, COPY_PART, WORK_MEM, WORK_GLANCE, WORK_GUIDE, WORK_TEST})
             assert at(b).dialogue().contains("톱니") : b;
 
+        // A print in mud and its later recognition on wet stone are different physical surfaces.
+        assert at(TRACK_FOUND).currentCut() == Cut.TRACK_HEEL;
+        assert at(SIGNAL_HEEL).currentCut() == Cut.SIGNAL_HEEL_STONE;
+        assert at(SIGNAL_PRINT).currentCut() == Cut.SIGNAL_HEEL_STONE;
+        assert at(SIGNAL_RECALL).currentCut() == Cut.TRACK_HEEL;
+        assert at(SIGNAL_HEEL).dialogue().contains("진흙");
+        assert at(LIFT_BOARD).currentCut() == Cut.CELLAR_GATE;
+        assert at(LIFT_CRAWL).currentCut() == Cut.CELLAR_BREAK;
+        assert at(CELLAR_HEEL).dialogue().contains("같아요"); // matching pattern, not proof of identity
+        assert at(ESCORT_AROUND).dialogue().contains("형서와 철용");
+        assert at(HOMECOMING_ARRIVE).currentCut() == Cut.CELLAR_ARRIVE;
+        assert at(HOMECOMING_BOTH).currentCut() == Cut.CELLAR_ARRIVE_PAIR;
+        assert at(HOMECOMING_DIRECT).currentCut() == Cut.CELLAR_ARRIVE_PAIR;
+        assert at(DEPART_ELDER_MOVE).currentCut() == Cut.DEPART_ELDER_STANDING;
+        assert at(DEPART_ELDER_MOVE_END).currentCut() == Cut.DEPART_ELDER_STANDING;
+        assert at(FINALE_ELDER_MOVE).currentCut() == Cut.DEPART_ESCORT_ELDER;
+        assert at(DEPART_GATE_ENTER_END).currentCut() == Cut.ESCORT_GATE_INSIDE;
+        assert at(FINALE_GATE_TRACE_END).currentCut() == Cut.ESCORT_GATE_INSIDE;
+        for (Beat b : new Beat[]{TRANSFER_CART_PICK, DEPART_CART_PICK, FINALE_CART_PICK, FINALE_NOTE_PICK}) {
+            OpeningStory solo = at(b);
+            assert !solo.dialogue().contains("도식") : b;
+            OpeningStory pair = at(b);
+            pair.holdChoice = HoldChoice.RELEASE;
+            pair.outletChoice = OutletChoice.EXIT;
+            assert pair.dialogue().contains("도식") : b;
+            pair.outletChoice = OutletChoice.STAY;
+            assert !pair.dialogue().contains("도식") : b; // he departed separately
+        }
+
         Path assets = Path.of("app", "src", "main", "assets");
         for (Cut cut : Cut.values()) assert Files.isRegularFile(assets.resolve(cut.asset)) : cut.asset;
         for (Speaker speaker : Speaker.values()) {

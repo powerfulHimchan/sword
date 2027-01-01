@@ -247,6 +247,7 @@ catch-throw.webp	1.08559	0.02878	-0.00993
 cellar-alert.webp	1.06948	0.07328	-0.02558
 cellar-apron.webp	1.00000	0.00000	0.00000
 cellar-armory.webp	0.98000	0.08835	-0.03361
+cellar-arrive-pair.webp	1.03912	0.10403	-0.03386
 cellar-arrive.webp	1.03912	0.10403	-0.03386
 cellar-ash.webp	1.00000	0.00000	0.00000
 cellar-bandage.webp	1.20417	0.05996	-0.02116
@@ -339,7 +340,9 @@ depart-cart-empty.webp	1.19800	-0.12024	0.03772
 depart-cart-fork.webp	1.19800	-0.12024	0.03772
 depart-cart-lantern.webp	1.19800	-0.12024	0.03772
 depart-cart-worker.webp	1.19800	-0.12024	0.03772
+depart-escort-elder-standing.webp	1.00112	0.00000	0.01203
 depart-escort-elder.webp	1.00112	0.00000	0.01203
+depart-escort-inside.webp	1.00112	0.00000	0.01203
 depart-escort-keeper.webp	1.00112	0.00000	0.01203
 depart-escort-pass.webp	1.00112	0.00000	0.01203
 depart-escort-retreat.webp	1.00112	0.00000	0.01203
@@ -1214,6 +1217,7 @@ shed-window.webp	1.16532	-0.04445	0.01621
 signal-bell-high.webp	0.98000	0.04279	-0.01343
 signal-bell.webp	1.02479	0.14668	-0.04544
 signal-hat.webp	1.30000	0.07495	-0.02146
+signal-heel-stone.webp	1.00000	0.00000	0.00000
 signal-hide.webp	1.30000	0.07206	-0.02232
 signal-note.webp	1.30000	-0.03250	0.00854
 signal-return-high.webp	0.98000	0.16171	-0.03995

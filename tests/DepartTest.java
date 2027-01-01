@@ -47,6 +47,11 @@ final class DepartTest {
                 if (b==DEPART_NOTE_QUESTION) assert line.contains("윗마당")==s.readPickupNote() : line;
                 if (b==DEPART_ELDER_TELL) assert s.shelteredOlderMan();
                 if (b==DEPART_GATE_KEEPER) assert !s.shelteredOlderMan();
+                if (b==DEPART_ELDER_MOVE || b==DEPART_ELDER_MOVE_END)
+                    assert s.currentCut()==Cut.DEPART_ELDER_STANDING && s.shelteredOlderMan();
+                if (b==DEPART_GATE_ENTER_END)
+                    assert s.currentCut()==Cut.ESCORT_GATE_INSIDE && s.enteredEscortPassage();
+
                 OpeningStory copy=OpeningRoutesTest.resume(s);
                 assert copy.beat==b && copy.departChoice==s.departChoice && copy.dialogue().equals(line) && copy.currentCut()==s.currentCut();
                 assert copy.heardElderNameMismatch()==s.heardElderNameMismatch() && copy.movingElder()==s.movingElder()
