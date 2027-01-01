@@ -53,7 +53,7 @@ final class DepartTest {
                     && copy.heardShopDirections()==s.heardShopDirections() && copy.sawUpperCourtyard()==s.sawUpperCourtyard()
                     && copy.enteredEscortPassage()==s.enteredEscortPassage();
                 restored++;
-                if(b.isEnding()) {finals.add(b);break;}
+                if(b.isScene37End()) {finals.add(b);break;}
                 if(b==pick) {
                     assert s.departChoice==DepartChoice.UNRECORDED;
                     assert DepartChoice.ADVANCE.labelFor(s)!=null && DepartChoice.ALTERNATE.labelFor(s)!=null && DepartChoice.TIMEOUT.labelFor(s)==null;
@@ -61,7 +61,8 @@ final class DepartTest {
                     assert s.departChoice==choice && s.beat==choice.resultFor(s);
                 } else s.beat=b.next(s);
             }
-            assert seen.contains(pick) && s.beat.next(s)==s.beat;
+            assert seen.contains(pick) && !s.beat.isEnding() && s.beat.next(s).isFinaleScene();
+            FinaleTest.from(s);
             assert s.previousChoice()==pick && s.rewindChoice() && s.beat==pick && s.departChoice==DepartChoice.UNRECORDED;
             assert !s.knowsWorkerRoad() && !s.knowsLanternRoad() && !s.heardShopDirections() && !s.sawMessengerYard()
                 && !s.sawUpperCourtyard() && !s.reachedSideRoom() && !s.movingElder() && !s.heardElderOtherVoices() && !s.enteredEscortPassage();
@@ -84,6 +85,7 @@ final class DepartTest {
             assert s.beat.isDepartScene() && s.departChoice==DepartChoice.UNRECORDED && s.transferChoice==tr && s.previousChoice()==s.transferPrompt();
             previews++;
         }
+        FinaleTest.verify();
         System.out.printf("PASS scene 37: %,d scene-36 contexts, %,d outcomes, %,d restores, %d arrivals, %d beats, %d finals, %d previews%n",starts,outcomes,restored,arrivals.size(),reached.size(),finals.size(),previews);
     }
 }

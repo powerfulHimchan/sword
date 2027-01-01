@@ -64,10 +64,10 @@ public final class SceneToneTest {
                     tone.grade(pair[1] + ".webp").matrix()) : Arrays.toString(pair);
         }
         for (String asset : assets) {
-            String base = (asset.startsWith("transfer-cart-") || asset.startsWith("depart-cart-")) ? "cross-right.webp"
-                    : (asset.startsWith("transfer-note-") || asset.startsWith("depart-note-")) ? "cross-market.webp"
-                    : (asset.startsWith("transfer-office-") || asset.startsWith("depart-office-")) ? "cargo-follow.webp"
-                    : (asset.startsWith("transfer-escort-") || asset.startsWith("depart-escort-")) ? "passage-hall.webp" : null;
+            String base = (asset.startsWith("transfer-cart-") || asset.startsWith("depart-cart-") || asset.startsWith("finale-cart-")) ? "cross-right.webp"
+                    : (asset.startsWith("transfer-note-") || asset.startsWith("depart-note-") || asset.startsWith("finale-note-")) ? "cross-market.webp"
+                    : (asset.startsWith("transfer-office-") || asset.startsWith("depart-office-") || asset.startsWith("finale-office-")) ? "cargo-follow.webp"
+                    : (asset.startsWith("transfer-escort-") || asset.startsWith("depart-escort-") || asset.startsWith("finale-elder-") || asset.startsWith("finale-gate-")) ? "passage-hall.webp" : null;
             if (base != null) assert Arrays.equals(tone.grade(asset).matrix(), tone.grade(base).matrix()) : asset;
         }
         assert tone.grade("unknown.webp").identity();
