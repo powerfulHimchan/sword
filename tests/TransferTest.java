@@ -66,7 +66,7 @@ final class TransferTest {
                     && copy.currentCut() == s.currentCut() && copy.companionWaitingBelow()==s.companionWaitingBelow()
                     && copy.readPickupNote()==s.readPickupNote() && copy.shelteredOlderMan()==s.shelteredOlderMan();
                 restored++;
-                if (b.isEnding()) break;
+                if (b.isScene36End()) break;
                 if (b == pick) {
                     assert s.transferChoice == TransferChoice.UNRECORDED;
                     assert TransferChoice.ADVANCE.labelFor(s) != null && TransferChoice.ALTERNATE.labelFor(s)!=null
@@ -76,7 +76,8 @@ final class TransferTest {
                     assert s.transferChoice == answer && s.beat == answer.resultFor(s);
                 } else s.beat = b.next(s);
             }
-            assert seen.contains(pick) && s.beat.next(s)==s.beat;
+            assert seen.contains(pick) && !s.beat.isEnding() && s.beat.next(s).isDepartScene();
+            DepartTest.from(s);
             assert !admitted || seen.contains(TRANSFER_STAIR_REJOIN);
             assert s.previousChoice()==pick && s.rewindChoice() && s.beat==pick && s.transferChoice==TransferChoice.UNRECORDED;
             assert !s.sawCartClothes() && !s.knowsCartSideGate() && !s.readPickupNote() && !s.knowsCivilianEntrance()
@@ -102,6 +103,7 @@ final class TransferTest {
             assert s.previousChoice()==s.turnPrompt();
             previews++;
         }
+        DepartTest.verify();
         System.out.printf("PASS scene 36: %,d distinct scene-35 contexts, %,d outcomes, %,d restores, %d arrivals, %d beats, %d previews%n",starts,outcomes,restored,arrivals.size(),reached.size(),previews);
     }
 }

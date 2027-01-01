@@ -578,6 +578,31 @@ final class OpeningStory {
         }
     }
 
+    enum DepartChoice {
+        UNRECORDED, ADVANCE, ALTERNATE, TIMEOUT;
+        String labelFor(OpeningStory s) {
+            if (this == UNRECORDED || this == TIMEOUT) return null;
+            return switch (s.departPrompt()) {
+                case DEPART_CART_PICK -> this == ADVANCE ? "일꾼을 따라 오른쪽 길로 간다." : "등불 든 남자를 따라 왼쪽 길로 간다.";
+                case DEPART_NOTE_PICK -> this == ADVANCE ? "처마 밑 상인에게 길을 묻는다." : "멀어지는 푸른 옷 남자를 따라간다.";
+                case DEPART_OFFICE_PICK -> this == ADVANCE ? "계단을 올라 바깥을 확인한다." : "옆 통로에서 들리는 목소리를 확인한다.";
+                case DEPART_ELDER_PICK -> this == ADVANCE ? "노인을 부축해 아래 통로로 돌아간다." : "창고에 남아 다른 사람들의 일을 묻는다.";
+                case DEPART_GATE_PICK -> this == ADVANCE ? "지금 열린 큰 문을 지나간다." : "왔던 길을 따라 아래 통로로 돌아간다.";
+                default -> throw new IllegalStateException("Missing departure prompt");
+            };
+        }
+        Beat resultFor(OpeningStory s) {
+            return switch (s.departPrompt()) {
+                case DEPART_CART_PICK -> switch(this) { case ADVANCE -> Beat.DEPART_CART_WORKER; case ALTERNATE -> Beat.DEPART_CART_LANTERN; case TIMEOUT -> Beat.DEPART_CART_LATE_END; default -> throw new IllegalStateException(); };
+                case DEPART_NOTE_PICK -> switch(this) { case ADVANCE -> Beat.DEPART_NOTE_ASK; case ALTERNATE -> Beat.DEPART_NOTE_FOLLOW; case TIMEOUT -> Beat.DEPART_NOTE_LATE_END; default -> throw new IllegalStateException(); };
+                case DEPART_OFFICE_PICK -> switch(this) { case ADVANCE -> Beat.DEPART_OFFICE_UP; case ALTERNATE -> Beat.DEPART_OFFICE_SIDE; case TIMEOUT -> Beat.DEPART_OFFICE_LATE_END; default -> throw new IllegalStateException(); };
+                case DEPART_ELDER_PICK -> switch(this) { case ADVANCE -> Beat.DEPART_ELDER_MOVE; case ALTERNATE -> Beat.DEPART_ELDER_LISTEN; case TIMEOUT -> Beat.DEPART_ELDER_LATE_END; default -> throw new IllegalStateException(); };
+                case DEPART_GATE_PICK -> switch(this) { case ADVANCE -> Beat.DEPART_GATE_ENTER; case ALTERNATE -> Beat.DEPART_GATE_BACK; case TIMEOUT -> Beat.DEPART_GATE_LATE_END; default -> throw new IllegalStateException(); };
+                default -> throw new IllegalStateException("Missing departure prompt");
+            };
+        }
+    }
+
     enum LiftOutcome { PENDING, OPEN, BROKEN }
     enum StruggleOutcome { PENDING, FREE, HELD }
 
@@ -639,7 +664,10 @@ final class OpeningStory {
         OUTSIDE_VILLAGER("창고 앞 주민", "outside-villager.webp"),
         INSIDE_VILLAGER("창고 안 주민", "inside-villager.webp"),
         VILLAGER_MOTHER("아이를 안은 주민", "villager-mother.webp"),
-        LEAD_GUARD("등불 든 경비", null), TURN_POST_GUARD("회색 두건 경비", null), TURN_KEEPER("회색 옷 남자", null), TRANSFER_CAPTIVE("갈색 옷 남자", null);
+        LEAD_GUARD("등불 든 경비", null), TURN_POST_GUARD("회색 두건 경비", null), TURN_KEEPER("회색 옷 남자", null), TRANSFER_CAPTIVE("갈색 옷 남자", null),
+        DEPART_LANTERN("등불 든 남자", null),
+        DEPART_SHOPKEEPER("상인", null),
+        DEPART_ELDER("노인", null);
 
         final String name;
         final String portraitSheet;
@@ -1508,7 +1536,23 @@ final class OpeningStory {
         TRANSFER_ESCORT_WHISPER("transfer-escort-whisper.webp", "노인을 부축하며 작은 창고 쪽을 보는 갈색 옷 남자"),
         TRANSFER_ESCORT_REST("transfer-escort-rest.webp", "작은 창고 안쪽의 의자에서 쉬는 노인"),
         TRANSFER_ESCORT_GATE("transfer-escort-gate.webp", "문 너머로 이동하는 두 남자와 열쇠 든 남자"),
-        TRANSFER_ESCORT_EMPTY("transfer-escort-empty.webp", "닫힌 큰 문과 옆쪽 작은 창고 입구");
+        TRANSFER_ESCORT_EMPTY("transfer-escort-empty.webp", "닫힌 큰 문과 옆쪽 작은 창고 입구"),
+        DEPART_CART_FORK("depart-cart-fork.webp", "마당 입구 밖 갈림길에서 대화하는 두 일꾼"),
+        DEPART_CART_WORKER("depart-cart-worker.webp", "오른쪽 좁은 길을 따라가는 수레꾼"),
+        DEPART_CART_LANTERN("depart-cart-lantern.webp", "왼쪽 길로 향하는 등불 든 남자"),
+        DEPART_CART_EMPTY("depart-cart-empty.webp", "두 길이 열린 비 내리는 빈 갈림길"),
+        DEPART_NOTE_WITNESS("depart-note-witness.webp", "처마 아래 상인과 길을 지나가는 푸른 옷 남자"),
+        DEPART_NOTE_ASK("depart-note-ask.webp", "가게 처마 아래에서 이야기하는 상인"),
+        DEPART_NOTE_FOLLOW("depart-note-follow.webp", "큰길 끝 마당 입구로 향하는 푸른 옷 남자"),
+        DEPART_NOTE_EMPTY("depart-note-empty.webp", "상인도 푸른 옷 남자도 보이지 않는 길"),
+        DEPART_OFFICE_FORK("depart-office-fork.webp", "바깥까지 이어지는 계단과 왼쪽 통로"),
+        DEPART_OFFICE_UP("depart-office-up.webp", "계단 위의 열린 바깥 출구와 마당"),
+        DEPART_OFFICE_SIDE("depart-office-side.webp", "계단 옆 통로 끝 열려 있는 작은 방"),
+        DEPART_OFFICE_SHUT("depart-office-shut.webp", "계단 위 닫힌 문과 왼쪽 통로"),
+        DEPART_ESCORT_ELDER("depart-escort-elder.webp", "작은 창고 안에서 쉬며 이야기하는 노인"),
+        DEPART_ESCORT_RETREAT("depart-escort-retreat.webp", "창고 밖에 이어지는 통로와 먼 큰 문"),
+        DEPART_ESCORT_KEEPER("depart-escort-keeper.webp", "열린 큰 문을 지나 나오는 열쇠 든 남자"),
+        DEPART_ESCORT_PASS("depart-escort-pass.webp", "열린 큰 문 안쪽으로 이어지는 긴 통로");
 
         final String asset;
         final String description;
@@ -7634,7 +7678,58 @@ final class OpeningStory {
         TRANSFER_ESCORT_AID_END(ChapterThreeTransfer.TRANSFER_ESCORT_AID_END),
         TRANSFER_ESCORT_GATE(ChapterThreeTransfer.TRANSFER_ESCORT_GATE),
         TRANSFER_ESCORT_GATE_END(ChapterThreeTransfer.TRANSFER_ESCORT_GATE_END),
-        TRANSFER_ESCORT_LATE_END(ChapterThreeTransfer.TRANSFER_ESCORT_LATE_END);
+        TRANSFER_ESCORT_LATE_END(ChapterThreeTransfer.TRANSFER_ESCORT_LATE_END),
+        DEPART_CART_CONTENT(ChapterThreeDepart.DEPART_CART_CONTENT),
+        DEPART_CART_GATE(ChapterThreeDepart.DEPART_CART_GATE),
+        DEPART_CART_LATE(ChapterThreeDepart.DEPART_CART_LATE),
+        DEPART_CART_MEET(ChapterThreeDepart.DEPART_CART_MEET),
+        DEPART_CART_ORDER(ChapterThreeDepart.DEPART_CART_ORDER),
+        DEPART_CART_PICK(ChapterThreeDepart.DEPART_CART_PICK),
+        DEPART_CART_WORKER(ChapterThreeDepart.DEPART_CART_WORKER),
+        DEPART_CART_WORKER_END(ChapterThreeDepart.DEPART_CART_WORKER_END),
+        DEPART_CART_LANTERN(ChapterThreeDepart.DEPART_CART_LANTERN),
+        DEPART_CART_LANTERN_END(ChapterThreeDepart.DEPART_CART_LANTERN_END),
+        DEPART_CART_LATE_END(ChapterThreeDepart.DEPART_CART_LATE_END),
+        DEPART_NOTE_READ(ChapterThreeDepart.DEPART_NOTE_READ),
+        DEPART_NOTE_DOOR(ChapterThreeDepart.DEPART_NOTE_DOOR),
+        DEPART_NOTE_LATE(ChapterThreeDepart.DEPART_NOTE_LATE),
+        DEPART_NOTE_MEET(ChapterThreeDepart.DEPART_NOTE_MEET),
+        DEPART_NOTE_PICK(ChapterThreeDepart.DEPART_NOTE_PICK),
+        DEPART_NOTE_ASK(ChapterThreeDepart.DEPART_NOTE_ASK),
+        DEPART_NOTE_QUESTION(ChapterThreeDepart.DEPART_NOTE_QUESTION),
+        DEPART_NOTE_REPLY(ChapterThreeDepart.DEPART_NOTE_REPLY),
+        DEPART_NOTE_ASK_END(ChapterThreeDepart.DEPART_NOTE_ASK_END),
+        DEPART_NOTE_FOLLOW(ChapterThreeDepart.DEPART_NOTE_FOLLOW),
+        DEPART_NOTE_FOLLOW_END(ChapterThreeDepart.DEPART_NOTE_FOLLOW_END),
+        DEPART_NOTE_LATE_END(ChapterThreeDepart.DEPART_NOTE_LATE_END),
+        DEPART_OFFICE_FOLLOW(ChapterThreeDepart.DEPART_OFFICE_FOLLOW),
+        DEPART_OFFICE_READ(ChapterThreeDepart.DEPART_OFFICE_READ),
+        DEPART_OFFICE_LATE(ChapterThreeDepart.DEPART_OFFICE_LATE),
+        DEPART_OFFICE_MEET(ChapterThreeDepart.DEPART_OFFICE_MEET),
+        DEPART_OFFICE_PICK(ChapterThreeDepart.DEPART_OFFICE_PICK),
+        DEPART_OFFICE_UP(ChapterThreeDepart.DEPART_OFFICE_UP),
+        DEPART_OFFICE_UP_END(ChapterThreeDepart.DEPART_OFFICE_UP_END),
+        DEPART_OFFICE_SIDE(ChapterThreeDepart.DEPART_OFFICE_SIDE),
+        DEPART_OFFICE_SIDE_END(ChapterThreeDepart.DEPART_OFFICE_SIDE_END),
+        DEPART_OFFICE_LATE_END(ChapterThreeDepart.DEPART_OFFICE_LATE_END),
+        DEPART_ELDER_START(ChapterThreeDepart.DEPART_ELDER_START),
+        DEPART_ELDER_TELL(ChapterThreeDepart.DEPART_ELDER_TELL),
+        DEPART_ELDER_PICK(ChapterThreeDepart.DEPART_ELDER_PICK),
+        DEPART_ELDER_MOVE(ChapterThreeDepart.DEPART_ELDER_MOVE),
+        DEPART_ELDER_MOVE_END(ChapterThreeDepart.DEPART_ELDER_MOVE_END),
+        DEPART_ELDER_LISTEN(ChapterThreeDepart.DEPART_ELDER_LISTEN),
+        DEPART_ELDER_REPLY(ChapterThreeDepart.DEPART_ELDER_REPLY),
+        DEPART_ELDER_LISTEN_END(ChapterThreeDepart.DEPART_ELDER_LISTEN_END),
+        DEPART_ELDER_LATE_END(ChapterThreeDepart.DEPART_ELDER_LATE_END),
+        DEPART_GATE_WAIT(ChapterThreeDepart.DEPART_GATE_WAIT),
+        DEPART_GATE_LATE(ChapterThreeDepart.DEPART_GATE_LATE),
+        DEPART_GATE_KEEPER(ChapterThreeDepart.DEPART_GATE_KEEPER),
+        DEPART_GATE_PICK(ChapterThreeDepart.DEPART_GATE_PICK),
+        DEPART_GATE_ENTER(ChapterThreeDepart.DEPART_GATE_ENTER),
+        DEPART_GATE_ENTER_END(ChapterThreeDepart.DEPART_GATE_ENTER_END),
+        DEPART_GATE_BACK(ChapterThreeDepart.DEPART_GATE_BACK),
+        DEPART_GATE_BACK_END(ChapterThreeDepart.DEPART_GATE_BACK_END),
+        DEPART_GATE_LATE_END(ChapterThreeDepart.DEPART_GATE_LATE_END);
 
         final Cut cut;
         final Speaker speaker;
@@ -7660,6 +7755,8 @@ final class OpeningStory {
         Beat(Whistle line) {
             this(line.cut, line.speaker, line.expression, line.dialogue);
         }
+
+        Beat(ChapterThreeDepart line) { this(line.cut, line.speaker, line.expression, line.dialogue); }
 
         Beat(ChapterThreeTransfer line) { this(line.cut, line.speaker, line.expression, line.dialogue); }
 
@@ -8132,6 +8229,22 @@ final class OpeningStory {
                 case TURN_CELL_FOLLOW_END -> TRANSFER_ESCORT_FOLLOW;
                 case TURN_CELL_INSPECT_END -> TRANSFER_ESCORT_INSPECT;
                 case TURN_CELL_LATE_END -> TRANSFER_ESCORT_LATE;
+                case TRANSFER_CART_CONTENT_END -> DEPART_CART_CONTENT;
+                case TRANSFER_CART_GATE_END -> DEPART_CART_GATE;
+                case TRANSFER_CART_LATE_END -> DEPART_CART_LATE;
+                case TRANSFER_NOTE_READ_END -> DEPART_NOTE_READ;
+                case TRANSFER_NOTE_DOOR_END -> DEPART_NOTE_DOOR;
+                case TRANSFER_NOTE_LATE_END -> DEPART_NOTE_LATE;
+                case TRANSFER_OFFICE_FOLLOW_END -> DEPART_OFFICE_FOLLOW;
+                case TRANSFER_OFFICE_READ_END -> DEPART_OFFICE_READ;
+                case TRANSFER_OFFICE_LATE_END -> DEPART_OFFICE_LATE;
+                case TRANSFER_ESCORT_AID_END -> DEPART_ELDER_START;
+                case TRANSFER_ESCORT_GATE_END -> DEPART_GATE_WAIT;
+                case TRANSFER_ESCORT_LATE_END -> DEPART_GATE_LATE;
+                case DEPART_CART_CONTENT, DEPART_CART_GATE, DEPART_CART_LATE -> DEPART_CART_MEET;
+                case DEPART_NOTE_READ, DEPART_NOTE_DOOR, DEPART_NOTE_LATE -> DEPART_NOTE_MEET;
+                case DEPART_OFFICE_FOLLOW, DEPART_OFFICE_READ, DEPART_OFFICE_LATE -> DEPART_OFFICE_MEET;
+                case DEPART_GATE_WAIT, DEPART_GATE_LATE -> DEPART_GATE_KEEPER;
                 case TRANSFER_CART_FOLLOW, TRANSFER_CART_PEEK -> TRANSFER_CART_YARD;
                 case TRANSFER_NOTE_REPORT, TRANSFER_NOTE_FOLLOW -> TRANSFER_NOTE_FALL;
                 case TRANSFER_STAIR_REJOIN, TRANSFER_STAIR_DENIED, TRANSFER_STAIR_BACK -> TRANSFER_OFFICE_OPEN;
@@ -8210,7 +8323,7 @@ final class OpeningStory {
                     || this == JUNCTION_CHOICE || this == PAPER_CHOICE || this == LEDGER_CHOICE
                     || this == ALARM_CHOICE || this == FIRE_CHOICE || this == ESCORT_CHOICE
                     || isAlleyChoice() || isEmberChoice() || isEntryChoice() || this == HUSH_CHOICE
-                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == OUTLET_PICK || this == PASSAGE_YARD_PICK || this == PASSAGE_IN_PICK || isTrustChoice() || isCrossChoice() || isLeadChoice() || isTurnChoice() || isTransferChoice() || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
+                    || this == CELLAR_CHOICE || this == EXIT_CHOICE || this == ROAD_PICK || this == HOLD_PICK || this == CARGO_PICK || this == ANVIL_PICK || this == OUTLET_PICK || this == PASSAGE_YARD_PICK || this == PASSAGE_IN_PICK || isTrustChoice() || isCrossChoice() || isLeadChoice() || isTurnChoice() || isTransferChoice() || isDepartChoice() || this == RIVER_CHOICE || isBankChoice() || isWhistleChoice() || isLandingChoice();
         }
 
         int timeLimitMs() {
@@ -8218,7 +8331,7 @@ final class OpeningStory {
             return switch (this) {
                 case RESCUE_CHOICE, BOAT_CHOICE, PAPER_CHOICE, ALARM_CHOICE, ESCORT_CHOICE,
                         FORK_CHOICE, BLADE_CHOICE, SLICE_CHOICE, HIDE_CHOICE, FIGHT_CHOICE,
-                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, CARGO_PICK, ANVIL_PICK, OUTLET_PICK, PASSAGE_YARD_PICK, PASSAGE_IN_PICK, TRUST_OUT_PICK, TRUST_IN_PICK, CROSS_OUT_PICK, CROSS_IN_PICK, LEAD_CART_PICK, LEAD_GUARD_PICK, LEAD_STAIR_PICK, LEAD_CELL_PICK, TURN_CART_PICK, TURN_GUARD_PICK, TURN_STAIR_PICK, TURN_CELL_PICK, TRANSFER_CART_PICK, TRANSFER_NOTE_PICK, TRANSFER_OFFICE_PICK, TRANSFER_ESCORT_PICK, RIVER_CHOICE,
+                        HUSH_CHOICE, CELLAR_CHOICE, EXIT_CHOICE, ROAD_PICK, HOLD_PICK, CARGO_PICK, ANVIL_PICK, OUTLET_PICK, PASSAGE_YARD_PICK, PASSAGE_IN_PICK, TRUST_OUT_PICK, TRUST_IN_PICK, CROSS_OUT_PICK, CROSS_IN_PICK, LEAD_CART_PICK, LEAD_GUARD_PICK, LEAD_STAIR_PICK, LEAD_CELL_PICK, TURN_CART_PICK, TURN_GUARD_PICK, TURN_STAIR_PICK, TURN_CELL_PICK, TRANSFER_CART_PICK, TRANSFER_NOTE_PICK, TRANSFER_OFFICE_PICK, TRANSFER_ESCORT_PICK, DEPART_CART_PICK, DEPART_NOTE_PICK, DEPART_OFFICE_PICK, DEPART_ELDER_PICK, DEPART_GATE_PICK, RIVER_CHOICE,
                         SODAM_CHOICE, REED_CHOICE, PIER_CHOICE -> 5_000;
                 default -> 0;
             };
@@ -8226,7 +8339,7 @@ final class OpeningStory {
 
         boolean isEnding() {
             return switch (this) {
-                case MASK_END, SEEN_END, TRANSFER_CART_CONTENT_END, TRANSFER_CART_GATE_END, TRANSFER_CART_LATE_END, TRANSFER_NOTE_READ_END, TRANSFER_NOTE_DOOR_END, TRANSFER_NOTE_LATE_END, TRANSFER_OFFICE_FOLLOW_END, TRANSFER_OFFICE_READ_END, TRANSFER_OFFICE_LATE_END, TRANSFER_ESCORT_AID_END, TRANSFER_ESCORT_GATE_END, TRANSFER_ESCORT_LATE_END -> true;
+                case MASK_END, SEEN_END, DEPART_CART_WORKER_END, DEPART_CART_LANTERN_END, DEPART_CART_LATE_END, DEPART_NOTE_ASK_END, DEPART_NOTE_FOLLOW_END, DEPART_NOTE_LATE_END, DEPART_OFFICE_UP_END, DEPART_OFFICE_SIDE_END, DEPART_OFFICE_LATE_END, DEPART_ELDER_MOVE_END, DEPART_ELDER_LISTEN_END, DEPART_ELDER_LATE_END, DEPART_GATE_ENTER_END, DEPART_GATE_BACK_END, DEPART_GATE_LATE_END -> true;
                 case THREAD_UP, THREAD_BLOCK, BEACON_EXPOSED, BEACON_HILL, REPORT_GO, CHASE_SIGNAL,
                         DIVE_FAR, DIVE_CHASE, SHED_WATCH, SHED_LOST, SKIFF_FLOOD, WORK_ANGRY,
                         RUSE_GUARD, LOOP_LAND, LOOP_SPLIT, LOOP_WAIT, LOOP_BLOCK, LOOP_LOCATION,
@@ -8245,7 +8358,7 @@ final class OpeningStory {
         }
 
         boolean isRoadChapter() {
-            return this == ROAD_END || isBetween(ROAD_HALT, TRANSFER_ESCORT_LATE_END);
+            return this == ROAD_END || isBetween(ROAD_HALT, DEPART_GATE_LATE_END);
         }
 
         boolean isScene26End() {
@@ -8285,6 +8398,9 @@ final class OpeningStory {
 
         boolean isScene34End() { return switch (this) { case LEAD_CART_REAR_END, LEAD_CART_YARD_END, LEAD_CART_LATE_END, LEAD_GUARD_ASK_END, LEAD_GUARD_FOLLOW_END, LEAD_GUARD_LATE_END, LEAD_STAIR_PEEK_END, LEAD_STAIR_BACK_END, LEAD_STAIR_LATE_END, LEAD_CELL_PEEK_END, LEAD_CELL_FOLLOW_END, LEAD_CELL_LATE_END -> true; default -> false; }; }
         boolean isScene35End() { return switch (this) { case TURN_CART_FOLLOW_END, TURN_CART_PEEK_END, TURN_CART_LATE_END, TURN_GUARD_REPORT_END, TURN_GUARD_PAPER_END, TURN_GUARD_LATE_END, TURN_STAIR_ADMIT_END, TURN_STAIR_DENY_END, TURN_STAIR_BACK_END, TURN_STAIR_LATE_END, TURN_CELL_FOLLOW_END, TURN_CELL_INSPECT_END, TURN_CELL_LATE_END -> true; default -> false; }; }
+        boolean isScene36End() { return switch(this) { case TRANSFER_CART_CONTENT_END, TRANSFER_CART_GATE_END, TRANSFER_CART_LATE_END, TRANSFER_NOTE_READ_END, TRANSFER_NOTE_DOOR_END, TRANSFER_NOTE_LATE_END, TRANSFER_OFFICE_FOLLOW_END, TRANSFER_OFFICE_READ_END, TRANSFER_OFFICE_LATE_END, TRANSFER_ESCORT_AID_END, TRANSFER_ESCORT_GATE_END, TRANSFER_ESCORT_LATE_END -> true; default -> false; }; }
+        boolean isDepartScene() { return isBetween(DEPART_CART_CONTENT, DEPART_GATE_LATE_END); }
+        boolean isDepartChoice() { return switch(this) { case DEPART_CART_PICK, DEPART_NOTE_PICK, DEPART_OFFICE_PICK, DEPART_ELDER_PICK, DEPART_GATE_PICK -> true; default -> false; }; }
         boolean isTransferScene() { return isBetween(TRANSFER_CART_FOLLOW, TRANSFER_ESCORT_LATE_END); }
         boolean isTransferChoice() { return this == TRANSFER_CART_PICK || this == TRANSFER_NOTE_PICK || this == TRANSFER_OFFICE_PICK || this == TRANSFER_ESCORT_PICK; }
         boolean isTurnScene() { return isBetween(TURN_CART_REAR, TURN_CELL_LATE_END); }
@@ -10685,6 +10801,65 @@ final class OpeningStory {
         }
     }
 
+    private enum ChapterThreeDepart {
+        DEPART_CART_CONTENT(Cut.TRANSFER_CART_CLOTHES, "민우는 천을 여미는 수레꾼에게 들키지 않도록 마당 입구에서 담 바깥으로 물러났다. 입구 가까운 골목 모퉁이까지 걸었다."),
+        DEPART_CART_GATE(Cut.TRANSFER_CART_GATE, "민우는 옆문 안으로 무리하게 들어가지 않았다. 등불 든 남자가 문 너머를 확인하고 돌아오는 것을 보자 담을 따라 왔던 마당 입구로 되돌아갔다."),
+        DEPART_CART_LATE(Cut.TRANSFER_CART_EMPTY, "등불이 사라지고 수레만 남은 마당에서 민우는 입구 밖 골목 모퉁이로 물러났다. 잠시 기다리자 안쪽에서 말소리가 들렸다."),
+        DEPART_CART_MEET(Cut.DEPART_CART_FORK, "마당 입구에서 수레꾼과 등불 든 남자가 함께 나왔다. 두 사람은 민우가 있는 모퉁이를 지나 갈림길에 멈췄다. 빗소리 사이로 등불 든 남자의 말이 들렸다."),
+        DEPART_CART_ORDER(Cut.DEPART_CART_FORK, Speaker.DEPART_LANTERN, Expression.NEUTRAL, "짐은 나중에 옮겨. 오늘 올라올 사람들을 먼저 준비해야 하니까."),
+        DEPART_CART_PICK(Cut.DEPART_CART_FORK, "수레꾼은 오른쪽 길을, 등불 든 남자는 왼쪽 길을 바라보았다. 민우는 둘 가운데 하나만 따라갈 수 있다. 누구를 준비한다는 말인지는 아직 알 수 없다."),
+        DEPART_CART_WORKER(Cut.DEPART_CART_WORKER, "민우는 빈손으로 오른쪽 길을 걷는 수레꾼을 뒤따랐다. 수레꾼은 비탈이 완만하게 올라가는 골목을 향했다."),
+        DEPART_CART_WORKER_END(Cut.DEPART_CART_WORKER, "골목 끝에 나무문이 열려 있었다. 민우는 수레꾼이 그쪽으로 가는 것을 보고 길가에 멈췄다. 아직 문 안에 누가 있는지는 확인하지 못했다."),
+        DEPART_CART_LANTERN(Cut.DEPART_CART_LANTERN, "민우는 왼쪽으로 가는 등불 든 남자를 따라갔다. 길 끝에 지붕이 있는 작은 길목 초소가 보였다."),
+        DEPART_CART_LANTERN_END(Cut.DEPART_CART_LANTERN, "남자는 초소가 보이는 쪽으로 멀어졌다. 민우는 아직 경비에게 다가가거나 남자의 목적을 확인하지 않았다."),
+        DEPART_CART_LATE_END(Cut.DEPART_CART_EMPTY, "망설이는 사이 두 사람이 서로 다른 골목으로 사라졌다. 민우는 갈림길에 남았다. 사람을 먼저 준비한다는 말은 들었지만 어디에 있는 사람인지 모른다."),
+        DEPART_NOTE_READ(Cut.TRANSFER_NOTE_READ, "민우는 젖은 종이를 처마 밑에 그대로 두고 큰길 굽이를 따라 걸었다. 종이에 적힌 장소를 찾을 방법이 필요했다."),
+        DEPART_NOTE_DOOR(Cut.TRANSFER_NOTE_DOOR, "민우는 사복 남자가 들어간 작은 문 밖에서 물러났다. 안쪽이 보이지 않아 일단 큰길을 따라 굽이 너머로 향했다."),
+        DEPART_NOTE_LATE(Cut.TRANSFER_NOTE_EMPTY, "민우는 글씨가 번져 버린 종이를 두고 비어 있는 큰길을 따라 굽이 너머로 걸어갔다."),
+        DEPART_NOTE_MEET(Cut.DEPART_NOTE_WITNESS, "굽이를 돌자 처마 아래에 서 있던 상인이 가게 안쪽을 돌아보았다. 마침 짙은 푸른 옷의 남자가 그 앞을 지나 큰길 안쪽으로 빠르게 걸었다."),
+        DEPART_NOTE_PICK(Cut.DEPART_NOTE_WITNESS, "상인에게 길을 물으면 주변 상황을 알아볼 수 있지만 그 사이 푸른 옷 남자를 놓친다. 푸른 옷 남자를 따라가면 어디로 향하는지 확인할 수 있지만 상인은 가게 안으로 들어가려 한다."),
+        DEPART_NOTE_ASK(Cut.DEPART_NOTE_ASK, "민우는 처마 밑으로 다가가 상인에게 물었다."),
+        DEPART_NOTE_QUESTION(Cut.DEPART_NOTE_ASK, Speaker.MINU, Expression.NEUTRAL, "밤중에 이쪽 길을 지나는 사람이 많았습니까?"),
+        DEPART_NOTE_REPLY(Cut.DEPART_NOTE_ASK, Speaker.DEPART_SHOPKEEPER, Expression.NEUTRAL, "밤새 사람들이 큰길 끝 마당 쪽으로 갔소. 무슨 일인지는 나도 모르겠소. 경비에게 알릴 거라면 반대편 큰길로 가 보시오."),
+        DEPART_NOTE_ASK_END(Cut.DEPART_NOTE_ASK, "민우는 상인이 알려 준 두 방향을 기억했다. 마당을 향한 사람들이 누구인지, 경비를 믿어도 되는지는 아직 알 수 없다."),
+        DEPART_NOTE_FOLLOW(Cut.DEPART_NOTE_FOLLOW, "민우는 말을 걸지 않고 푸른 옷 남자를 따라 큰길을 걸었다. 앞쪽에 열린 나무문과 그 너머 마당이 보였다."),
+        DEPART_NOTE_FOLLOW_END(Cut.DEPART_NOTE_FOLLOW, "푸른 옷 남자가 문 가까이 다가가자 민우는 거리를 두고 멈췄다. 새로 확인한 마당 입구의 위치를 기억했다. 안에서 어떤 일이 벌어지는지는 모른다."),
+        DEPART_NOTE_LATE_END(Cut.DEPART_NOTE_EMPTY, "상인이 가게 안쪽으로 들어가고 푸른 옷 남자도 멀어졌다. 민우는 굽이를 지난 빈 큰길에 남았다. 어느 쪽으로 가야 할지 새 단서는 얻지 못했다."),
+        DEPART_OFFICE_FOLLOW(Cut.TRANSFER_OFFICE_STAIR, "민우는 계단 아래에서 상자를 든 일꾼이 올라가는 모습을 지켜보았다. 계단 위로 바깥의 푸른 빛이 보였다."),
+        DEPART_OFFICE_READ(Cut.TRANSFER_OFFICE_RECORD, "민우는 기록방 밖으로 물러나 오른쪽 작업 통로를 따라 조심히 걸었다. 앞쪽에서 상자를 든 일꾼이 계단을 오르는 모습이 새로 보였다."),
+        DEPART_OFFICE_LATE(Cut.TRANSFER_OFFICE_CLOSED, "문이 닫힌 기록방 앞을 피해 민우는 기둥 뒤에서 통로 안쪽으로 걸었다. 상자를 든 일꾼이 앞쪽 계단을 오르는 모습이 다시 눈에 들어왔다."),
+        DEPART_OFFICE_MEET(Cut.DEPART_OFFICE_FORK, "계단 아래에서 한 걸음 물러서자 위쪽 출구와 계단 왼편으로 이어지는 별도의 통로가 함께 보였다. 그쪽에서 누군가 낮게 말하는 소리가 났다. “여기서 기다리십시오. 곧 부르러 옵니다.”"),
+        DEPART_OFFICE_PICK(Cut.DEPART_OFFICE_FORK, "계단 위가 닫히기 전에 올라가면 새로운 출구를 확인할 수 있다. 옆 통로로 가면 목소리의 주인을 확인할 기회가 있지만 바깥으로 나가는 문이 닫힐 수 있다."),
+        DEPART_OFFICE_UP(Cut.DEPART_OFFICE_UP, "민우는 일꾼이 사라진 뒤 돌계단을 조심스럽게 올라갔다. 위쪽 열린 문 너머로 빗속 마당이 보였다."),
+        DEPART_OFFICE_UP_END(Cut.DEPART_OFFICE_UP, "민우는 문턱까지 몇 계단을 남겨 두고 멈췄다. 밖으로 나갈 수 있는 길과 마당을 확인했다. 아직 마당으로 들어가거나 목소리의 주인을 알아낸 것은 아니다."),
+        DEPART_OFFICE_SIDE(Cut.DEPART_OFFICE_SIDE, "민우는 계단을 오르지 않고 왼쪽 통로로 들어갔다. 끝쪽으로 열린 방과 탁자가 보였다. 목소리는 그 너머에서 들린 듯했다."),
+        DEPART_OFFICE_SIDE_END(Cut.DEPART_OFFICE_SIDE, "민우는 방 안쪽을 살피기 위해 입구 가까이에서 멈췄다. 목소리의 주인은 아직 보이지 않았다. 계단 위 마당이 어떤 곳인지는 직접 확인하지 못했다."),
+        DEPART_OFFICE_LATE_END(Cut.DEPART_OFFICE_SHUT, "일꾼이 올라간 뒤 계단 위 문이 닫혔다. 옆 통로의 말소리도 사라졌다. 민우는 아래에 남았다."),
+        DEPART_ELDER_START(Cut.DEPART_ESCORT_ELDER, "창고 안에서 노인의 숨이 조금 고르게 돌아왔다. 멀리 큰 문 쪽에서 문이 닫히는 소리가 들렸다. 민우는 낮은 목소리로 어떻게 여기 오게 됐는지 물었다."),
+        DEPART_ELDER_TELL(Cut.DEPART_ESCORT_ELDER, Speaker.DEPART_ELDER, Expression.SAD, "잡혀 온 뒤 내 이름을 물었소. 그 뒤로 자꾸 다른 이름으로 부르더군. 난 그런 사람이 아니오."),
+        DEPART_ELDER_PICK(Cut.DEPART_ESCORT_ELDER, "노인은 잠깐 쉬었지만 아직 혼자 걷기 힘들어 보였다. 지금 부축해 왔던 통로 쪽으로 물러날 수도 있고, 이곳에 조금 더 숨으며 다른 사람들에 대해 물을 수도 있다. 시간이 지나면 복도에 사람이 돌아올 수 있다."),
+        DEPART_ELDER_MOVE(Cut.DEPART_ESCORT_RETREAT, "민우는 문 틈으로 복도가 비어 있는 것을 확인하고 노인에게 천천히 걸을 수 있겠는지 물었다. 노인이 고개를 끄덕이자 자리에서 일어나도록 팔을 받쳤다."),
+        DEPART_ELDER_MOVE_END(Cut.DEPART_ESCORT_RETREAT, "노인과 함께 창고 입구로 다가섰다. 이제 왔던 옆 통로로 돌아가려 한다. 노인은 여전히 부축이 필요하며 밖으로 탈출한 것은 아니다."),
+        DEPART_ELDER_LISTEN(Cut.DEPART_ESCORT_ELDER, "민우는 노인 곁에 남아 아까 큰 문 너머에서 다른 사람을 본 적이 있는지 물었다."),
+        DEPART_ELDER_REPLY(Cut.DEPART_ESCORT_ELDER, Speaker.DEPART_ELDER, Expression.TENSE, "문 앞에서 여러 사람의 말소리를 들었소. 안으로 들어가진 못했으니 누군지는 모르겠소."),
+        DEPART_ELDER_LISTEN_END(Cut.DEPART_ESCORT_ELDER, "민우는 노인의 말을 기억했다. 창고 안에 노인과 함께 머문다. 갈색 옷 남자의 행방은 아직 확인하지 못했다."),
+        DEPART_ELDER_LATE_END(Cut.DEPART_ESCORT_ELDER, "복도에서 발소리가 들리자 민우는 노인 곁에 몸을 낮춘 채 기다렸다. 창고 문은 조금 닫혀 있다. 아직 옮길 기회가 없다."),
+        DEPART_GATE_WAIT(Cut.TRANSFER_ESCORT_GATE, "민우는 큰 문 가까운 벽에서 기다렸다. 문 안쪽 발소리가 멀어지고 잠시 뒤 열쇠 든 남자가 혼자 돌아왔다."),
+        DEPART_GATE_LATE(Cut.TRANSFER_ESCORT_EMPTY, "민우는 모서리 뒤에서 닫힌 큰 문을 살폈다. 잠시 뒤 문이 다시 열리고 열쇠 든 남자가 혼자 모습을 드러냈다."),
+        DEPART_GATE_KEEPER(Cut.DEPART_ESCORT_KEEPER, "민우는 기둥 뒤로 물러나 몸을 숨겼다. 열쇠 든 남자는 열린 문을 등지고 아까 왔던 통로 쪽으로 걸어갔다. 그가 지나가자 발소리가 차츰 멀어졌다."),
+        DEPART_GATE_PICK(Cut.DEPART_ESCORT_PASS, "큰 문이 잠시 열린 채 남았다. 지금 들어가면 두 남자가 향했던 통로를 확인할 수 있지만 안에서 다른 사람과 마주칠 수 있다. 왔던 길로 되돌아가면 위험을 줄일 수 있지만 문이 닫히기 전에 안쪽을 확인할 기회는 놓친다."),
+        DEPART_GATE_ENTER(Cut.DEPART_ESCORT_PASS, "민우는 먼 쪽 발소리가 사라지기를 기다렸다가 열린 문으로 다가갔다. 문턱에 들어서자 나무 기둥이 이어지는 긴 통로가 나타났다."),
+        DEPART_GATE_ENTER_END(Cut.DEPART_ESCORT_PASS, "민우는 문턱을 막 넘어선 곳에서 통로를 살폈다. 두 남자나 최종 행선지는 아직 보이지 않는다."),
+        DEPART_GATE_BACK(Cut.DEPART_ESCORT_RETREAT, "민우는 안으로 들어가지 않고 열쇠 든 남자의 발소리가 멀어지기를 기다렸다. 뒤쪽에서 큰 문이 닫히는 소리가 났다. 모서리로 물러나 왔던 옆 통로로 되돌아갈 준비를 했다."),
+        DEPART_GATE_BACK_END(Cut.DEPART_ESCORT_RETREAT, "민우는 아직 큰 문 바깥쪽에 있다. 두 남자가 어디로 갔는지는 확인하지 못했지만 경비와 마주치지 않고 물러날 기회가 남았다."),
+        DEPART_GATE_LATE_END(Cut.TRANSFER_ESCORT_EMPTY, "잠시 뒤 안쪽에서 누군가 큰 문을 닫았다. 민우는 기둥 뒤에 남았다. 이번에도 안쪽 통로는 확인할 수 없었다.");
+        final Cut cut; final Speaker speaker; final Expression expression; final String dialogue;
+        ChapterThreeDepart(Cut cut, String dialogue) { this(cut, Speaker.NARRATOR, Expression.NEUTRAL, dialogue); }
+        ChapterThreeDepart(Cut cut, Speaker speaker, Expression expression, String dialogue) {
+            this.cut=cut; this.speaker=speaker; this.expression=expression; this.dialogue=dialogue;
+        }
+    }
+
     HoldChoice holdChoice = HoldChoice.UNRECORDED;
     CargoChoice cargoChoice = CargoChoice.UNRECORDED;
     AnvilChoice anvilChoice = AnvilChoice.UNRECORDED;
@@ -10695,6 +10870,7 @@ final class OpeningStory {
     LeadChoice leadChoice = LeadChoice.UNRECORDED;
     TurnChoice turnChoice = TurnChoice.UNRECORDED;
     TransferChoice transferChoice = TransferChoice.UNRECORDED;
+    DepartChoice departChoice = DepartChoice.UNRECORDED;
     SignalChoice signalChoice = SignalChoice.UNRECORDED;
     StruggleOutcome struggleOutcome = StruggleOutcome.PENDING;
     EntryChoice entryChoice = EntryChoice.UNRECORDED;
@@ -11042,6 +11218,19 @@ final class OpeningStory {
             throw new IllegalStateException("Transfer preview missed");
     }
 
+    void previewDepart(RoadChoice road, HoldChoice hold, CargoChoice cargo, AnvilChoice anvil,
+            OutletChoice outlet, PassageChoice passage, TrustChoice trust, CrossChoice cross, LeadChoice lead,
+            TurnChoice turn, TransferChoice transfer) {
+        previewTransfer(road,hold,cargo,anvil,outlet,passage,trust,cross,lead,turn);
+        for (int i=0; i<100 && !beat.isDepartScene(); i++) {
+            Beat prior=beat;
+            if (beat.isTransferChoice()) chooseTransfer(transfer); else beat=beat.next(this);
+            if (prior==beat) throw new IllegalStateException("Departure preview stuck " + beat);
+        }
+        if (!beat.isDepartScene() || transferChoice!=transfer || departChoice!=DepartChoice.UNRECORDED)
+            throw new IllegalStateException("Departure preview missed");
+    }
+
     void previewLanding(LandingSample sample) {
         restart();
         repair = Repair.GRIP;
@@ -11232,6 +11421,38 @@ final class OpeningStory {
                 || choice == TurnChoice.UNRECORDED || beat != turnPrompt()) return;
         turnChoice = choice; beat = choice.resultFor(this);
     }
+    Beat departPrompt() {
+        return switch(transferPrompt()) {
+            case TRANSFER_CART_PICK -> Beat.DEPART_CART_PICK;
+            case TRANSFER_NOTE_PICK -> Beat.DEPART_NOTE_PICK;
+            case TRANSFER_OFFICE_PICK -> Beat.DEPART_OFFICE_PICK;
+            case TRANSFER_ESCORT_PICK -> transferChoice == TransferChoice.ADVANCE ? Beat.DEPART_ELDER_PICK : Beat.DEPART_GATE_PICK;
+            default -> throw new IllegalStateException("Missing depart prompt");
+        };
+    }
+    void chooseDepart(DepartChoice choice) {
+        if (!beat.isDepartChoice() || transferChoice == TransferChoice.UNRECORDED || departChoice != DepartChoice.UNRECORDED
+                || choice == DepartChoice.UNRECORDED || beat != departPrompt()) return;
+        departChoice = choice; beat = choice.resultFor(this);
+    }
+    private boolean departObserved(Beat prompt, DepartChoice answer, Beat first) {
+        return transferChoice != TransferChoice.UNRECORDED && beat.ordinal() >= Beat.DEPART_CART_CONTENT.ordinal()
+            && departPrompt()==prompt && departChoice==answer && beat.ordinal()>=first.ordinal();
+    }
+    boolean heardCartPeopleOrder() { return transferChoice != TransferChoice.UNRECORDED && departPrompt()==Beat.DEPART_CART_PICK && beat.ordinal()>=Beat.DEPART_CART_ORDER.ordinal(); }
+    boolean knowsWorkerRoad() { return departObserved(Beat.DEPART_CART_PICK, DepartChoice.ADVANCE, Beat.DEPART_CART_WORKER_END); }
+    boolean knowsLanternRoad() { return departObserved(Beat.DEPART_CART_PICK, DepartChoice.ALTERNATE, Beat.DEPART_CART_LANTERN_END); }
+    boolean heardShopDirections() { return departObserved(Beat.DEPART_NOTE_PICK, DepartChoice.ADVANCE, Beat.DEPART_NOTE_REPLY); }
+    boolean sawMessengerYard() { return departObserved(Beat.DEPART_NOTE_PICK, DepartChoice.ALTERNATE, Beat.DEPART_NOTE_FOLLOW); }
+    boolean sawDepartSideStairs() { return transferChoice != TransferChoice.UNRECORDED && departPrompt()==Beat.DEPART_OFFICE_PICK && beat.ordinal()>=Beat.DEPART_OFFICE_MEET.ordinal(); }
+    boolean sawReopenedEscortGate() { return transferChoice != TransferChoice.UNRECORDED && departPrompt()==Beat.DEPART_GATE_PICK && beat.ordinal()>=Beat.DEPART_GATE_KEEPER.ordinal(); }
+    boolean sawUpperCourtyard() { return departObserved(Beat.DEPART_OFFICE_PICK, DepartChoice.ADVANCE, Beat.DEPART_OFFICE_UP); }
+    boolean reachedSideRoom() { return departObserved(Beat.DEPART_OFFICE_PICK, DepartChoice.ALTERNATE, Beat.DEPART_OFFICE_SIDE_END); }
+    boolean heardElderNameMismatch() { return transferChoice == TransferChoice.ADVANCE && departPrompt()==Beat.DEPART_ELDER_PICK && beat.ordinal()>=Beat.DEPART_ELDER_TELL.ordinal(); }
+    boolean movingElder() { return departObserved(Beat.DEPART_ELDER_PICK, DepartChoice.ADVANCE, Beat.DEPART_ELDER_MOVE); }
+    boolean heardElderOtherVoices() { return departObserved(Beat.DEPART_ELDER_PICK, DepartChoice.ALTERNATE, Beat.DEPART_ELDER_REPLY); }
+    boolean enteredEscortPassage() { return departObserved(Beat.DEPART_GATE_PICK, DepartChoice.ADVANCE, Beat.DEPART_GATE_ENTER); }
+
     Beat transferPrompt() {
         return switch(turnPrompt()) {
             case TURN_CART_PICK -> Beat.TRANSFER_CART_PICK;
@@ -11659,6 +11880,32 @@ final class OpeningStory {
 
     String dialogue() {
         return switch (beat) {
+            case DEPART_CART_CONTENT -> passageCompanion() ? "민우와 도식은 천을 여미는 수레꾼에게 들키지 않도록 마당 입구에서 담 바깥으로 물러나 골목 모퉁이까지 걸었다." : beat.dialogue;
+            case DEPART_CART_GATE -> passageCompanion() ? "민우와 도식은 옆문 너머를 확인한 남자가 돌아오자 담을 따라 왔던 마당 입구로 되돌아갔다." : beat.dialogue;
+            case DEPART_CART_LATE -> passageCompanion() ? "민우와 도식은 입구 밖 골목 모퉁이로 물러나 잠시 기다렸다. 안쪽에서 말소리가 들렸다." : beat.dialogue;
+            case DEPART_CART_WORKER -> passageCompanion() ? "민우와 도식은 오른쪽 길로 향하는 수레꾼을 뒤따랐다. 골목은 완만하게 위로 이어졌다." : beat.dialogue;
+            case DEPART_CART_LANTERN -> passageCompanion() ? "민우와 도식은 왼쪽으로 가는 등불 든 남자를 따라갔다. 길 끝에 지붕이 있는 작은 길목 초소가 보였다." : beat.dialogue;
+            case DEPART_CART_LATE_END -> passageCompanion() ? "민우와 도식은 비어 있는 갈림길에 남았다. 사람을 먼저 준비한다는 말만 들었을 뿐이다." : beat.dialogue;
+            case DEPART_NOTE_READ -> passageCompanion() ? "민우와 도식은 젖은 종이를 두고 큰길 굽이를 따라 걸었다. 종이에 적힌 장소를 찾을 방법을 생각했다." : beat.dialogue;
+            case DEPART_NOTE_DOOR -> passageCompanion() ? "민우와 도식은 작은 문에서 물러나 큰길을 따라 굽이 너머로 향했다." : beat.dialogue;
+            case DEPART_NOTE_LATE -> passageCompanion() ? "민우와 도식은 글씨가 번진 종이를 두고 큰길 굽이 너머로 걸었다." : beat.dialogue;
+            case DEPART_NOTE_FOLLOW -> passageCompanion() ? "민우와 도식은 푸른 옷 남자를 따라 큰길을 걸었다. 앞쪽의 열린 나무문 너머 마당이 보였다." : beat.dialogue;
+            case DEPART_NOTE_LATE_END -> passageCompanion() ? "상인이 가게 안쪽으로 들어가고 푸른 옷 남자도 멀어졌다. 민우와 도식은 굽이를 지난 빈 큰길에 남았다." : beat.dialogue;
+            case DEPART_OFFICE_FOLLOW -> passageCompanion() ? "민우와 도식은 계단 아래에서 일꾼이 올라가는 모습을 지켜보았다." : beat.dialogue;
+            case DEPART_OFFICE_READ -> passageCompanion() ? "민우와 도식은 기록방 밖으로 물러나 통로를 따라 걸었다. 앞쪽에 상자를 든 일꾼과 계단이 보였다." : beat.dialogue;
+            case DEPART_OFFICE_LATE -> passageCompanion() ? "민우와 도식은 닫힌 방을 피해 기둥 뒤에서 통로 안쪽으로 걸었다. 앞쪽에 상자를 든 일꾼과 계단이 보였다." : beat.dialogue;
+            case DEPART_OFFICE_UP -> passageCompanion() ? "민우와 도식은 일꾼이 사라진 뒤 계단을 올라갔다. 열린 문 너머로 빗속 마당이 보였다." : beat.dialogue;
+            case DEPART_OFFICE_SIDE -> passageCompanion() ? "민우와 도식은 계단 대신 왼쪽 통로로 들어갔다. 열린 방과 탁자가 보였다." : beat.dialogue;
+            case DEPART_OFFICE_LATE_END -> passageCompanion() ? "일꾼이 올라간 뒤 계단 위 문이 닫혔다. 옆 통로의 말소리도 사라졌다. 민우와 도식은 아래에 남았다." : beat.dialogue;
+            case DEPART_ELDER_MOVE -> passageCompanion() ? "민우와 도식은 복도가 비어 있는 것을 확인한 뒤 노인이 일어설 수 있도록 양쪽에서 팔을 받쳤다." : beat.dialogue;
+            case DEPART_ELDER_LATE_END -> passageCompanion() ? "복도에서 발소리가 들렸다. 민우와 도식은 노인 곁에 몸을 낮춘 채 기다렸다." : beat.dialogue;
+            case DEPART_GATE_WAIT -> passageCompanion() ? "민우와 도식은 큰 문 옆 벽에서 기다렸다. 잠시 뒤 열쇠 든 남자가 혼자 돌아왔다." : beat.dialogue;
+            case DEPART_GATE_LATE -> passageCompanion() ? "민우와 도식은 모서리 뒤에서 기다렸다. 잠시 뒤 큰 문이 다시 열리고 열쇠 든 남자가 혼자 나왔다." : beat.dialogue;
+            case DEPART_GATE_ENTER -> passageCompanion() ? "민우와 도식은 발소리가 사라진 뒤 열린 문턱을 넘어 긴 통로 입구로 들어섰다." : beat.dialogue;
+            case DEPART_GATE_BACK -> passageCompanion() ? "민우와 도식은 남자의 발소리가 멀어진 뒤 큰 문이 닫히는 소리를 들었다. 모서리로 물러나 옆 통로로 되돌아갈 준비를 했다." : beat.dialogue;
+            case DEPART_GATE_LATE_END -> passageCompanion() ? "잠시 뒤 큰 문이 닫혔다. 민우와 도식은 기둥 뒤에 남았다." : beat.dialogue;
+            case DEPART_NOTE_QUESTION -> readPickupNote() ? "윗마당이라는 곳을 찾고 있습니다. 어디로 가야 합니까?" : beat.dialogue;
+            case DEPART_NOTE_REPLY -> readPickupNote() ? "이 큰길 끝 마당을 말하는 거라면 밤새 사람들이 그쪽으로 갔소. 경비를 찾으면 반대편 큰길로 가시오." : beat.dialogue;
             case TRANSFER_CART_FOLLOW -> passageCompanion() ? "민우와 도식은 보따리 두 개를 실은 수레와 등불을 따라 골목 굽이를 돌았다. 앞쪽에 담으로 둘러싸인 마당이 나타났다." : beat.dialogue;
             case TRANSFER_CART_PEEK -> passageCompanion() ? "민우와 도식은 닫힌 창고 뒷문에서 물러났다. 골목 너머에서 바퀴가 덜컹거리는 소리가 들리자 소리가 난 쪽으로 걸었다." : beat.dialogue;
             case TRANSFER_CART_LATE -> passageCompanion() ? "민우와 도식은 뒷마당 입구를 떠나 바퀴 소리가 나는 골목으로 걸어갔다. 어떤 수레인지 확인하려고 모퉁이를 돌았다." : beat.dialogue;
@@ -12057,6 +12304,7 @@ final class OpeningStory {
             };
         }
         if (riverChoice != RiverChoice.UNRECORDED) return Beat.RIVER_CHOICE;
+        if (departChoice != DepartChoice.UNRECORDED) return departPrompt();
         if (transferChoice != TransferChoice.UNRECORDED) return transferPrompt();
         if (turnChoice != TurnChoice.UNRECORDED) return turnPrompt();
         if (leadChoice != LeadChoice.UNRECORDED) return leadPrompt();
@@ -12097,6 +12345,7 @@ final class OpeningStory {
     boolean rewindChoice() {
         Beat target = previousChoice();
         if (target == null) return false;
+        if (target.isDepartChoice()) { departChoice = DepartChoice.UNRECORDED; beat = target; return true; }
         if (target.isTransferChoice()) { transferChoice = TransferChoice.UNRECORDED; beat = target; return true; }
         if (target.isTurnChoice()) { turnChoice = TurnChoice.UNRECORDED; beat = target; return true; }
         if (target.isLeadChoice()) {
@@ -12253,6 +12502,7 @@ final class OpeningStory {
         leadChoice = LeadChoice.UNRECORDED;
         turnChoice = TurnChoice.UNRECORDED;
         transferChoice = TransferChoice.UNRECORDED;
+        departChoice = DepartChoice.UNRECORDED;
         crossedUnseen = false;
     }
 }

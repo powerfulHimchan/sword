@@ -64,10 +64,10 @@ public final class SceneToneTest {
                     tone.grade(pair[1] + ".webp").matrix()) : Arrays.toString(pair);
         }
         for (String asset : assets) {
-            String base = asset.startsWith("transfer-cart-") ? "cross-right.webp"
-                    : asset.startsWith("transfer-note-") ? "cross-market.webp"
-                    : asset.startsWith("transfer-office-") ? "cargo-follow.webp"
-                    : asset.startsWith("transfer-escort-") ? "passage-hall.webp" : null;
+            String base = (asset.startsWith("transfer-cart-") || asset.startsWith("depart-cart-")) ? "cross-right.webp"
+                    : (asset.startsWith("transfer-note-") || asset.startsWith("depart-note-")) ? "cross-market.webp"
+                    : (asset.startsWith("transfer-office-") || asset.startsWith("depart-office-")) ? "cargo-follow.webp"
+                    : (asset.startsWith("transfer-escort-") || asset.startsWith("depart-escort-")) ? "passage-hall.webp" : null;
             if (base != null) assert Arrays.equals(tone.grade(asset).matrix(), tone.grade(base).matrix()) : asset;
         }
         assert tone.grade("unknown.webp").identity();
