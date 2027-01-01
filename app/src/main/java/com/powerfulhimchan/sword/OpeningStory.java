@@ -1537,10 +1537,10 @@ final class OpeningStory {
         TRANSFER_ESCORT_REST("transfer-escort-rest.webp", "작은 창고 안쪽의 의자에서 쉬는 노인"),
         TRANSFER_ESCORT_GATE("transfer-escort-gate.webp", "문 너머로 이동하는 두 남자와 열쇠 든 남자"),
         TRANSFER_ESCORT_EMPTY("transfer-escort-empty.webp", "닫힌 큰 문과 옆쪽 작은 창고 입구"),
-        DEPART_CART_FORK("depart-cart-fork.webp", "마당 입구 밖 갈림길에서 대화하는 두 일꾼"),
+        DEPART_CART_FORK("depart-cart-fork.webp", "마당 입구 밖 넓은 삼거리에서 대화하는 두 일꾼"),
         DEPART_CART_WORKER("depart-cart-worker.webp", "오른쪽 좁은 길을 따라가는 수레꾼"),
         DEPART_CART_LANTERN("depart-cart-lantern.webp", "왼쪽 길로 향하는 등불 든 남자"),
-        DEPART_CART_EMPTY("depart-cart-empty.webp", "두 길이 열린 비 내리는 빈 갈림길"),
+        DEPART_CART_EMPTY("depart-cart-empty.webp", "좌우로 길이 열린 비 내리는 빈 삼거리"),
         DEPART_NOTE_WITNESS("depart-note-witness.webp", "처마 아래 상인과 길을 지나가는 푸른 옷 남자"),
         DEPART_NOTE_ASK("depart-note-ask.webp", "가게 처마 아래에서 이야기하는 상인"),
         DEPART_NOTE_FOLLOW("depart-note-follow.webp", "큰길 끝 마당 입구로 향하는 푸른 옷 남자"),
@@ -9766,7 +9766,7 @@ final class OpeningStory {
         TAIL_WATCH(Cut.FERRY_TAIL, Speaker.SODAM, Expression.TENSE, "오빠…. 저기, 저 아저씨가 계속 보고 있어요."),
         TAIL_SAFE(Cut.FERRY_TAIL, Speaker.MINU, Expression.TENSE, "괜찮아. 여기서는 우리한테 함부로 못 할 거야. 내 손 꼭 잡아."),
         TRAIL_CALL(Cut.TRAIL_FORK, Speaker.MINU, Expression.TENSE, "소담아! 어디 있어!"),
-        TRAIL_SPLIT(Cut.TRAIL_FORK, "골목이 세 갈래로 갈라졌다. 빗물이 고인 흙길 위에 작은 발자국들이 어지럽게 찍혀 있었다."),
+        TRAIL_SPLIT(Cut.TRAIL_FORK, "앞으로 이어진 길과 양옆으로 갈라지는 골목이 만나는 네거리에 도착했다. 빗물이 고인 흙길 위에 작은 발자국들이 어지럽게 찍혀 있었다."),
         TRAIL_SOLE(Cut.TRAIL_FORK, Speaker.MINU, Expression.TENSE, "소담이가 모퉁이를 돌 때 남긴 발자국…… 무늬가 어땠더라?"),
         TRAIL_TEST(Cut.TRAIL_FORK, "소담의 발자국을 찾으세요"),
         TRAIL_UNDER(Cut.TRAIL_CART, "발자국은 윗길 어귀의 수레 밑에서 끊겼다. 민우가 무릎을 굽히자 소담이 기어 나와 울다 웃었다."),
@@ -10805,12 +10805,12 @@ final class OpeningStory {
         DEPART_CART_CONTENT(Cut.TRANSFER_CART_CLOTHES, "민우는 천을 여미는 수레꾼에게 들키지 않도록 마당 입구에서 담 바깥으로 물러났다. 입구 가까운 골목 모퉁이까지 걸었다."),
         DEPART_CART_GATE(Cut.TRANSFER_CART_GATE, "민우는 옆문 안으로 무리하게 들어가지 않았다. 등불 든 남자가 문 너머를 확인하고 돌아오는 것을 보자 담을 따라 왔던 마당 입구로 되돌아갔다."),
         DEPART_CART_LATE(Cut.TRANSFER_CART_EMPTY, "등불이 사라지고 수레만 남은 마당에서 민우는 입구 밖 골목 모퉁이로 물러났다. 잠시 기다리자 안쪽에서 말소리가 들렸다."),
-        DEPART_CART_MEET(Cut.DEPART_CART_FORK, "마당 입구에서 수레꾼과 등불 든 남자가 함께 나왔다. 두 사람은 민우가 있는 모퉁이를 지나 갈림길에 멈췄다. 빗소리 사이로 등불 든 남자의 말이 들렸다."),
+        DEPART_CART_MEET(Cut.DEPART_CART_FORK, "마당 입구에서 수레꾼과 등불 든 남자가 함께 나왔다. 두 사람은 민우가 있는 모퉁이를 지나 넓은 삼거리에 멈췄다. 빗소리 사이로 등불 든 남자의 말이 들렸다."),
         DEPART_CART_ORDER(Cut.DEPART_CART_FORK, Speaker.DEPART_LANTERN, Expression.NEUTRAL, "짐은 나중에 옮겨. 오늘 올라올 사람들을 먼저 준비해야 하니까."),
-        DEPART_CART_PICK(Cut.DEPART_CART_FORK, "수레꾼은 오른쪽 길을, 등불 든 남자는 왼쪽 길을 바라보았다. 민우는 둘 가운데 하나만 따라갈 수 있다. 누구를 준비한다는 말인지는 아직 알 수 없다."),
-        DEPART_CART_WORKER(Cut.DEPART_CART_WORKER, "민우는 빈손으로 오른쪽 길을 걷는 수레꾼을 뒤따랐다. 수레꾼은 비탈이 완만하게 올라가는 골목을 향했다."),
-        DEPART_CART_WORKER_END(Cut.DEPART_CART_WORKER, "골목 끝에 나무문이 열려 있었다. 민우는 수레꾼이 그쪽으로 가는 것을 보고 길가에 멈췄다. 아직 문 안에 누가 있는지는 확인하지 못했다."),
-        DEPART_CART_LANTERN(Cut.DEPART_CART_LANTERN, "민우는 왼쪽으로 가는 등불 든 남자를 따라갔다. 길 끝에 지붕이 있는 작은 길목 초소가 보였다."),
+        DEPART_CART_PICK(Cut.DEPART_CART_FORK, "수레꾼은 삼거리 건너 오른쪽 문 쪽을, 등불 든 남자는 왼쪽 초소 쪽을 바라보았다. 민우는 둘 가운데 하나만 따라갈 수 있다. 누구를 준비한다는 말인지는 아직 알 수 없다."),
+        DEPART_CART_WORKER(Cut.DEPART_CART_WORKER, "민우는 빈손으로 삼거리를 건너 오른쪽 열린 문 쪽으로 향하는 수레꾼을 뒤따랐다."),
+        DEPART_CART_WORKER_END(Cut.DEPART_CART_WORKER, "오른쪽 길의 나무문이 열려 있었다. 민우는 수레꾼이 그쪽으로 가는 것을 보고 길가에 멈췄다. 아직 문 안에 누가 있는지는 확인하지 못했다."),
+        DEPART_CART_LANTERN(Cut.DEPART_CART_LANTERN, "민우는 삼거리 건너 왼쪽의 작은 길목 초소로 향하는 등불 든 남자를 따라갔다."),
         DEPART_CART_LANTERN_END(Cut.DEPART_CART_LANTERN, "남자는 초소가 보이는 쪽으로 멀어졌다. 민우는 아직 경비에게 다가가거나 남자의 목적을 확인하지 않았다."),
         DEPART_CART_LATE_END(Cut.DEPART_CART_EMPTY, "망설이는 사이 두 사람이 서로 다른 골목으로 사라졌다. 민우는 갈림길에 남았다. 사람을 먼저 준비한다는 말은 들었지만 어디에 있는 사람인지 모른다."),
         DEPART_NOTE_READ(Cut.TRANSFER_NOTE_READ, "민우는 젖은 종이를 처마 밑에 그대로 두고 큰길 굽이를 따라 걸었다. 종이에 적힌 장소를 찾을 방법이 필요했다."),
@@ -11883,8 +11883,8 @@ final class OpeningStory {
             case DEPART_CART_CONTENT -> passageCompanion() ? "민우와 도식은 천을 여미는 수레꾼에게 들키지 않도록 마당 입구에서 담 바깥으로 물러나 골목 모퉁이까지 걸었다." : beat.dialogue;
             case DEPART_CART_GATE -> passageCompanion() ? "민우와 도식은 옆문 너머를 확인한 남자가 돌아오자 담을 따라 왔던 마당 입구로 되돌아갔다." : beat.dialogue;
             case DEPART_CART_LATE -> passageCompanion() ? "민우와 도식은 입구 밖 골목 모퉁이로 물러나 잠시 기다렸다. 안쪽에서 말소리가 들렸다." : beat.dialogue;
-            case DEPART_CART_WORKER -> passageCompanion() ? "민우와 도식은 오른쪽 길로 향하는 수레꾼을 뒤따랐다. 골목은 완만하게 위로 이어졌다." : beat.dialogue;
-            case DEPART_CART_LANTERN -> passageCompanion() ? "민우와 도식은 왼쪽으로 가는 등불 든 남자를 따라갔다. 길 끝에 지붕이 있는 작은 길목 초소가 보였다." : beat.dialogue;
+            case DEPART_CART_WORKER -> passageCompanion() ? "민우와 도식은 삼거리를 건너 오른쪽 열린 문 쪽으로 향하는 수레꾼을 뒤따랐다." : beat.dialogue;
+            case DEPART_CART_LANTERN -> passageCompanion() ? "민우와 도식은 삼거리 건너 왼쪽의 작은 길목 초소로 향하는 등불 든 남자를 따라갔다." : beat.dialogue;
             case DEPART_CART_LATE_END -> passageCompanion() ? "민우와 도식은 비어 있는 갈림길에 남았다. 사람을 먼저 준비한다는 말만 들었을 뿐이다." : beat.dialogue;
             case DEPART_NOTE_READ -> passageCompanion() ? "민우와 도식은 젖은 종이를 두고 큰길 굽이를 따라 걸었다. 종이에 적힌 장소를 찾을 방법을 생각했다." : beat.dialogue;
             case DEPART_NOTE_DOOR -> passageCompanion() ? "민우와 도식은 작은 문에서 물러나 큰길을 따라 굽이 너머로 향했다." : beat.dialogue;
