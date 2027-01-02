@@ -19,3 +19,5 @@ door state, lantern location, blanket, sword ownership and rope state must
 follow the story branch. Create complete branch paintings rather than
 patching clothes, hands or gear over an unrelated picture. Continuous action
 frames must use the same calibrated color grade.
+
+- `forge-hatch-single-file-guide.jpg`: current reference for the concealed forge hatch, 0.95 m × 2.05 m, fully folded equal-size lid and 20 cm rise / 23 cm run. Keep single-file stairs, sidewall depth and human scale. Supersedes the earlier larger `forge-hatch-stair-profile.jpg` geometry.

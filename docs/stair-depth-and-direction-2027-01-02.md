@@ -6,7 +6,9 @@ User reported that the recently corrected forge hatch stairs looked almost flat.
 A directly axial view hid the change in elevation; the staircase should show
 its geometry relative to the surrounding wall, not only parallel stripes.
 
-## Geometry reference
+## Geometry reference (historical, superseded)
+
+The original 1.5 × 2.8 m aperture was subsequently downsized at the user’s request; use the [single-file hatch guide](visual-reference/forge-hatch-single-file-guide.jpg) for all future forge scenes. The stair-depth geometry principle here remains valid.
 
 [Measured hatch and stair study](visual-reference/forge-hatch-stair-profile.jpg)
 was rendered in Blender from an actual 1.5 m by 2.8 m floor aperture, equal-sized
