@@ -6,9 +6,11 @@ The user found the previous 1.5 × 2.8 m reference opening oversized for a
 small concealed passage. The current reference is
 [forge-hatch-single-file-guide.jpg](visual-reference/forge-hatch-single-file-guide.jpg):
 0.95 × 2.05 m aperture and equal-size wooden cover, folded 180 degrees at
-the shared long-edge hinges. The reference preserves real vertical shaft
-depth and 20 cm risers with 23 cm treads (a steeper but plausible hidden
-single-file stairway). The approximately 1.55 m standing scale model makes
+the shared long-edge hinges. The historical reference preserves real vertical shaft
+depth and used 20 cm risers with 23 cm treads. The pitch is superseded by
+the [gentler 18 cm / 27 cm staircase guide](visual-reference/forge-stair-gentler-profile.jpg)
+after the 29-B follow-up; the 0.95 × 2.05 m aperture and single-file width
+remain unchanged. The approximately 1.55 m standing scale model makes
 the human/object ratio explicit. The dimensions guide illustration, not
 gameplay collision or exact in-world measurements.
 
