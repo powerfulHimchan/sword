@@ -57,7 +57,7 @@ final class GuardScoutTest {
                 assert restored.bothAtHatch()==s.bothAtHatch() && restored.seojinClimbingAlone()==s.seojinClimbingAlone()
                     && restored.waitingAtGate()==s.waitingAtGate();
                 restores++;
-                if(b.isEnding()) break;
+                if(b.isGuardScoutEnd()) break;
                 if(b==prompt) {
                     assert GuardScoutChoice.ADVANCE.labelFor(s)!=null && GuardScoutChoice.CAUTION.labelFor(s)!=null;
                     s.chooseGuardScout(answer);s.chooseGuardScout(GuardScoutChoice.TIMEOUT);
@@ -84,7 +84,8 @@ final class GuardScoutTest {
                 };
                 default -> throw new AssertionError();
             };
-            assert s.beat==end && s.beat.next(s)==s.beat;
+            assert s.beat==end && !s.beat.isEnding() && s.beat.next(s).isGuardRelayScene();
+            GuardRelayTest.from(s);
             assert s.sawPaperHandoff()==(trace && answer==GuardScoutChoice.ADVANCE);
             assert s.guardCheckingMessenger()==(mask&&!trace&&answer==GuardScoutChoice.ADVANCE);
             assert s.knowsWaitingRoomDirection()==(mask&&!trace&&answer==GuardScoutChoice.CAUTION);
@@ -125,6 +126,7 @@ final class GuardScoutTest {
                     previews++;
                 }
             }
+        GuardRelayTest.verify();
         System.out.printf("PASS 28-B: %d watch endpoints, %d results, %d restores, %d beats, %d used cuts, %d previews%n",starts,results,restores,visited.size(),cuts.size(),previews);
     }
 }
